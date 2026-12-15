@@ -92,6 +92,7 @@ function apply(ctx: SimContext, command: Command): Result {
         cargo: {},
         routeId: null,
         nextStopIndex: 0,
+        waitedTicks: 0,
       };
       emit(ctx, { type: 'shipBought', shipId, cost: def.cost });
       return null;
@@ -119,6 +120,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (command.routeId !== null && !state.routes[command.routeId]) return 'unknown_route';
       ship.routeId = command.routeId;
       ship.nextStopIndex = 0;
+      ship.waitedTicks = 0;
       emit(ctx, { type: 'routeAssigned', shipId: ship.id, routeId: command.routeId });
       return null;
     }

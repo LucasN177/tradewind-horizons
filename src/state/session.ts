@@ -1,0 +1,189 @@
+import { createNewGame, type Command, type GameState } from '../core/index.ts';
+import { definitions, starterScenario } from '../data/index.ts';
+import { exportSaveFile, readSaveFile } from '../persistence/files.ts';
+import { SaveFormatError } from '../persistence/saveFormat.ts';
+import {
+  AUTOSAVE_SLOT,
+  DexieStorage,
+  requestPersistentStorage,
+  type StorageAdapter,
+} from '../persistence/storage.ts';
+import { createSimulationClient, type SimulationClient } from '../worker/client.ts';
+import type { Snapshot, Speed } from '../worker/runner.ts';
+import { LOG_LIMIT, useGameStore, type Selection } from './store.ts';
+
+/**
+ * Connects UI, simulation worker and storage. The UI only calls these functions
+ * and reads the store; it never talks to the worker or the database directly.
+ */
+
+const AUTOSAVE_INTERVAL_MS = 15_000;
+
+let client: SimulationClient | null = null;
+let storage: StorageAdapter | null = null;
+let started = false;
+let logCounter = 0;
+let applyUpdateFn: ((reload?: boolean) => Promise<void>) | null = null;
+
+const set = useGameStore.setState;
+const get = useGameStore.getState;
+
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now();
+}
+
+function message(error: unknown): string {
+  if (error instanceof SaveFormatError) return error.message;
+  return error instanceof Error ? error.message : String(error);
+}
+
+function onSnapshot(snapshot: Snapshot): void {
+  const entries = snapshot.events.map((event) => ({ id: ++logCounter, event }));
+  set((s) => ({
+    game: snapshot.state,
+    speed: snapshot.speed,
+    log: entries.length > 0 ? [...s.log, ...entries].slice(-LOG_LIMIT) : s.log,
+  }));
+}
+
+async function refreshSaves(): Promise<void> {
+  if (!storage) return;
+  set({ saves: await storage.list() });
+}
+
+async function writeSave(slot: string, name: string, state: GameState): Promise<void> {
+  if (!storage) return;
+  await storage.save(slot, name, state);
+  set({ lastSavedAt: Date.now() });
+  await refreshSaves();
+}
+
+/** Saves from the latest snapshot without a worker round trip (for page hide). */
+function autosaveFromSnapshot(): void {
+  const game = get().game;
+  if (game) void writeSave(AUTOSAVE_SLOT, 'Autosave', game).catch(() => undefined);
+}
+
+async function autosave(): Promise<void> {
+  if (!client) return;
+  await writeSave(AUTOSAVE_SLOT, 'Autosave', await client.getState());
+}
+
+async function switchTo(state: GameState, notice: string): Promise<void> {
+  if (!client) return;
+  await client.load(state);
+  set({ log: [], selection: null, notice });
+  await autosave();
+}
+
+export async function initSession(): Promise<void> {
+  if (started) return;
+  started = true;
+  try {
+    storage = new DexieStorage();
+    client = createSimulationClient();
+
+    let state: GameState | null = null;
+    let notice: string | null = null;
+    try {
+      state = await storage.load(AUTOSAVE_SLOT);
+      if (state) notice = 'Autosave geladen.';
+    } catch (error) {
+      notice = `Autosave konnte nicht geladen werden (${message(error)}). Neues Spiel gestartet.`;
+    }
+    state ??= createNewGame(definitions, starterScenario, randomSeed());
+
+    await client.start(state, onSnapshot);
+    set({ phase: 'ready', notice });
+    await refreshSaves();
+    set({ persistentStorage: await requestPersistentStorage().catch(() => false) });
+
+    setInterval(() => void autosave().catch(() => undefined), AUTOSAVE_INTERVAL_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') autosaveFromSnapshot();
+    });
+    window.addEventListener('pagehide', autosaveFromSnapshot);
+  } catch (error) {
+    set({ phase: 'error', error: message(error) });
+  }
+}
+
+export function sendCommands(commands: Command[]): void {
+  void client?.send(commands);
+}
+
+export function setSpeed(speed: Speed): void {
+  void client?.setSpeed(speed);
+}
+
+export function select(selection: Selection): void {
+  set({ selection });
+}
+
+export function dismissNotice(): void {
+  set({ notice: null });
+}
+
+export async function saveAs(name: string): Promise<void> {
+  if (!client) return;
+  const trimmed = name.trim() || 'Spielstand';
+  await writeSave(`save-${Date.now()}`, trimmed, await client.getState());
+  set({ notice: `„${trimmed}" gespeichert.` });
+}
+
+export async function overwriteSave(slot: string, name: string): Promise<void> {
+  if (!client) return;
+  await writeSave(slot, name, await client.getState());
+  set({ notice: `„${name}" überschrieben.` });
+}
+
+export async function saveNow(): Promise<void> {
+  await autosave();
+  set({ notice: 'Gespeichert.' });
+}
+
+export async function loadSave(slot: string): Promise<void> {
+  if (!storage) return;
+  try {
+    const state = await storage.load(slot);
+    if (!state) throw new Error('Spielstand nicht gefunden.');
+    await switchTo(state, 'Spielstand geladen.');
+  } catch (error) {
+    set({ notice: `Laden fehlgeschlagen: ${message(error)}` });
+  }
+}
+
+export async function deleteSave(slot: string): Promise<void> {
+  await storage?.remove(slot);
+  await refreshSaves();
+}
+
+export async function startNewGame(): Promise<void> {
+  await switchTo(
+    createNewGame(definitions, starterScenario, randomSeed()),
+    'Neues Spiel gestartet.',
+  );
+}
+
+export async function exportGame(): Promise<void> {
+  if (!client) return;
+  exportSaveFile(await client.getState());
+}
+
+export async function importGame(file: File): Promise<void> {
+  try {
+    await switchTo(await readSaveFile(file), `„${file.name}" importiert.`);
+  } catch (error) {
+    set({ notice: `Import fehlgeschlagen: ${message(error)}` });
+  }
+}
+
+export function setUpdateHandler(apply: (reload?: boolean) => Promise<void>): void {
+  applyUpdateFn = apply;
+}
+
+/** Saves first, then activates the new service worker and reloads. */
+export async function applyUpdate(): Promise<void> {
+  await autosave().catch(() => undefined);
+  await applyUpdateFn?.(true);
+}

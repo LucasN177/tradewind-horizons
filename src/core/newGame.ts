@@ -66,6 +66,7 @@ export function createNewGame(
       cargo: {},
       routeId: null,
       nextStopIndex: 0,
+      waitedTicks: 0,
     };
   }
 

@@ -18,13 +18,14 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Commands und Unit-Tests; Determinismus-Test (gleicher Seed + Commands ⇒ gleicher State)
 - Umsetzung und Regeln: [08-simulation.md](08-simulation.md)
 
-## Meilenstein 2 – Spielbarer Prototyp (MVP)
+## Meilenstein 2 – Spielbarer Prototyp (MVP) ✅ (Playtest offen)
 
 - Core im Web Worker, Snapshots nach Zustand
-- 2D- oder einfache 3D-Weltkarte mit Platzhalter-Geometrie
+- 2D-Weltkarte (SVG) mit Platzhalter-Grafik
 - HUD: Geld, Lager, Schiffe, Route anlegen, Gebäude bauen, Geschwindigkeit
 - Stopp-Option „warten bis voll beladen" (Erkenntnis aus M1)
-- Speichern/Laden mit Dexie, Autosave, Export/Import
+- Speichern/Laden mit Dexie, Autosave, Export/Import (siehe [09-speichern.md](09-speichern.md))
+- PWA-Update nur nach Bestätigung, vorher wird gespeichert
 - **Ziel:** Macht der Kern-Loop Spaß? Playtest auf Desktop und iPhone/iPad
 
 ## Meilenstein 3 – Systeme vertiefen

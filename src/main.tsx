@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.tsx';
 import { registerServiceWorker } from './pwa.ts';
+import { setUpdateHandler } from './state/session.ts';
+import { useGameStore } from './state/store.ts';
 import './index.css';
 
 const root = document.getElementById('root');
@@ -13,4 +15,5 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-registerServiceWorker();
+const update = registerServiceWorker(() => useGameStore.setState({ updateAvailable: true }));
+if (update) setUpdateHandler(update);

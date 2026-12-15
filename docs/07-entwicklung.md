@@ -10,7 +10,7 @@
 | Befehl           | Zweck                                              |
 | ---------------- | -------------------------------------------------- |
 | `pnpm install`   | Abhängigkeiten installieren                        |
-| `pnpm dev`       | Dev-Server (ohne Service Worker)                   |
+| `pnpm dev`       | Dev-Server (ohne Service Worker, mit Web Worker)   |
 | `pnpm build`     | Typecheck + Produktions-Build nach `dist/`         |
 | `pnpm preview`   | Build lokal ausliefern (mit Service Worker)        |
 | `pnpm lint`      | ESLint, inkl. Headless-Regeln für `src/core`       |
@@ -29,7 +29,8 @@ Hinweis: In Git Bash wandelt MSYS Pfade in Umgebungsvariablen um (`/tradewind-ho
 ## PWA testen
 
 - Der Service Worker ist nur im Build aktiv (`pnpm build` + `pnpm preview` bzw. GitHub Pages), nicht in `pnpm dev`.
-- Updates werden automatisch installiert (`registerType: 'autoUpdate'`). Sobald es Spielstände gibt, auf „Update verfügbar"-Hinweis umstellen, damit kein laufendes Spiel neu geladen wird.
+- Updates werden nicht automatisch aktiviert (`registerType: 'prompt'`): Das Spiel zeigt „Neue Version verfügbar", speichert beim Klick und lädt dann neu. So wird nie ein laufendes Spiel unterbrochen.
+- **Einmaliger Sonderfall beim Umstieg von M0 auf M2:** Die alte Version aus Meilenstein 0 kennt diesen Hinweis noch nicht. Wer sie installiert oder offen hat, sieht die neue Version erst, nachdem alle Tabs bzw. die installierte App einmal komplett geschlossen und neu geöffnet wurden.
 - iPhone/iPad: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm". Erst dann läuft sie als installierte App (Anzeige „Installierte App" auf der Startseite).
 
 ## Hosting auf GitHub Pages

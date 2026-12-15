@@ -69,6 +69,8 @@ export interface ShipState {
   routeId: RouteId | null;
   /** Index of the route stop the ship is heading to or handling. */
   nextStopIndex: number;
+  /** Ticks spent waiting for a full load at the current stop. */
+  waitedTicks: number;
 }
 
 export type StopActionType = 'load' | 'unload' | 'sell';
@@ -83,6 +85,8 @@ export interface StopAction {
 export interface RouteStop {
   islandId: IslandId;
   actions: StopAction[];
+  /** Stay (and keep loading) until the ship is full, at most one day. */
+  waitUntilFull?: boolean;
 }
 
 export interface RouteState {

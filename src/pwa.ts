@@ -1,6 +1,12 @@
 import { registerSW } from 'virtual:pwa-register';
 
-export function registerServiceWorker(): void {
-  if (!('serviceWorker' in navigator)) return;
-  registerSW({ immediate: true });
+/**
+ * Registers the service worker. With registerType 'prompt' a new version is only
+ * activated when the player confirms, so a running game is never reloaded unexpectedly.
+ */
+export function registerServiceWorker(
+  onNeedRefresh: () => void,
+): ((reload?: boolean) => Promise<void>) | null {
+  if (!('serviceWorker' in navigator)) return null;
+  return registerSW({ immediate: true, onNeedRefresh });
 }

@@ -3,7 +3,7 @@ import { advance } from '../simulation.ts';
 import { newTestGame, testDefs } from '../testing/fixtures.ts';
 import type { Command } from '../model/commands.ts';
 import type { GameState, ShipState } from '../model/state.ts';
-import { distanceBetween, travelTicks } from './fleet.ts';
+import { distanceBetween, MAX_WAIT_TICKS, travelTicks } from './fleet.ts';
 
 function theShip(state: GameState): ShipState {
   const ship = Object.values(state.ships)[0];
@@ -80,5 +80,58 @@ describe('fleet', () => {
 
     expect(state.islands.b?.storage.ore).toBe(20);
     expect(theShip(state).cargo.ore).toBe(5); // capacity 10, only 5 fitted
+  });
+});
+
+describe('waiting for a full load', () => {
+  function withWaitingRoute(oreAtStart: number) {
+    const state = newTestGame();
+    if (oreAtStart > 0) state.islands.a!.storage.ore = oreAtStart;
+    const routeId = `route-${state.nextId}`;
+    return advance(state, testDefs, 1, [
+      {
+        type: 'createRoute',
+        name: 'Warten',
+        stops: [
+          {
+            islandId: 'a',
+            waitUntilFull: true,
+            actions: [{ type: 'load', good: 'ore', amount: 'all' }],
+          },
+          { islandId: 'b', actions: [{ type: 'unload', good: 'ore', amount: 'all' }] },
+        ],
+      },
+      { type: 'assignRoute', shipId: theShip(state).id, routeId },
+    ]).state;
+  }
+
+  it('stays docked and keeps loading until the ship is full', () => {
+    // Mine delivers 1 ore per 10 ticks; capacity is 10.
+    let state = withWaitingRoute(0);
+    expect(theShip(state).location.kind).toBe('docked');
+    state = advance(state, testDefs, 50).state;
+    expect(theShip(state).location.kind).toBe('docked');
+    expect(theShip(state).cargo.ore).toBe(5);
+
+    state = advance(state, testDefs, 52).state;
+    expect(theShip(state).cargo.ore).toBe(10);
+    expect(theShip(state).location.kind).toBe('sailing');
+    expect(theShip(state).waitedTicks).toBe(0);
+  });
+
+  it('departs immediately when already full', () => {
+    const state = withWaitingRoute(20);
+    expect(theShip(state).cargo.ore).toBe(10);
+    expect(theShip(state).location.kind).toBe('sailing');
+  });
+
+  it('leaves after the maximum waiting time', () => {
+    let state = withWaitingRoute(0);
+    const mine = Object.values(state.buildings)[0]!;
+    state = advance(state, testDefs, 1, [
+      { type: 'setBuildingActive', buildingId: mine.id, active: false },
+    ]).state;
+    state = advance(state, testDefs, MAX_WAIT_TICKS).state;
+    expect(theShip(state).location.kind).toBe('sailing');
   });
 });

@@ -1,4 +1,4 @@
-# Simulation-Core (Stand Meilenstein 1)
+# Simulation-Core (Stand Meilenstein 2)
 
 Beschreibt, wie der headless Core in `src/core` aktuell rechnet. Spielinhalte (Waren, Gebäude, Schiffe, Szenarien) liegen getrennt in `src/data`.
 
@@ -60,6 +60,7 @@ const { state, events } = advance(game, definitions, ticks, commands);
 - Fahrzeit = `ceil(Distanz × 1440 / Geschwindigkeit pro Tag)` Ticks, Distanz euklidisch zwischen Inselpositionen.
 - Eine Route hat ≥ 2 Stopps, aufeinanderfolgende Stopps auf verschiedenen Inseln.
 - An jedem Stopp werden Aktionen der Reihe nach ausgeführt: `load`, `unload`, `sell` (Menge oder `all`). Danach fährt das Schiff sofort zum nächsten Stopp. Abfertigungszeiten kommen mit den Hafenkapazitäten in Meilenstein 3.
+- **Warten bis voll beladen** (Stopp-Option `waitUntilFull`, seit M2): Das Schiff bleibt liegen und führt die Aktionen jeden Tick erneut aus (lädt also neu produzierte Ware nach), bis es voll ist, höchstens 1 Tag (`MAX_WAIT_TICKS`).
 
 ### Finanzen
 
@@ -77,7 +78,7 @@ Testlauf (2 Farmen + Mühle, Bäckerei, Route, täglicher Brotverkauf, Seed 2026
 
 ## Erkenntnisse aus Meilenstein 1
 
-- **Schiffe fahren auch leer ab**, wenn beim Anlegen noch nichts im Lager liegt. Für Meilenstein 2/3 vorgesehen: Stopp-Option „warten bis voll beladen (mit Zeitlimit)".
+- **Schiffe fuhren auch leer ab**, wenn beim Anlegen noch nichts im Lager lag. Gelöst in M2 durch die Stopp-Option „warten bis voll beladen".
 - **Nachfrage-Inseln mit Nachfrage > Angebot** leeren ihren Markt dauerhaft und bleiben beim Höchstpreis. Das ist als „Absatzmarkt" gewollt, sollte aber beim Balancing beobachtet werden.
 
 ## Tests

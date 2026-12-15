@@ -1,0 +1,63 @@
+import { setSpeed } from '../state/session.ts';
+import { useGameStore } from '../state/store.ts';
+import { SPEEDS, type Speed } from '../worker/runner.ts';
+import { Button } from './components/Button.tsx';
+import { formatClock, formatMoney } from './format.ts';
+import { useOnlineStatus } from './useOnlineStatus.ts';
+
+const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: '5×' };
+
+export function TopBar({
+  onOpenRoutes,
+  onOpenSaves,
+}: {
+  onOpenRoutes: () => void;
+  onOpenSaves: () => void;
+}) {
+  const game = useGameStore((s) => s.game);
+  const speed = useGameStore((s) => s.speed);
+  const online = useOnlineStatus();
+  if (!game) return null;
+
+  return (
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 bg-sea-900 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <div className="min-w-0">
+        <div
+          className={`text-lg font-semibold tabular-nums ${game.money < 0 ? 'text-red-400' : ''}`}
+        >
+          {formatMoney(game.money)}
+        </div>
+        <div className="text-xs text-sand-200/60 tabular-nums">
+          {formatClock(game.tick)}
+          {online ? '' : ' · offline'}
+        </div>
+      </div>
+
+      <div
+        className="flex rounded-lg bg-sea-950 p-0.5"
+        role="group"
+        aria-label="Spielgeschwindigkeit"
+      >
+        {SPEEDS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setSpeed(s)}
+            aria-pressed={speed === s}
+            aria-label={s === 0 ? 'Pause' : `Geschwindigkeit ${s}×`}
+            className={`min-h-9 min-w-10 rounded-md px-2 text-sm font-medium ${
+              speed === s ? 'bg-sun-400 text-sea-950' : 'text-sand-200 hover:bg-white/10'
+            }`}
+          >
+            {speedLabel[s]}
+          </button>
+        ))}
+      </div>
+
+      <div className="ml-auto flex gap-2">
+        <Button onClick={onOpenRoutes}>Routen</Button>
+        <Button onClick={onOpenSaves}>Spielstände</Button>
+      </div>
+    </header>
+  );
+}

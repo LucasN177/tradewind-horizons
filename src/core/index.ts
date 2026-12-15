@@ -10,3 +10,5 @@ export { validateDefinitions, validateScenario } from './validation.ts';
 export { buyPrice, sellPrice } from './systems/market.ts';
 export { distanceBetween, travelTicks } from './systems/fleet.ts';
 export { TICKS_PER_DAY, TICKS_PER_HOUR, dayOf } from './time.ts';
+export { MAX_WAIT_TICKS } from './systems/fleet.ts';
+export { freeBuildSlots, shipCapacity, shipCargoTotal, shipPosition } from './queries.ts';

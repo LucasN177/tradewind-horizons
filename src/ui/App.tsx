@@ -1,32 +1,109 @@
-import { useOnlineStatus } from './useOnlineStatus.ts';
+import { useEffect, useState } from 'react';
+import { applyUpdate, dismissNotice, initSession, select } from '../state/session.ts';
+import { useGameStore } from '../state/store.ts';
+import { Button } from './components/Button.tsx';
+import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
+import { SavesDialog } from './dialogs/SavesDialog.tsx';
+import { EventLog } from './EventLog.tsx';
+import { MapView } from './MapView.tsx';
+import { IslandPanel } from './panels/IslandPanel.tsx';
+import { ShipPanel } from './panels/ShipPanel.tsx';
+import { TopBar } from './TopBar.tsx';
 
-function isStandalone(): boolean {
+function DetailPanel() {
+  const game = useGameStore((s) => s.game);
+  const selection = useGameStore((s) => s.selection);
+  if (!game || !selection) return null;
+
+  const island = selection.kind === 'island' ? game.islands[selection.id] : undefined;
+  const ship = selection.kind === 'ship' ? game.ships[selection.id] : undefined;
+  if (!island && !ship) return null;
+
   return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    // iOS Safari
-    ('standalone' in navigator && (navigator as { standalone?: boolean }).standalone === true)
+    <aside className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-white/10 bg-sea-900 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:max-h-none md:w-[26rem] md:border-t-0 md:border-l">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">{island?.name ?? ship?.name}</h2>
+        <Button variant="ghost" onClick={() => select(null)} aria-label="Schließen">
+          ×
+        </Button>
+      </div>
+      {island ? <IslandPanel game={game} island={island} /> : null}
+      {ship ? <ShipPanel game={game} ship={ship} /> : null}
+    </aside>
+  );
+}
+
+function Notice() {
+  const notice = useGameStore((s) => s.notice);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(dismissNotice, 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  if (!notice) return null;
+  return (
+    <div
+      role="status"
+      className="absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-sea-700 px-3 py-2 text-sm shadow-lg"
+    >
+      {notice}
+    </div>
+  );
+}
+
+function UpdateBanner() {
+  const available = useGameStore((s) => s.updateAvailable);
+  if (!available) return null;
+  return (
+    <div className="flex items-center justify-center gap-3 bg-sun-400 px-3 py-1.5 text-sm text-sea-950">
+      Neue Version verfügbar.
+      <Button variant="secondary" className="min-h-7" onClick={() => void applyUpdate()}>
+        Speichern und aktualisieren
+      </Button>
+    </div>
   );
 }
 
 export function App() {
-  const online = useOnlineStatus();
-  const standalone = isStandalone();
+  const phase = useGameStore((s) => s.phase);
+  const error = useGameStore((s) => s.error);
+  const [routesOpen, setRoutesOpen] = useState(false);
+  const [savesOpen, setSavesOpen] = useState(false);
+
+  useEffect(() => {
+    void initSession();
+  }, []);
+
+  if (phase === 'loading') {
+    return (
+      <div className="flex h-full items-center justify-center text-sand-200/70">Lade Spiel …</div>
+    );
+  }
+  if (phase === 'error') {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+        <p className="font-semibold">Das Spiel konnte nicht gestartet werden.</p>
+        <p className="text-sm text-sand-200/70">{error}</p>
+      </div>
+    );
+  }
 
   return (
-    <main className="flex min-h-full flex-col items-center justify-center gap-6 p-6 text-center">
-      <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-24" />
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tradewind Horizons</h1>
-      <p className="max-w-md text-sand-200/80">
-        Projektgerüst (Meilenstein 0). Hier entsteht eine Wirtschafts- und Logistiksimulation.
-      </p>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl bg-sea-900 px-6 py-4 text-sm">
-        <dt className="text-left text-sand-200/60">Verbindung</dt>
-        <dd className="text-right">{online ? 'Online' : 'Offline'}</dd>
-        <dt className="text-left text-sand-200/60">Modus</dt>
-        <dd className="text-right">{standalone ? 'Installierte App' : 'Browser'}</dd>
-        <dt className="text-left text-sand-200/60">Version</dt>
-        <dd className="text-right">{__APP_VERSION__}</dd>
-      </dl>
-    </main>
+    <div className="flex h-full flex-col">
+      <UpdateBanner />
+      <TopBar onOpenRoutes={() => setRoutesOpen(true)} onOpenSaves={() => setSavesOpen(true)} />
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <main className="relative min-h-0 flex-1">
+          <MapView />
+          <Notice />
+          <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
+            <EventLog />
+          </div>
+        </main>
+        <DetailPanel />
+      </div>
+      <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
+      <SavesDialog open={savesOpen} onOpenChange={setSavesOpen} />
+    </div>
   );
 }

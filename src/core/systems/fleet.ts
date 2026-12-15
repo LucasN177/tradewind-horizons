@@ -5,6 +5,9 @@ import { TICKS_PER_DAY } from '../time.ts';
 import { sellToMarket } from './market.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './storage.ts';
 
+/** A ship waiting for a full load leaves after this many ticks at the latest. */
+export const MAX_WAIT_TICKS = TICKS_PER_DAY;
+
 export function distanceBetween(a: IslandState, b: IslandState): number {
   const dx = a.position.x - b.position.x;
   const dy = a.position.y - b.position.y;
@@ -91,6 +94,15 @@ function handleDocked(ctx: SimContext, ship: ShipState, shipDef: ShipDef, island
 
   if (stop.islandId === islandId) {
     for (const action of stop.actions) performAction(ctx, ship, shipDef, here, action);
+    const keepWaiting =
+      stop.waitUntilFull === true &&
+      cargoTotal(ship) < shipDef.capacity &&
+      ship.waitedTicks < MAX_WAIT_TICKS;
+    if (keepWaiting) {
+      ship.waitedTicks += 1;
+      return;
+    }
+    ship.waitedTicks = 0;
     ship.nextStopIndex = (ship.nextStopIndex + 1) % route.stops.length;
     stop = route.stops[ship.nextStopIndex];
     if (!stop) return;
