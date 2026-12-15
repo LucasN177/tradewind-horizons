@@ -1,6 +1,6 @@
 # Tradewind Horizons – Dokumentation
 
-Dieser Ordner enthält die Design- und Technik-Dokumentation zum Spiel. Meilensteine 0–2 (Gerüst, Simulation-Core, spielbarer 2D-Prototyp) stehen; die Docs beschreiben darüber hinaus den geplanten Stand.
+Dieser Ordner enthält die Design- und Technik-Dokumentation zum Spiel. Meilensteine 0–4 (Gerüst, Simulation-Core, spielbarer Prototyp, vertiefte Systeme, 3D-Optik) stehen; die Docs beschreiben darüber hinaus den geplanten Stand.
 
 | Dokument                               | Inhalt                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
@@ -13,9 +13,10 @@ Dieser Ordner enthält die Design- und Technik-Dokumentation zum Spiel. Meilenst
 | [07-entwicklung.md](07-entwicklung.md) | Befehle, PWA testen, Hosting auf GitHub Pages, CI                                |
 | [08-simulation.md](08-simulation.md)   | Regeln und API des Simulation-Core                                               |
 | [09-speichern.md](09-speichern.md)     | Dexie/IndexedDB, Autosave, Export/Import, Migrationen                            |
+| [10-grafik.md](10-grafik.md)           | 3D-Ansichten, Modelle, Qualitätsstufen, Performance-Budgets, Asset-Pipeline      |
 
 ## Status
 
-- **Phase:** Vorproduktion – Meilensteine 0–2 umgesetzt; Playtest auf Geräten offen
+- **Phase:** Vorproduktion – Meilensteine 0–4 umgesetzt; Playtest und Messung auf echten Geräten offen
 - **Stand der Docs:** Dezember 2026
 - **Offene Entscheidungen:** gesammelt in [04-bewertung.md](04-bewertung.md#offene-entscheidungen)

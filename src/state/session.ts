@@ -141,6 +141,12 @@ export async function updateSettings(settings: Settings): Promise<void> {
   await storage?.saveSettings(settings);
 }
 
+/** Port view: flies the 3D camera to an island's harbour (null = back to the world view). */
+export function focusIsland(islandId: string | null): void {
+  set({ focusIslandId: islandId });
+  if (islandId) set({ selection: { kind: 'island', id: islandId } });
+}
+
 export function dismissOfflineSummary(): void {
   set({ offlineSummary: null });
 }

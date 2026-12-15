@@ -17,7 +17,7 @@ function viewBox(game: GameState): string {
   return `${minX} ${minY} ${width} ${height}`;
 }
 
-/** Placeholder 2D map (SVG). The 3D world view follows in milestone 4. */
+/** Simple 2D map (SVG): graphics setting "2D", fallback without WebGL, and shown while 3D loads. */
 export function MapView() {
   const game = useGameStore((s) => s.game);
   const selection = useGameStore((s) => s.selection);

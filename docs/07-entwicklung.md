@@ -7,16 +7,17 @@
 
 ## Befehle
 
-| Befehl           | Zweck                                              |
-| ---------------- | -------------------------------------------------- |
-| `pnpm install`   | Abhängigkeiten installieren                        |
-| `pnpm dev`       | Dev-Server (ohne Service Worker, mit Web Worker)   |
-| `pnpm build`     | Typecheck + Produktions-Build nach `dist/`         |
-| `pnpm preview`   | Build lokal ausliefern (mit Service Worker)        |
-| `pnpm lint`      | ESLint, inkl. Headless-Regeln für `src/core`       |
-| `pnpm typecheck` | TypeScript-Prüfung                                 |
-| `pnpm test`      | Vitest einmalig; `pnpm test:watch` im Watch-Modus  |
-| `pnpm format`    | Prettier schreiben; `pnpm format:check` nur prüfen |
+| Befehl           | Zweck                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| `pnpm install`   | Abhängigkeiten installieren                                                                  |
+| `pnpm dev`       | Dev-Server (ohne Service Worker, mit Web Worker)                                             |
+| `pnpm build`     | Typecheck + Produktions-Build nach `dist/`                                                   |
+| `pnpm preview`   | Build lokal ausliefern (mit Service Worker)                                                  |
+| `pnpm lint`      | ESLint, inkl. Headless-Regeln für `src/core`                                                 |
+| `pnpm typecheck` | TypeScript-Prüfung                                                                           |
+| `pnpm test`      | Vitest einmalig; `pnpm test:watch` im Watch-Modus                                            |
+| `pnpm format`    | Prettier schreiben; `pnpm format:check` nur prüfen                                           |
+| `pnpm assets`    | 3D-Modelle optimieren, siehe [10-grafik.md](10-grafik.md#asset-pipeline-für-spätere-modelle) |
 
 Den Pages-Build lokal testen (PowerShell):
 

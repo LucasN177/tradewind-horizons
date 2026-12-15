@@ -13,7 +13,8 @@ import {
   type IslandState,
 } from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
-import { select, sendCommands } from '../../state/session.ts';
+import { focusIsland, select, sendCommands } from '../../state/session.ts';
+import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
 import { ProgressBar, Section } from '../components/Section.tsx';
 import {
@@ -299,8 +300,15 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
   const queue = portQueue(game, island.id);
   const berthed = berthedShips(game, island.id);
   const strike = isStrikeActive(game, island.id);
+  const show3d = useGameStore((s) => s.settings.graphics !== '2d');
+  const focused = useGameStore((s) => s.focusIslandId === island.id);
   return (
     <Section title="Hafen" aside={<span className="text-xs text-sand-200/60">{level.name}</span>}>
+      {show3d ? (
+        <Button onClick={() => focusIsland(focused ? null : island.id)}>
+          {focused ? '← Zurück zur Weltkarte' : 'Hafen ansehen'}
+        </Button>
+      ) : null}
       <div className="grid grid-cols-3 gap-2 text-sm">
         <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
           <div className="text-xs text-sand-200/60">Liegeplätze</div>

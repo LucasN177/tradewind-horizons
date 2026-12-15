@@ -55,6 +55,11 @@ export default defineConfig({
   worker: {
     format: 'es',
   },
+  build: {
+    // The lazily loaded 3D chunk (three.js + R3F + drei) is ~1 MB minified / ~260 kB gzip.
+    // Budget: 1.1 MB minified, see docs/10-grafik.md. Anything above should be looked at.
+    chunkSizeWarningLimit: 1100,
+  },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

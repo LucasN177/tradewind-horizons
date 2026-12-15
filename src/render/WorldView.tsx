@@ -1,0 +1,464 @@
+import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Vector3, type Group } from 'three';
+import type { GameState } from '../core/index.ts';
+import { definitions } from '../data/index.ts';
+import { focusIsland, select } from '../state/session.ts';
+import { useGameStore } from '../state/store.ts';
+import { BuildingModel, Terrain } from './IslandModel.tsx';
+import {
+  buildingSlot,
+  centroid,
+  GROUND_Y,
+  damp,
+  fitDistance,
+  ISLAND_RADIUS,
+  hashString,
+  lerpAngle,
+  portAngle,
+  portPoint,
+  shipPlacement,
+  toWorld,
+  worldExtent,
+  type Placement,
+  type Vec2,
+} from './layout.ts';
+import { labelElements } from './labels.ts';
+import { palette } from './palette.ts';
+import { PortModel } from './PortModel.tsx';
+import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
+import { ShipModel } from './ShipModel.tsx';
+import { Water } from './Water.tsx';
+import { WeatherEffects } from './WeatherEffects.tsx';
+
+const LABEL_HEIGHT = 3.2;
+
+function LabelProjector() {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const point = useMemo(() => new Vector3(), []);
+  useFrame(() => {
+    const game = useGameStore.getState().game;
+    if (!game) return;
+    for (const [id, element] of labelElements) {
+      const island = game.islands[id];
+      if (!island) continue;
+      const p = toWorld(island.position);
+      point.set(p.x, LABEL_HEIGHT, p.z).project(camera);
+      const visible = point.z < 1 && Math.abs(point.x) < 1.2 && Math.abs(point.y) < 1.2;
+      element.style.display = visible ? '' : 'none';
+      element.style.transform = `translate(-50%, -50%) translate(${((point.x + 1) / 2) * size.width}px, ${((1 - point.y) / 2) * size.height}px)`;
+    }
+  });
+  return null;
+}
+
+/** Taps that moved further than this (pixels) were drags of the map, not selections. */
+const TAP_TOLERANCE = 8;
+
+function isTap(event: ThreeEvent<MouseEvent>): boolean {
+  return event.delta <= TAP_TOLERANCE;
+}
+
+function berthsOf(game: GameState, islandId: string): number {
+  const island = game.islands[islandId];
+  return island ? (definitions.ports[island.portLevel]?.berths ?? 1) : 1;
+}
+
+/** Placements of all ships, computed once per snapshot (not once per ship per frame). */
+const placementCache = { game: null as GameState | null, map: new Map<string, Placement>() };
+function placementsFor(game: GameState): Map<string, Placement> {
+  if (placementCache.game === game) return placementCache.map;
+  const center = centroid(game);
+  const map = new Map<string, Placement>();
+  for (const ship of Object.values(game.ships)) {
+    const islandId = ship.location.kind === 'docked' ? ship.location.islandId : '';
+    map.set(ship.id, shipPlacement(game, ship, center, berthsOf(game, islandId)));
+  }
+  placementCache.game = game;
+  placementCache.map = map;
+  return map;
+}
+
+function Island({ id, quality }: { id: string; quality: QualityLevel }) {
+  // A compact key: the island only re-renders when something visible changes.
+  const key = useGameStore((s) => {
+    const game = s.game;
+    const island = game?.islands[id];
+    if (!game || !island) return '';
+    const buildings = Object.values(game.buildings)
+      .filter((b) => b.islandId === id)
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((b) => `${b.id}:${b.type}:${b.status}`)
+      .join(',');
+    const selected = s.selection?.kind === 'island' && s.selection.id === id;
+    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${buildings}`;
+  });
+  const game = useGameStore.getState().game;
+  const island = game?.islands[id];
+  const seed = useMemo(() => hashString(id), [id]);
+  if (!game || !island || !key) return null;
+
+  const position = toWorld(island.position);
+  const angle = portAngle(island, centroid(game));
+  const selected = key.split('|')[2] === '1';
+  const buildings = Object.values(game.buildings)
+    .filter((b) => b.islandId === id)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const preset = QUALITY_PRESETS[quality];
+
+  return (
+    <group position={[position.x, 0, position.z]}>
+      <group
+        rotation={[0, angle, 0]}
+        onClick={(e) => {
+          if (!isTap(e)) return;
+          e.stopPropagation();
+          select({ kind: 'island', id });
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          focusIsland(id);
+        }}
+      >
+        <Terrain seed={seed} trees={preset.trees} />
+        <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
+        {buildings.map((b, i) => {
+          const [x, z] = buildingSlot(i, Math.max(island.buildSlots, buildings.length));
+          return (
+            <group key={b.id} position={[x, GROUND_Y, z]} rotation={[0, Math.atan2(-x, -z), 0]}>
+              <BuildingModel type={b.type} status={b.status} />
+            </group>
+          );
+        })}
+        {selected ? (
+          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[4.9, 5.2, 48]} />
+            <meshBasicMaterial color={palette.selected} />
+          </mesh>
+        ) : null}
+      </group>
+      <WeatherEffects kind={island.weather.current} seed={seed} rainDrops={preset.rainDrops} />
+    </group>
+  );
+}
+
+function Ship({ id, coarse }: { id: string; coarse: boolean }) {
+  const key = useGameStore((s) => {
+    const ship = s.game?.ships[id];
+    if (!ship) return '';
+    const selected = s.selection?.kind === 'ship' && s.selection.id === id;
+    return `${ship.condition < 50 ? 'worn' : 'ok'}|${selected ? 1 : 0}|${ship.port.status}`;
+  });
+  const group = useRef<Group>(null);
+  const placed = useRef(false);
+  const phase = useMemo(() => (hashString(id) % 628) / 100, [id]);
+
+  useFrame(({ clock }, dt) => {
+    const g = group.current;
+    const game = useGameStore.getState().game;
+    if (!g || !game) return;
+    const target = placementsFor(game).get(id);
+    if (!target) return;
+    if (!placed.current) {
+      g.position.set(target.x, 0, target.z);
+      g.rotation.y = target.heading;
+      placed.current = true;
+    }
+    const k = damp(6, dt);
+    g.position.x += (target.x - g.position.x) * k;
+    g.position.z += (target.z - g.position.z) * k;
+    g.rotation.y = lerpAngle(g.rotation.y, target.heading, damp(4, dt));
+    const stormy = game.ships[id]?.port.status === 'stormbound';
+    const t = clock.elapsedTime;
+    g.position.y = Math.sin(t * 1.6 + phase) * 0.05;
+    g.rotation.z = Math.sin(t * 1.2 + phase) * (stormy ? 0.12 : 0.04);
+  });
+
+  if (!key) return null;
+  const [wear, selected] = key.split('|');
+  return (
+    <group
+      ref={group}
+      onClick={(e) => {
+        if (!isTap(e)) return;
+        e.stopPropagation();
+        select({ kind: 'ship', id });
+      }}
+    >
+      <ShipModel condition={wear === 'worn' ? 0 : 100} />
+      {/* Generous invisible hit area, larger on touch screens. */}
+      <mesh position={[0, 0.3, 0]}>
+        <sphereGeometry args={[coarse ? 1.3 : 0.9, 8, 6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {selected === '1' ? (
+        <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.85, 1, 32]} />
+          <meshBasicMaterial color={palette.selected} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+function Routes() {
+  const key = useGameStore((s) =>
+    Object.values(s.game?.routes ?? {})
+      .map((r) => r.stops.map((stop) => stop.islandId).join('>'))
+      .join('|'),
+  );
+  const game = useGameStore.getState().game;
+  if (!game || !key) return null;
+  const center = centroid(game);
+  const segments: [Vec2, Vec2][] = [];
+  for (const route of Object.values(game.routes)) {
+    route.stops.forEach((stop, i) => {
+      const next = route.stops[(i + 1) % route.stops.length];
+      const a = game.islands[stop.islandId];
+      const b = next ? game.islands[next.islandId] : undefined;
+      if (a && b && a.id !== b.id) segments.push([portPoint(a, center), portPoint(b, center)]);
+    });
+  }
+  return (
+    <>
+      {segments.map(([a, b], i) => (
+        <Line
+          key={i}
+          points={[
+            [a.x, 0.12, a.z],
+            [b.x, 0.12, b.z],
+          ]}
+          color={palette.foam}
+          lineWidth={2}
+          dashed
+          dashSize={0.6}
+          gapSize={0.4}
+          transparent
+          opacity={0.45}
+        />
+      ))}
+    </>
+  );
+}
+
+/** The parts of drei's MapControls the camera rig needs. */
+interface ControlsLike {
+  target: Vector3;
+  update(): void;
+  addEventListener(type: 'start', listener: () => void): void;
+  removeEventListener(type: 'start', listener: () => void): void;
+}
+
+/** World view ↔ port view: flies the camera, user input cancels the flight. */
+function CameraRig({ extent }: { extent: number }) {
+  const controls = useThree((s) => s.controls) as unknown as ControlsLike | null;
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const focus = useGameStore((s) => s.focusIslandId);
+  const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    const game = useGameStore.getState().game;
+    if (!game || !controls) return;
+    const center = centroid(game);
+    const island = focus ? game.islands[focus] : undefined;
+    let target: Vector3;
+    let position: Vector3;
+    if (island) {
+      const harbour = portPoint(island, center);
+      const angle = portAngle(island, center);
+      // Look at the quay from the sea side, a little inland so the anchorage is in view too.
+      target = new Vector3(harbour.x + Math.sin(angle) * 1.5, 0, harbour.z + Math.cos(angle) * 1.5);
+      position = new Vector3(
+        harbour.x + Math.sin(angle) * 15,
+        10,
+        harbour.z + Math.cos(angle) * 15,
+      );
+    } else {
+      // Fit all islands (plus their harbours and some sea) into the current viewport.
+      const aspect = size.width / Math.max(1, size.height);
+      const distance = fitDistance(extent + 4 * ISLAND_RADIUS, 40, aspect) * 1.05;
+      target = new Vector3(center.x, 0, center.z);
+      position = new Vector3(center.x, distance * 0.85, center.z + distance * 0.5);
+    }
+    if (first.current) {
+      controls.target.copy(target);
+      camera.position.copy(position);
+      controls.update();
+      first.current = false;
+      return;
+    }
+    goal.current = { target, position };
+  }, [focus, controls, camera, extent, size.width, size.height]);
+
+  useEffect(() => {
+    if (!controls) return;
+    const cancel = () => {
+      goal.current = null;
+    };
+    controls.addEventListener('start', cancel);
+    return () => controls.removeEventListener('start', cancel);
+  }, [controls]);
+
+  useFrame((_, dt) => {
+    const g = goal.current;
+    if (!g || !controls) return;
+    const k = damp(3.5, dt);
+    controls.target.lerp(g.target, k);
+    camera.position.lerp(g.position, k);
+    controls.update();
+    if (
+      camera.position.distanceTo(g.position) < 0.05 &&
+      controls.target.distanceTo(g.target) < 0.05
+    ) {
+      goal.current = null;
+    }
+  });
+  return null;
+}
+
+export interface FrameStats {
+  fps: number;
+  calls: number;
+  triangles: number;
+}
+
+/** Reports frame rate and draw statistics twice a second (debug overlay). */
+function PerfProbe({ onStats }: { onStats: (stats: FrameStats) => void }) {
+  const gl = useThree((s) => s.gl);
+  const acc = useRef({ frames: 0, time: 0 });
+  useFrame((_, dt) => {
+    acc.current.frames += 1;
+    acc.current.time += dt;
+    if (acc.current.time < 0.5) return;
+    onStats({
+      fps: Math.round(acc.current.frames / acc.current.time),
+      calls: gl.info.render.calls,
+      triangles: gl.info.render.triangles,
+    });
+    acc.current = { frames: 0, time: 0 };
+  });
+  return null;
+}
+
+export interface WorldViewProps {
+  quality: QualityLevel;
+  /** Lower the level automatically when frames drop ("auto" setting) and raise it up to this ceiling again. */
+  adaptiveCeiling: QualityLevel | null;
+  onQualityChange: (level: QualityLevel) => void;
+  onStats?: (stats: FrameStats) => void;
+  coarsePointer: boolean;
+}
+
+export function WorldView({
+  quality,
+  adaptiveCeiling,
+  onQualityChange,
+  onStats,
+  coarsePointer,
+}: WorldViewProps) {
+  const islandKey = useGameStore((s) =>
+    Object.keys(s.game?.islands ?? {})
+      .sort()
+      .join(','),
+  );
+  const shipKey = useGameStore((s) =>
+    Object.keys(s.game?.ships ?? {})
+      .sort()
+      .join(','),
+  );
+  const [extent] = useState(() => {
+    const game = useGameStore.getState().game;
+    return game ? worldExtent(game) : 20;
+  });
+  const preset = QUALITY_PRESETS[quality];
+  const calmSpots = useMemo(() => {
+    const game = useGameStore.getState().game;
+    return game ? Object.values(game.islands).map((i) => toWorld(i.position)) : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
+  }, [islandKey]);
+  const center = useMemo(() => {
+    const game = useGameStore.getState().game;
+    return game ? centroid(game) : { x: 0, z: 0 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
+  }, [islandKey]);
+
+  return (
+    <Canvas
+      // Antialiasing is fixed when the WebGL context is created, so switching it needs a new canvas.
+      key={preset.antialias ? 'aa' : 'no-aa'}
+      shadows={preset.shadows}
+      dpr={[1, preset.maxDpr]}
+      gl={{ antialias: preset.antialias, powerPreference: 'high-performance' }}
+      camera={{ fov: 40, near: 0.5, far: 2000, position: [0, 60, 50] }}
+      onPointerMissed={(e) => {
+        if (e.type === 'click') select(null);
+      }}
+      className="touch-none"
+      aria-label="3D-Weltkarte"
+    >
+      <color attach="background" args={[palette.sky]} />
+      <fog attach="fog" args={[palette.sky, extent * 2 + 60, extent * 4 + 160]} />
+      <hemisphereLight args={['#dfefff', '#3a5a40', 0.9]} />
+      <directionalLight
+        position={[center.x + 30, 50, center.z + 20]}
+        intensity={1.6}
+        castShadow={preset.shadows}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-extent}
+        shadow-camera-right={extent}
+        shadow-camera-top={extent}
+        shadow-camera-bottom={-extent}
+        shadow-camera-far={200}
+      >
+        <object3D attach="target" position={[center.x, 0, center.z]} />
+      </directionalLight>
+
+      <group position={[center.x, 0, center.z]}>
+        <Water size={extent * 6 + 200} segments={preset.waterSegments} calmSpots={calmSpots} />
+      </group>
+      {islandKey
+        .split(',')
+        .filter(Boolean)
+        .map((id) => (
+          <Island key={id} id={id} quality={quality} />
+        ))}
+      <Routes />
+      {shipKey
+        .split(',')
+        .filter(Boolean)
+        .map((id) => (
+          <Ship key={id} id={id} coarse={coarsePointer} />
+        ))}
+
+      <MapControls
+        makeDefault
+        enableDamping
+        maxPolarAngle={1.25}
+        minDistance={5}
+        maxDistance={extent * 3 + 80}
+      />
+      <CameraRig extent={extent} />
+      <LabelProjector />
+      {adaptiveCeiling ? (
+        <PerformanceMonitor
+          flipflops={4}
+          onDecline={() => {
+            // Background tabs and hidden panes are throttled by the browser: not the device's fault.
+            if (document.visibilityState !== 'visible') return;
+            const lower = lowerQuality(quality);
+            if (lower) onQualityChange(lower);
+          }}
+          onIncline={() => {
+            const higher = raiseQuality(quality, adaptiveCeiling);
+            if (higher) onQualityChange(higher);
+          }}
+        />
+      ) : null}
+      {onStats ? <PerfProbe onStats={onStats} /> : null}
+    </Canvas>
+  );
+}

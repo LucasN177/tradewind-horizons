@@ -2,7 +2,23 @@ import { updateSettings } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Modal } from '../components/Modal.tsx';
 import { Section } from '../components/Section.tsx';
-import { OFFLINE_CAPS, type OfflineMode } from '../../persistence/settings.ts';
+import {
+  OFFLINE_CAPS,
+  type GraphicsSetting,
+  type OfflineMode,
+} from '../../persistence/settings.ts';
+
+const graphicsOptions: { value: GraphicsSetting; label: string; text: string }[] = [
+  {
+    value: 'auto',
+    label: 'Automatisch',
+    text: 'Passt sich dem Gerät an und senkt die Qualität, wenn es ruckelt.',
+  },
+  { value: 'high', label: 'Hoch', text: 'Schatten, feine Wellen, dichter Regen.' },
+  { value: 'medium', label: 'Mittel', text: 'Ohne Schatten, weniger Details.' },
+  { value: 'low', label: 'Niedrig', text: 'Für ältere Geräte; schont den Akku.' },
+  { value: '2d', label: '2D-Karte', text: 'Einfache Karte ohne 3D.' },
+];
 
 const modes: { value: OfflineMode; label: string; text: string }[] = [
   {
@@ -81,6 +97,20 @@ export function SettingsDialog({
           <p className="text-xs text-sand-200/60">
             Eine Stunde Abwesenheit entspricht einem Spieltag.
           </p>
+        </Section>
+        <Section title="Grafik">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {graphicsOptions.map((g) => (
+              <Choice
+                key={g.value}
+                name="graphics"
+                checked={settings.graphics === g.value}
+                onChange={() => void updateSettings({ ...settings, graphics: g.value })}
+                label={g.label}
+                text={g.text}
+              />
+            ))}
+          </div>
         </Section>
         {settings.offlineMode !== 'off' ? (
           <Section title="Höchstens nachrechnen">

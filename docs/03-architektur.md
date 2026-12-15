@@ -29,11 +29,11 @@ src/
   data/        # Spieldaten: Waren, Gebäude, Schiffstypen, Karten (JSON/TS)
   persistence/ # Dexie-Schema, Save/Load, Migrationen
   state/       # Zustand-Stores (UI-State, Sim-Snapshots)
-  render/      # R3F-Szenen: WorldView, PortView, Wasser, Wetter
+  render/      # R3F-Szenen: WorldView (inkl. Hafenansicht), Wasser, Wetter, Modelle
   ui/          # React-HUD und Menüs
+assets/models/ # Quellmodelle (.glb/.gltf), werden mit `pnpm assets` optimiert
 public/
-  models/      # komprimierte .glb
-  textures/    # KTX2
+  models/      # optimierte .glb (Meshopt, WebP)
 ```
 
 Die Regel „`core` importiert nichts aus UI/Rendering" sollte per ESLint-Regel (`no-restricted-imports`) erzwungen werden.

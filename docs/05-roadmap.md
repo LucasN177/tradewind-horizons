@@ -39,12 +39,12 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Treibstoffpreis als Marktgröße
 - Spielstand-Migration v1 → v2
 
-## Meilenstein 4 – Optik & Mobile-Politur
+## Meilenstein 4 – Optik & Mobile-Politur ✅ (Messung auf Referenzgeräten offen)
 
-- Low-Poly-Assets, Asset-Pipeline (gltf-transform, Draco/Meshopt, KTX2)
-- WorldView/PortView mit Kameraübergang
-- Wasser- und Wettereffekte, Qualitätsstufen
-- Touch-Bedienung, Performance-Budgets auf Referenzgeräten
+- Low-Poly-Modelle prozedural im Code; Asset-Pipeline für spätere Modelle vorbereitet (gltf-transform, Meshopt, WebP; KTX2 zurückgestellt)
+- Weltansicht und Hafenansicht mit Kameraflug
+- Wasser-Shader, Wolken und Regen, Qualitätsstufen mit automatischer Anpassung und 2D-Rückfall
+- Touch-Bedienung, Performance-Budgets und Debug-Anzeige (`?debug`), siehe [10-grafik.md](10-grafik.md)
 
 ## Meilenstein 5 – Inhalt & Balancing
 

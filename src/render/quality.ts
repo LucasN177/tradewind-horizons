@@ -1,0 +1,72 @@
+import type { GraphicsSetting } from '../persistence/settings.ts';
+
+export type QualityLevel = 'high' | 'medium' | 'low';
+
+export interface QualityPreset {
+  /** Upper bound for the device pixel ratio. */
+  maxDpr: number;
+  antialias: boolean;
+  shadows: boolean;
+  /** Subdivisions of the water plane per side (wave detail). */
+  waterSegments: number;
+  rainDrops: number;
+  trees: number;
+}
+
+export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
+  high: { maxDpr: 2, antialias: true, shadows: true, waterSegments: 160, rainDrops: 900, trees: 9 },
+  medium: {
+    maxDpr: 1.5,
+    antialias: true,
+    shadows: false,
+    waterSegments: 90,
+    rainDrops: 400,
+    trees: 6,
+  },
+  low: { maxDpr: 1, antialias: false, shadows: false, waterSegments: 24, rainDrops: 120, trees: 3 },
+};
+
+export const QUALITY_ORDER: readonly QualityLevel[] = ['high', 'medium', 'low'];
+
+export interface DeviceHints {
+  cores: number | undefined;
+  memoryGb: number | undefined;
+  mobile: boolean;
+}
+
+/** Starting point for "auto"; the performance monitor lowers it further if frames drop. */
+export function detectQuality({ cores, memoryGb, mobile }: DeviceHints): QualityLevel {
+  if ((memoryGb !== undefined && memoryGb <= 2) || (cores !== undefined && cores <= 2))
+    return 'low';
+  if (mobile) return 'medium';
+  if ((cores ?? 4) >= 8 && (memoryGb ?? 8) >= 8) return 'high';
+  return 'medium';
+}
+
+export function lowerQuality(level: QualityLevel): QualityLevel | null {
+  const next = QUALITY_ORDER[QUALITY_ORDER.indexOf(level) + 1];
+  return next ?? null;
+}
+
+/** One step up, but never above what the device was detected to handle. */
+export function raiseQuality(level: QualityLevel, ceiling: QualityLevel): QualityLevel | null {
+  const index = QUALITY_ORDER.indexOf(level);
+  if (index <= QUALITY_ORDER.indexOf(ceiling)) return null;
+  return QUALITY_ORDER[index - 1] ?? null;
+}
+
+export function initialQuality(
+  setting: Exclude<GraphicsSetting, '2d'>,
+  hints: DeviceHints,
+): QualityLevel {
+  return setting === 'auto' ? detectQuality(hints) : setting;
+}
+
+export function readDeviceHints(): DeviceHints {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return {
+    cores: nav.hardwareConcurrency,
+    memoryGb: nav.deviceMemory,
+    mobile: window.matchMedia('(pointer: coarse)').matches,
+  };
+}

@@ -20,6 +20,8 @@ export interface GameStoreState {
   speed: Speed;
   log: LogEntry[];
   selection: Selection;
+  /** Island the 3D camera is zoomed in on (port view); null = world view. */
+  focusIslandId: string | null;
   saves: SaveMeta[];
   lastSavedAt: number | null;
   /** Whether the browser promised not to evict our storage; null = unknown. */
@@ -40,6 +42,7 @@ export const useGameStore = create<GameStoreState>(() => ({
   speed: 1,
   log: [],
   selection: null,
+  focusIslandId: null,
   saves: [],
   lastSavedAt: null,
   persistentStorage: null,

@@ -8,7 +8,7 @@ import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
 import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
-import { MapView } from './MapView.tsx';
+import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
 import { ShipPanel } from './panels/ShipPanel.tsx';
 import { TopBar } from './TopBar.tsx';
@@ -103,8 +103,8 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <main className="relative min-h-0 flex-1">
-          <MapView />
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+          <Scene />
           <Notice />
           <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
             <EventLog />
