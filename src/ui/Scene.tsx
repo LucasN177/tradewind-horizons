@@ -71,6 +71,7 @@ function StatsOverlay({ stats, quality }: { stats: FrameStats | null; quality: Q
 
 export function Scene() {
   const graphics = useGameStore((s) => s.settings.graphics);
+  const menu = useGameStore((s) => s.screen === 'menu');
   const [hints] = useState(readDeviceHints);
   const [supported] = useState(webglAvailable);
   const [autoLevel, setAutoLevel] = useState<QualityLevel>(() => initialQuality('auto', hints));
@@ -87,9 +88,10 @@ export function Scene() {
           adaptiveCeiling={graphics === 'auto' ? initialQuality('auto', hints) : null}
           onQualityChange={setAutoLevel}
           coarsePointer={hints.mobile}
+          showcase={menu}
           {...(DEBUG ? { onStats: setStats } : {})}
         />
-        <IslandLabels />
+        {menu ? null : <IslandLabels />}
       </Suspense>
       <PortViewBar />
       {DEBUG ? <StatsOverlay stats={stats} quality={quality} /> : null}

@@ -1,4 +1,4 @@
-# Grafik (Stand Meilenstein 4)
+# Grafik (Stand Meilenstein 5)
 
 Die Welt wird mit Three.js über React Three Fiber (R3F) gezeichnet. Die 2D-Karte aus Meilenstein 2 bleibt als Rückfall erhalten.
 
@@ -6,7 +6,8 @@ Die Welt wird mit Three.js über React Three Fiber (R3F) gezeichnet. Die 2D-Kart
 
 | Ansicht      | Was man sieht                                                                                     | Wie man hinkommt                                                      |
 | ------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Weltansicht  | Alle Inseln, Routen, fahrende Schiffe, Wetter. Die Kamera passt sich dem Seitenverhältnis an.     | Start; „← Weltkarte“                                                  |
+| Hauptmenü    | Titel und Menü über der langsam drehenden Welt des aktuellen Spiels; das Spiel ist pausiert.      | App-Start; „☰“ in der Kopfleiste                                     |
+| Weltansicht  | Alle Inseln, Routen, fahrende Schiffe, Wetter. Die Kamera passt sich dem Seitenverhältnis an.     | „Weiterspielen“ oder neues Spiel im Hauptmenü; „← Weltkarte“          |
 | Hafenansicht | Kamera fliegt von der Seeseite an den Hafen: Kai, Kräne, Liegeplätze, wartende Schiffe vor Anker. | Doppelklick auf eine Insel oder „Hafen ansehen“ im Insel-Panel        |
 | 2D-Karte     | SVG-Karte ohne WebGL                                                                              | Einstellung „2D-Karte“, kein WebGL, Absturz der 3D-Ansicht, Ladephase |
 
@@ -27,7 +28,7 @@ Die Häfen zeigen zur Mitte des Archipels, also zu den anderen Inseln. Liegeplä
 
 ## Wasser und Wetter
 
-- **Wasser:** eigener Shader mit überlagerten Sinuswellen. In Inselnähe flachen die Wellen ab (Hafenwasser). Die Wellenauflösung hängt von der Qualitätsstufe ab.
+- **Wasser:** eigener Shader. Vier überlagerte Wellenzüge mit glatten Normalen, darauf feine Kräuselwellen aus Rauschen. In Inselnähe flachen die Wellen ab und das Wasser wird zur türkisen Lagune mit Brandung am Ufer. Dazu Himmelsspiegelung bei flachem Blickwinkel (Fresnel), Sonnenglitzern und Schaum auf hohen Wellenkämmen. Der Shader nutzt Szenen-Nebel, Tone-Mapping und Farbraum wie die übrigen Materialien. Kräuselwellen und Glitzern blenden aus, wo ein Pixel zu viel Wasser abdeckt; große Wellen laufen in der Ferne flach aus. Beides verhindert Flimmern am Horizont. Die Wellenauflösung hängt von der Qualitätsstufe ab.
 - **Wind:** helle Wolken über der Insel.
 - **Sturm:** dunkle Wolken und Regen. Die Regentropfen bewegt allein die Grafikkarte (Shader), ohne Rechenarbeit pro Bild.
 

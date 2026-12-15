@@ -14,6 +14,10 @@ export interface LogEntry {
 
 export interface GameStoreState {
   phase: 'loading' | 'ready' | 'error';
+  /** Main menu (game paused in the background) or the running game. */
+  screen: 'menu' | 'game';
+  /** Whether there is a game worth continuing (an autosave existed or a game was started). */
+  hasSave: boolean;
   error: string | null;
   /** Latest snapshot from the simulation worker (read-only for the UI). */
   game: GameState | null;
@@ -37,6 +41,8 @@ export const LOG_LIMIT = 50;
 
 export const useGameStore = create<GameStoreState>(() => ({
   phase: 'loading',
+  screen: 'menu',
+  hasSave: false,
   error: null,
   game: null,
   speed: 1,

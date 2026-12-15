@@ -26,6 +26,8 @@ let started = false;
 let logCounter = 0;
 let applyUpdateFn: ((reload?: boolean) => Promise<void>) | null = null;
 let hiddenAt: number | null = null;
+/** Speed to restore when leaving the main menu. */
+let menuResumeSpeed: Speed = 1;
 
 const set = useGameStore.setState;
 const get = useGameStore.getState;
@@ -74,8 +76,28 @@ async function autosave(): Promise<void> {
 async function switchTo(state: GameState, notice: string): Promise<void> {
   if (!client) return;
   await client.load(state);
-  set({ log: [], selection: null, focusIslandId: null, notice });
+  set({ log: [], selection: null, focusIslandId: null, notice, hasSave: true });
   await autosave();
+  enterGame(1);
+}
+
+function enterGame(speed: Speed): void {
+  set({ screen: 'game' });
+  void client?.setSpeed(speed);
+}
+
+/** Shows the main menu; the game is saved and paused behind it. */
+export function openMenu(): void {
+  const speed = get().speed;
+  menuResumeSpeed = speed === 0 ? 1 : speed;
+  void client?.setSpeed(0);
+  set({ screen: 'menu', selection: null, focusIslandId: null });
+  void autosave().catch(() => undefined);
+}
+
+/** Leaves the main menu and lets the current game run again. */
+export function continueGame(): void {
+  enterGame(menuResumeSpeed);
 }
 
 export async function initSession(): Promise<void> {
@@ -96,20 +118,24 @@ export async function initSession(): Promise<void> {
       if (loaded) {
         state = loaded.state;
         savedAt = loaded.savedAt;
-        notice = 'Autosave geladen.';
+        notice = null;
       }
     } catch (error) {
       notice = `Autosave konnte nicht geladen werden (${message(error)}). Neues Spiel gestartet.`;
     }
-    state ??= createNewGame(definitions, starterScenario, randomSeed());
-
-    await client.start(state, onSnapshot);
+    const hasSave = state !== null;
+    await client.start(
+      state ?? createNewGame(definitions, starterScenario, randomSeed()),
+      onSnapshot,
+    );
     if (savedAt) {
       await client.suspend();
       const summary = await client.resume(Date.now() - savedAt, settings);
       if (summary) set({ offlineSummary: summary });
     }
-    set({ phase: 'ready', notice });
+    // The app opens on the main menu; the game waits paused behind it.
+    await client.setSpeed(0);
+    set({ phase: 'ready', notice, hasSave });
     await refreshSaves();
     set({ persistentStorage: await requestPersistentStorage().catch(() => false) });
 

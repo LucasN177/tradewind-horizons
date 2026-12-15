@@ -58,10 +58,6 @@ export function Terrain({
 
   return (
     <group>
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[ISLAND_RADIUS * 1.55, 24]} />
-        <meshBasicMaterial color={palette.shallow} transparent opacity={0.35} depthWrite={false} />
-      </mesh>
       <mesh geometry={sand} position={[0, 0.0, 0]} castShadow receiveShadow>
         <meshStandardMaterial color={muted ? palette.mutedSand : palette.sand} flatShading />
       </mesh>

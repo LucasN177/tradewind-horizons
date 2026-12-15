@@ -1,4 +1,4 @@
-import { setSpeed } from '../state/session.ts';
+import { openMenu, setSpeed } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
@@ -93,6 +93,9 @@ export function TopBar({
         </Button>
         <Button onClick={onOpenRoutes}>Routen</Button>
         <Button onClick={onOpenSaves}>Spielstände</Button>
+        <Button variant="ghost" onClick={openMenu} aria-label="Hauptmenü" title="Hauptmenü">
+          ☰
+        </Button>
         <Button variant="ghost" onClick={onOpenSettings} aria-label="Einstellungen">
           ⚙
         </Button>

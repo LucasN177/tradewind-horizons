@@ -1,51 +1,136 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { Color, Vector2, type ShaderMaterial } from 'three';
+import { Color, UniformsLib, UniformsUtils, Vector2, Vector3, type ShaderMaterial } from 'three';
 import { ISLAND_RADIUS, type Vec2 } from './layout.ts';
 import { palette } from './palette.ts';
 
-/** Islands whose surroundings get calm water (shader array size). */
+/** Islands whose surroundings get calm, shallow water (shader array size). */
 export const MAX_CALM_SPOTS = 16;
 
-const vertexShader = /* glsl */ `
-  uniform float uTime;
+const R = ISLAND_RADIUS.toFixed(1);
+
+/** Shared GLSL: distance to the nearest island centre. */
+const nearestIsland = /* glsl */ `
   uniform vec2 uCalm[${MAX_CALM_SPOTS}];
   uniform int uCalmCount;
-  varying float vHeight;
-  varying vec3 vWorld;
-  void main() {
-    vec4 world = modelMatrix * vec4(position, 1.0);
-    float h = sin(world.x * 0.35 + uTime * 1.1) * 0.09
-            + sin(world.z * 0.5 + uTime * 0.8) * 0.07
-            + sin((world.x + world.z) * 0.9 + uTime * 1.7) * 0.03;
-    // Sheltered water around islands: waves fade out towards the coast and harbour.
+  float nearestIsland(vec2 p) {
     float nearest = 1e6;
     for (int i = 0; i < ${MAX_CALM_SPOTS}; i++) {
       if (i >= uCalmCount) break;
-      nearest = min(nearest, distance(world.xz, uCalm[i]));
+      nearest = min(nearest, distance(p, uCalm[i]));
     }
-    h *= smoothstep(${(ISLAND_RADIUS * 1.2).toFixed(1)}, ${(ISLAND_RADIUS * 2.2).toFixed(1)}, nearest);
+    return nearest;
+  }
+`;
+
+const vertexShader = /* glsl */ `
+  uniform float uTime;
+  varying vec3 vWorld;
+  varying vec3 vNormal;
+  varying float vHeight;
+  #include <fog_pars_vertex>
+  ${nearestIsland}
+
+  // One travelling sine wave; adds its height and slope.
+  void wave(vec2 p, vec2 dir, float k, float amp, float speed, inout float h, inout vec2 slope) {
+    float phase = dot(dir, p) * k + uTime * speed;
+    h += sin(phase) * amp;
+    slope += dir * (k * amp * cos(phase));
+  }
+
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vec2 p = world.xz;
+    float h = 0.0;
+    vec2 slope = vec2(0.0);
+    wave(p, normalize(vec2(1.0, 0.3)), 0.32, 0.10, 1.1, h, slope);
+    wave(p, normalize(vec2(-0.4, 1.0)), 0.47, 0.07, 0.9, h, slope);
+    wave(p, normalize(vec2(0.8, -0.7)), 0.95, 0.03, 1.7, h, slope);
+    wave(p, normalize(vec2(-1.0, -0.2)), 1.60, 0.015, 2.3, h, slope);
+    // Sheltered water near the coast, and flat sea far away (no shimmering at the horizon).
+    float calm = smoothstep(${R} * 1.2, ${R} * 2.2, nearestIsland(p));
+    float far = 1.0 - smoothstep(250.0, 500.0, distance(cameraPosition, world.xyz));
+    float k = calm * far;
+    h *= k;
+    slope *= k;
     world.y += h;
     vHeight = h;
     vWorld = world.xyz;
-    gl_Position = projectionMatrix * viewMatrix * world;
+    vNormal = normalize(vec3(-slope.x, 1.0, -slope.y));
+    vec4 mvPosition = viewMatrix * world;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
   }
 `;
 
 const fragmentShader = /* glsl */ `
+  uniform float uTime;
   uniform vec3 uDeep;
-  uniform vec3 uLight;
+  uniform vec3 uMid;
+  uniform vec3 uShallow;
   uniform vec3 uFoam;
-  uniform vec3 uSun;
-  varying float vHeight;
+  uniform vec3 uSky;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
   varying vec3 vWorld;
+  varying vec3 vNormal;
+  varying float vHeight;
+  #include <fog_pars_fragment>
+  ${nearestIsland}
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  vec2 noiseSlope(vec2 p) {
+    const float e = 0.15;
+    return vec2(noise(p + vec2(e, 0.0)) - noise(p - vec2(e, 0.0)),
+                noise(p + vec2(0.0, e)) - noise(p - vec2(0.0, e))) / (2.0 * e);
+  }
+
   void main() {
-    vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-    float light = clamp(dot(normal, normalize(uSun)), 0.0, 1.0);
-    vec3 color = mix(uDeep, uLight, smoothstep(-0.2, 0.2, vHeight) * 0.6);
-    color *= 0.9 + 0.15 * light;
-    color = mix(color, uFoam, smoothstep(0.16, 0.19, vHeight) * 0.25);
+    vec2 p = vWorld.xz;
+    float nearest = nearestIsland(p);
+
+    // Small ripples on top of the big waves; faded out where a pixel covers too much water.
+    float detail = 1.0 - smoothstep(0.25, 1.2, length(fwidth(p)));
+    vec2 ripple = noiseSlope(p * 0.9 + vec2(uTime * 0.25, uTime * 0.12))
+                + noiseSlope(p * 1.8 - vec2(uTime * 0.18, -uTime * 0.3)) * 0.5;
+    vec3 n = normalize(vNormal + vec3(-ripple.x, 0.0, -ripple.y) * 0.14 * detail);
+    vec3 v = normalize(cameraPosition - vWorld);
+    vec3 sun = normalize(uSunDir);
+
+    // Deep blue on the open sea, turquoise lagoons around the islands.
+    float shallow = 1.0 - smoothstep(${R} * 1.0, ${R} * 2.6, nearest);
+    vec3 color = mix(uDeep, uMid, 0.25 + smoothstep(-0.12, 0.14, vHeight) * 0.6);
+    color = mix(color, uShallow, shallow * 0.65);
+    color *= 0.85 + 0.25 * max(dot(n, sun), 0.0);
+
+    // Sky reflection at grazing angles, sun glints on the ripples.
+    float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+    color = mix(color, uSky, fresnel * 0.5);
+    float facing = max(dot(n, normalize(sun + v)), 0.0);
+    color += uSunColor * (pow(facing, 220.0) * 1.2 * detail + pow(facing, 24.0) * 0.06);
+
+    // Surf along the coast and foam on wave crests.
+    float band = 1.0 - smoothstep(${R} * 1.02, ${R} * 1.5, nearest);
+    float surf = band * smoothstep(0.55, 0.75,
+      noise(p * 2.2 + vec2(uTime * 0.4, -uTime * 0.3)) * 0.6 + band * 0.45
+      + 0.15 * sin(nearest * 5.0 - uTime * 1.8));
+    float crest = smoothstep(0.13, 0.2, vHeight)
+      * smoothstep(0.55, 0.9, noise(p * 0.8 + uTime * 0.15)) * detail;
+    color = mix(color, uFoam, clamp(surf * 0.85 + crest * 0.3, 0.0, 1.0));
+
     gl_FragColor = vec4(color, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
   }
 `;
 
@@ -63,11 +148,15 @@ export function Water({
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
+      ...UniformsUtils.clone(UniformsLib.fog),
       uTime: { value: 0 },
       uDeep: { value: new Color(palette.deepWater) },
-      uLight: { value: new Color(palette.lightWater) },
+      uMid: { value: new Color(palette.lightWater) },
+      uShallow: { value: new Color(palette.shallow) },
       uFoam: { value: new Color(palette.foam) },
-      uSun: { value: [0.4, 1, 0.3] },
+      uSky: { value: new Color(palette.sky) },
+      uSunDir: { value: new Vector3(0.6, 1, 0.4) },
+      uSunColor: { value: new Color('#fff3d6') },
       uCalm: {
         value: Array.from({ length: MAX_CALM_SPOTS }, (_, i) => {
           const spot = calmSpots[i];
@@ -90,6 +179,7 @@ export function Water({
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         uniforms={uniforms}
+        fog
       />
     </mesh>
   );

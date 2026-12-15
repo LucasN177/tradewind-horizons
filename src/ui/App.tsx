@@ -11,6 +11,7 @@ import { EventLog } from './EventLog.tsx';
 import { GameOverDialog } from './dialogs/GameOverDialog.tsx';
 import { GoalsDialog } from './dialogs/GoalsDialog.tsx';
 import { NewGameDialog } from './dialogs/NewGameDialog.tsx';
+import { MainMenu } from './MainMenu.tsx';
 import { TutorialCard } from './TutorialCard.tsx';
 import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
@@ -73,6 +74,9 @@ function UpdateBanner() {
 
 export function App() {
   const phase = useGameStore((s) => s.phase);
+  const screen = useGameStore((s) => s.screen);
+  const hasSave = useGameStore((s) => s.hasSave);
+  const inGame = screen === 'game';
   const error = useGameStore((s) => s.error);
   const [routesOpen, setRoutesOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
@@ -102,23 +106,35 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <UpdateBanner />
-      <TopBar
-        onOpenRoutes={() => setRoutesOpen(true)}
-        onOpenSaves={() => setSavesOpen(true)}
-        onOpenContracts={() => setContractsOpen(true)}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onOpenGoals={() => setGoalsOpen(true)}
-      />
+      {inGame ? (
+        <TopBar
+          onOpenRoutes={() => setRoutesOpen(true)}
+          onOpenSaves={() => setSavesOpen(true)}
+          onOpenContracts={() => setContractsOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenGoals={() => setGoalsOpen(true)}
+        />
+      ) : null}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
           <Scene />
-          <TutorialCard />
+          {inGame ? (
+            <>
+              <TutorialCard />
+              <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
+                <EventLog />
+              </div>
+            </>
+          ) : (
+            <MainMenu
+              onNewGame={() => setNewGameOpen(true)}
+              onSaves={() => setSavesOpen(true)}
+              onSettings={() => setSettingsOpen(true)}
+            />
+          )}
           <Notice />
-          <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
-            <EventLog />
-          </div>
         </main>
-        <DetailPanel />
+        {inGame ? <DetailPanel /> : null}
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
       <SavesDialog
@@ -130,11 +146,13 @@ export function App() {
         }}
       />
       <GoalsDialog open={goalsOpen} onOpenChange={setGoalsOpen} />
-      <NewGameDialog open={newGameOpen} onOpenChange={setNewGameOpen} />
-      <GameOverDialog onNewGame={() => setNewGameOpen(true)} onLoad={() => setSavesOpen(true)} />
+      <NewGameDialog open={newGameOpen} onOpenChange={setNewGameOpen} confirmReplace={hasSave} />
+      {inGame ? (
+        <GameOverDialog onNewGame={() => setNewGameOpen(true)} onLoad={() => setSavesOpen(true)} />
+      ) : null}
       <ContractsDialog open={contractsOpen} onOpenChange={setContractsOpen} />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-      <OfflineSummaryDialog />
+      {inGame ? <OfflineSummaryDialog /> : null}
     </div>
   );
 }

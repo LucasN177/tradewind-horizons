@@ -254,7 +254,7 @@ interface ControlsLike {
 }
 
 /** World view ↔ port view: flies the camera, user input cancels the flight. */
-function CameraRig({ extent }: { extent: number }) {
+function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) {
   const controls = useThree((s) => s.controls) as unknown as ControlsLike | null;
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -294,7 +294,8 @@ function CameraRig({ extent }: { extent: number }) {
       return;
     }
     goal.current = { target, position };
-  }, [focus, controls, camera, extent, size.width, size.height]);
+    // Leaving the menu (showcase) flies back from wherever the slow turn ended.
+  }, [focus, controls, camera, extent, size.width, size.height, showcase]);
 
   useEffect(() => {
     if (!controls) return;
@@ -353,6 +354,8 @@ export interface WorldViewProps {
   onQualityChange: (level: QualityLevel) => void;
   onStats?: (stats: FrameStats) => void;
   coarsePointer: boolean;
+  /** Main menu backdrop: the camera turns slowly and ignores input. */
+  showcase?: boolean;
 }
 
 export function WorldView({
@@ -361,6 +364,7 @@ export function WorldView({
   onQualityChange,
   onStats,
   coarsePointer,
+  showcase = false,
 }: WorldViewProps) {
   const islandKey = useGameStore((s) =>
     Object.keys(s.game?.islands ?? {})
@@ -440,11 +444,14 @@ export function WorldView({
       <MapControls
         makeDefault
         enableDamping
+        enabled={!showcase}
+        autoRotate={showcase}
+        autoRotateSpeed={0.35}
         maxPolarAngle={1.25}
         minDistance={5}
         maxDistance={extent * 3 + 80}
       />
-      <CameraRig extent={extent} />
+      <CameraRig extent={extent} showcase={showcase} />
       <LabelProjector />
       {adaptiveCeiling ? (
         <PerformanceMonitor
