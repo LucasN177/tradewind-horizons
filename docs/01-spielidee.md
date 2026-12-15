@@ -8,11 +8,44 @@
 - Aufbau- und Warenkreislauf-Spiele (Insel-/Hafenaufbau, Produktionsketten)
 - Reederei-/Hafensimulationen (Flottenmanagement, Routen, Zeitdruck, Ereignisse)
 
+## Alleinstellungsmerkmal: Timing als Kernmechanik
+
+Die Mischung aus Aufbau- und Reedereisimulation ist der Rahmen, aber noch keine eigene Idee. Der Kern, auf den alle Systeme ausgerichtet werden:
+
+> **Gute Spieler gewinnen durch Timing, nicht durch Masse.**
+
+- Lieferverträge mit Fristen erzeugen Zeitdruck.
+- Wetterfenster entscheiden, ob eine Route jetzt oder später gefahren wird.
+- Volle Häfen und Warteschlangen machen Abfahrts- und Ankunftszeiten zur Planungsaufgabe.
+- Marktpreise schwanken, sodass der richtige Verkaufszeitpunkt zählt.
+
+Jedes neue Feature wird daran gemessen, ob es interessante Timing-Entscheidungen erzeugt.
+
 ## Zielgruppe & Plattform
 
 - Spieler von Aufbau- und Wirtschaftssimulationen, die gerne optimieren
 - Sessions von 5 Minuten (mobil, „kurz nach dem Rechten sehen") bis zu mehreren Stunden (Desktop)
 - PWA für Desktop (Maus/Tastatur) und Tablet/Smartphone (Touch)
+
+## Session-Design
+
+| Session | Gerät | Typische Aktionen |
+|---|---|---|
+| **Kurz (≈ 5 Min.)** | Smartphone | „Während du weg warst"-Zusammenfassung lesen, Verträge annehmen/ablehnen, auf Ereignisse reagieren, eine Route anpassen, Schiff umleiten |
+| **Mittel (15–30 Min.)** | Tablet | Neue Route aufbauen, Hafen ausbauen, Produktionskette erweitern |
+| **Lang (1 h+)** | Desktop/Tablet | Neue Insel erschließen, Netzwerk umplanen, Markt gezielt bedienen |
+
+Folgen für das Design:
+- Die wichtigsten Kurz-Aktionen müssen mit wenigen Taps und einhändig erreichbar sein.
+- Ein zentraler Posteingang bzw. eine Aufgabenliste (Verträge, Ereignisse, Warnungen) ist der Einstiegspunkt jeder Session.
+- Nichts Wichtiges darf nur in der 3D-Ansicht sichtbar sein; das HUD muss allein bedienbar bleiben.
+
+## Spielziel & Scheitern
+
+Noch offen (siehe [04-bewertung.md](04-bewertung.md#offene-entscheidungen)). Grundsatz: Ohne echten Druck wird eine Wirtschaftssimulation beliebig. Mögliche Druckmittel:
+- Bankrott bei dauerhaft negativem Kontostand
+- Vertragsstrafen und Ruf-Verlust bei Verspätungen (schlechterer Ruf = schlechtere Verträge)
+- Szenarien mit Zielen und Zeitlimit
 
 ## Kern-Gameplay-Loop
 

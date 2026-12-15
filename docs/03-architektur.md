@@ -75,11 +75,28 @@ Die Regel „`core` importiert nichts aus UI/Rendering" sollte per ESLint-Regel 
 
 ## Persistenz
 
-- Dexie-Tabellen: `saves` (Metadaten), `saveData` (serialisierter GameState), `settings`
+- Dexie-Tabellen: `saves` (Metadaten), `saveData` (GameState als **ein komprimierter Block**, z. B. JSON + fflate), `settings`
+- Kein normalisiertes Speichern einzelner Entitäten: ein Block ist einfacher, schneller zu laden und leichter zu migrieren
 - Autosave in Intervallen und bei `visibilitychange`/`pagehide` (wichtig auf iOS, da die App jederzeit beendet werden kann)
 - Versionsnummer im Save + Migrationsfunktionen
 - Export/Import als Datei als Sicherung gegen Speicher-Eviction
 - `navigator.storage.persist()` beim ersten Start anfragen
+
+## Plattform-Abstraktion
+
+Browser-spezifische Funktionen werden hinter kleinen Schnittstellen gekapselt, damit später eine native Hülle (Capacitor) ohne Umbau möglich ist:
+
+- `StorageAdapter` (Spielstände lesen/schreiben; heute Dexie)
+- `FileAdapter` (Export/Import von Spielständen)
+- `LifecycleAdapter` (App geht in den Hintergrund/kommt zurück; heute `visibilitychange`/`pagehide`)
+
+## Projektregeln
+
+1. `src/core` importiert nichts aus React, Three.js oder dem DOM – per ESLint (`no-restricted-imports`) erzwungen.
+2. Im Core: Ganzzahlen für Geld und Mengen, kein `Math.random()`, kein `Date.now()`; Zeit kommt als Parameter herein.
+3. Hochfrequente 3D-Daten (Schiffspositionen) werden in `useFrame` direkt aus dem Store gelesen, nicht über React-State.
+4. Jeder Spielstand trägt eine Versionsnummer; Migrationen existieren ab dem ersten gespeicherten Spielstand.
+5. HUD-Komponenten nutzen Radix-Primitives für Verhalten (Fokus, Tastatur, Touch) und Tailwind für das Aussehen.
 
 ## Multiplayer-Vorbereitung
 

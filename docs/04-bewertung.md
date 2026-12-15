@@ -2,7 +2,7 @@
 
 Review der im README festgelegten Vision, des Tech-Stacks und der Architektur-Prinzipien (Stand Dezember 2026).
 
-**Fazit:** Die Entscheidungen sind insgesamt stimmig und passen gut zueinander. Der headless Simulation-Core ist die wichtigste und richtige Entscheidung. Die größten Risiken liegen nicht im Stack, sondern in **Scope**, **iOS-Einschränkungen von PWAs** und dem **Offline-Catch-up**.
+**Fazit:** Der Tech-Stack passt und sollte in seinen Kernentscheidungen beibehalten werden; nötig sind nur Ergänzungen. Die Entscheidungen sind insgesamt stimmig und passen gut zueinander. Der headless Simulation-Core ist die wichtigste und richtige Entscheidung. Die größten Risiken liegen nicht im Stack, sondern in **Scope**, **iOS-Einschränkungen von PWAs** und dem **Offline-Catch-up**.
 
 ## Was gut passt
 
@@ -59,9 +59,20 @@ Eine durchgehende Szene in Weltmaßstab führt zu Präzisionsproblemen (Float32)
 Asynchroner Multiplayer ist mit dem Ansatz realistisch. **Echtzeit-Multiplayer und Offline-Fortschritt/variable Spielgeschwindigkeit widersprechen sich** (wer bestimmt die Geschwindigkeit?). Empfehlung: Multiplayer-Vorbereitung auf Commands + Determinismus beschränken, nichts weiter vorab bauen.
 
 ### 9. Fehlende Bausteine im Stack (niedrig)
-Test-Framework, Linting, Worker-RPC, PRNG, Save-Migrationen und Asset-Pipeline sind noch nicht festgelegt. Vorschläge siehe [02-tech-stack.md](02-tech-stack.md#ergänzungen-empfohlen-bisher-nicht-festgelegt).
+Test-Framework, Linting, Worker-RPC, PRNG, Save-Migrationen, Spielstand-Format, UI-Primitives (Radix) und Asset-Pipeline sind noch nicht festgelegt. Vorschläge siehe [02-tech-stack.md](02-tech-stack.md#ergänzungen-empfohlen-bisher-nicht-festgelegt).
 
-### 10. Referenzen auf bestehende Spiele (niedrig)
+### 10. Fehlendes Alleinstellungsmerkmal (mittel)
+Die Vision beschreibt eine Genre-Mischung, aber keinen eigenen Kern.
+**Empfehlung:** „Timing als Kernmechanik" (siehe [01-spielidee.md](01-spielidee.md#alleinstellungsmerkmal-timing-als-kernmechanik)) festlegen und Features daran messen. Dazu kurze Sessions auf dem Smartphone bewusst gestalten.
+
+### 11. 3D zu früh (mittel)
+3D-Optik ist teuer und sagt wenig darüber, ob der Kern-Loop Spaß macht.
+**Empfehlung:** Den Loop zuerst mit Core und einfachem 2D-/Tabellen-HUD testen; 3D erst, wenn der Loop trägt (Meilensteine 1–2 der Roadmap).
+
+### 12. iOS-Grenzen langfristig (niedrig)
+Falls die PWA-Einschränkungen zu stark werden, bleibt Capacitor als Ausweg. Dafür Plattform-APIs hinter Adaptern kapseln (siehe [03-architektur.md](03-architektur.md#plattform-abstraktion)).
+
+### 13. Referenzen auf bestehende Spiele (niedrig)
 Die README nennt konkrete Spieletitel als Vorbild. Als interne Genre-Beschreibung unproblematisch; für öffentliches Marketing, Store-Texte und im Spiel selbst sollte nur das Genre beschrieben werden, ohne fremde Marken, Namen, Assets oder Inhalte zu übernehmen.
 
 ## Offene Entscheidungen
