@@ -9,8 +9,11 @@ import {
 export const SPEEDS = [0, 1, 2, 5] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-/** At 1× one in-game hour passes per real second (60 ticks/s), so a day takes 24 s. */
-export const TICKS_PER_SECOND_AT_1X = 60;
+/**
+ * At 1× one in-game hour passes every 3 real seconds (20 ticks/s), so a day takes 72 s.
+ * (Until 0.6.0 it was 24 s per day, which playtesting found far too hectic.)
+ */
+export const TICKS_PER_SECOND_AT_1X = 20;
 /**
  * Upper bound per update, so a long pause of the timer (background tab, sleeping device)
  * does not freeze the page. Real offline catch-up comes in milestone 3.

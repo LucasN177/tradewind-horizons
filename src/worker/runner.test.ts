@@ -3,7 +3,7 @@ import { newTestGame, testDefs } from '../core/testing/fixtures.ts';
 import { MAX_TICKS_PER_UPDATE, SimulationRunner, TICKS_PER_SECOND_AT_1X } from './runner.ts';
 
 describe('SimulationRunner', () => {
-  it('advances 60 ticks per real second at 1x', () => {
+  it('advances 20 ticks (one game hour every 3 s) per real second at 1x', () => {
     const runner = new SimulationRunner(testDefs, newTestGame());
     runner.update(1000);
     expect(runner.current.tick).toBe(TICKS_PER_SECOND_AT_1X);
@@ -13,15 +13,15 @@ describe('SimulationRunner', () => {
     const runner = new SimulationRunner(testDefs, newTestGame());
     runner.setSpeed(5);
     runner.update(1000);
-    expect(runner.current.tick).toBe(300);
+    expect(runner.current.tick).toBe(5 * TICKS_PER_SECOND_AT_1X);
     runner.setSpeed(0);
     runner.update(10_000);
-    expect(runner.current.tick).toBe(300);
+    expect(runner.current.tick).toBe(5 * TICKS_PER_SECOND_AT_1X);
   });
 
   it('keeps fractional ticks between updates', () => {
     const runner = new SimulationRunner(testDefs, newTestGame());
-    for (let i = 0; i < 10; i++) runner.update(10); // 0.6 ticks each
+    for (let i = 0; i < 10; i++) runner.update(30); // 0.6 ticks each
     expect(runner.current.tick).toBe(6);
   });
 

@@ -25,7 +25,7 @@ export const containerAgeScenario: ScenarioDef = {
       minAmount: 40,
       maxAmount: 80,
       premiumPercent: 35,
-      durationDays: 5,
+      durationDays: 8,
     },
     {
       good: 'electronics',
@@ -33,7 +33,7 @@ export const containerAgeScenario: ScenarioDef = {
       minAmount: 20,
       maxAmount: 40,
       premiumPercent: 40,
-      durationDays: 6,
+      durationDays: 9,
     },
     {
       good: 'coal',
@@ -41,7 +41,7 @@ export const containerAgeScenario: ScenarioDef = {
       minAmount: 60,
       maxAmount: 120,
       premiumPercent: 30,
-      durationDays: 4,
+      durationDays: 6,
     },
     {
       good: 'electronics',
@@ -49,7 +49,7 @@ export const containerAgeScenario: ScenarioDef = {
       minAmount: 80,
       maxAmount: 150,
       premiumPercent: 60,
-      durationDays: 8,
+      durationDays: 12,
       minReputation: 65,
     },
   ],

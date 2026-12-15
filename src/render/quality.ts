@@ -3,7 +3,10 @@ import type { GraphicsSetting } from '../persistence/settings.ts';
 export type QualityLevel = 'high' | 'medium' | 'low';
 
 export interface QualityPreset {
-  /** Upper bound for the device pixel ratio. */
+  /**
+   * Upper bound for the device pixel ratio. Below the screen's own ratio the picture is
+   * scaled up and looks blurry (tablets and phones have 2–3), so only "low" gives it up.
+   */
   maxDpr: number;
   antialias: boolean;
   shadows: boolean;
@@ -26,7 +29,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     trees: 9,
   },
   medium: {
-    maxDpr: 1.5,
+    maxDpr: 2,
     antialias: true,
     shadows: false,
     waterSegments: 90,
@@ -35,7 +38,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     trees: 6,
   },
   low: {
-    maxDpr: 1,
+    maxDpr: 1.5,
     antialias: false,
     shadows: false,
     waterSegments: 24,

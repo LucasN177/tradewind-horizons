@@ -29,7 +29,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 30,
       maxAmount: 50,
       premiumPercent: 40,
-      durationDays: 5,
+      durationDays: 8,
     },
     {
       good: 'bread',
@@ -37,7 +37,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 40,
       maxAmount: 80,
       premiumPercent: 35,
-      durationDays: 6,
+      durationDays: 9,
     },
     {
       good: 'cannedFish',
@@ -45,7 +45,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 30,
       maxAmount: 60,
       premiumPercent: 40,
-      durationDays: 6,
+      durationDays: 9,
     },
     {
       good: 'planks',
@@ -53,7 +53,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 40,
       maxAmount: 80,
       premiumPercent: 35,
-      durationDays: 6,
+      durationDays: 9,
     },
     {
       good: 'planks',
@@ -61,7 +61,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 30,
       maxAmount: 60,
       premiumPercent: 55,
-      durationDays: 5,
+      durationDays: 8,
       minReputation: 55,
     },
     {
@@ -70,7 +70,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 40,
       maxAmount: 90,
       premiumPercent: 40,
-      durationDays: 7,
+      durationDays: 11,
       minReputation: 60,
     },
     {
@@ -79,7 +79,7 @@ export const archipelagoScenario: ScenarioDef = {
       minAmount: 20,
       maxAmount: 50,
       premiumPercent: 45,
-      durationDays: 8,
+      durationDays: 12,
       minReputation: 70,
     },
   ],

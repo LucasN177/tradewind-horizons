@@ -153,6 +153,22 @@ export function SettingsDialog({
             ))}
           </div>
         </Section>
+        <Section title="Steuerung">
+          <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-950/60 p-3 text-sm">
+            <input
+              type="checkbox"
+              checked={settings.touchRotate}
+              onChange={(e) => void updateSettings({ ...settings, touchRotate: e.target.checked })}
+              className="accent-sun-400"
+            />
+            <span>
+              Karte mit zwei Fingern drehen
+              <span className="block text-xs text-sand-200/60">
+                Aus: Zwei Finger zoomen und verschieben nur. Mit der Maus dreht die rechte Taste.
+              </span>
+            </span>
+          </label>
+        </Section>
         <Section title="Einführung">
           <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-950/60 p-3 text-sm">
             <input

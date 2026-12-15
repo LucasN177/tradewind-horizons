@@ -4,15 +4,15 @@ Beschreibt, wie der headless Core in `src/core` aktuell rechnet. Spielinhalte (W
 
 ## Grundregeln
 
-| Thema                | Festlegung                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| Zeit                 | 1 Tick = 1 Spielminute; 1 Tag = 1440 Ticks                                              |
-| Geld                 | Ganzzahlige Cent-Beträge (`12_000_00` = 12.000,00)                                      |
-| Mengen               | Ganzzahlige Einheiten                                                                   |
-| Zufall               | Seeded PRNG (mulberry32), Zustand liegt in `GameState.rng`                              |
-| Reihenfolge          | Iteration immer über sortierte IDs                                                      |
-| IDs                  | Fortlaufend aus `GameState.nextId` (`building-3`, `ship-4`, `route-7`)                  |
-| Spielgeschwindigkeit | Nicht Teil des Core; der spätere Runner entscheidet, wie viele Ticks pro Sekunde laufen |
+| Thema                | Festlegung                                                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zeit                 | 1 Tick = 1 Spielminute; 1 Tag = 1440 Ticks                                                                                                                                    |
+| Geld                 | Ganzzahlige Cent-Beträge (`12_000_00` = 12.000,00)                                                                                                                            |
+| Mengen               | Ganzzahlige Einheiten                                                                                                                                                         |
+| Zufall               | Seeded PRNG (mulberry32), Zustand liegt in `GameState.rng`                                                                                                                    |
+| Reihenfolge          | Iteration immer über sortierte IDs                                                                                                                                            |
+| IDs                  | Fortlaufend aus `GameState.nextId` (`building-3`, `ship-4`, `route-7`)                                                                                                        |
+| Spielgeschwindigkeit | Nicht Teil des Core; der Runner im Worker läuft bei 1× mit 20 Ticks pro Sekunde: eine Spielstunde in 3 s, ein Tag in 72 s (bis 0.6.0 waren es 24 s, im Test viel zu hektisch) |
 
 ## API
 

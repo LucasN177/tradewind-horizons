@@ -15,6 +15,7 @@ describe('offline catch-up', () => {
         showTutorial: true,
         musicVolume: 40,
         effectsVolume: 70,
+        touchRotate: false,
         lastSeenVersion: null,
       }),
     ).toEqual({
@@ -30,6 +31,7 @@ describe('offline catch-up', () => {
         showTutorial: true,
         musicVolume: 40,
         effectsVolume: 70,
+        touchRotate: false,
         lastSeenVersion: null,
       }),
     ).toMatchObject({
@@ -44,6 +46,7 @@ describe('offline catch-up', () => {
         showTutorial: true,
         musicVolume: 40,
         effectsVolume: 70,
+        touchRotate: false,
         lastSeenVersion: null,
       }).ticks,
     ).toBe(0);
@@ -58,6 +61,7 @@ describe('offline catch-up', () => {
       showTutorial: true,
       musicVolume: 40,
       effectsVolume: 70,
+      touchRotate: false,
       lastSeenVersion: null,
     });
     expect(result.state.tick).toBe(2 * TICKS_PER_DAY);
@@ -74,6 +78,7 @@ describe('offline catch-up', () => {
       showTutorial: true,
       musicVolume: 40,
       effectsVolume: 70,
+      touchRotate: false,
       lastSeenVersion: null,
     });
     expect(result.state.tick).toBe(0);
@@ -90,6 +95,7 @@ describe('offline catch-up', () => {
       showTutorial: true,
       musicVolume: 40,
       effectsVolume: 70,
+      touchRotate: false,
       lastSeenVersion: null,
     });
     expect(result.state).toBe(game);

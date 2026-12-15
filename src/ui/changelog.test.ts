@@ -17,7 +17,7 @@ describe('changelog', () => {
   });
 
   it('lists what is new since a version', () => {
-    expect(releasesSince('0.4.0').map((r) => r.version)).toEqual(['0.6.0', '0.5.0']);
+    expect(releasesSince('0.4.0').map((r) => r.version)).toEqual(['0.6.1', '0.6.0', '0.5.0']);
     expect(releasesSince(releases[0]!.version)).toEqual([]);
   });
 });

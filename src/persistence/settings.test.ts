@@ -17,6 +17,7 @@ describe('settings', () => {
       showTutorial: true,
       musicVolume: 40,
       effectsVolume: 70,
+      touchRotate: false,
       lastSeenVersion: null,
     });
     // Settings stored before milestone 4 have no graphics entry.
@@ -25,6 +26,7 @@ describe('settings', () => {
     expect(normalizeSettings({ musicVolume: 140, effectsVolume: 'laut' })).toMatchObject({
       musicVolume: 100,
       effectsVolume: 70,
+      touchRotate: false,
       lastSeenVersion: null,
     });
   });
@@ -40,6 +42,7 @@ describe('settings', () => {
       showTutorial: false,
       musicVolume: 0,
       effectsVolume: 55,
+      touchRotate: true,
       lastSeenVersion: '0.5.0',
     });
     expect(await storage.loadSettings()).toEqual({
@@ -49,6 +52,7 @@ describe('settings', () => {
       showTutorial: false,
       musicVolume: 0,
       effectsVolume: 55,
+      touchRotate: true,
       lastSeenVersion: '0.5.0',
     });
     await db.delete();

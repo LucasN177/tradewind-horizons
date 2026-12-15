@@ -13,7 +13,7 @@ import { nextInt } from '../rng.ts';
 import { TICKS_PER_DAY } from '../time.ts';
 
 export const MAX_OPEN_OFFERS = 3;
-export const OFFER_LIFETIME_TICKS = 2 * TICKS_PER_DAY;
+export const OFFER_LIFETIME_TICKS = 3 * TICKS_PER_DAY;
 /** Daily chance (percent) of a new offer while fewer than MAX_OPEN_OFFERS are open. */
 export const OFFER_CHANCE_PERCENT = 70;
 /** Penalty for a missed deadline, relative to the reward (percent). */

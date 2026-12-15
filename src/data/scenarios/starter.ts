@@ -28,7 +28,7 @@ export const starterScenario: ScenarioDef = {
       minAmount: 30,
       maxAmount: 50,
       premiumPercent: 45,
-      durationDays: 5,
+      durationDays: 8,
     },
     {
       good: 'flour',
@@ -36,7 +36,7 @@ export const starterScenario: ScenarioDef = {
       minAmount: 15,
       maxAmount: 30,
       premiumPercent: 35,
-      durationDays: 4,
+      durationDays: 6,
     },
     {
       good: 'bread',
@@ -44,7 +44,7 @@ export const starterScenario: ScenarioDef = {
       minAmount: 20,
       maxAmount: 40,
       premiumPercent: 60,
-      durationDays: 6,
+      durationDays: 9,
     },
   ],
   islands: [

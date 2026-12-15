@@ -31,7 +31,5 @@ export const palette = {
   coal: '#2e2d2b',
   ore: '#8a4b32',
   copper: '#b8733a',
-  mutedSand: '#b9b2a0',
-  mutedGrass: '#8d9488',
   containers: ['#c0392b', '#2471a3', '#e67e22', '#27ae60', '#7d3c98'],
 } as const;

@@ -25,7 +25,7 @@ export const timberNorthScenario: ScenarioDef = {
       minAmount: 15,
       maxAmount: 30,
       premiumPercent: 40,
-      durationDays: 6,
+      durationDays: 9,
     },
     {
       good: 'logs',
@@ -33,7 +33,7 @@ export const timberNorthScenario: ScenarioDef = {
       minAmount: 20,
       maxAmount: 40,
       premiumPercent: 30,
-      durationDays: 5,
+      durationDays: 8,
     },
     {
       good: 'bread',
@@ -41,7 +41,7 @@ export const timberNorthScenario: ScenarioDef = {
       minAmount: 15,
       maxAmount: 30,
       premiumPercent: 40,
-      durationDays: 5,
+      durationDays: 8,
     },
     {
       good: 'planks',
@@ -49,7 +49,7 @@ export const timberNorthScenario: ScenarioDef = {
       minAmount: 60,
       maxAmount: 100,
       premiumPercent: 60,
-      durationDays: 6,
+      durationDays: 9,
       minReputation: 60,
     },
   ],

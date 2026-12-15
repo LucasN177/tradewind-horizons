@@ -27,5 +27,7 @@ describe('graphics quality', () => {
     expect(QUALITY_PRESETS.low.waterSegments).toBeLessThan(QUALITY_PRESETS.high.waterSegments);
     expect(QUALITY_PRESETS.low.rainDrops).toBeLessThan(QUALITY_PRESETS.high.rainDrops);
     expect(QUALITY_PRESETS.low.waterDetail).toBe(false);
+    // Tablets have a pixel ratio of 2: "medium" must render at full sharpness there.
+    expect(QUALITY_PRESETS.medium.maxDpr).toBe(2);
   });
 });

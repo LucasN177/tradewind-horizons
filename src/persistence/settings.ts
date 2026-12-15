@@ -28,6 +28,8 @@ export interface Settings {
   musicVolume: number;
   /** Sea, harbour and effect sounds, 0–100. */
   effectsVolume: number;
+  /** Touch screens: turn the map with two fingers (off: two fingers only zoom and move). */
+  touchRotate: boolean;
   /** Game version whose "what's new" the player has seen; null = first start. */
   lastSeenVersion: string | null;
 }
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showTutorial: true,
   musicVolume: 40,
   effectsVolume: 70,
+  touchRotate: false,
   lastSeenVersion: null,
 };
 
@@ -69,6 +72,7 @@ export function normalizeSettings(value: unknown): Settings {
       typeof raw.showTutorial === 'boolean' ? raw.showTutorial : DEFAULT_SETTINGS.showTutorial,
     musicVolume: volume(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),
     effectsVolume: volume(raw.effectsVolume, DEFAULT_SETTINGS.effectsVolume),
+    touchRotate: raw.touchRotate === true,
     lastSeenVersion: typeof raw.lastSeenVersion === 'string' ? raw.lastSeenVersion : null,
   };
 }

@@ -12,14 +12,19 @@ Die Welt wird mit Three.js über React Three Fiber (R3F) gezeichnet. Die 2D-Kart
 | 2D-Karte     | SVG-Karte ohne WebGL                                                                              | Einstellung „2D-Karte“, kein WebGL, Absturz der 3D-Ansicht, Ladephase |
 
 - Der Kameraflug bricht ab, sobald der Spieler selbst zieht oder zoomt.
-- Bedienung: Maus links ziehen = verschieben, rechts = drehen, Rad = zoomen. Touch: ein Finger verschiebt, zwei Finger zoomen und drehen.
+- Bedienung: Maus links ziehen = verschieben, rechts = drehen, Rad = zoomen. Touch: ein Finger verschiebt, zwei Finger zoomen und verschieben. Drehen mit zwei Fingern ist aus, weil sich die Karte auf dem iPad beim Zoomen ständig mitdrehte; es lässt sich unter ⚙ → Steuerung einschalten.
 - Antippen wählt Inseln und Schiffe. Bewegt sich der Finger mehr als 8 px, gilt es als Ziehen, nicht als Auswahl. Schiffe haben eine unsichtbare, auf Touch-Geräten größere Trefferfläche.
 
 ## Modelle
 
 Es gibt noch keine Modell-Dateien. Alles ist prozedural aus einfachen Formen gebaut (Low-Poly, `flatShading`):
 
-- **Inseln:** Sandsockel und Grasplateau mit welligem Umriss, Hügel und Bäume. Die Form hängt am Hash der Insel-ID, ist also stabil, aber pro Insel anders.
+- **Inseln:** Sandsockel und Grasplateau mit eigenem Küstenumriss (zwei Wellen mit Zahl, Stärke und Phase aus dem Hash der Insel-ID). Die Landschaft folgt den Vorkommen (`src/render/islandStyle.ts`):
+  - **Fels** (Erz-, Kohle-, Kupfermine): Bergkette mit hellen Gipfeln, lose Felsen, wenige Nadelbäume.
+  - **Wald** (Forstwirtschaft): dichter Nadelwald und ein bewaldeter Hügel.
+  - **Atoll** (Fischerei): breiter heller Strand, Palmen.
+  - **Wiese** (ohne Vorkommen, je nach Hash sonst Atoll): sanfte Hügel, runde Laubbäume.
+- Bäume, Felsen und Hügel einer Insel werden zu einem Mesh mit Vertex-Farben zusammengeführt: ein Draw Call pro Insel, egal wie viele Bäume. Noch nicht erschlossene Inseln sind blasser, ihre Landschaft bleibt aber erkennbar.
 - **Gebäude:** Getreidefarm (Feld, Scheune), Mühle (Flügel drehen sich, solange sie produziert), Bäckerei.
 - **Hafen je Ausbaustufe:** Holzsteg → Kaimauer mit Mobilkran → Stückgut-Terminal mit Lagerhalle und Drehkränen → Containerterminal mit Portalkränen und Containerstapeln (instanziert).
 - **Schiff:** Alter Holzkutter mit Rumpf, Steuerhaus, Mast und Segel; dunkleres Holz unter 50 % Zustand. Schaukeln im Sturm stärker.
@@ -47,8 +52,10 @@ Einstellung unter ⚙ → Grafik.
 | Stufe   | Pixeldichte max. | Kantenglättung | Schatten | Wellenauflösung | Wasserdetails | Regentropfen | Bäume je Insel |
 | ------- | ---------------- | -------------- | -------- | --------------- | ------------- | ------------ | -------------- |
 | Hoch    | 2                | ja             | ja       | 160 × 160       | ja            | 900          | 9              |
-| Mittel  | 1,5              | ja             | nein     | 90 × 90         | ja            | 400          | 6              |
-| Niedrig | 1                | nein           | nein     | 24 × 24         | nein          | 120          | 3              |
+| Mittel  | 2                | ja             | nein     | 90 × 90         | ja            | 400          | 6              |
+| Niedrig | 1,5              | nein           | nein     | 24 × 24         | nein          | 120          | 3              |
+
+Tablets und Handys haben eine Pixeldichte von 2 bis 3. Liegt die Obergrenze darunter, wird das Bild hochskaliert und wirkt unscharf; deshalb rendern „Hoch“ und „Mittel“ seit 0.6.1 mit 2. Die Schattenkarte hat 4096 × 4096 Pixel.
 
 Wasserdetails sind Kräuselwellen, Sonnenglitzern, Brandung und Schaum. Ohne sie bleiben Wellen, Lagunenfarbe und Himmelsspiegelung.
 

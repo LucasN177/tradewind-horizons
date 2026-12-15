@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.1 – 2026-12-15
+
+- Ruhigeres Tempo: Ein Spieltag dauert bei 1× jetzt 72 statt 24 Sekunden
+- Mehr Zeit für Lieferverträge (etwa anderthalbmal so lange Fristen) und Angebote, die drei Tage offen bleiben
+- Touch: Zwei Finger zoomen und verschieben nur noch, die Karte dreht sich nicht mehr aus Versehen (Drehen lässt sich in den Einstellungen einschalten)
+- Inseln sehen unterschiedlich aus: Bergketten auf Mineninseln, dichter Wald, Palmen-Atolle und Wiesen mit Hügeln, jede mit eigener Küstenform
+- Schärferes Bild auf Tablets und Handys
+
 ## 0.6.0 – 2026-12-15
 
 - Hauptmenü mit Weiterspielen, Neues Spiel, Spielständen und Einstellungen; das Spiel pausiert dahinter

@@ -1,7 +1,7 @@
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Vector3, type Group } from 'three';
+import { TOUCH, Vector3, type Group } from 'three';
 import type { GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
@@ -122,7 +122,12 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           focusIsland(id);
         }}
       >
-        <Terrain seed={seed} trees={preset.trees} muted={!island.unlocked} />
+        <Terrain
+          seed={seed}
+          trees={preset.trees}
+          deposits={island.deposits}
+          muted={!island.unlocked}
+        />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
         ) : null}
@@ -366,6 +371,7 @@ export function WorldView({
   coarsePointer,
   showcase = false,
 }: WorldViewProps) {
+  const touchRotate = useGameStore((s) => s.settings.touchRotate);
   const islandKey = useGameStore((s) =>
     Object.keys(s.game?.islands ?? {})
       .sort()
@@ -414,7 +420,7 @@ export function WorldView({
         position={[center.x + 30, 50, center.z + 20]}
         intensity={1.6}
         castShadow={preset.shadows}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[4096, 4096]}
         shadow-camera-left={-extent}
         shadow-camera-right={extent}
         shadow-camera-top={extent}
@@ -449,6 +455,10 @@ export function WorldView({
       <MapControls
         makeDefault
         enableDamping
+        // Touch: one finger moves the map, two fingers zoom and move. Turning with two fingers
+        // made the map spin while zooming on tablets, so it is opt-in (settings).
+        touches={{ ONE: TOUCH.PAN, TWO: touchRotate ? TOUCH.DOLLY_ROTATE : TOUCH.DOLLY_PAN }}
+        rotateSpeed={0.6}
         enabled={!showcase}
         autoRotate={showcase}
         autoRotateSpeed={0.35}

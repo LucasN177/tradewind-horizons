@@ -1,13 +1,36 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
-import { CylinderGeometry, type BufferGeometry, type Group } from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  BufferAttribute,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  Euler,
+  IcosahedronGeometry,
+  Matrix4,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+  type Group,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BuildingStatus } from '../core/index.ts';
+import { islandStyle, type IslandStyle } from './islandStyle.ts';
 import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
 import { palette } from './palette.ts';
 
-/** Cylinder with a wobbly outline, so every island has its own silhouette. */
-function wobblyCylinder(
-  seed: number,
+/** Not yet developed islands: colours washed towards grey. */
+const MUTED = new Color('#9a9c94');
+
+function tint(hex: string, muted: boolean): Color {
+  const color = new Color(hex);
+  return muted ? color.lerp(MUTED, 0.45) : color;
+}
+
+/** Cylinder with the island's own coastline. */
+function coastCylinder(
+  style: IslandStyle,
+  shift: number,
   top: number,
   bottom: number,
   height: number,
@@ -15,12 +38,15 @@ function wobblyCylinder(
 ): BufferGeometry {
   const geometry = new CylinderGeometry(top, bottom, height, segments, 1);
   const position = geometry.getAttribute('position');
-  const phase = (seed % 1000) / 100;
+  const phase = style.phase + shift;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i);
     const z = position.getZ(i);
     const angle = Math.atan2(z, x);
-    const wobble = 1 + 0.09 * Math.sin(angle * 3 + phase) + 0.05 * Math.sin(angle * 5 + phase * 2);
+    const wobble =
+      1 +
+      style.amplitudes[0] * Math.sin(angle * style.lobes[0] + phase) +
+      style.amplitudes[1] * Math.sin(angle * style.lobes[1] + phase * 2);
     position.setX(i, x * wobble);
     position.setZ(i, z * wobble);
   }
@@ -28,62 +54,252 @@ function wobblyCylinder(
   return geometry;
 }
 
+type V3 = [number, number, number];
+
+/** One decoration part, moved into place and coloured, ready to be merged. */
+function piece(
+  source: BufferGeometry,
+  color: Color,
+  position: V3,
+  rotation: V3 = [0, 0, 0],
+  scale: V3 = [1, 1, 1],
+): BufferGeometry {
+  const geometry = source.index ? source.toNonIndexed() : source.clone();
+  geometry.deleteAttribute('uv');
+  geometry.applyMatrix4(
+    new Matrix4().compose(
+      new Vector3(...position),
+      new Quaternion().setFromEuler(new Euler(...rotation)),
+      new Vector3(...scale),
+    ),
+  );
+  const count = geometry.getAttribute('position').count;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) color.toArray(colors, i * 3);
+  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  return geometry;
+}
+
+const SHAPES = {
+  trunk: new CylinderGeometry(0.05, 0.07, 1, 5),
+  cone: new ConeGeometry(0.32, 1, 6),
+  crown: new IcosahedronGeometry(0.34, 0),
+  frond: new ConeGeometry(0.1, 0.75, 3),
+  rock: new IcosahedronGeometry(1, 0),
+  hill: new IcosahedronGeometry(1, 1),
+  peak: new ConeGeometry(1, 1, 7),
+};
+
+/**
+ * Spots for trees and rocks on the island's sides and back: away from the harbour (+z)
+ * and outside the building ring.
+ */
+function spot(random: () => number, inner = 0.6, outer = 0.8): [number, number] {
+  const angle = (random() - 0.5) * Math.PI * 1.5 + Math.PI; // back and sides
+  const radius = ISLAND_RADIUS * (inner + random() * (outer - inner));
+  return [Math.sin(angle) * radius, Math.cos(angle) * radius];
+}
+
+function decorations(
+  style: IslandStyle,
+  seed: number,
+  trees: number,
+  muted: boolean,
+): BufferGeometry | null {
+  const random = decorationRandom(seed);
+  const parts: BufferGeometry[] = [];
+  const y = GROUND_Y;
+  const wood = tint(palette.trunk, muted);
+  const count = Math.max(1, Math.round(trees * style.treeFactor));
+
+  const conifer = (x: number, z: number, h: number, green: Color) => {
+    parts.push(piece(SHAPES.trunk, wood, [x, y + 0.15, z], [0, 0, 0], [1, 0.3, 1]));
+    parts.push(piece(SHAPES.cone, green, [x, y + 0.3 + h / 2, z], [0, random() * 3, 0], [1, h, 1]));
+  };
+  const leafy = (x: number, z: number, h: number, green: Color) => {
+    parts.push(piece(SHAPES.trunk, wood, [x, y + h * 0.3, z], [0, 0, 0], [1.2, h * 0.6, 1.2]));
+    const s = 0.8 + random() * 0.5;
+    parts.push(
+      piece(
+        SHAPES.crown,
+        green,
+        [x, y + h * 0.6 + 0.25, z],
+        [random(), random(), 0],
+        [s, s * 0.85, s],
+      ),
+    );
+  };
+  const palm = (x: number, z: number, h: number) => {
+    const lean = (random() - 0.5) * 0.5;
+    const dir = random() * Math.PI * 2;
+    const topX = x + Math.cos(dir) * Math.sin(lean) * h;
+    const topZ = z + Math.sin(dir) * Math.sin(lean) * h;
+    parts.push(
+      piece(
+        SHAPES.trunk,
+        tint('#8a6a45', muted),
+        [(x + topX) / 2, y + h / 2, (z + topZ) / 2],
+        [Math.sin(dir) * lean, 0, -Math.cos(dir) * lean],
+        [0.8, h, 0.8],
+      ),
+    );
+    const leaf = tint('#4f9a3c', muted);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + random() * 0.4;
+      parts.push(
+        piece(
+          SHAPES.frond,
+          leaf,
+          [topX + Math.cos(a) * 0.3, y + h + 0.02, topZ + Math.sin(a) * 0.3],
+          [0, -a, Math.PI / 2 - 0.35],
+          [2, 1.1, 0.5],
+        ),
+      );
+    }
+  };
+  const rock = (x: number, z: number, size: number, height: number, shade: string) => {
+    parts.push(
+      piece(
+        SHAPES.rock,
+        tint(shade, muted),
+        [x, y + height * 0.35, z],
+        [random(), random() * 3, random()],
+        [size, height, size * (0.8 + random() * 0.4)],
+      ),
+    );
+  };
+
+  // Low, rounded mound half sunk into the plateau.
+  const hill = (x: number, z: number, size: number, height: number, shade: string) => {
+    parts.push(
+      piece(
+        SHAPES.hill,
+        tint(shade, muted),
+        [x, y - height * 0.25, z],
+        [0, random() * 3, 0],
+        [size, height, size * (0.8 + random() * 0.3)],
+      ),
+    );
+  };
+
+  switch (style.biome) {
+    case 'forest': {
+      const greens = ['#2f6b34', '#3f7a3c', '#356f3a'].map((c) => tint(c, muted));
+      // Wooded hill at the back.
+      hill(0, -ISLAND_RADIUS * 0.55, 1.6, 0.9, '#3d7339');
+      for (let i = 0; i < count; i++) {
+        const [x, z] = spot(random, 0.55, 0.85);
+        conifer(x, z, 0.8 + random() * 0.8, greens[i % greens.length] ?? wood);
+      }
+      break;
+    }
+    case 'rocky': {
+      // A mountain ridge at the back with a lighter peak, plus loose rocks.
+      const peaks = 2 + Math.floor(random() * 2);
+      for (let i = 0; i < peaks; i++) {
+        const a = Math.PI + (i - (peaks - 1) / 2) * 0.7 + (random() - 0.5) * 0.3;
+        const r = ISLAND_RADIUS * (0.6 + random() * 0.15);
+        const h = 1.6 + random() * 1.4;
+        const px = Math.sin(a) * r;
+        const pz = Math.cos(a) * r;
+        const width = 1.1 + random() * 0.4;
+        const tilt: V3 = [(random() - 0.5) * 0.15, random() * 3, (random() - 0.5) * 0.15];
+        const stone = tint(i % 2 ? '#a39a8a' : '#b3aa98', muted);
+        parts.push(piece(SHAPES.peak, stone, [px, y + h / 2 - 0.1, pz], tilt, [width, h, width]));
+        // Light rock at the summit.
+        const top = tint('#e4e0d6', muted);
+        const capScale: V3 = [width * 0.32, h * 0.32, width * 0.32];
+        parts.push(piece(SHAPES.peak, top, [px, y + h * 0.84 - 0.1, pz], tilt, capScale));
+      }
+      for (let i = 0; i < 5; i++) {
+        const [x, z] = spot(random, 0.7, 0.9);
+        rock(x, z, 0.2 + random() * 0.25, 0.25 + random() * 0.2, '#8a8172');
+      }
+      const green = tint('#4a6e3a', muted);
+      for (let i = 0; i < count; i++) {
+        const [x, z] = spot(random, 0.6, 0.8);
+        conifer(x, z, 0.6 + random() * 0.5, green);
+      }
+      break;
+    }
+    case 'atoll': {
+      for (let i = 0; i < count; i++) {
+        const [x, z] = spot(random, 0.55, 0.78);
+        palm(x, z, 0.9 + random() * 0.6);
+      }
+      break;
+    }
+    case 'meadow': {
+      // Soft rolling hills and round broadleaf trees in a few shades.
+      const hills = 1 + Math.floor(random() * 2);
+      for (let i = 0; i < hills; i++) {
+        const [x, z] = spot(random, 0.5, 0.65);
+        hill(x, z, 1.3 + random() * 0.5, 0.5 + random() * 0.3, '#689f4c');
+      }
+      const greens = ['#5d9b44', '#4b8a3d', '#7aa83f'].map((c) => tint(c, muted));
+      for (let i = 0; i < count; i++) {
+        const [x, z] = spot(random, 0.6, 0.85);
+        leafy(x, z, 0.6 + random() * 0.4, greens[i % greens.length] ?? wood);
+      }
+      break;
+    }
+  }
+  return parts.length ? mergeGeometries(parts) : null;
+}
+
 export function Terrain({
   seed,
   trees,
+  deposits,
   muted = false,
 }: {
   seed: number;
   trees: number;
+  /** Decide the landscape: mines → mountains, forestry → forest, fishery → palm atoll. */
+  deposits: readonly string[];
   /** Not yet developed: washed-out colours. */
   muted?: boolean;
 }) {
-  const { sand, grass, treeSpots, hill } = useMemo(() => {
-    const random = decorationRandom(seed);
-    const spots: [number, number, number][] = [];
-    for (let i = 0; i < trees; i++) {
-      // Trees on the sides, away from harbour (+z) and building ring.
-      const angle =
-        (random() - 0.5) * Math.PI * 1.1 + (random() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
-      const radius = ISLAND_RADIUS * (0.62 + random() * 0.18);
-      spots.push([Math.sin(angle) * radius, Math.cos(angle) * radius, 0.7 + random() * 0.5]);
-    }
+  const depositKey = deposits.join(',');
+  const { sand, grass, decor, colors } = useMemo(() => {
+    const style = islandStyle(depositKey ? depositKey.split(',') : [], seed);
     return {
-      sand: wobblyCylinder(seed, ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 1.1, 0.9, 16),
-      grass: wobblyCylinder(seed + 7, ISLAND_RADIUS * 0.78, ISLAND_RADIUS * 0.86, 0.35, 14),
-      treeSpots: spots,
-      hill: { x: (random() - 0.5) * 1.2, scale: 1 + random() * 0.4 },
+      sand: coastCylinder(style, 0, ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 1.1, 0.9, 28),
+      grass: coastCylinder(
+        style,
+        0.4,
+        ISLAND_RADIUS * style.grassRatio * 0.92,
+        ISLAND_RADIUS * style.grassRatio,
+        0.35,
+        24,
+      ),
+      decor: decorations(style, seed, trees, muted),
+      colors: { sand: tint(style.sand, muted), grass: tint(style.grass, muted) },
     };
-  }, [seed, trees]);
+  }, [seed, trees, depositKey, muted]);
+
+  useEffect(
+    () => () => {
+      sand.dispose();
+      grass.dispose();
+      decor?.dispose();
+    },
+    [sand, grass, decor],
+  );
 
   return (
     <group>
-      <mesh geometry={sand} position={[0, 0.0, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={muted ? palette.mutedSand : palette.sand} flatShading />
+      <mesh geometry={sand} position={[0, 0, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={colors.sand} flatShading />
       </mesh>
       <mesh geometry={grass} position={[0, 0.58, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={muted ? palette.mutedGrass : palette.grass} flatShading />
+        <meshStandardMaterial color={colors.grass} flatShading />
       </mesh>
-      <mesh
-        position={[hill.x, GROUND_Y + 0.3, -ISLAND_RADIUS * 0.55]}
-        scale={[1.4 * hill.scale, 0.9 * hill.scale, 1]}
-        castShadow
-      >
-        <icosahedronGeometry args={[0.9, 0]} />
-        <meshStandardMaterial color={palette.forest} flatShading />
-      </mesh>
-      {treeSpots.map(([x, z, h], i) => (
-        <group key={i} position={[x, GROUND_Y, z]}>
-          <mesh position={[0, 0.15, 0]} castShadow>
-            <cylinderGeometry args={[0.05, 0.07, 0.3, 5]} />
-            <meshStandardMaterial color={palette.trunk} flatShading />
-          </mesh>
-          <mesh position={[0, 0.3 + h / 2, 0]} castShadow>
-            <coneGeometry args={[0.32, h, 6]} />
-            <meshStandardMaterial color={palette.forest} flatShading />
-          </mesh>
-        </group>
-      ))}
+      {decor ? (
+        <mesh geometry={decor} castShadow receiveShadow>
+          <meshStandardMaterial vertexColors flatShading />
+        </mesh>
+      ) : null}
     </group>
   );
 }

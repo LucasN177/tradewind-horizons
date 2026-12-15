@@ -43,9 +43,11 @@ Im Archipel sind Westbucht, Ostkap und Neuhaven offen; die übrigen Inseln koste
 
 | Kapitel             | Bot gewinnt an Tag (Seeds 1/2/3) | Frist |
 | ------------------- | -------------------------------- | ----- |
-| Zwei Inseln         | 24 / 43 / 27                     | 55    |
-| Holz für den Norden | 49 / 59 / 54                     | 75    |
-| Containerzeitalter  | 75 / 84 / 102                    | 150   |
+| Zwei Inseln         | 23 / 31 / 35                     | 55    |
+| Holz für den Norden | 49 / 59 / 58                     | 75    |
+| Containerzeitalter  | 101 / 134 / 111                  | 150   |
+
+Stand 0.6.1 (längere Vertragsfristen). Bei 1× dauert ein Spieltag 72 s, Kapitel 1 also etwa eine halbe Stunde.
 
 Im Archipel verdient der Brot-Bot in 60 Tagen rund 25.000 € und bleibt im Plus. Erkenntnisse aus dem Tuning:
 
