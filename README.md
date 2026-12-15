@@ -1,5 +1,7 @@
 # tradewind-horizons
 
+> Ausführliche Dokumentation (Spielidee, Tech-Stack, Architektur, Bewertung, Roadmap): siehe [`docs/`](docs/README.md).
+
 ## Vision & Spielkonzept
 Eine moderne Wirtschafts- und Logistiksimulation, die den Inseln-/Hafenaufbau und die Warenkreisläufe von **Anno** mit dem globalen Flotten-, Routen- und Zeitmanagement von **Ports of Call** verbindet.
 
