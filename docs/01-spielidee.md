@@ -2,9 +2,10 @@
 
 ## Elevator Pitch
 
-*Tradewind Horizons* ist eine Wirtschafts- und Logistiksimulation: Der Spieler baut Häfen und Produktionsketten auf Inseln auf und verbindet sie über eine globale Flotte. Erfolg entsteht nicht durch reine Produktionsmenge, sondern durch gutes **Timing** – Lieferzeiten, Wetterfenster, Hafenkapazitäten und schwankende Weltmarktpreise.
+_Tradewind Horizons_ ist eine Wirtschafts- und Logistiksimulation: Der Spieler baut Häfen und Produktionsketten auf Inseln auf und verbindet sie über eine globale Flotte. Erfolg entsteht nicht durch reine Produktionsmenge, sondern durch gutes **Timing** – Lieferzeiten, Wetterfenster, Hafenkapazitäten und schwankende Weltmarktpreise.
 
 **Inspiration** (nur als Genre-Referenz, keine Übernahme von Namen, Assets oder Inhalten):
+
 - Aufbau- und Warenkreislauf-Spiele (Insel-/Hafenaufbau, Produktionsketten)
 - Reederei-/Hafensimulationen (Flottenmanagement, Routen, Zeitdruck, Ereignisse)
 
@@ -29,13 +30,14 @@ Jedes neue Feature wird daran gemessen, ob es interessante Timing-Entscheidungen
 
 ## Session-Design
 
-| Session | Gerät | Typische Aktionen |
-|---|---|---|
-| **Kurz (≈ 5 Min.)** | Smartphone | „Während du weg warst"-Zusammenfassung lesen, Verträge annehmen/ablehnen, auf Ereignisse reagieren, eine Route anpassen, Schiff umleiten |
-| **Mittel (15–30 Min.)** | Tablet | Neue Route aufbauen, Hafen ausbauen, Produktionskette erweitern |
-| **Lang (1 h+)** | Desktop/Tablet | Neue Insel erschließen, Netzwerk umplanen, Markt gezielt bedienen |
+| Session                 | Gerät          | Typische Aktionen                                                                                                                        |
+| ----------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kurz (≈ 5 Min.)**     | Smartphone     | „Während du weg warst"-Zusammenfassung lesen, Verträge annehmen/ablehnen, auf Ereignisse reagieren, eine Route anpassen, Schiff umleiten |
+| **Mittel (15–30 Min.)** | Tablet         | Neue Route aufbauen, Hafen ausbauen, Produktionskette erweitern                                                                          |
+| **Lang (1 h+)**         | Desktop/Tablet | Neue Insel erschließen, Netzwerk umplanen, Markt gezielt bedienen                                                                        |
 
 Folgen für das Design:
+
 - Die wichtigsten Kurz-Aktionen müssen mit wenigen Taps und einhändig erreichbar sein.
 - Ein zentraler Posteingang bzw. eine Aufgabenliste (Verträge, Ereignisse, Warnungen) ist der Einstiegspunkt jeder Session.
 - Nichts Wichtiges darf nur in der 3D-Ansicht sichtbar sein; das HUD muss allein bedienbar bleiben.
@@ -43,6 +45,7 @@ Folgen für das Design:
 ## Spielziel & Scheitern
 
 Noch offen (siehe [04-bewertung.md](04-bewertung.md#offene-entscheidungen)). Grundsatz: Ohne echten Druck wird eine Wirtschaftssimulation beliebig. Mögliche Druckmittel:
+
 - Bankrott bei dauerhaft negativem Kontostand
 - Vertragsstrafen und Ruf-Verlust bei Verspätungen (schlechterer Ruf = schlechtere Verträge)
 - Szenarien mit Zielen und Zeitlimit
@@ -65,30 +68,36 @@ Produzieren ──▶ Lagern ──▶ Verladen ──▶ Transportieren ──�
 ## Spielsysteme
 
 ### Wirtschaft & Produktion
+
 - Rohstoffe → Zwischenprodukte → Endprodukte (Ketten mit 2–4 Stufen)
 - Produktionsgebäude mit Taktzeit, Input/Output und Unterhalt
 - Bevölkerung/Arbeitskräfte als begrenzende Ressource (optional, siehe Roadmap)
 
 ### Häfen
+
 - Liegeplätze, Kräne, Lagerfläche als ausbaubare Kapazitäten
 - Warteschlangen bei Überlastung → Liegegeld und Verzögerungen
 - Hafengebühren als Einnahmequelle für eigene Häfen
 
 ### Flotte & Routen
+
 - Schiffstypen mit Unterschieden in Kapazität, Geschwindigkeit, Verbrauch, Unterhalt, Ladungsarten
 - Routen mit mehreren Stopps, Lade-/Entladeregeln je Stopp
 - Treibstoff- bzw. Betriebskosten pro Strecke
 
 ### Zeit & Wetter
+
 - Weltzeit mit einstellbarer Geschwindigkeit (Pause, 1x, 2x, 5x)
 - Wetterfenster (Stürme, Flauten, saisonale Muster) beeinflussen Routen und Fahrzeiten
 - Lieferverträge mit Fristen: pünktlich = Bonus, verspätet = Strafe
 
 ### Weltmarkt
+
 - Dynamische Preise je Ware und Region aus Angebot/Nachfrage
 - Ereignisse (Engpässe, Booms, Krisen) verschieben Preise temporär
 
 ### Ereignisse
+
 - Zufällige und geplante Ereignisse (Havarie, Streik, Großauftrag, Sturmwarnung) mit Entscheidungen
 
 ## Darstellung & Atmosphäre
@@ -102,7 +111,7 @@ Produzieren ──▶ Lagern ──▶ Verladen ──▶ Transportieren ──�
 - **Singleplayer** (Fokus) mit Offline-Fortschritt
 - **Multiplayer** (später): asynchron (gemeinsamer Markt, Handel zwischen Spielern) als realistischster erster Schritt
 
-## Abgrenzung (bewusst *nicht* im Scope)
+## Abgrenzung (bewusst _nicht_ im Scope)
 
 - Kein Kampf-/Militärsystem
 - Kein detaillierter Städtebau auf Gebäudeebene in der ersten Version

@@ -66,8 +66,8 @@ Die Regel „`core` importiert nichts aus UI/Rendering" sollte per ESLint-Regel 
 ## Rendering
 
 - **Zwei Detailstufen statt einer durchgehenden Szene:**
-  - *WorldView:* Weltkarte, Schiffe als Instanced Meshes/Icons, Routenlinien
-  - *PortView:* Detailansicht eines Hafens mit Kränen, Lagerhäusern, Liegeplätzen
+  - _WorldView:_ Weltkarte, Schiffe als Instanced Meshes/Icons, Routenlinien
+  - _PortView:_ Detailansicht eines Hafens mit Kränen, Lagerhäusern, Liegeplätzen
   - Übergang per Kamerafahrt + Szenenwechsel/LOD; vermeidet Präzisionsprobleme bei großen Koordinaten und hält Speicher niedrig
 - Instancing für wiederholte Objekte (Schiffe, Container, Bäume)
 - Wasser/Wetter mit günstigen Shadern; Qualitätsstufen (Low/Medium/High) mit automatischer Erkennung

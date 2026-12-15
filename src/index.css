@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-sea-950: #0b1f33;
+  --color-sea-900: #10304d;
+  --color-sea-700: #1d5a85;
+  --color-sand-200: #f1e3c2;
+  --color-sun-400: #f5b342;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-sea-950);
+  color: var(--color-sand-200);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}

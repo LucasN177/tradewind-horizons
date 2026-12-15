@@ -2,19 +2,23 @@
 
 Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Breite und Optik investieren.
 
-## Meilenstein 0 – Projektgerüst
+## Meilenstein 0 – Projektgerüst ✅
+
 - Vite + React + TypeScript (strict), Tailwind, ESLint/Prettier, Vitest
 - PWA-Grundkonfiguration (Manifest, Service Worker, Offline-Start)
 - Ordnerstruktur gemäß [03-architektur.md](03-architektur.md), Import-Regel für `core`
 - CI: Lint, Typecheck, Tests
+- Deployment auf GitHub Pages zum Testen als PWA (siehe [07-entwicklung.md](07-entwicklung.md))
 
 ## Meilenstein 1 – Headless Core (ohne Grafik)
+
 - GameState-Modell, Tick-Schleife, seeded PRNG
 - 3 Waren, 1 Produktionskette, 2 Inseln, 1 Schiffstyp, 1 Route
 - Einfacher Markt mit Angebot/Nachfrage-Preis
 - Commands und Unit-Tests; Determinismus-Test (gleicher Seed + Commands ⇒ gleicher State)
 
 ## Meilenstein 2 – Spielbarer Prototyp (MVP)
+
 - Core im Web Worker, Snapshots nach Zustand
 - 2D- oder einfache 3D-Weltkarte mit Platzhalter-Geometrie
 - HUD: Geld, Lager, Schiffe, Route anlegen, Gebäude bauen, Geschwindigkeit
@@ -22,6 +26,7 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - **Ziel:** Macht der Kern-Loop Spaß? Playtest auf Desktop und iPhone/iPad
 
 ## Meilenstein 3 – Systeme vertiefen
+
 - Hafenkapazitäten, Warteschlangen, Liegegeld
 - Wetter und Wetterfenster
 - Lieferverträge mit Fristen
@@ -29,17 +34,20 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Ereignisse
 
 ## Meilenstein 4 – Optik & Mobile-Politur
+
 - Low-Poly-Assets, Asset-Pipeline (gltf-transform, Draco/Meshopt, KTX2)
 - WorldView/PortView mit Kameraübergang
 - Wasser- und Wettereffekte, Qualitätsstufen
 - Touch-Bedienung, Performance-Budgets auf Referenzgeräten
 
 ## Meilenstein 5 – Inhalt & Balancing
+
 - Weitere Waren, Ketten, Schiffstypen, Inseln
 - Progression (Freischaltungen, Epochen o. Ä.)
 - Tutorial / Onboarding
 
 ## Später
+
 - Cloud-Sync von Spielständen
 - Asynchroner Multiplayer (gemeinsamer Markt)
 - WebGPU-Renderer
