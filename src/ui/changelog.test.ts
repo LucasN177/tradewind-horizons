@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { parseChangelog, releases, releasesSince } from './changelog.ts';
+
+describe('changelog', () => {
+  it('parses versions, dates and items', () => {
+    expect(
+      parseChangelog('# X\n\n## 1.1.0 – 2026-02-01\n\n- a\n- b\n\n## 1.0.0 - 2026-01-01\n- c\n'),
+    ).toEqual([
+      { version: '1.1.0', date: '2026-02-01', items: ['a', 'b'] },
+      { version: '1.0.0', date: '2026-01-01', items: ['c'] },
+    ]);
+  });
+
+  it('starts with the version in package.json', () => {
+    expect(releases[0]?.version).toBe(__APP_VERSION__);
+    expect(releases[0]?.items.length).toBeGreaterThan(0);
+  });
+
+  it('lists what is new since a version', () => {
+    expect(releasesSince('0.4.0').map((r) => r.version)).toEqual(['0.6.0', '0.5.0']);
+    expect(releasesSince(releases[0]!.version)).toEqual([]);
+  });
+});

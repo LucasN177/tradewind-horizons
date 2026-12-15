@@ -9,6 +9,8 @@ import {
   requestPersistentStorage,
   type StorageAdapter,
 } from '../persistence/storage.ts';
+import { sound } from '../audio/engine.ts';
+import { soundsForEvents } from '../audio/sounds.ts';
 import { createSimulationClient, type SimulationClient } from '../worker/client.ts';
 import type { Snapshot, Speed } from '../worker/runner.ts';
 import { LOG_LIMIT, useGameStore, type Selection } from './store.ts';
@@ -42,6 +44,8 @@ function message(error: unknown): string {
 }
 
 function onSnapshot(snapshot: Snapshot): void {
+  if (get().screen === 'game')
+    for (const name of soundsForEvents(snapshot.events)) sound.play(name);
   const at = Date.now();
   const entries = snapshot.events.map((event) => ({ id: ++logCounter, event, at }));
   set((s) => ({
@@ -110,6 +114,15 @@ export async function initSession(): Promise<void> {
 
     const settings = await storage.loadSettings().catch(() => get().settings);
     set({ settings });
+    sound.setVolumes(settings.musicVolume, settings.effectsVolume);
+    // Browsers only allow audio after a user gesture.
+    const unlock = () => sound.unlock();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    // A soft click for every button press.
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof Element && e.target.closest('button')) sound.play('click');
+    });
 
     let state: GameState | null = null;
     let savedAt: number | null = null;
@@ -125,6 +138,11 @@ export async function initSession(): Promise<void> {
       notice = `Autosave konnte nicht geladen werden (${message(error)}). Neues Spiel gestartet.`;
     }
     const hasSave = state !== null;
+    if (settings.lastSeenVersion === null) {
+      // New players start on the current version. Players from before 0.6.0 (which did not
+      // record a version yet) have a save and get to see what is new.
+      await updateSettings({ ...settings, lastSeenVersion: hasSave ? '0.5.0' : __APP_VERSION__ });
+    }
     await client.start(
       state ?? createNewGame(definitions, starterScenario, randomSeed()),
       onSnapshot,
@@ -150,6 +168,7 @@ export async function initSession(): Promise<void> {
 
 async function onVisibilityChange(): Promise<void> {
   if (!client) return;
+  sound.setVisible(document.visibilityState === 'visible');
   if (document.visibilityState === 'hidden') {
     hiddenAt = Date.now();
     autosaveFromSnapshot();
@@ -165,12 +184,14 @@ async function onVisibilityChange(): Promise<void> {
 
 export async function updateSettings(settings: Settings): Promise<void> {
   set({ settings });
+  sound.setVolumes(settings.musicVolume, settings.effectsVolume);
   await storage?.saveSettings(settings);
 }
 
 /** Port view: flies the 3D camera to an island's harbour (null = back to the world view). */
 export function focusIsland(islandId: string | null): void {
   set({ focusIslandId: islandId });
+  sound.setPortView(islandId !== null);
   if (islandId) set({ selection: { kind: 'island', id: islandId } });
 }
 

@@ -1,4 +1,4 @@
-# Grafik (Stand Meilenstein 5)
+# Grafik und Ton (Stand Meilenstein 6)
 
 Die Welt wird mit Three.js über React Three Fiber (R3F) gezeichnet. Die 2D-Karte aus Meilenstein 2 bleibt als Rückfall erhalten.
 
@@ -32,15 +32,25 @@ Die Häfen zeigen zur Mitte des Archipels, also zu den anderen Inseln. Liegeplä
 - **Wind:** helle Wolken über der Insel.
 - **Sturm:** dunkle Wolken und Regen. Die Regentropfen bewegt allein die Grafikkarte (Shader), ohne Rechenarbeit pro Bild.
 
+## Ton
+
+- Alles wird mit der Web Audio API im Browser erzeugt (`src/audio/engine.ts`): keine Audiodateien, nichts zu laden oder zu lizenzieren.
+- **Umgebung:** Meeresrauschen aus zwei gefilterten Rauschschichten, die langsam an- und abschwellen; ab und zu Möwen. In der Hafenansicht wird beides lauter.
+- **Effekte:** Klick bei Knöpfen, Münzen bei Verkäufen und erfüllten Verträgen, Hämmern beim Bauen, Schiffshorn beim Ablegen, Warnton bei Ablehnungen und Problemen, Donner bei Sturm, Akkorde bei Zielen, Sieg und Niederlage. Welche Meldung welchen Klang macht, steht in `src/audio/sounds.ts`. Jeder Klang hat einen Mindestabstand, damit es bei 5× nicht dauernd klingelt.
+- **Musik:** ruhige, zufällig erzeugte Musik in D-Dur-Pentatonik über der Akkordfolge D – h – G – A, ein Takt etwa alle 5 Sekunden.
+- Zwei Regler in den Einstellungen: „Musik“ und „Meer und Geräusche“ (0 = aus). Ton startet erst nach dem ersten Tippen (Vorgabe der Browser) und verstummt, wenn die App im Hintergrund ist.
+
 ## Qualitätsstufen
 
 Einstellung unter ⚙ → Grafik.
 
-| Stufe   | Pixeldichte max. | Kantenglättung | Schatten | Wellenauflösung | Regentropfen | Bäume je Insel |
-| ------- | ---------------- | -------------- | -------- | --------------- | ------------ | -------------- |
-| Hoch    | 2                | ja             | ja       | 160 × 160       | 900          | 9              |
-| Mittel  | 1,5              | ja             | nein     | 90 × 90         | 400          | 6              |
-| Niedrig | 1                | nein           | nein     | 24 × 24         | 120          | 3              |
+| Stufe   | Pixeldichte max. | Kantenglättung | Schatten | Wellenauflösung | Wasserdetails | Regentropfen | Bäume je Insel |
+| ------- | ---------------- | -------------- | -------- | --------------- | ------------- | ------------ | -------------- |
+| Hoch    | 2                | ja             | ja       | 160 × 160       | ja            | 900          | 9              |
+| Mittel  | 1,5              | ja             | nein     | 90 × 90         | ja            | 400          | 6              |
+| Niedrig | 1                | nein           | nein     | 24 × 24         | nein          | 120          | 3              |
+
+Wasserdetails sind Kräuselwellen, Sonnenglitzern, Brandung und Schaum. Ohne sie bleiben Wellen, Lagunenfarbe und Himmelsspiegelung.
 
 - **Automatisch (Standard):** Die Startstufe ergibt sich aus Kernen, Arbeitsspeicher und Touch-Bildschirm. Fällt die Bildrate, geht es eine Stufe runter; läuft es wieder flüssig, höchstens bis zur Startstufe hoch (`PerformanceMonitor` aus der Bibliothek drei).
 - Ist die Seite unsichtbar, wird nicht heruntergestuft, weil der Browser dort ohnehin drosselt.

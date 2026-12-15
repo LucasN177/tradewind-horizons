@@ -1,6 +1,7 @@
 import type { GameDefinitions } from './model/definitions.ts';
 import type { GameEvent, GameEventInput } from './model/events.ts';
-import type { GameState } from './model/state.ts';
+import type { DayLedger, FinanceCategory, FinanceTotals, GameState } from './model/state.ts';
+import { dayOf } from './time.ts';
 
 export interface SimOptions {
   /**
@@ -37,14 +38,69 @@ export function nextId(state: GameState, prefix: string): string {
   return id;
 }
 
-export function addMoney(state: GameState, amount: number): void {
-  state.money += amount;
-  state.finances.income += amount;
+/** Game days kept in the finance history. */
+export const FINANCE_HISTORY_DAYS = 14;
+
+const INCOME_CATEGORIES: readonly FinanceCategory[] = ['sales', 'contracts'];
+
+export function isIncomeCategory(category: FinanceCategory): boolean {
+  return INCOME_CATEGORIES.includes(category);
 }
 
-export function spendMoney(state: GameState, amount: number): void {
+function todayLedger(state: GameState): DayLedger {
+  const day = dayOf(state.tick);
+  const days = state.finances.days;
+  const last = days[days.length - 1];
+  if (last?.day === day) return last;
+  const ledger: DayLedger = { day, amounts: {} };
+  days.push(ledger);
+  if (days.length > FINANCE_HISTORY_DAYS) days.splice(0, days.length - FINANCE_HISTORY_DAYS);
+  return ledger;
+}
+
+function addTotals(
+  record: Record<string, FinanceTotals>,
+  key: string,
+  income: number,
+  expenses: number,
+): void {
+  const totals = (record[key] ??= { income: 0, expenses: 0 });
+  totals.income += income;
+  totals.expenses += expenses;
+}
+
+/** Books money to the day, and to a ship and its current route when given. */
+function book(state: GameState, category: FinanceCategory, amount: number, shipId?: string): void {
+  const ledger = todayLedger(state);
+  ledger.amounts[category] = (ledger.amounts[category] ?? 0) + amount;
+  if (category === 'investments' || shipId === undefined) return;
+  const income = isIncomeCategory(category) ? amount : 0;
+  const expenses = income ? 0 : amount;
+  addTotals(state.finances.ships, shipId, income, expenses);
+  const routeId = state.ships[shipId]?.routeId;
+  if (routeId) addTotals(state.finances.routes, routeId, income, expenses);
+}
+
+export function addMoney(
+  state: GameState,
+  amount: number,
+  category: FinanceCategory,
+  shipId?: string,
+): void {
+  state.money += amount;
+  state.finances.income += amount;
+  book(state, category, amount, shipId);
+}
+
+export function spendMoney(
+  state: GameState,
+  amount: number,
+  category: FinanceCategory,
+  shipId?: string,
+): void {
   state.money -= amount;
   state.finances.expenses += amount;
+  book(state, category, amount, shipId);
 }
 
 /** Removes an entry from a keyed record (state collections are plain objects). */

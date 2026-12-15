@@ -75,7 +75,7 @@ function performAction(
       if (amount <= 0) return 0;
       changeStock(ship.cargo, action.good, -amount);
       const revenue = sellToMarket(market, amount);
-      addMoney(ctx.state, revenue);
+      addMoney(ctx.state, revenue, 'sales', ship.id);
       emit(ctx, { type: 'goodsSold', islandId: island.id, good: action.good, amount, revenue });
       return amount;
     }
@@ -132,7 +132,7 @@ function depart(
   if (brokeDown) ticks *= 2;
 
   const fuelCost = fuelUnitsFor(shipDef, ticks) * state.world.fuelPrice;
-  if (fuelCost > 0) spendMoney(state, fuelCost);
+  if (fuelCost > 0) spendMoney(state, fuelCost, 'fuel', ship.id);
   if (shipDef.wearPerDay > 0) {
     const wear = Math.ceil((shipDef.wearPerDay * ticks) / TICKS_PER_DAY);
     ship.condition = Math.max(0, ship.condition - wear);

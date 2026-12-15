@@ -1,4 +1,4 @@
-# Speichern (Stand Meilenstein 5)
+# Speichern (Stand Meilenstein 6)
 
 ## Was ist Dexie?
 
@@ -72,6 +72,7 @@ Was passiert, solange das Spiel geschlossen oder im Hintergrund ist, legt der Sp
 - Beim Laden wird geprüft: richtiges Format, Version nicht neuer als das Spiel, Spieldaten vorhanden.
 - Ändert sich `GameState` inkompatibel, wird `SCHEMA_VERSION` erhöht und in `src/persistence/migrations.ts` eine Migration von der alten zur neuen Version eingetragen. Alte Spielstände werden beim Laden schrittweise hochmigriert.
 - **v1 → v2 (M3):** ergänzt Hafenstufe, Wetter, Schiffszustand, Verträge, Ereignisse und Treibstoffpreis; Werte kommen aus dem Szenario. Getestet in `migrations.test.ts`.
+- **v3 → v4 (M6):** ergänzt den Finanzverlauf (`finances.days`, `ships`, `routes`); er beginnt nach dem Laden leer.
 - **v2 → v3 (M5):** ergänzt `progress` (Modus, Ansehen, Ziele, Status) und je Insel `unlocked`, `unlockCost`, `deposits` und `sellOrders`. Alte Spielstände laufen als Endlosspiel ohne Ziele und Frist weiter, alle Inseln bleiben erschlossen; Vorkommen kommen aus dem Szenario.
 - Die Datenbank selbst hat ebenfalls Versionen (Dexie `version(2)` fügt die Tabelle `settings` hinzu).
 

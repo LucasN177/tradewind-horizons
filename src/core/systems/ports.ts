@@ -67,7 +67,7 @@ export function chargeDemurrage(ctx: SimContext, ship: ShipState, island: Island
     (waited * portLevelDef(ctx.defs, island).demurragePerHour) / TICKS_PER_HOUR,
   );
   if (amount <= 0) return;
-  spendMoney(ctx.state, amount);
+  spendMoney(ctx.state, amount, 'port', ship.id);
   emit(ctx, { type: 'demurragePaid', shipId: ship.id, islandId: island.id, amount });
 }
 

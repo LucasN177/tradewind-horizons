@@ -70,6 +70,32 @@ function Choice({
   );
 }
 
+function Slider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="flex items-center gap-3 rounded-lg bg-sea-950/60 p-3 text-sm">
+      <span className="w-36 shrink-0">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="min-w-0 flex-1 accent-sun-400"
+      />
+      <span className="w-10 text-right tabular-nums">{value === 0 ? 'aus' : value}</span>
+    </label>
+  );
+}
+
 export function SettingsDialog({
   open,
   onOpenChange,
@@ -81,6 +107,21 @@ export function SettingsDialog({
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="Einstellungen">
       <div className="space-y-5">
+        <Section title="Ton">
+          <Slider
+            label="Musik"
+            value={settings.musicVolume}
+            onChange={(musicVolume) => void updateSettings({ ...settings, musicVolume })}
+          />
+          <Slider
+            label="Meer und Geräusche"
+            value={settings.effectsVolume}
+            onChange={(effectsVolume) => void updateSettings({ ...settings, effectsVolume })}
+          />
+          <p className="text-xs text-sand-200/60">
+            Alle Klänge werden live im Browser erzeugt. Im Hintergrund ist das Spiel stumm.
+          </p>
+        </Section>
         <Section title="Während du weg bist">
           <div className="space-y-2">
             {modes.map((m) => (
@@ -111,6 +152,17 @@ export function SettingsDialog({
               />
             ))}
           </div>
+        </Section>
+        <Section title="Einführung">
+          <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-950/60 p-3 text-sm">
+            <input
+              type="checkbox"
+              checked={settings.showTutorial}
+              onChange={(e) => void updateSettings({ ...settings, showTutorial: e.target.checked })}
+              className="accent-sun-400"
+            />
+            „Erste Schritte“ im ersten Kapitel der Kampagne anzeigen
+          </label>
         </Section>
         {settings.offlineMode !== 'off' ? (
           <Section title="Höchstens nachrechnen">

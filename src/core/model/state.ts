@@ -22,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export interface Position {
   readonly x: number;
@@ -180,11 +180,40 @@ export interface WorldState {
   contractTemplates: ContractTemplate[];
 }
 
+/** What money was earned or spent on. sales and contracts are income, the rest expenses. */
+export type FinanceCategory =
+  | 'sales'
+  | 'contracts'
+  | 'purchases'
+  | 'investments'
+  | 'upkeep'
+  | 'fuel'
+  | 'port'
+  | 'repairs'
+  | 'penalties';
+
+export interface FinanceTotals {
+  income: number;
+  expenses: number;
+}
+
+/** Money booked on one game day, by category (positive cents). */
+export interface DayLedger {
+  day: number;
+  amounts: Partial<Record<FinanceCategory, number>>;
+}
+
 export interface Finances {
   /** Cumulative income in cents. */
   income: number;
   /** Cumulative expenses in cents. */
   expenses: number;
+  /** The last FINANCE_HISTORY_DAYS game days, oldest first; the last entry is today. */
+  days: DayLedger[];
+  /** Operating income and costs per ship (sales from the hold, fuel, upkeep, port fees, repairs). */
+  ships: Record<ShipId, FinanceTotals>;
+  /** The same, booked to the route the ship was sailing at the time. */
+  routes: Record<RouteId, FinanceTotals>;
 }
 
 export type GameStatus = 'running' | 'won' | 'lost';

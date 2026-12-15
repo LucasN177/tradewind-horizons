@@ -51,6 +51,8 @@ Für die Test- und Prototypphase ist GitHub Pages gut geeignet:
 
 Im Repository unter **Settings → Pages → Build and deployment → Source** „GitHub Actions" auswählen. Danach deployt `.github/workflows/deploy-pages.yml` bei jedem Push auf `main`.
 
+Neue Versionen: siehe [12-release.md](12-release.md#ablauf-einer-neuen-version).
+
 ## CI
 
 `.github/workflows/ci.yml` prüft bei Push und Pull Request: Lint, Format, Typecheck, Tests, Build.

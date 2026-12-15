@@ -5,18 +5,22 @@ import { portUpkeep } from './ports.ts';
 
 export function payUpkeep(ctx: SimContext): void {
   const { state, defs } = ctx;
-  let total = portUpkeep(defs, state);
+  let total = 0;
+  const pay = (amount: number, shipId?: string) => {
+    if (amount <= 0) return;
+    spendMoney(state, amount, 'upkeep', shipId);
+    total += amount;
+  };
+  pay(portUpkeep(defs, state));
   for (const id of sortedKeys(state.buildings)) {
     const building = state.buildings[id];
-    if (building) total += defs.buildings[building.type]?.upkeepPerDay ?? 0;
+    if (building) pay(defs.buildings[building.type]?.upkeepPerDay ?? 0);
   }
   for (const id of sortedKeys(state.ships)) {
     const ship = state.ships[id];
-    if (ship) total += defs.ships[ship.type]?.upkeepPerDay ?? 0;
+    if (ship) pay(defs.ships[ship.type]?.upkeepPerDay ?? 0, id);
   }
-  if (total === 0) return;
-  spendMoney(state, total);
-  emit(ctx, { type: 'upkeepPaid', amount: total });
+  if (total > 0) emit(ctx, { type: 'upkeepPaid', amount: total });
 }
 
 export function updateMarkets(ctx: SimContext): void {

@@ -13,6 +13,9 @@ describe('offline catch-up', () => {
         offlineCapHours: 8,
         graphics: 'auto',
         showTutorial: true,
+        musicVolume: 40,
+        effectsVolume: 70,
+        lastSeenVersion: null,
       }),
     ).toEqual({
       ticks: TICKS_PER_DAY,
@@ -25,6 +28,9 @@ describe('offline catch-up', () => {
         offlineCapHours: 24,
         graphics: 'auto',
         showTutorial: true,
+        musicVolume: 40,
+        effectsVolume: 70,
+        lastSeenVersion: null,
       }),
     ).toMatchObject({
       ticks: 24 * TICKS_PER_DAY,
@@ -36,6 +42,9 @@ describe('offline catch-up', () => {
         offlineCapHours: 8,
         graphics: 'auto',
         showTutorial: true,
+        musicVolume: 40,
+        effectsVolume: 70,
+        lastSeenVersion: null,
       }).ticks,
     ).toBe(0);
   });
@@ -47,6 +56,9 @@ describe('offline catch-up', () => {
       offlineCapHours: 8,
       graphics: 'auto',
       showTutorial: true,
+      musicVolume: 40,
+      effectsVolume: 70,
+      lastSeenVersion: null,
     });
     expect(result.state.tick).toBe(2 * TICKS_PER_DAY);
     expect(result.summary).toMatchObject({ mode: 'full', ticks: 2 * TICKS_PER_DAY, capped: false });
@@ -60,6 +72,9 @@ describe('offline catch-up', () => {
       offlineCapHours: 8,
       graphics: 'auto',
       showTutorial: true,
+      musicVolume: 40,
+      effectsVolume: 70,
+      lastSeenVersion: null,
     });
     expect(result.state.tick).toBe(0);
     expect(result.summary?.produced).toBe(20); // capacity reached (20)
@@ -73,6 +88,9 @@ describe('offline catch-up', () => {
       offlineCapHours: 8,
       graphics: 'auto',
       showTutorial: true,
+      musicVolume: 40,
+      effectsVolume: 70,
+      lastSeenVersion: null,
     });
     expect(result.state).toBe(game);
     expect(result.summary).toBeNull();

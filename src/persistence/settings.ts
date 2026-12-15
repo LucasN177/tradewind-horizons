@@ -24,6 +24,12 @@ export interface Settings {
   graphics: GraphicsSetting;
   /** Show the "first steps" card in tutorial scenarios. */
   showTutorial: boolean;
+  /** 0–100 */
+  musicVolume: number;
+  /** Sea, harbour and effect sounds, 0–100. */
+  effectsVolume: number;
+  /** Game version whose "what's new" the player has seen; null = first start. */
+  lastSeenVersion: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -31,7 +37,16 @@ export const DEFAULT_SETTINGS: Settings = {
   offlineCapHours: 8,
   graphics: 'auto',
   showTutorial: true,
+  musicVolume: 40,
+  effectsVolume: 70,
+  lastSeenVersion: null,
 };
+
+function volume(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(Math.min(100, Math.max(0, value)))
+    : fallback;
+}
 
 /** Accepts stored data of any shape and falls back to defaults for unknown values. */
 export function normalizeSettings(value: unknown): Settings {
@@ -52,5 +67,8 @@ export function normalizeSettings(value: unknown): Settings {
       : DEFAULT_SETTINGS.graphics,
     showTutorial:
       typeof raw.showTutorial === 'boolean' ? raw.showTutorial : DEFAULT_SETTINGS.showTutorial,
+    musicVolume: volume(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),
+    effectsVolume: volume(raw.effectsVolume, DEFAULT_SETTINGS.effectsVolume),
+    lastSeenVersion: typeof raw.lastSeenVersion === 'string' ? raw.lastSeenVersion : null,
   };
 }

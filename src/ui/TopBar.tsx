@@ -15,7 +15,9 @@ export function TopBar({
   onOpenContracts,
   onOpenSettings,
   onOpenGoals,
+  onOpenFinances,
 }: {
+  onOpenFinances: () => void;
   onOpenGoals: () => void;
   onOpenRoutes: () => void;
   onOpenSaves: () => void;
@@ -34,11 +36,14 @@ export function TopBar({
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 bg-sea-900 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <div className="min-w-0">
-        <div
-          className={`text-lg font-semibold tabular-nums ${game.money < 0 ? 'text-red-400' : ''}`}
+        <button
+          type="button"
+          onClick={onOpenFinances}
+          title="Finanzen anzeigen"
+          className={`rounded-md text-lg font-semibold tabular-nums underline decoration-white/20 underline-offset-4 hover:decoration-white/60 focus-visible:outline-2 focus-visible:outline-sun-400 ${game.money < 0 ? 'text-red-400' : ''}`}
         >
           {formatMoney(game.money)}
-        </div>
+        </button>
         <div className="text-xs text-sand-200/60 tabular-nums">
           {formatClock(game.tick)}
           {' · Treibstoff '}

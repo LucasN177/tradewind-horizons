@@ -79,7 +79,18 @@ function v2ToV3(state: Json): Json {
   };
 }
 
+/** v3 (milestone 5) → v4 (milestone 6): finance history by day, ship and route starts empty. */
+function v3ToV4(state: Json): Json {
+  const finances = asRecord({ finances: state.finances }).finances ?? {};
+  return {
+    ...state,
+    schemaVersion: 4,
+    finances: { ...finances, days: [], ships: {}, routes: {} },
+  };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
+  3: v3ToV4,
 };

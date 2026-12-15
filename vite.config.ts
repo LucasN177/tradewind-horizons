@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -6,12 +7,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 // GitHub Pages serves the app under /<repo>/. The deploy workflow sets BASE_PATH;
 // locally the app runs at the root.
 const base = process.env.BASE_PATH ?? '/';
-const appVersion = process.env.GITHUB_SHA?.slice(0, 7) ?? 'dev';
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as {
+  version: string;
+};
+const build = process.env.GITHUB_SHA?.slice(0, 7) ?? 'dev';
 
 export default defineConfig({
   base,
   define: {
-    __APP_VERSION__: JSON.stringify(appVersion),
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_BUILD__: JSON.stringify(build),
   },
   plugins: [
     react(),

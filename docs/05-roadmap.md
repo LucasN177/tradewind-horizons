@@ -55,6 +55,14 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Einführung „Erste Schritte“ im ersten Kapitel
 - Balancing-Bots prüfen, dass jede Kampagne in der Frist gewinnbar ist
 
+## Meilenstein 6 – Release-Vorbereitung (Version 0.6.0; Playtest und Gerätemessung offen)
+
+- ⏳ Playtest mit ein paar Spielern; Balancing und Einführung nach ihren Rückmeldungen anpassen (Ablauf in [12-release.md](12-release.md#playtest))
+- ✅ Sound: Meeresrauschen, Möwen, Schiffshorn, Effekte und ruhige Musik, alles im Browser erzeugt; Lautstärke für Musik und Geräusche
+- ✅ Finanzübersicht: Einnahmen und Ausgaben nach Tag, Art, Schiff und Route
+- ⏳ Messung auf echten Geräten (Anleitung in [12-release.md](12-release.md#gerätemessung)); vorab hat die Stufe „Niedrig“ ein einfacheres Wasser bekommen
+- ✅ Version 0.6.0 auf GitHub Pages mit Versionsnummer, Änderungsliste (CHANGELOG.md, im Spiel „Was ist neu“) und Hinweis auf neue Versionen
+
 ## Später
 
 - Cloud-Sync von Spielständen

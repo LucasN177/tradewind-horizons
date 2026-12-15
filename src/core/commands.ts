@@ -93,7 +93,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (buildingsOnIsland(state, island.id) >= island.buildSlots) return 'no_free_slot';
       if (state.money < def.cost) return 'insufficient_funds';
-      spendMoney(state, def.cost);
+      spendMoney(state, def.cost, 'investments');
       const buildingId = placeBuilding(state, island.id, def.id, def.inputs.length > 0);
       emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost: def.cost });
       return null;
@@ -114,7 +114,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!def) return 'unknown_ship_type';
       if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
       if (state.money < def.cost) return 'insufficient_funds';
-      spendMoney(state, def.cost);
+      spendMoney(state, def.cost, 'investments');
       const shipId = nextId(state, 'ship');
       state.ships[shipId] = {
         id: shipId,
@@ -177,7 +177,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (stockOf(island.storage, command.good) < command.amount) return 'insufficient_goods';
       changeStock(island.storage, command.good, -command.amount);
       const revenue = sellToMarket(market, command.amount);
-      addMoney(state, revenue);
+      addMoney(state, revenue, 'sales');
       emit(ctx, {
         type: 'goodsSold',
         islandId: island.id,
@@ -200,7 +200,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const cost = quoteBuy(market, command.amount);
       if (state.money < cost) return 'insufficient_funds';
       buyFromMarket(market, command.amount);
-      spendMoney(state, cost);
+      spendMoney(state, cost, 'purchases');
       changeStock(island.storage, command.good, command.amount);
       emit(ctx, {
         type: 'goodsBought',
@@ -220,7 +220,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const def = defs.ports[level];
       if (!def) return 'max_level';
       if (state.money < def.upgradeCost) return 'insufficient_funds';
-      spendMoney(state, def.upgradeCost);
+      spendMoney(state, def.upgradeCost, 'investments');
       island.portLevel = level;
       emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost: def.upgradeCost });
       return null;
@@ -233,7 +233,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (ship.condition >= 100) return 'nothing_to_repair';
       const cost = (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
       if (state.money < cost) return 'insufficient_funds';
-      spendMoney(state, cost);
+      spendMoney(state, cost, 'repairs', ship.id);
       ship.condition = 100;
       emit(ctx, { type: 'shipRepaired', shipId: ship.id, cost });
       return null;
@@ -267,7 +267,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!island) return 'unknown_island';
       if (island.unlocked) return 'already_unlocked';
       if (state.money < island.unlockCost) return 'insufficient_funds';
-      spendMoney(state, island.unlockCost);
+      spendMoney(state, island.unlockCost, 'investments');
       island.unlocked = true;
       emit(ctx, { type: 'islandUnlocked', islandId: island.id, cost: island.unlockCost });
       return null;

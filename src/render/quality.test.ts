@@ -26,5 +26,6 @@ describe('graphics quality', () => {
   it('scales the expensive parts with the level', () => {
     expect(QUALITY_PRESETS.low.waterSegments).toBeLessThan(QUALITY_PRESETS.high.waterSegments);
     expect(QUALITY_PRESETS.low.rainDrops).toBeLessThan(QUALITY_PRESETS.high.rainDrops);
+    expect(QUALITY_PRESETS.low.waterDetail).toBe(false);
   });
 });

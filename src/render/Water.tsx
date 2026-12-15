@@ -99,9 +99,18 @@ const fragmentShader = /* glsl */ `
     float nearest = nearestIsland(p);
 
     // Small ripples on top of the big waves; faded out where a pixel covers too much water.
+    // The low quality level skips all per-pixel noise (WATER_DETAIL 0).
+  #if WATER_DETAIL
     float detail = 1.0 - smoothstep(0.25, 1.2, length(fwidth(p)));
+  #else
+    float detail = 0.0;
+  #endif
+  #if WATER_DETAIL
     vec2 ripple = noiseSlope(p * 0.9 + vec2(uTime * 0.25, uTime * 0.12))
                 + noiseSlope(p * 1.8 - vec2(uTime * 0.18, -uTime * 0.3)) * 0.5;
+  #else
+    vec2 ripple = vec2(0.0);
+  #endif
     vec3 n = normalize(vNormal + vec3(-ripple.x, 0.0, -ripple.y) * 0.14 * detail);
     vec3 v = normalize(cameraPosition - vWorld);
     vec3 sun = normalize(uSunDir);
@@ -118,6 +127,7 @@ const fragmentShader = /* glsl */ `
     float facing = max(dot(n, normalize(sun + v)), 0.0);
     color += uSunColor * (pow(facing, 220.0) * 1.2 * detail + pow(facing, 24.0) * 0.06);
 
+  #if WATER_DETAIL
     // Surf along the coast and foam on wave crests.
     float band = 1.0 - smoothstep(${R} * 1.02, ${R} * 1.5, nearest);
     float surf = band * smoothstep(0.55, 0.75,
@@ -126,6 +136,7 @@ const fragmentShader = /* glsl */ `
     float crest = smoothstep(0.13, 0.2, vHeight)
       * smoothstep(0.55, 0.9, noise(p * 0.8 + uTime * 0.15)) * detail;
     color = mix(color, uFoam, clamp(surf * 0.85 + crest * 0.3, 0.0, 1.0));
+  #endif
 
     gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
@@ -138,10 +149,13 @@ const fragmentShader = /* glsl */ `
 export function Water({
   size,
   segments,
+  detail,
   calmSpots,
 }: {
   size: number;
   segments: number;
+  /** Per-pixel ripples, glints and foam (off on the low quality level). */
+  detail: boolean;
   /** Island centres in world coordinates (the shader works with world positions). */
   calmSpots: readonly Vec2[];
 }) {
@@ -175,6 +189,9 @@ export function Water({
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
       <planeGeometry args={[size, size, segments, segments]} />
       <shaderMaterial
+        // Defines are compiled into the shader: a new material when the level changes.
+        key={detail ? 'detail' : 'plain'}
+        defines={{ WATER_DETAIL: detail ? 1 : 0 }}
         ref={material}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}

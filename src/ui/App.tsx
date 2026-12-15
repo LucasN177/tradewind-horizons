@@ -8,7 +8,9 @@ import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
 import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
+import { FinanceDialog } from './dialogs/FinanceDialog.tsx';
 import { GameOverDialog } from './dialogs/GameOverDialog.tsx';
+import { WhatsNewDialog } from './dialogs/WhatsNewDialog.tsx';
 import { GoalsDialog } from './dialogs/GoalsDialog.tsx';
 import { NewGameDialog } from './dialogs/NewGameDialog.tsx';
 import { MainMenu } from './MainMenu.tsx';
@@ -84,6 +86,8 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [newGameOpen, setNewGameOpen] = useState(false);
+  const [financesOpen, setFinancesOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
   useEffect(() => {
     void initSession();
@@ -113,6 +117,7 @@ export function App() {
           onOpenContracts={() => setContractsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenGoals={() => setGoalsOpen(true)}
+          onOpenFinances={() => setFinancesOpen(true)}
         />
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -130,6 +135,7 @@ export function App() {
               onNewGame={() => setNewGameOpen(true)}
               onSaves={() => setSavesOpen(true)}
               onSettings={() => setSettingsOpen(true)}
+              onWhatsNew={() => setWhatsNewOpen(true)}
             />
           )}
           <Notice />
@@ -146,6 +152,8 @@ export function App() {
         }}
       />
       <GoalsDialog open={goalsOpen} onOpenChange={setGoalsOpen} />
+      <FinanceDialog open={financesOpen} onOpenChange={setFinancesOpen} />
+      <WhatsNewDialog open={whatsNewOpen} onOpenChange={setWhatsNewOpen} />
       <NewGameDialog open={newGameOpen} onOpenChange={setNewGameOpen} confirmReplace={hasSave} />
       {inGame ? (
         <GameOverDialog onNewGame={() => setNewGameOpen(true)} onLoad={() => setSavesOpen(true)} />

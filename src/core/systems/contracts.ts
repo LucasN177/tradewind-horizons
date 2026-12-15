@@ -34,7 +34,7 @@ export function deliverToContract(
   contract.delivered += taken;
   emit(ctx, { type: 'contractDelivered', contractId: contract.id, amount: taken });
   if (remaining(contract) === 0) {
-    addMoney(ctx.state, contract.reward);
+    addMoney(ctx.state, contract.reward, 'contracts');
     removeKey(ctx.state.contracts, contract.id);
     ctx.state.progress.contractsCompleted += 1;
     changeReputation(ctx, REPUTATION_PER_CONTRACT);
@@ -70,7 +70,7 @@ export function checkContractDeadlines(ctx: SimContext): void {
       removeKey(state.contracts, id);
       emit(ctx, { type: 'contractOfferExpired', contractId: id });
     } else if (contract.status === 'active' && state.tick >= contract.deadlineTick) {
-      spendMoney(state, contract.penalty);
+      spendMoney(state, contract.penalty, 'penalties');
       removeKey(state.contracts, id);
       state.progress.contractsFailed += 1;
       changeReputation(ctx, REPUTATION_PER_FAILURE);

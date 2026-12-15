@@ -101,6 +101,8 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Bau- und Kaufkosten nur bei ausreichendem Guthaben.
 - Unterhalt für Gebäude, Schiffe und ausgebaute Häfen wird täglich abgebucht; das Konto darf negativ werden, aber nicht lange (siehe Bankrott).
 - `finances.income` / `finances.expenses` summieren alle Einnahmen und Ausgaben.
+- Seit M6 trägt jede Buchung eine Art (`FinanceCategory`): Einnahmen aus Warenverkauf und Verträgen; Ausgaben für Wareneinkauf, Investitionen (Gebäude, Schiffe, Hafenausbau, Inseln), Unterhalt, Treibstoff, Liegegeld, Reparaturen und Vertragsstrafen.
+- `finances.days` hält die letzten 14 Spieltage nach Art. `finances.ships` und `finances.routes` summieren je Schiff (und der Route, die es gerade fährt) Verkäufe aus dem Laderaum, Treibstoff, Unterhalt, Liegegeld und Reparaturen; der Kaufpreis zählt dort nicht.
 
 ### Inseln, Vorkommen und Voraussetzungen (seit M5)
 

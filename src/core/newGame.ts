@@ -22,7 +22,7 @@ export function createNewGame(
     tick: 0,
     rng: createRng(seed),
     money: scenario.startMoney,
-    finances: { income: 0, expenses: 0 },
+    finances: { income: 0, expenses: 0, days: [], ships: {}, routes: {} },
     nextId: 1,
     islands: {},
     buildings: {},

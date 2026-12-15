@@ -425,7 +425,12 @@ export function WorldView({
       </directionalLight>
 
       <group position={[center.x, 0, center.z]}>
-        <Water size={extent * 6 + 200} segments={preset.waterSegments} calmSpots={calmSpots} />
+        <Water
+          size={extent * 6 + 200}
+          segments={preset.waterSegments}
+          detail={preset.waterDetail}
+          calmSpots={calmSpots}
+        />
       </group>
       {islandKey
         .split(',')

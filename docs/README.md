@@ -15,9 +15,10 @@ Dieser Ordner enthält die Design- und Technik-Dokumentation zum Spiel. Meilenst
 | [09-speichern.md](09-speichern.md)     | Dexie/IndexedDB, Autosave, Export/Import, Migrationen                            |
 | [10-grafik.md](10-grafik.md)           | 3D-Ansichten, Modelle, Qualitätsstufen, Performance-Budgets, Asset-Pipeline      |
 | [11-inhalt.md](11-inhalt.md)           | Waren, Ketten, Schiffe, Szenarien, Spielmodi und Balancing                       |
+| [12-release.md](12-release.md)         | Versionen und Änderungsliste, Gerätemessung, Playtest                            |
 
 ## Status
 
-- **Phase:** Vorproduktion – Meilensteine 0–5 umgesetzt; Playtest und Messung auf echten Geräten offen
+- **Phase:** Vorproduktion – Meilensteine 0–5 umgesetzt, Meilenstein 6 (Version 0.6.0) bis auf Playtest und Gerätemessung; Playtest und Messung auf echten Geräten offen
 - **Stand der Docs:** Dezember 2026
 - **Offene Entscheidungen:** gesammelt in [04-bewertung.md](04-bewertung.md#offene-entscheidungen)

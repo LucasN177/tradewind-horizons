@@ -41,7 +41,7 @@ export function runSellOrders(ctx: SimContext): void {
         amount += 1;
       }
       if (amount === 0) continue;
-      addMoney(state, revenue);
+      addMoney(state, revenue, 'sales');
       emit(ctx, { type: 'goodsSold', islandId, good, amount, revenue });
     }
   }

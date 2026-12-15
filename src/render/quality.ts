@@ -9,21 +9,40 @@ export interface QualityPreset {
   shadows: boolean;
   /** Subdivisions of the water plane per side (wave detail). */
   waterSegments: number;
+  /** Per-pixel water detail: ripples, sun glints, surf and crest foam. */
+  waterDetail: boolean;
   rainDrops: number;
   trees: number;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
-  high: { maxDpr: 2, antialias: true, shadows: true, waterSegments: 160, rainDrops: 900, trees: 9 },
+  high: {
+    maxDpr: 2,
+    antialias: true,
+    shadows: true,
+    waterSegments: 160,
+    waterDetail: true,
+    rainDrops: 900,
+    trees: 9,
+  },
   medium: {
     maxDpr: 1.5,
     antialias: true,
     shadows: false,
     waterSegments: 90,
+    waterDetail: true,
     rainDrops: 400,
     trees: 6,
   },
-  low: { maxDpr: 1, antialias: false, shadows: false, waterSegments: 24, rainDrops: 120, trees: 3 },
+  low: {
+    maxDpr: 1,
+    antialias: false,
+    shadows: false,
+    waterSegments: 24,
+    waterDetail: false,
+    rainDrops: 120,
+    trees: 3,
+  },
 };
 
 export const QUALITY_ORDER: readonly QualityLevel[] = ['high', 'medium', 'low'];

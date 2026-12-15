@@ -40,7 +40,9 @@ export function MainMenu({
   onNewGame,
   onSaves,
   onSettings,
+  onWhatsNew,
 }: {
+  onWhatsNew: () => void;
   onNewGame: () => void;
   onSaves: () => void;
   onSettings: () => void;
@@ -90,6 +92,12 @@ export function MainMenu({
 
         <p className="text-xs text-sand-200/40">
           Läuft offline und speichert automatisch auf diesem Gerät.
+          <br />
+          Version {__APP_VERSION__}
+          {__APP_BUILD__ === 'dev' ? ' (Entwicklung)' : ` (${__APP_BUILD__})`} ·{' '}
+          <button type="button" className="underline hover:text-sand-200/80" onClick={onWhatsNew}>
+            Was ist neu
+          </button>
         </p>
       </div>
     </div>

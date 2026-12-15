@@ -20,7 +20,7 @@ function v2State() {
     }),
   );
   const { progress: _p, ...rest } = v3;
-  return { ...rest, schemaVersion: 2, islands };
+  return { ...rest, schemaVersion: 2, islands, finances: { income: 0, expenses: 0 } };
 }
 
 /** Builds a state shaped like a milestone-2 (schema 1) save. */
@@ -75,5 +75,12 @@ describe('save migrations', () => {
       Object.values(state.islands).every((i) => i.unlocked && i.deposits && i.sellOrders),
     ).toBe(true);
     expect(advance(state, definitions, TICKS_PER_DAY).state.progress.status).toBe('running');
+  });
+
+  it('adds an empty finance history to milestone-5 games', () => {
+    const v4 = createNewGame(definitions, starterScenario, 3);
+    const v3 = { ...v4, schemaVersion: 3, finances: { income: 500, expenses: 200 } };
+    const { state } = decodeSave(encode(3, v3));
+    expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 });
