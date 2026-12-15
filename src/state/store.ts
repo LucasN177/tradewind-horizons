@@ -10,6 +10,8 @@ export type Selection = { kind: 'island'; id: string } | { kind: 'ship'; id: str
 export interface LogEntry {
   id: number;
   event: GameEvent;
+  /** Real time (ms) the entry arrived; used to fade it out again. */
+  at: number;
 }
 
 export interface GameStoreState {

@@ -42,7 +42,8 @@ function message(error: unknown): string {
 }
 
 function onSnapshot(snapshot: Snapshot): void {
-  const entries = snapshot.events.map((event) => ({ id: ++logCounter, event }));
+  const at = Date.now();
+  const entries = snapshot.events.map((event) => ({ id: ++logCounter, event, at }));
   set((s) => ({
     game: snapshot.state,
     speed: snapshot.speed,
