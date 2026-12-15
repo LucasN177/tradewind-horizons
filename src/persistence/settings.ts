@@ -22,12 +22,15 @@ export interface Settings {
   offlineMode: OfflineMode;
   offlineCapHours: OfflineCapHours;
   graphics: GraphicsSetting;
+  /** Show the "first steps" card in tutorial scenarios. */
+  showTutorial: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   offlineMode: 'full',
   offlineCapHours: 8,
   graphics: 'auto',
+  showTutorial: true,
 };
 
 /** Accepts stored data of any shape and falls back to defaults for unknown values. */
@@ -47,5 +50,7 @@ export function normalizeSettings(value: unknown): Settings {
     graphics: GRAPHICS_SETTINGS.includes(graphics as GraphicsSetting)
       ? (graphics as GraphicsSetting)
       : DEFAULT_SETTINGS.graphics,
+    showTutorial:
+      typeof raw.showTutorial === 'boolean' ? raw.showTutorial : DEFAULT_SETTINGS.showTutorial,
   };
 }

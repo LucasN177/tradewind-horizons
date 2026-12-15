@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   availableBerths,
   berthedShips,
@@ -12,7 +13,7 @@ import {
   type GameState,
   type IslandState,
 } from '../../core/index.ts';
-import { definitions } from '../../data/index.ts';
+import { definitions, scenarios } from '../../data/index.ts';
 import { focusIsland, select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
@@ -31,8 +32,20 @@ import {
 
 const TRADE_STEP = 10;
 
-function Storage({ island }: { island: IslandState }) {
-  const goods = Object.keys(definitions.goods);
+/** Goods worth showing for an island: traded, produced, used or stored here. */
+function relevantGoods(game: GameState, island: IslandState): string[] {
+  const set = new Set<string>(Object.keys(island.market));
+  for (const [good, amount] of Object.entries(island.storage)) if (amount > 0) set.add(good);
+  for (const b of Object.values(game.buildings)) {
+    if (b.islandId !== island.id) continue;
+    const def = definitions.buildings[b.type];
+    for (const item of [...(def?.inputs ?? []), ...(def?.outputs ?? [])]) set.add(item.good);
+  }
+  return Object.keys(definitions.goods).filter((g) => set.has(g));
+}
+
+function Storage({ game, island }: { game: GameState; island: IslandState }) {
+  const goods = relevantGoods(game, island);
   return (
     <Section
       title="Lager"
@@ -70,56 +83,128 @@ function Market({ game, island }: { game: GameState; island: IslandState }) {
             const sellAmount = Math.min(TRADE_STEP, stock);
             const canBuy = market.stock >= TRADE_STEP && game.money > 0;
             return (
-              <tr key={good} className="border-t border-white/5">
-                <td className="py-1.5">{goodName(good)}</td>
-                <td className="text-right tabular-nums">{formatMoney(sellPrice(market))}</td>
-                <td className="text-right tabular-nums">{formatMoney(buyPrice(market))}</td>
-                <td className="flex justify-end gap-1 py-1">
-                  <Button
-                    className="min-h-8 px-2 text-xs"
-                    disabled={stock === 0}
-                    onClick={() =>
-                      sendCommands([
-                        { type: 'sellGoods', islandId: island.id, good, amount: stock },
-                      ])
-                    }
-                    title="Gesamten Lagerbestand verkaufen"
-                  >
-                    Alles verk.
-                  </Button>
-                  <Button
-                    className="min-h-8 px-2 text-xs"
-                    disabled={sellAmount === 0}
-                    onClick={() =>
-                      sendCommands([
-                        { type: 'sellGoods', islandId: island.id, good, amount: sellAmount },
-                      ])
-                    }
-                  >
-                    −{TRADE_STEP}
-                  </Button>
-                  <Button
-                    className="min-h-8 px-2 text-xs"
-                    disabled={!canBuy}
-                    onClick={() =>
-                      sendCommands([
-                        { type: 'buyGoods', islandId: island.id, good, amount: TRADE_STEP },
-                      ])
-                    }
-                  >
-                    +{TRADE_STEP}
-                  </Button>
-                </td>
-              </tr>
+              <Fragment key={good}>
+                <tr className="border-t border-white/5">
+                  <td className="py-1.5">{goodName(good)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(sellPrice(market))}</td>
+                  <td className="text-right tabular-nums">{formatMoney(buyPrice(market))}</td>
+                  <td className="flex justify-end gap-1 py-1">
+                    <Button
+                      className="min-h-8 px-2 text-xs"
+                      disabled={stock === 0}
+                      onClick={() =>
+                        sendCommands([
+                          { type: 'sellGoods', islandId: island.id, good, amount: stock },
+                        ])
+                      }
+                      title="Gesamten Lagerbestand verkaufen"
+                    >
+                      Alles verk.
+                    </Button>
+                    <Button
+                      className="min-h-8 px-2 text-xs"
+                      disabled={sellAmount === 0}
+                      onClick={() =>
+                        sendCommands([
+                          { type: 'sellGoods', islandId: island.id, good, amount: sellAmount },
+                        ])
+                      }
+                    >
+                      −{TRADE_STEP}
+                    </Button>
+                    <Button
+                      className="min-h-8 px-2 text-xs"
+                      disabled={!canBuy}
+                      onClick={() =>
+                        sendCommands([
+                          { type: 'buyGoods', islandId: island.id, good, amount: TRADE_STEP },
+                        ])
+                      }
+                    >
+                      +{TRADE_STEP}
+                    </Button>
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={4} className="pb-1.5">
+                    <SellOrder
+                      islandId={island.id}
+                      good={good}
+                      minPrice={island.sellOrders[good] ?? null}
+                      suggested={sellPrice(market)}
+                      basePrice={market.basePrice}
+                    />
+                  </td>
+                </tr>
+              </Fragment>
             );
           })}
         </tbody>
       </table>
       <p className="text-xs text-sand-200/50">
         Verkauf: was der Markt dir zahlt. Einkauf: was du zahlst. Jede gehandelte Einheit verschiebt
-        den Preis.
+        den Preis. Auto-Verkauf verkauft stündlich aus dem Lager, solange der Preis über deinem
+        Mindestpreis liegt; Ware für aktive Verträge bleibt liegen.
       </p>
     </Section>
+  );
+}
+
+function SellOrder({
+  islandId,
+  good,
+  minPrice,
+  suggested,
+  basePrice,
+}: {
+  islandId: string;
+  good: string;
+  minPrice: number | null;
+  suggested: number;
+  basePrice: number;
+}) {
+  const stepSize = Math.max(10, Math.round(basePrice / 20 / 10) * 10);
+  const set = (value: number | null) =>
+    sendCommands([
+      {
+        type: 'setSellOrder',
+        islandId,
+        good,
+        minPrice: value === null ? null : Math.max(1, value),
+      },
+    ]);
+  if (minPrice === null) {
+    return (
+      <button
+        type="button"
+        className="text-xs text-sand-200/60 underline hover:text-sand-100"
+        onClick={() => set(Math.round((suggested * 0.9) / 10) * 10)}
+      >
+        Auto-Verkauf einrichten
+      </button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1 text-xs">
+      <span className="text-sun-400">Auto-Verkauf ab {formatMoney(minPrice)}</span>
+      <Button
+        className="min-h-7 px-2 text-xs"
+        aria-label="Mindestpreis senken"
+        onClick={() => set(minPrice - stepSize)}
+      >
+        −
+      </Button>
+      <Button
+        className="min-h-7 px-2 text-xs"
+        aria-label="Mindestpreis erhöhen"
+        onClick={() => set(minPrice + stepSize)}
+      >
+        +
+      </Button>
+      <Button variant="ghost" className="min-h-7 px-2 text-xs" onClick={() => set(null)}>
+        Aus
+      </Button>
+    </div>
   );
 }
 
@@ -188,10 +273,13 @@ function recipe(
 
 function Build({ game, island }: { game: GameState; island: IslandState }) {
   const free = freeBuildSlots(game, island);
+  const all = Object.values(definitions.buildings);
+  const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
+  const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
   return (
     <Section title="Bauen">
       <ul className="space-y-2">
-        {Object.values(definitions.buildings).map((def) => (
+        {possible.map((def) => (
           <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
             <div>
               <div className="font-medium">{def.name}</div>
@@ -210,6 +298,11 @@ function Build({ game, island }: { game: GameState; island: IslandState }) {
           </li>
         ))}
       </ul>
+      {elsewhere.length > 0 ? (
+        <p className="text-xs text-sand-200/50">
+          Nur auf Inseln mit Vorkommen: {elsewhere.map((d) => d.name).join(', ')}
+        </p>
+      ) : null}
     </Section>
   );
 }
@@ -234,31 +327,45 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
         <p className="text-sm text-sand-200/60">Kein Schiff im Hafen.</p>
       )}
       <ul className="space-y-2">
-        {Object.values(definitions.ships).map((def) => (
-          <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
-            <div>
-              <div className="font-medium">{def.name} kaufen</div>
-              <div className="text-xs text-sand-200/60">
-                {def.capacity} Einheiten · Unterhalt {formatMoney(def.upkeepPerDay)}/Tag
+        {Object.values(definitions.ships).map((def) => {
+          const needsPort = (def.requiresPortLevel ?? 0) > island.portLevel;
+          return (
+            <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
+              <div>
+                <div className="font-medium">{def.name} kaufen</div>
+                <div className="text-xs text-sand-200/60">
+                  {def.capacity} Einheiten · {def.speedPerDay} sm/Tag · Unterhalt{' '}
+                  {formatMoney(def.upkeepPerDay)}/Tag
+                  {def.reefer ? ' · Kühlräume' : ''}
+                  {def.ownGearUnitsPerHour ? ` · eigene Kräne (${def.ownGearUnitsPerHour}/h)` : ''}
+                </div>
+                {def.description ? (
+                  <div className="text-xs text-sand-200/50">{def.description}</div>
+                ) : null}
+                {needsPort ? (
+                  <div className="text-xs text-sun-400">
+                    Braucht Hafen: {definitions.ports[def.requiresPortLevel ?? 0]?.name}
+                  </div>
+                ) : null}
               </div>
-            </div>
-            <Button
-              disabled={game.money < def.cost}
-              onClick={() =>
-                sendCommands([
-                  {
-                    type: 'buyShip',
-                    shipType: def.id,
-                    islandId: island.id,
-                    name: `${def.name} ${Object.keys(game.ships).length + 1}`,
-                  },
-                ])
-              }
-            >
-              {formatMoney(def.cost)}
-            </Button>
-          </li>
-        ))}
+              <Button
+                disabled={needsPort || game.money < def.cost}
+                onClick={() =>
+                  sendCommands([
+                    {
+                      type: 'buyShip',
+                      shipType: def.id,
+                      islandId: island.id,
+                      name: `${def.name} ${Object.keys(game.ships).length + 1}`,
+                    },
+                  ])
+                }
+              >
+                {formatMoney(def.cost)}
+              </Button>
+            </li>
+          );
+        })}
       </ul>
     </Section>
   );
@@ -388,12 +495,62 @@ function Contracts({ game, island }: { game: GameState; island: IslandState }) {
   );
 }
 
-export function IslandPanel({ game, island }: { game: GameState; island: IslandState }) {
+function Intro({ island }: { island: IslandState }) {
+  const description = scenarios[useGameStore.getState().game?.scenarioId ?? '']?.islands.find(
+    (i) => i.id === island.id,
+  )?.description;
+  if (!description && island.deposits.length === 0) return null;
+  return (
+    <div className="space-y-1 text-sm text-sand-200/80">
+      {description ? <p>{description}</p> : null}
+      {island.deposits.length > 0 ? (
+        <p className="text-xs text-sand-200/60">
+          Vorkommen: {island.deposits.map(buildingName).join(', ')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Locked({ game, island }: { game: GameState; island: IslandState }) {
   return (
     <div className="space-y-5">
+      <Intro island={island} />
+      <Section title="Noch nicht erschlossen">
+        <p className="text-sm text-sand-200/70">
+          Erschließe die Insel, um hier zu bauen, zu handeln und anzulegen. Die Kosten decken Kai,
+          Lagerhaus und Genehmigungen.
+        </p>
+        <Button
+          variant="primary"
+          disabled={game.money < island.unlockCost}
+          onClick={() => sendCommands([{ type: 'unlockIsland', islandId: island.id }])}
+        >
+          Erschließen für {formatMoney(island.unlockCost)}
+        </Button>
+      </Section>
+      <Section title="Markt (Vorschau)">
+        <ul className="grid grid-cols-2 gap-2 text-sm">
+          {Object.entries(island.market).map(([good, market]) => (
+            <li key={good} className="rounded-lg bg-sea-950/60 px-2 py-1.5">
+              <div className="text-xs text-sand-200/60">{goodName(good)}</div>
+              <div className="tabular-nums">{formatMoney(sellPrice(market))}</div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  );
+}
+
+export function IslandPanel({ game, island }: { game: GameState; island: IslandState }) {
+  if (!island.unlocked) return <Locked game={game} island={island} />;
+  return (
+    <div className="space-y-5">
+      <Intro island={island} />
       <Weather game={game} island={island} />
       <Contracts game={game} island={island} />
-      <Storage island={island} />
+      <Storage game={game} island={island} />
       <Buildings game={game} island={island} />
       <Market game={game} island={island} />
       <Build game={game} island={island} />

@@ -7,6 +7,7 @@ import { activeContractsFor, deliverToContract } from './contracts.ts';
 import { fuelUnitsFor } from './fuel.ts';
 import { sellToMarket } from './market.ts';
 import { canBerth, chargeDemurrage, handlingTicksFor, portLevelDef } from './ports.ts';
+import { canCarry } from './progress.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './storage.ts';
 
 /** A ship waiting for a full load leaves after this many ticks at the latest. */
@@ -56,6 +57,8 @@ function performAction(
       return amount;
     }
     case 'load': {
+      // Safety net: assignRoute already refuses such routes for ships without refrigeration.
+      if (!canCarry(ctx.defs, ship.type, action.good)) return 0;
       const amount = limit(
         action.amount,
         Math.min(stockOf(island.storage, action.good), shipDef.capacity - cargoTotal(ship)),
@@ -202,13 +205,14 @@ function handleDocked(ctx: SimContext, ship: ShipState, shipDef: ShipDef, here: 
     ship.port = {
       status: 'berthed',
       since: state.tick,
-      handlingTicks: port.baseHandlingTicks + handlingTicksFor(port, moved),
+      handlingTicks:
+        port.baseHandlingTicks + handlingTicksFor(port, moved, shipDef.ownGearUnitsPerHour ?? 0),
     };
   } else if (ship.port.handlingTicks > 0) {
     ship.port.handlingTicks -= 1;
   } else if (wantsToWait(ship, shipDef, stop)) {
     const moved = performStop(ctx, ship, shipDef, here, stop);
-    ship.port.handlingTicks += handlingTicksFor(port, moved);
+    ship.port.handlingTicks += handlingTicksFor(port, moved, shipDef.ownGearUnitsPerHour ?? 0);
     ship.waitedTicks += 1;
     return;
   }

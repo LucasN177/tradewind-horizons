@@ -17,13 +17,16 @@ Der Spieler beginnt trotzdem ganz unten, als kleiner Unternehmer mit gebrauchter
 
 ### Schiffsklassen (Progression)
 
-| Stufe | Schiffsklasse                   | Charakter                                                                     |
-| ----- | ------------------------------- | ----------------------------------------------------------------------------- |
-| 1     | Alter Holzkutter                | Gebraucht und billig, langsam, wenig Ladung, störanfällig                     |
-| 2     | Küstenmotorschiff (Stahl)       | Zuverlässiger, mehr Ladung, höherer Treibstoffverbrauch                       |
-| 3     | Mehrzweckfrachter               | Stück- und Schüttgut, eigenes Ladegeschirr, längere Strecken                  |
-| 4     | Feeder-Containerschiff          | Sehr schnelle Abfertigung, braucht aber ein Containerterminal                 |
-| 5     | Spezialschiffe und Großfrachter | Massengutfrachter, Tanker, Kühlschiff, großes Containerschiff für Hauptrouten |
+| Stufe  | Schiffsklasse             | Charakter                                                             |
+| ------ | ------------------------- | --------------------------------------------------------------------- |
+| 1      | Alter Holzkutter          | Gebraucht und billig, langsam, wenig Ladung, störanfällig             |
+| 2      | Küstenmotorschiff (Stahl) | Zuverlässiger, mehr Ladung, höherer Treibstoffverbrauch               |
+| 3      | Mehrzweckfrachter         | Stück- und Schüttgut, eigenes Ladegeschirr, längere Strecken          |
+| 4      | Kühlschiff                | Einziges Schiff für Frischfisch, braucht mindestens eine Kaimauer     |
+| 5      | Feeder-Containerschiff    | Riesige Ladung, schnelle Abfertigung, braucht aber Containerterminals |
+| später | Großfrachter              | Massengutfrachter, Tanker, großes Containerschiff für Hauptrouten     |
+
+Werte und Preise stehen in [11-inhalt.md](11-inhalt.md).
 
 ### Häfen (Progression)
 
@@ -73,11 +76,12 @@ Folgen für das Design:
 
 ## Spielziel & Scheitern
 
-Noch offen (siehe [04-bewertung.md](04-bewertung.md#offene-entscheidungen)). Grundsatz: Ohne echten Druck wird eine Wirtschaftssimulation beliebig. Mögliche Druckmittel:
+Entschieden in M5: Es gibt zwei getrennte Modi. Grundsatz: Ohne echten Druck wird eine Wirtschaftssimulation beliebig.
 
-- Bankrott bei dauerhaft negativem Kontostand
-- Vertragsstrafen und Ruf-Verlust bei Verspätungen (schlechterer Ruf = schlechtere Verträge)
-- Szenarien mit Zielen und Zeitlimit
+- **Endlosspiel** („Smaragd-Archipel“): kein Zeitlimit, Etappenziele zeigen den Weg vom Holzkutter zum Feeder.
+- **Kampagne:** drei Kapitel mit Zielen und Zeitlimit; das erste enthält die Einführung „Erste Schritte“. Nach einem Sieg kann man endlos weiterspielen.
+- **In beiden Modi:** Bankrott nach sieben Tagen in Folge im Minus. Erfüllte Verträge heben das Ansehen, verpasste senken es; große Aufträge gibt es erst ab gutem Ansehen.
+- **Fortschritt** kostet Geld und hat Voraussetzungen: Inseln werden für Geld erschlossen, Minen, Forst und Fischerei brauchen ein Vorkommen, große Schiffe brauchen ausgebaute Häfen, Frischfisch braucht ein Kühlschiff.
 
 ## Kern-Gameplay-Loop
 

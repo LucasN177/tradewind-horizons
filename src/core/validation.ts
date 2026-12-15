@@ -90,8 +90,19 @@ export function validateScenario(defs: GameDefinitions, scenario: ScenarioDef): 
       errors.push(`${where}: windRisk/stormRisk must be integers with a sum of at most 100`);
     }
     for (const type of island.buildings ?? []) {
-      if (!defs.buildings[type]) errors.push(`${where}: unknown building "${type}"`);
+      const def = defs.buildings[type];
+      if (!def) errors.push(`${where}: unknown building "${type}"`);
+      else if (def.requiresDeposit && !(island.deposits ?? []).includes(type)) {
+        errors.push(`${where}: "${type}" needs a deposit`);
+      }
     }
+    for (const type of island.deposits ?? []) {
+      if (!defs.buildings[type]?.requiresDeposit) {
+        errors.push(`${where}: deposit "${type}" is not a deposit-bound building`);
+      }
+    }
+    if (!isNonNegInt(island.unlockCost ?? 0))
+      errors.push(`${where}: unlockCost must be an integer`);
     for (const item of island.storage ?? []) {
       if (!defs.goods[item.good]) errors.push(`${where}: unknown good "${item.good}"`);
       if (!isNonNegInt(item.amount) || item.amount > island.storageCapacity) {
@@ -123,7 +134,31 @@ export function validateScenario(defs: GameDefinitions, scenario: ScenarioDef): 
   }
   for (const ship of scenario.ships) {
     if (!defs.ships[ship.type]) errors.push(`ship ${ship.name}: unknown type "${ship.type}"`);
-    if (!islandIds.has(ship.islandId)) errors.push(`ship ${ship.name}: unknown island`);
+    const home = scenario.islands.find((i) => i.id === ship.islandId);
+    if (!home) errors.push(`ship ${ship.name}: unknown island`);
+    else if ((home.unlockCost ?? 0) > 0)
+      errors.push(`ship ${ship.name}: starts on a locked island`);
+  }
+  if (!scenario.islands.some((i) => (i.unlockCost ?? 0) === 0)) {
+    errors.push('scenario: at least one island must be available from the start');
+  }
+  const goalIds = new Set<string>();
+  for (const goal of scenario.goals) {
+    if (goalIds.has(goal.id)) errors.push(`goal ${goal.id}: duplicate id`);
+    goalIds.add(goal.id);
+    if (goal.kind === 'ownShip' && !defs.ships[goal.shipType]) {
+      errors.push(`goal ${goal.id}: unknown ship type`);
+    }
+    if (goal.kind === 'building' && !defs.buildings[goal.buildingType]) {
+      errors.push(`goal ${goal.id}: unknown building type`);
+    }
+    if (goal.kind === 'portLevel' && (goal.level < 1 || goal.level >= defs.ports.length)) {
+      errors.push(`goal ${goal.id}: invalid port level`);
+    }
+  }
+  if (scenario.mode === 'campaign') {
+    if (scenario.goals.length === 0) errors.push('campaign: needs at least one goal');
+    if (!isPosInt(scenario.timeLimitDays ?? 0)) errors.push('campaign: needs a time limit');
   }
   return errors;
 }

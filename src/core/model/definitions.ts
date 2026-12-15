@@ -17,6 +17,8 @@ export interface GoodAmount {
 export interface GoodDef {
   readonly id: GoodId;
   readonly name: string;
+  /** Can only be loaded onto ships with refrigeration (reefer). */
+  readonly refrigerated?: boolean;
 }
 
 export interface BuildingDef {
@@ -30,6 +32,8 @@ export interface BuildingDef {
   readonly inputs: readonly GoodAmount[];
   /** Delivered when a cycle ends. */
   readonly outputs: readonly GoodAmount[];
+  /** Needs a matching deposit on the island (mines, forests, fishing grounds). */
+  readonly requiresDeposit?: boolean;
 }
 
 export interface ShipDef {
@@ -47,6 +51,15 @@ export interface ShipDef {
   readonly wearPerDay: number;
   /** Repair cost per missing condition point. */
   readonly repairCostPerPoint: number;
+  /** Progression tier (1 = wooden cutter … 5 = special ships), for display and sorting. */
+  readonly tier?: number;
+  readonly description?: string;
+  /** Every port on its route (and where it is bought) needs at least this level. */
+  readonly requiresPortLevel?: number;
+  /** Refrigerated holds: may carry refrigerated goods. */
+  readonly reefer?: boolean;
+  /** Own cranes: handles at least this many units per hour, even at a simple jetty. */
+  readonly ownGearUnitsPerHour?: number;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */
@@ -74,7 +87,25 @@ export interface ContractTemplate {
   /** Reward above the destination's base price (percent). */
   readonly premiumPercent: number;
   readonly durationDays: number;
+  /** Only offered once the player's reputation reaches this value (0–100). */
+  readonly minReputation?: number;
 }
+
+export type GameMode = 'endless' | 'campaign';
+
+/** Milestones (endless) or objectives that must all be met in time (campaign). */
+export type GoalDef =
+  | { readonly id: string; readonly kind: 'money'; readonly amount: number }
+  | { readonly id: string; readonly kind: 'portLevel'; readonly level: number }
+  | { readonly id: string; readonly kind: 'ownShip'; readonly shipType: ShipTypeId }
+  | { readonly id: string; readonly kind: 'contracts'; readonly count: number }
+  | { readonly id: string; readonly kind: 'islands'; readonly count: number }
+  | {
+      readonly id: string;
+      readonly kind: 'building';
+      readonly buildingType: BuildingTypeId;
+      readonly count: number;
+    };
 
 export interface GameDefinitions {
   readonly goods: Readonly<Record<GoodId, GoodDef>>;
@@ -106,6 +137,12 @@ export interface IslandSetup {
   readonly buildings?: readonly BuildingTypeId[];
   /** Index into GameDefinitions.ports; default 0. */
   readonly portLevel?: number;
+  /** Building types that need a deposit and may be built here. */
+  readonly deposits?: readonly BuildingTypeId[];
+  /** Price to develop the island; 0 or missing = available from the start. */
+  readonly unlockCost?: number;
+  /** Short description for the island panel. */
+  readonly description?: string;
   /** Chance (percent) per weather period that calm turns windy; default 0. */
   readonly windRisk?: number;
   /** Chance (percent) per weather period of a storm; default 0. */
@@ -115,6 +152,13 @@ export interface IslandSetup {
 export interface ScenarioDef {
   readonly id: ScenarioId;
   readonly name: string;
+  readonly mode: GameMode;
+  readonly description: string;
+  readonly goals: readonly GoalDef[];
+  /** Campaign only: all goals must be reached within this many days. */
+  readonly timeLimitDays?: number;
+  /** Shows the "first steps" guide. */
+  readonly tutorial?: boolean;
   readonly startMoney: number;
   /** Fuel price in cents per unit at the start; prices drift around it. */
   readonly fuelBasePrice: number;

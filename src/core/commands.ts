@@ -1,9 +1,10 @@
-import { addMoney, emit, nextId, spendMoney, type SimContext } from './context.ts';
+import { addMoney, emit, nextId, removeKey, spendMoney, type SimContext } from './context.ts';
 import { remaining, deliverToContract } from './systems/contracts.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
+import { canCarry } from './systems/progress.ts';
 import { changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
@@ -25,6 +26,8 @@ export function placeBuilding(
   state: GameState,
   islandId: IslandId,
   buildingType: BuildingTypeId,
+  /** Buildings without inputs (farms, mines) start out as producing. */
+  needsInputs = true,
 ): BuildingId {
   const id = nextId(state, 'building');
   state.buildings[id] = {
@@ -34,7 +37,7 @@ export function placeBuilding(
     active: true,
     running: false,
     progress: 0,
-    status: 'missing_input',
+    status: needsInputs ? 'missing_input' : 'producing',
   };
   return id;
 }
@@ -45,7 +48,9 @@ export function validateRouteStops(state: GameState, stops: readonly RouteStop[]
     const stop = stops[i];
     const following = stops[(i + 1) % stops.length];
     if (!stop || !following) return 'invalid_route';
-    if (!state.islands[stop.islandId]) return 'unknown_island';
+    const island = state.islands[stop.islandId];
+    if (!island) return 'unknown_island';
+    if (!island.unlocked) return 'island_locked';
     if (stop.islandId === following.islandId) return 'invalid_route';
     for (const action of stop.actions) {
       if (action.amount !== 'all' && !isPositiveInt(action.amount)) return 'invalid_amount';
@@ -54,19 +59,42 @@ export function validateRouteStops(state: GameState, stops: readonly RouteStop[]
   return null;
 }
 
+/** Whether a ship type may serve a route (port size and refrigeration). */
+export function routeFitsShip(
+  ctx: Pick<SimContext, 'state' | 'defs'>,
+  shipType: string,
+  stops: readonly RouteStop[],
+): Result {
+  const def = ctx.defs.ships[shipType];
+  if (!def) return 'unknown_ship_type';
+  for (const stop of stops) {
+    const island = ctx.state.islands[stop.islandId];
+    if (!island) return 'unknown_island';
+    if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
+    for (const action of stop.actions) {
+      if (action.type === 'load' && !canCarry(ctx.defs, shipType, action.good))
+        return 'needs_reefer';
+    }
+  }
+  return null;
+}
+
 function apply(ctx: SimContext, command: Command): Result {
   const { state, defs } = ctx;
+  if (state.progress.status !== 'running' && command.type !== 'continueEndless') return 'game_over';
 
   switch (command.type) {
     case 'buildBuilding': {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
       const def = defs.buildings[command.buildingType];
       if (!def) return 'unknown_building_type';
+      if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (buildingsOnIsland(state, island.id) >= island.buildSlots) return 'no_free_slot';
       if (state.money < def.cost) return 'insufficient_funds';
       spendMoney(state, def.cost);
-      const buildingId = placeBuilding(state, island.id, def.id);
+      const buildingId = placeBuilding(state, island.id, def.id, def.inputs.length > 0);
       emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost: def.cost });
       return null;
     }
@@ -79,9 +107,12 @@ function apply(ctx: SimContext, command: Command): Result {
     }
 
     case 'buyShip': {
-      if (!state.islands[command.islandId]) return 'unknown_island';
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
       const def = defs.ships[command.shipType];
       if (!def) return 'unknown_ship_type';
+      if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
       if (state.money < def.cost) return 'insufficient_funds';
       spendMoney(state, def.cost);
       const shipId = nextId(state, 'ship');
@@ -120,7 +151,12 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'assignRoute': {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';
-      if (command.routeId !== null && !state.routes[command.routeId]) return 'unknown_route';
+      if (command.routeId !== null) {
+        const route = state.routes[command.routeId];
+        if (!route) return 'unknown_route';
+        const unfit = routeFitsShip(ctx, ship.type, route.stops);
+        if (unfit) return unfit;
+      }
       ship.routeId = command.routeId;
       if (ship.port.status !== 'idle') {
         ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
@@ -134,6 +170,7 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'sellGoods': {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
       if (!isPositiveInt(command.amount)) return 'invalid_amount';
       const market = island.market[command.good];
       if (!market) return 'not_traded_here';
@@ -154,6 +191,7 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'buyGoods': {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
       if (!isPositiveInt(command.amount)) return 'invalid_amount';
       const market = island.market[command.good];
       if (!market) return 'not_traded_here';
@@ -177,6 +215,7 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'upgradePort': {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
       const level = island.portLevel + 1;
       const def = defs.ports[level];
       if (!def) return 'max_level';
@@ -220,6 +259,41 @@ function apply(ctx: SimContext, command: Command): Result {
       if (amount <= 0) return 'insufficient_goods';
       changeStock(island.storage, contract.good, -amount);
       deliverToContract(ctx, contract, amount);
+      return null;
+    }
+
+    case 'unlockIsland': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (island.unlocked) return 'already_unlocked';
+      if (state.money < island.unlockCost) return 'insufficient_funds';
+      spendMoney(state, island.unlockCost);
+      island.unlocked = true;
+      emit(ctx, { type: 'islandUnlocked', islandId: island.id, cost: island.unlockCost });
+      return null;
+    }
+
+    case 'setSellOrder': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
+      if (!island.market[command.good]) return 'not_traded_here';
+      if (command.minPrice === null) {
+        removeKey(island.sellOrders, command.good);
+        return null;
+      }
+      if (!isPositiveInt(command.minPrice)) return 'invalid_amount';
+      island.sellOrders[command.good] = command.minPrice;
+      return null;
+    }
+
+    case 'continueEndless': {
+      const progress = state.progress;
+      if (progress.status !== 'won') return 'not_won';
+      progress.mode = 'endless';
+      progress.status = 'running';
+      progress.timeLimitTick = null;
+      emit(ctx, { type: 'continuedEndless' });
       return null;
     }
   }

@@ -1,0 +1,108 @@
+import type { ScenarioDef } from '../../core/index.ts';
+import { market } from './market.ts';
+
+/** Campaign 2: timber chain, first port upgrade and the step up to a steel coaster. */
+export const timberNorthScenario: ScenarioDef = {
+  id: 'timber-north',
+  name: 'Holz für den Norden',
+  mode: 'campaign',
+  description:
+    'Nordhafen baut und braucht Bretter. Erschließe den Wald von Waldeck, baue den Hafen aus und steige auf ein Küstenmotorschiff um.',
+  timeLimitDays: 75,
+  goals: [
+    { id: 'sawmill', kind: 'building', buildingType: 'sawmill', count: 1 },
+    { id: 'quay', kind: 'portLevel', level: 1 },
+    { id: 'coaster', kind: 'ownShip', shipType: 'coaster' },
+    { id: 'contracts', kind: 'contracts', count: 5 },
+  ],
+  startMoney: 16_000_00,
+  fuelBasePrice: 1_50,
+  eventChancePercent: 12,
+  contractTemplates: [
+    {
+      good: 'planks',
+      islandId: 'north-haven',
+      minAmount: 15,
+      maxAmount: 30,
+      premiumPercent: 40,
+      durationDays: 6,
+    },
+    {
+      good: 'logs',
+      islandId: 'north-haven',
+      minAmount: 20,
+      maxAmount: 40,
+      premiumPercent: 30,
+      durationDays: 5,
+    },
+    {
+      good: 'bread',
+      islandId: 'north-haven',
+      minAmount: 15,
+      maxAmount: 30,
+      premiumPercent: 40,
+      durationDays: 5,
+    },
+    {
+      good: 'planks',
+      islandId: 'pebble-bay',
+      minAmount: 60,
+      maxAmount: 100,
+      premiumPercent: 60,
+      durationDays: 6,
+      minReputation: 60,
+    },
+  ],
+  islands: [
+    {
+      id: 'woodend',
+      name: 'Waldeck',
+      description: 'Dichter Nadelwald, ideal für Holzwirtschaft.',
+      position: { x: 0, y: 0 },
+      buildSlots: 4,
+      storageCapacity: 150,
+      windRisk: 20,
+      stormRisk: 5,
+      deposits: ['forestry'],
+      buildings: ['forestry'],
+      market: [
+        market('logs', 4_00, 150, 20, 15),
+        market('planks', 10_00, 80, 5, 8),
+        market('bread', 14_00, 60, 10, 15),
+      ],
+    },
+    {
+      id: 'north-haven',
+      name: 'Nordhafen',
+      description: 'Wachsende Stadt mit großem Hunger nach Baustoffen.',
+      position: { x: 200, y: 150 },
+      buildSlots: 3,
+      storageCapacity: 150,
+      windRisk: 25,
+      stormRisk: 7,
+      market: [
+        market('logs', 6_00, 120, 5, 20, 60),
+        market('planks', 18_00, 150, 5, 40, 50),
+        market('bread', 18_00, 100, 10, 30, 50),
+        market('grain', 3_00, 80, 10, 10),
+      ],
+    },
+    {
+      id: 'pebble-bay',
+      name: 'Kieselbucht',
+      description: 'Ackerland und ein Werftdorf, das Bretter teuer bezahlt.',
+      position: { x: -160, y: 260 },
+      buildSlots: 4,
+      storageCapacity: 120,
+      windRisk: 15,
+      stormRisk: 4,
+      unlockCost: 7_000_00,
+      market: [
+        market('grain', 2_00, 200, 40, 25),
+        market('planks', 18_00, 100, 0, 20, 20),
+        market('bread', 13_00, 80, 15, 15),
+      ],
+    },
+  ],
+  ships: [{ type: 'wooden-cutter', name: 'Alte Möwe', islandId: 'woodend' }],
+};

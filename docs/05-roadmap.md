@@ -46,11 +46,14 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Wasser-Shader, Wolken und Regen, Qualitätsstufen mit automatischer Anpassung und 2D-Rückfall
 - Touch-Bedienung, Performance-Budgets und Debug-Anzeige (`?debug`), siehe [10-grafik.md](10-grafik.md)
 
-## Meilenstein 5 – Inhalt & Balancing
+## Meilenstein 5 – Inhalt & Balancing ✅ (Playtest offen)
 
-- Weitere Waren, Ketten, Schiffstypen, Inseln
-- Progression vom Holzkutter bis zum Containerschiff und vom Holzsteg bis zum Containerterminal
-- Tutorial / Onboarding
+- 12 Waren in fünf Ketten (Brot, Fisch, Holz, Stahl, Elektronik), 12 Gebäude, 5 Schiffsklassen, siehe [11-inhalt.md](11-inhalt.md)
+- Zwei Modi: Endlosspiel „Smaragd-Archipel“ (8 Inseln) und Kampagne mit drei Kapiteln
+- Progression über Geld und Voraussetzungen: Inseln erschließen, Vorkommen, Hafenstufen, Kühlschiff, Ansehen
+- Bankrott, Ansehen, Ziele, Sieg/Niederlage; Verkaufsaufträge (Auto-Verkauf)
+- Einführung „Erste Schritte“ im ersten Kapitel
+- Balancing-Bots prüfen, dass jede Kampagne in der Frist gewinnbar ist
 
 ## Später
 

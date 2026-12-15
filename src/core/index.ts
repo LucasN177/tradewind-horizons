@@ -24,3 +24,13 @@ export {
 } from './systems/ports.ts';
 export { FORECAST_PERIODS, WEATHER_PERIOD_TICKS } from './systems/weather.ts';
 export { remaining as contractRemaining, MAX_OPEN_OFFERS } from './systems/contracts.ts';
+export {
+  BANKRUPTCY_DAYS,
+  canCarry,
+  goalProgress,
+  isGoalReached,
+  REPUTATION_PER_CONTRACT,
+  REPUTATION_PER_FAILURE,
+  REPUTATION_START,
+} from './systems/progress.ts';
+export { routeFitsShip } from './commands.ts';

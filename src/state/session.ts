@@ -1,5 +1,5 @@
 import { createNewGame, type Command, type GameState } from '../core/index.ts';
-import { definitions, starterScenario } from '../data/index.ts';
+import { definitions, scenarios, starterScenario } from '../data/index.ts';
 import { exportSaveFile, readSaveFile } from '../persistence/files.ts';
 import { SaveFormatError } from '../persistence/saveFormat.ts';
 import type { Settings } from '../persistence/settings.ts';
@@ -74,7 +74,7 @@ async function autosave(): Promise<void> {
 async function switchTo(state: GameState, notice: string): Promise<void> {
   if (!client) return;
   await client.load(state);
-  set({ log: [], selection: null, notice });
+  set({ log: [], selection: null, focusIslandId: null, notice });
   await autosave();
 }
 
@@ -201,10 +201,11 @@ export async function deleteSave(slot: string): Promise<void> {
   await refreshSaves();
 }
 
-export async function startNewGame(): Promise<void> {
+export async function startNewGame(scenarioId: string = starterScenario.id): Promise<void> {
+  const scenario = scenarios[scenarioId] ?? starterScenario;
   await switchTo(
-    createNewGame(definitions, starterScenario, randomSeed()),
-    'Neues Spiel gestartet.',
+    createNewGame(definitions, scenario, randomSeed()),
+    `Neues Spiel: ${scenario.name}`,
   );
 }
 

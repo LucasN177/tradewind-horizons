@@ -1,4 +1,4 @@
-# Simulation-Core (Stand Meilenstein 3)
+# Simulation-Core (Stand Meilenstein 5)
 
 Beschreibt, wie der headless Core in `src/core` aktuell rechnet. Spielinhalte (Waren, Gebäude, Schiffe, Szenarien) liegen getrennt in `src/data`.
 
@@ -99,8 +99,30 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 ### Finanzen
 
 - Bau- und Kaufkosten nur bei ausreichendem Guthaben.
-- Unterhalt für Gebäude, Schiffe und ausgebaute Häfen wird täglich abgebucht; das Konto darf negativ werden (Bankrott-Regel ist noch offen).
+- Unterhalt für Gebäude, Schiffe und ausgebaute Häfen wird täglich abgebucht; das Konto darf negativ werden, aber nicht lange (siehe Bankrott).
 - `finances.income` / `finances.expenses` summieren alle Einnahmen und Ausgaben.
+
+### Inseln, Vorkommen und Voraussetzungen (seit M5)
+
+- Inseln mit `unlockCost > 0` sind gesperrt, bis der Spieler sie mit `unlockIsland` erschließt. Auf gesperrten Inseln kann man nicht bauen, handeln, Schiffe kaufen oder Routen anlegen; dorthin gehen auch keine Vertragsangebote.
+- Gebäude mit `requiresDeposit` (Fischerei, Forsthof, Minen) gehen nur auf Inseln, deren `deposits` sie enthalten (`no_deposit`).
+- Schiffe mit `requiresPortLevel` können nur an Häfen dieser Stufe gekauft werden und nur Routen fahren, deren Häfen alle groß genug sind (`port_too_small`).
+- Kühlware (`refrigerated`) lädt nur ein Schiff mit `reefer`; eine Route, die Kühlware lädt, wird anderen Schiffen verweigert (`needs_reefer`).
+- Schiffe mit eigenem Ladegeschirr (`ownGearUnitsPerHour`) werden mit dem schnelleren Wert aus Hafen und Schiff abgefertigt.
+
+### Verkaufsaufträge (seit M5)
+
+- `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).
+- Stündlich wird aus dem Insellager verkauft, solange der Markt mindestens den Mindestpreis zahlt. Jede Einheit senkt den Preis, der Auftrag stoppt also von selbst.
+- Was aktive Verträge an derselben Insel noch brauchen, bleibt im Lager.
+
+### Fortschritt, Ziele und Spielende (seit M5)
+
+- `progress.mode`: `endless` oder `campaign`. Ziele (`GoalDef`): Kontostand, Hafenstufe, eigenes Schiff eines Typs, erfüllte Verträge, erschlossene Inseln, Anzahl eines Gebäudetyps.
+- Ziele werden stündlich geprüft (`goalCompleted`). Eine Kampagne ist gewonnen, wenn alle Ziele erreicht sind; endet die Frist (`timeLimitTick`) vorher, ist sie verloren (`time_up`).
+- **Bankrott:** Zu jedem Tagesbeginn mit negativem Kontostand steigt `negativeDays` und es gibt eine Warnung; nach 7 Tagen in Folge ist das Spiel verloren (`bankrupt`). Ein positiver Kontostand setzt den Zähler zurück.
+- **Ansehen** (0–100, Start 50): +5 je erfülltem, −10 je verpasstem Vertrag. Vertragsvorlagen mit `minReputation` erscheinen erst ab diesem Ansehen.
+- Ist das Spiel gewonnen oder verloren, steht die Welt still und alle Befehle außer `continueEndless` werden mit `game_over` abgelehnt. `continueEndless` geht nur nach einem Sieg und macht aus der Kampagne ein Endlosspiel.
 
 ## Startszenario „Zwei Inseln"
 
@@ -108,7 +130,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - **Ostkap:** hohe Brotnachfrage, 3 Bauplätze, 500 Distanzeinheiten entfernt (2 Tage mit dem alten Holzkutter)
 - Kette: Getreidefarm → Mühle (Westbucht) → Schiff → Bäckerei (Ostkap) → Verkauf
 
-Testlauf (2 Farmen + Mühle, Bäckerei, Route, täglicher Brotverkauf, Seed 2026): Investition 7.000 von 12.000 Startkapital. Das erste Brot wird an Tag 8 verkauft, danach steigt das Konto im Schnitt um gut 500 pro Tag (von 3.740 an Tag 7 auf 8.207 an Tag 15). Die Investition ist damit nach etwa drei Wochen wieder eingespielt. Das Balancing ist vorläufig.
+Seit M5 ist „Zwei Inseln“ das erste Kapitel der Kampagne. Alle Szenarien und das Balancing stehen in [11-inhalt.md](11-inhalt.md).
 
 ## Erkenntnisse aus Meilenstein 1
 

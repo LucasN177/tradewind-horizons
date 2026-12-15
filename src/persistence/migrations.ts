@@ -1,4 +1,4 @@
-import { FORECAST_PERIODS } from '../core/index.ts';
+import { FORECAST_PERIODS, REPUTATION_START } from '../core/index.ts';
 import { scenarios } from '../data/index.ts';
 
 /**
@@ -48,6 +48,38 @@ function v1ToV2(state: Json): Json {
   };
 }
 
+/**
+ * v2 (milestone 3) → v3 (milestone 5): game modes, goals, reputation, island development and sell orders.
+ * Existing games continue as endless games without goals, so nobody suddenly plays against a deadline.
+ */
+function v2ToV3(state: Json): Json {
+  const scenario = scenarios[String(state.scenarioId)];
+  for (const [id, island] of Object.entries(asRecord(state.islands))) {
+    const setup = scenario?.islands.find((i) => i.id === id);
+    island.unlocked = true;
+    island.unlockCost = 0;
+    island.deposits = [...(setup?.deposits ?? [])];
+    island.sellOrders = {};
+  }
+  return {
+    ...state,
+    schemaVersion: 3,
+    progress: {
+      mode: 'endless',
+      status: 'running',
+      lossReason: null,
+      reputation: REPUTATION_START,
+      negativeDays: 0,
+      contractsCompleted: 0,
+      contractsFailed: 0,
+      goals: [],
+      completedGoals: [],
+      timeLimitTick: null,
+    },
+  };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
+  2: v2ToV3,
 };

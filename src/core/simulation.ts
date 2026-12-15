@@ -11,7 +11,9 @@ import { runFleet } from './systems/fleet.ts';
 import { updateFuelPrice } from './systems/fuel.ts';
 import { runProduction } from './systems/production.ts';
 import { updateWeather } from './systems/weather.ts';
-import { isStartOfDay } from './time.ts';
+import { checkBankruptcy, checkGoals, checkTimeLimit } from './systems/progress.ts';
+import { runSellOrders } from './systems/sellOrders.ts';
+import { isStartOfDay, TICKS_PER_HOUR } from './time.ts';
 
 export type { SimOptions } from './context.ts';
 
@@ -26,6 +28,8 @@ export interface StepResult {
  */
 function tick(ctx: SimContext, commands: readonly Command[]): void {
   applyCommands(ctx, commands);
+  // A finished game stands still until the player continues (continueEndless) or starts anew.
+  if (ctx.state.progress.status !== 'running') return;
   runProduction(ctx);
   if (ctx.options.productionOnly) return;
 
@@ -34,7 +38,13 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
   updateWeather(ctx);
   endExpiredEffects(ctx);
   checkContractDeadlines(ctx);
+  checkTimeLimit(ctx);
+  if (ctx.state.tick % TICKS_PER_HOUR === 0) {
+    runSellOrders(ctx);
+    checkGoals(ctx);
+  }
   if (isStartOfDay(ctx.state.tick)) {
+    checkBankruptcy(ctx);
     payUpkeep(ctx);
     updateMarkets(ctx);
     updateFuelPrice(ctx);

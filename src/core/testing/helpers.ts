@@ -1,4 +1,5 @@
 import type { Command } from '../model/commands.ts';
+import type { GameDefinitions } from '../model/definitions.ts';
 import type { GameState, RouteStop, ShipState } from '../model/state.ts';
 import { advance } from '../simulation.ts';
 import { testDefs } from './fixtures.ts';
@@ -10,14 +11,19 @@ export function firstShip(state: GameState): ShipState {
 }
 
 /** Creates a route and assigns it to the given ships (default: first ship), applied in one tick-0 batch. */
-export function withRoute(state: GameState, stops: RouteStop[], shipIds?: string[]): GameState {
+export function withRoute(
+  state: GameState,
+  stops: RouteStop[],
+  shipIds?: string[],
+  defs: GameDefinitions = testDefs,
+): GameState {
   const routeId = `route-${state.nextId}`;
   const ids = shipIds ?? [firstShip(state).id];
   const commands: Command[] = [
     { type: 'createRoute', name: 'Test', stops },
     ...ids.map((shipId): Command => ({ type: 'assignRoute', shipId, routeId })),
   ];
-  return advance(state, testDefs, 0, commands).state;
+  return advance(state, defs, 0, commands).state;
 }
 
 export const oreAtoB: RouteStop[] = [

@@ -1,9 +1,19 @@
 import type { GoodDef } from '../core/index.ts';
 
+/** Goods grow with the player: food first, then fish, timber, steel and electronics. */
 export const goods = {
   grain: { id: 'grain', name: 'Getreide' },
   flour: { id: 'flour', name: 'Mehl' },
   bread: { id: 'bread', name: 'Brot' },
+  fish: { id: 'fish', name: 'Frischfisch', refrigerated: true },
+  cannedFish: { id: 'cannedFish', name: 'Fischkonserven' },
+  logs: { id: 'logs', name: 'Rundholz' },
+  planks: { id: 'planks', name: 'Bretter' },
+  ore: { id: 'ore', name: 'Eisenerz' },
+  coal: { id: 'coal', name: 'Kohle' },
+  steel: { id: 'steel', name: 'Stahl' },
+  copper: { id: 'copper', name: 'Kupfer' },
+  electronics: { id: 'electronics', name: 'Elektronik' },
 } as const satisfies Record<string, GoodDef>;
 
 export type KnownGoodId = keyof typeof goods;

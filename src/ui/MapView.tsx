@@ -71,6 +71,7 @@ export function MapView() {
           <g
             key={island.id}
             className="cursor-pointer"
+            opacity={island.unlocked ? 1 : 0.55}
             onClick={(e) => {
               e.stopPropagation();
               select({ kind: 'island', id: island.id });
@@ -100,7 +101,7 @@ export function MapView() {
               fontWeight="600"
               fill="#f1e3c2"
             >
-              {island.name}
+              {island.unlocked ? island.name : `🔒 ${island.name}`}
             </text>
             <text
               x={island.position.x + ISLAND_RADIUS}

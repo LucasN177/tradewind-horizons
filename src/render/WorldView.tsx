@@ -1,6 +1,6 @@
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Vector3, type Group } from 'three';
 import type { GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
@@ -93,7 +93,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
       .map((b) => `${b.id}:${b.type}:${b.status}`)
       .join(',');
     const selected = s.selection?.kind === 'island' && s.selection.id === id;
-    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${buildings}`;
+    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${island.unlocked ? 1 : 0}|${buildings}`;
   });
   const game = useGameStore.getState().game;
   const island = game?.islands[id];
@@ -122,8 +122,10 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           focusIsland(id);
         }}
       >
-        <Terrain seed={seed} trees={preset.trees} />
-        <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
+        <Terrain seed={seed} trees={preset.trees} muted={!island.unlocked} />
+        {island.unlocked ? (
+          <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
+        ) : null}
         {buildings.map((b, i) => {
           const [x, z] = buildingSlot(i, Math.max(island.buildSlots, buildings.length));
           return (
@@ -149,7 +151,7 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
     const ship = s.game?.ships[id];
     if (!ship) return '';
     const selected = s.selection?.kind === 'ship' && s.selection.id === id;
-    return `${ship.condition < 50 ? 'worn' : 'ok'}|${selected ? 1 : 0}|${ship.port.status}`;
+    return `${ship.condition < 50 ? 'worn' : 'ok'}|${selected ? 1 : 0}|${ship.port.status}|${ship.type}`;
   });
   const group = useRef<Group>(null);
   const placed = useRef(false);
@@ -177,7 +179,7 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
   });
 
   if (!key) return null;
-  const [wear, selected] = key.split('|');
+  const [wear, selected, , type = 'wooden-cutter'] = key.split('|');
   return (
     <group
       ref={group}
@@ -187,7 +189,7 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
         select({ kind: 'ship', id });
       }}
     >
-      <ShipModel condition={wear === 'worn' ? 0 : 100} />
+      <ShipModel type={type} condition={wear === 'worn' ? 0 : 100} />
       {/* Generous invisible hit area, larger on touch screens. */}
       <mesh position={[0, 0.3, 0]}>
         <sphereGeometry args={[coarse ? 1.3 : 0.9, 8, 6]} />
@@ -370,10 +372,11 @@ export function WorldView({
       .sort()
       .join(','),
   );
-  const [extent] = useState(() => {
+  const extent = useMemo(() => {
     const game = useGameStore.getState().game;
     return game ? worldExtent(game) : 20;
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
+  }, [islandKey]);
   const preset = QUALITY_PRESETS[quality];
   const calmSpots = useMemo(() => {
     const game = useGameStore.getState().game;

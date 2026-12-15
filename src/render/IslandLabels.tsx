@@ -6,7 +6,9 @@ const weatherIcon = { calm: '☀️', windy: '💨', storm: '⛈️' } as const;
 function Label({ id }: { id: string }) {
   const text = useGameStore((s) => {
     const island = s.game?.islands[id];
-    return island ? `${island.name} ${weatherIcon[island.weather.current]}` : '';
+    return island
+      ? `${island.unlocked ? '' : '🔒 '}${island.name} ${weatherIcon[island.weather.current]}`
+      : '';
   });
   const selected = useGameStore((s) => s.selection?.kind === 'island' && s.selection.id === id);
   return (

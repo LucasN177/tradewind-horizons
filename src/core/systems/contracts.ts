@@ -8,6 +8,7 @@ import {
   type SimContext,
 } from '../context.ts';
 import type { ContractState } from '../model/state.ts';
+import { changeReputation, REPUTATION_PER_CONTRACT, REPUTATION_PER_FAILURE } from './progress.ts';
 import { nextInt } from '../rng.ts';
 import { TICKS_PER_DAY } from '../time.ts';
 
@@ -35,6 +36,8 @@ export function deliverToContract(
   if (remaining(contract) === 0) {
     addMoney(ctx.state, contract.reward);
     removeKey(ctx.state.contracts, contract.id);
+    ctx.state.progress.contractsCompleted += 1;
+    changeReputation(ctx, REPUTATION_PER_CONTRACT);
     emit(ctx, {
       type: 'contractCompleted',
       contractId: contract.id,
@@ -69,6 +72,8 @@ export function checkContractDeadlines(ctx: SimContext): void {
     } else if (contract.status === 'active' && state.tick >= contract.deadlineTick) {
       spendMoney(state, contract.penalty);
       removeKey(state.contracts, id);
+      state.progress.contractsFailed += 1;
+      changeReputation(ctx, REPUTATION_PER_FAILURE);
       emit(ctx, {
         type: 'contractFailed',
         contractId: id,
@@ -82,7 +87,12 @@ export function checkContractDeadlines(ctx: SimContext): void {
 
 export function offerContracts(ctx: SimContext): void {
   const { state } = ctx;
-  const templates = state.world.contractTemplates;
+  // Better contracts need a good reputation; developed islands only.
+  const templates = state.world.contractTemplates.filter(
+    (t) =>
+      (t.minReputation ?? 0) <= state.progress.reputation &&
+      state.islands[t.islandId]?.unlocked === true,
+  );
   if (templates.length === 0) return;
   const open = Object.values(state.contracts).filter((c) => c.status === 'offered').length;
   if (open >= MAX_OPEN_OFFERS) return;

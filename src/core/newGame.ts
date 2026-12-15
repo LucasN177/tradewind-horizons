@@ -5,6 +5,7 @@ import { SCHEMA_VERSION, type GameState, type MarketGoodState } from './model/st
 import { createRng } from './rng.ts';
 import { changeStock } from './systems/storage.ts';
 import { createWeather } from './systems/weather.ts';
+import { REPUTATION_START, timeLimitTick } from './systems/progress.ts';
 import { validateDefinitions, validateScenario } from './validation.ts';
 
 export function createNewGame(
@@ -35,6 +36,18 @@ export function createNewGame(
       eventChancePercent: scenario.eventChancePercent,
       contractTemplates: structuredClone([...scenario.contractTemplates]),
     },
+    progress: {
+      mode: scenario.mode,
+      status: 'running',
+      lossReason: null,
+      reputation: REPUTATION_START,
+      negativeDays: 0,
+      contractsCompleted: 0,
+      contractsFailed: 0,
+      goals: structuredClone([...scenario.goals]),
+      completedGoals: [],
+      timeLimitTick: scenario.mode === 'campaign' ? timeLimitTick(scenario.timeLimitDays) : null,
+    },
   };
 
   for (const setup of scenario.islands) {
@@ -53,6 +66,10 @@ export function createNewGame(
     const island = {
       portLevel: setup.portLevel ?? 0,
       weather,
+      unlocked: (setup.unlockCost ?? 0) === 0,
+      unlockCost: setup.unlockCost ?? 0,
+      deposits: [...(setup.deposits ?? [])],
+      sellOrders: {},
       id: setup.id,
       name: setup.name,
       position: { x: setup.position.x, y: setup.position.y },
@@ -66,7 +83,9 @@ export function createNewGame(
   }
 
   for (const setup of scenario.islands) {
-    for (const type of setup.buildings ?? []) placeBuilding(state, setup.id, type);
+    for (const type of setup.buildings ?? []) {
+      placeBuilding(state, setup.id, type, (defs.buildings[type]?.inputs.length ?? 0) > 0);
+    }
   }
 
   for (const setup of scenario.ships) {

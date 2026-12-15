@@ -14,7 +14,12 @@ export type Command =
   | { type: 'repairShip'; shipId: ShipId }
   | { type: 'acceptContract'; contractId: ContractId }
   /** Delivers from the destination island's storage. */
-  | { type: 'deliverContract'; contractId: ContractId };
+  | { type: 'deliverContract'; contractId: ContractId }
+  | { type: 'unlockIsland'; islandId: IslandId }
+  /** minPrice in cents per unit; null removes the order. */
+  | { type: 'setSellOrder'; islandId: IslandId; good: GoodId; minPrice: number | null }
+  /** After winning a campaign: keep playing without goals or time limit. */
+  | { type: 'continueEndless' };
 
 export type RejectionReason =
   | 'unknown_island'
@@ -36,4 +41,11 @@ export type RejectionReason =
   | 'nothing_to_repair'
   | 'unknown_contract'
   | 'contract_not_offered'
-  | 'contract_not_active';
+  | 'contract_not_active'
+  | 'island_locked'
+  | 'already_unlocked'
+  | 'no_deposit'
+  | 'port_too_small'
+  | 'needs_reefer'
+  | 'game_over'
+  | 'not_won';

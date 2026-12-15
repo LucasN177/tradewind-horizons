@@ -8,6 +8,8 @@ import {
   type WeatherKind,
   type GameEvent,
   type GameState,
+  type GoalDef,
+  type LossReason,
   type RejectionReason,
 } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
@@ -68,7 +70,37 @@ export const reasonText: Record<RejectionReason, string> = {
   unknown_contract: 'Unbekannter Vertrag',
   contract_not_offered: 'Vertrag ist kein offenes Angebot mehr',
   contract_not_active: 'Vertrag ist nicht aktiv',
+  island_locked: 'Insel ist noch nicht erschlossen',
+  already_unlocked: 'Insel ist bereits erschlossen',
+  no_deposit: 'Kein passendes Vorkommen auf dieser Insel',
+  port_too_small: 'Hafen zu klein für dieses Schiff',
+  needs_reefer: 'Kühlware braucht ein Kühlschiff',
+  game_over: 'Spiel ist beendet',
+  not_won: 'Nur nach gewonnener Kampagne möglich',
 };
+
+export const lossText: Record<LossReason, string> = {
+  bankrupt: 'Bankrott: sieben Tage in Folge im Minus.',
+  time_up: 'Die Zeit ist abgelaufen, bevor alle Ziele erreicht waren.',
+};
+
+/** Short label for a goal, e.g. "Kontostand 20.000 €". */
+export function goalLabel(goal: GoalDef): string {
+  switch (goal.kind) {
+    case 'money':
+      return `Kontostand ${formatMoney(goal.amount)}`;
+    case 'portLevel':
+      return `Hafen ausgebaut: ${definitions.ports[goal.level]?.name ?? goal.level}`;
+    case 'ownShip':
+      return `Eigenes Schiff: ${shipTypeName(goal.shipType)}`;
+    case 'contracts':
+      return `${goal.count} Verträge erfüllt`;
+    case 'islands':
+      return `${goal.count} Inseln erschlossen`;
+    case 'building':
+      return `${goal.count}× ${buildingName(goal.buildingType)}`;
+  }
+}
 
 export const weatherIcon: Record<WeatherKind, string> = { calm: '☀️', windy: '💨', storm: '⛈️' };
 export const weatherText: Record<WeatherKind, string> = {
@@ -146,6 +178,22 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Vertrag verpasst (${goodName(event.good)} → ${islandName(state, event.islandId)}): −${formatMoney(event.penalty)}`;
     case 'effectStarted':
       return `${islandName(state, event.islandId)}: ${effectText(event.kind, event.good)}`;
+    case 'islandUnlocked':
+      return `${islandName(state, event.islandId)} erschlossen (${formatMoney(event.cost)})`;
+    case 'reputationChanged':
+      return null;
+    case 'bankruptcyWarning':
+      return `⚠️ Konto im Minus: noch ${event.daysLeft} ${event.daysLeft === 1 ? 'Tag' : 'Tage'} bis zum Bankrott`;
+    case 'goalCompleted': {
+      const goal = state.progress.goals.find((g) => g.id === event.goalId);
+      return `🏁 Ziel erreicht: ${goal ? goalLabel(goal) : event.goalId}`;
+    }
+    case 'gameWon':
+      return '🏆 Kampagne gewonnen!';
+    case 'gameLost':
+      return `Spiel verloren: ${lossText[event.reason]}`;
+    case 'continuedEndless':
+      return 'Weiter im Endlosspiel';
     case 'effectEnded':
       return `${islandName(state, event.islandId)}: ${event.kind === 'demandBoom' ? 'Nachfrageboom' : 'Hafenstreik'} vorbei`;
   }

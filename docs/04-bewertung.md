@@ -94,12 +94,13 @@ Die README nennt konkrete Spieletitel als Vorbild. Als interne Genre-Beschreibun
 | Thema               | Entscheidung                                                                                                                                                                                                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Setting             | Moderne Welt (Gegenwart). Der Spieler startet mit klapprigen Holzschiffen und modernisiert sich hoch, siehe [01-spielidee.md](01-spielidee.md#setting-moderne-welt-start-ganz-unten)                                                                                |
+| Kartenmodell        | Fiktive Inselwelt (M5): mehrere Szenarien mit eigenen Inseln, keine reale Weltkarte                                                                                                                                                                                 |
+| Ziel/Ende           | Beides als getrennte Modi (M5): Endlosspiel mit Etappenzielen und Kampagne mit Zielen und Zeitlimit; Bankrott nach 7 Tagen im Minus, Ansehen steuert Verträge                                                                                                       |
+| Progression         | Geld + Voraussetzungen (M5): Inseln erschließen, Vorkommen, Hafenstufe für große Schiffe, Kühlschiff für Kühlware, Ansehen für große Verträge                                                                                                                       |
 | Offline-Fortschritt | Spielereinstellung: „Welt läuft weiter" (Standard), „Nur Produktion" oder „Pausiert"; nachgerechnet werden höchstens 8 h (Standard) oder 24 h. 1 h Abwesenheit = 1 Spieltag, ohne schädliche Zufälle. Siehe [09-speichern.md](09-speichern.md#während-du-weg-warst) |
 
 ## Offene Entscheidungen
 
-| #   | Frage                | Optionen                                         |
-| --- | -------------------- | ------------------------------------------------ |
-| 3   | Kartenmodell         | Fiktive Inselwelt · stilisierte reale Weltkarte  |
-| 4   | Ziel/Ende des Spiels | Endlos-Sandbox · Kampagne mit Szenarien · beides |
-| 5   | Monetarisierung      | Einmalkauf · kostenlos · offen                   |
+| #   | Frage           | Optionen                       |
+| --- | --------------- | ------------------------------ |
+| 5   | Monetarisierung | Einmalkauf · kostenlos · offen |

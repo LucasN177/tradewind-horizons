@@ -97,7 +97,9 @@ function ActionEditor({
 }
 
 function RouteEditor({ game, onDone }: { game: GameState; onDone: () => void }) {
-  const islandIds = Object.keys(game.islands);
+  const islandIds = Object.values(game.islands)
+    .filter((i) => i.unlocked)
+    .map((i) => i.id);
   const firstGood = Object.keys(definitions.goods)[0] ?? '';
   const [name, setName] = useState(`Route ${Object.keys(game.routes).length + 1}`);
   const [stops, setStops] = useState<RouteStop[]>(() =>

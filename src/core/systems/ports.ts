@@ -54,9 +54,10 @@ export function canBerth(ctx: SimContext, ship: ShipState, island: IslandState):
   return position >= 0 && position < free;
 }
 
-export function handlingTicksFor(port: PortLevelDef, units: number): number {
+/** Ships with their own cranes handle at least `ownGear` units per hour, even at a simple jetty. */
+export function handlingTicksFor(port: PortLevelDef, units: number, ownGear = 0): number {
   if (port.unitsPerHour === 0 || units === 0) return 0;
-  return Math.ceil((units * TICKS_PER_HOUR) / port.unitsPerHour);
+  return Math.ceil((units * TICKS_PER_HOUR) / Math.max(port.unitsPerHour, ownGear));
 }
 
 /** Charges the waiting time in the queue when the ship finally gets a berth. */

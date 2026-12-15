@@ -6,6 +6,7 @@ import type {
   EffectId,
   EffectKind,
   IslandId,
+  LossReason,
   RouteId,
   ShipId,
 } from './state.ts';
@@ -67,6 +68,14 @@ export type GameEvent = { tick: number } & (
       islandId: IslandId;
       good: GoodId | null;
     }
+  | { type: 'islandUnlocked'; islandId: IslandId; cost: number }
+  | { type: 'reputationChanged'; reputation: number; delta: number }
+  /** Balance was negative at the start of the day; the game is lost when daysLeft reaches 0. */
+  | { type: 'bankruptcyWarning'; daysLeft: number }
+  | { type: 'goalCompleted'; goalId: string }
+  | { type: 'gameWon' }
+  | { type: 'gameLost'; reason: LossReason }
+  | { type: 'continuedEndless' }
 );
 
 /** Distributes over the union so each event variant keeps its own fields. */

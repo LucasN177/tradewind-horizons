@@ -67,6 +67,9 @@ export const testDefs: GameDefinitions = {
 export const testScenario: ScenarioDef = {
   id: 'test',
   name: 'Test',
+  mode: 'endless',
+  description: 'Testszenario',
+  goals: [],
   startMoney: 10_000,
   fuelBasePrice: 100,
   eventChancePercent: 0,

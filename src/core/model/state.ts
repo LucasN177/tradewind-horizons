@@ -2,6 +2,8 @@ import type { RngState } from '../rng.ts';
 import type {
   BuildingTypeId,
   ContractTemplate,
+  GameMode,
+  GoalDef,
   GoodId,
   ScenarioId,
   ShipTypeId,
@@ -20,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface Position {
   readonly x: number;
@@ -56,6 +58,13 @@ export interface IslandState {
   /** Index into GameDefinitions.ports. */
   portLevel: number;
   weather: WeatherState;
+  /** Locked islands can be seen but not used until developed. */
+  unlocked: boolean;
+  unlockCost: number;
+  /** Deposit-bound building types that may be built here. */
+  deposits: BuildingTypeId[];
+  /** Standing sell orders: good → minimum price per unit (cents). Checked every hour. */
+  sellOrders: Record<GoodId, number>;
 }
 
 export type BuildingStatus = 'producing' | 'missing_input' | 'output_blocked' | 'paused';
@@ -178,6 +187,25 @@ export interface Finances {
   expenses: number;
 }
 
+export type GameStatus = 'running' | 'won' | 'lost';
+export type LossReason = 'bankrupt' | 'time_up';
+
+export interface ProgressState {
+  mode: GameMode;
+  status: GameStatus;
+  lossReason: LossReason | null;
+  /** 0–100; rises with fulfilled contracts, falls with missed ones; unlocks better offers. */
+  reputation: number;
+  /** Consecutive days that started with a negative balance. */
+  negativeDays: number;
+  contractsCompleted: number;
+  contractsFailed: number;
+  goals: GoalDef[];
+  completedGoals: string[];
+  /** Campaign deadline; null = no time limit. */
+  timeLimitTick: number | null;
+}
+
 export interface GameState {
   schemaVersion: typeof SCHEMA_VERSION;
   scenarioId: ScenarioId;
@@ -194,4 +222,5 @@ export interface GameState {
   contracts: Record<ContractId, ContractState>;
   effects: Record<EffectId, EffectState>;
   world: WorldState;
+  progress: ProgressState;
 }

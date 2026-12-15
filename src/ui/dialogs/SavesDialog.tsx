@@ -10,7 +10,6 @@ import {
   overwriteSave,
   saveAs,
   saveNow,
-  startNewGame,
 } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
@@ -21,9 +20,11 @@ import { formatDate, formatMoney } from '../format.ts';
 export function SavesDialog({
   open,
   onOpenChange,
+  onNewGame,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onNewGame: () => void;
 }) {
   const saves = useGameStore((s) => s.saves);
   const lastSavedAt = useGameStore((s) => s.lastSavedAt);
@@ -152,20 +153,8 @@ export function SavesDialog({
         </Section>
 
         <Section title="Neues Spiel">
-          <Button
-            variant="danger"
-            onClick={() => {
-              if (
-                confirm(
-                  'Neues Spiel starten? Das aktuelle Spiel wird im Autosave ersetzt. Exportiere es vorher, wenn du es behalten willst.',
-                )
-              ) {
-                void startNewGame();
-                close();
-              }
-            }}
-          >
-            Neues Spiel starten
+          <Button variant="danger" onClick={onNewGame}>
+            Szenario wählen …
           </Button>
         </Section>
       </div>

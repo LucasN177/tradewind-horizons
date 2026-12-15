@@ -2,6 +2,8 @@ import { setSpeed } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
+import { BANKRUPTCY_DAYS } from '../core/index.ts';
+import { daysLeft } from './progress.ts';
 import { formatClock, formatMoney } from './format.ts';
 import { useOnlineStatus } from './useOnlineStatus.ts';
 
@@ -12,7 +14,9 @@ export function TopBar({
   onOpenSaves,
   onOpenContracts,
   onOpenSettings,
+  onOpenGoals,
 }: {
+  onOpenGoals: () => void;
   onOpenRoutes: () => void;
   onOpenSaves: () => void;
   onOpenContracts: () => void;
@@ -23,6 +27,9 @@ export function TopBar({
   const online = useOnlineStatus();
   if (!game) return null;
   const offers = Object.values(game.contracts).filter((c) => c.status === 'offered').length;
+  const { progress } = game;
+  const left = daysLeft(game);
+  const daysToBankruptcy = BANKRUPTCY_DAYS - progress.negativeDays;
 
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 bg-sea-900 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
@@ -38,6 +45,11 @@ export function TopBar({
           {formatMoney(game.world.fuelPrice)}
           {online ? '' : ' · offline'}
         </div>
+        {progress.negativeDays > 0 && progress.status === 'running' ? (
+          <div className="text-xs font-semibold text-red-400" role="alert">
+            Im Minus! Bankrott in {daysToBankruptcy} {daysToBankruptcy === 1 ? 'Tag' : 'Tagen'}
+          </div>
+        ) : null}
       </div>
 
       <div
@@ -61,7 +73,16 @@ export function TopBar({
         ))}
       </div>
 
-      <div className="ml-auto flex gap-2">
+      <div className="ml-auto flex flex-wrap gap-2">
+        <Button onClick={onOpenGoals} title={`Ansehen ${progress.reputation}/100`}>
+          🏁 {progress.completedGoals.length}/{progress.goals.length}
+          {left !== null ? (
+            <span className={`text-xs ${left <= 5 ? 'text-red-400' : 'text-sand-200/70'}`}>
+              · {left} T
+            </span>
+          ) : null}
+          <span className="text-xs text-sand-200/70">· ★ {progress.reputation}</span>
+        </Button>
         <Button onClick={onOpenContracts}>
           Verträge
           {offers > 0 ? (

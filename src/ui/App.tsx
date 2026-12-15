@@ -8,6 +8,10 @@ import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
 import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
+import { GameOverDialog } from './dialogs/GameOverDialog.tsx';
+import { GoalsDialog } from './dialogs/GoalsDialog.tsx';
+import { NewGameDialog } from './dialogs/NewGameDialog.tsx';
+import { TutorialCard } from './TutorialCard.tsx';
 import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
 import { ShipPanel } from './panels/ShipPanel.tsx';
@@ -74,6 +78,8 @@ export function App() {
   const [savesOpen, setSavesOpen] = useState(false);
   const [contractsOpen, setContractsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [newGameOpen, setNewGameOpen] = useState(false);
 
   useEffect(() => {
     void initSession();
@@ -101,10 +107,12 @@ export function App() {
         onOpenSaves={() => setSavesOpen(true)}
         onOpenContracts={() => setContractsOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenGoals={() => setGoalsOpen(true)}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
           <Scene />
+          <TutorialCard />
           <Notice />
           <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
             <EventLog />
@@ -113,7 +121,17 @@ export function App() {
         <DetailPanel />
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
-      <SavesDialog open={savesOpen} onOpenChange={setSavesOpen} />
+      <SavesDialog
+        open={savesOpen}
+        onOpenChange={setSavesOpen}
+        onNewGame={() => {
+          setSavesOpen(false);
+          setNewGameOpen(true);
+        }}
+      />
+      <GoalsDialog open={goalsOpen} onOpenChange={setGoalsOpen} />
+      <NewGameDialog open={newGameOpen} onOpenChange={setNewGameOpen} />
+      <GameOverDialog onNewGame={() => setNewGameOpen(true)} onLoad={() => setSavesOpen(true)} />
       <ContractsDialog open={contractsOpen} onOpenChange={setContractsOpen} />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <OfflineSummaryDialog />

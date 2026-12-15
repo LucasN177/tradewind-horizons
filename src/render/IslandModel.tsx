@@ -28,7 +28,16 @@ function wobblyCylinder(
   return geometry;
 }
 
-export function Terrain({ seed, trees }: { seed: number; trees: number }) {
+export function Terrain({
+  seed,
+  trees,
+  muted = false,
+}: {
+  seed: number;
+  trees: number;
+  /** Not yet developed: washed-out colours. */
+  muted?: boolean;
+}) {
   const { sand, grass, treeSpots, hill } = useMemo(() => {
     const random = decorationRandom(seed);
     const spots: [number, number, number][] = [];
@@ -54,10 +63,10 @@ export function Terrain({ seed, trees }: { seed: number; trees: number }) {
         <meshBasicMaterial color={palette.shallow} transparent opacity={0.35} depthWrite={false} />
       </mesh>
       <mesh geometry={sand} position={[0, 0.0, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={palette.sand} flatShading />
+        <meshStandardMaterial color={muted ? palette.mutedSand : palette.sand} flatShading />
       </mesh>
       <mesh geometry={grass} position={[0, 0.58, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={palette.grass} flatShading />
+        <meshStandardMaterial color={muted ? palette.mutedGrass : palette.grass} flatShading />
       </mesh>
       <mesh
         position={[hill.x, GROUND_Y + 0.3, -ISLAND_RADIUS * 0.55]}
@@ -150,6 +159,126 @@ function Bakery() {
   );
 }
 
+function Box({
+  size,
+  position,
+  color,
+}: {
+  size: [number, number, number];
+  position: [number, number, number];
+  color: string;
+}) {
+  return (
+    <mesh position={position} castShadow>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color={color} flatShading />
+    </mesh>
+  );
+}
+
+function Chimney({ x, z, height }: { x: number; z: number; height: number }) {
+  return (
+    <mesh position={[x, height / 2, z]} castShadow>
+      <cylinderGeometry args={[0.06, 0.08, height, 6]} />
+      <meshStandardMaterial color={palette.rock} flatShading />
+    </mesh>
+  );
+}
+
+function Heap({ color, x, z }: { color: string; x: number; z: number }) {
+  return (
+    <mesh position={[x, 0.12, z]} castShadow>
+      <coneGeometry args={[0.28, 0.25, 6]} />
+      <meshStandardMaterial color={color} flatShading />
+    </mesh>
+  );
+}
+
+/** Hut with a jetty and drying racks. */
+function Fishery() {
+  return (
+    <group>
+      <Box size={[0.5, 0.35, 0.4]} position={[0, 0.18, 0]} color={palette.wood} />
+      <Box size={[0.56, 0.06, 0.46]} position={[0, 0.39, 0]} color={palette.roof} />
+      <Box size={[0.15, 0.04, 0.7]} position={[0.35, 0.05, 0.3]} color={palette.plank} />
+      <Box size={[0.03, 0.3, 0.5]} position={[-0.38, 0.15, 0]} color={palette.woodDark} />
+    </group>
+  );
+}
+
+/** Factory hall with saw-tooth roof and chimney. */
+function Hall({ color, chimney = true }: { color: string; chimney?: boolean }) {
+  return (
+    <group>
+      <Box size={[0.9, 0.42, 0.6]} position={[0, 0.21, 0]} color={color} />
+      {[-0.3, 0, 0.3].map((x) => (
+        <mesh key={x} position={[x, 0.5, 0]} rotation={[0, 0, Math.PI / 4]} castShadow>
+          <boxGeometry args={[0.18, 0.18, 0.6]} />
+          <meshStandardMaterial color={palette.concrete} flatShading />
+        </mesh>
+      ))}
+      {chimney ? <Chimney x={0.35} z={-0.2} height={1} /> : null}
+    </group>
+  );
+}
+
+function Forestry() {
+  return (
+    <group>
+      <Box size={[0.4, 0.3, 0.35]} position={[-0.2, 0.15, 0]} color={palette.wood} />
+      {[0, 1, 2].map((i) => (
+        <mesh
+          key={i}
+          position={[0.3, 0.07 + i * 0.1, -0.15 + (i % 2) * 0.05]}
+          rotation={[0, 0, Math.PI / 2]}
+          castShadow
+        >
+          <cylinderGeometry args={[0.05, 0.05, 0.6, 6]} />
+          <meshStandardMaterial color={palette.trunk} flatShading />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Mine({ heap }: { heap: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.25, 0]} castShadow>
+        <dodecahedronGeometry args={[0.45, 0]} />
+        <meshStandardMaterial color={palette.rock} flatShading />
+      </mesh>
+      <Box size={[0.25, 0.25, 0.1]} position={[0, 0.13, 0.38]} color={palette.coal} />
+      <Box size={[0.05, 0.9, 0.05]} position={[-0.35, 0.45, 0.2]} color={palette.woodDark} />
+      <Heap color={heap} x={0.4} z={0.3} />
+    </group>
+  );
+}
+
+function Steelworks({ glowing }: { glowing: boolean }) {
+  return (
+    <group>
+      <Box size={[1, 0.6, 0.7]} position={[0, 0.3, 0]} color={palette.hullSteel} />
+      <Chimney x={-0.3} z={-0.2} height={1.5} />
+      <Chimney x={0.05} z={-0.2} height={1.5} />
+      <mesh position={[0.32, 0.5, 0.36]}>
+        <boxGeometry args={[0.2, 0.15, 0.02]} />
+        <meshBasicMaterial color={glowing ? '#ff8a2a' : '#4a3a30'} />
+      </mesh>
+    </group>
+  );
+}
+
+function ElectronicsFactory() {
+  return (
+    <group>
+      <Box size={[0.95, 0.4, 0.65]} position={[0, 0.2, 0]} color={palette.hullWhite} />
+      <Box size={[0.96, 0.1, 0.66]} position={[0, 0.3, 0]} color={palette.glass} />
+      <Box size={[0.3, 0.12, 0.3]} position={[0.2, 0.46, -0.1]} color={palette.concrete} />
+    </group>
+  );
+}
+
 export function BuildingModel({ type, status }: { type: string; status: BuildingStatus }) {
   switch (type) {
     case 'farm':
@@ -158,6 +287,24 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       return <Mill turning={status === 'producing'} />;
     case 'bakery':
       return <Bakery />;
+    case 'fishery':
+      return <Fishery />;
+    case 'cannery':
+      return <Hall color={palette.wall} />;
+    case 'forestry':
+      return <Forestry />;
+    case 'sawmill':
+      return <Hall color={palette.wood} chimney={false} />;
+    case 'ironMine':
+      return <Mine heap={palette.ore} />;
+    case 'coalMine':
+      return <Mine heap={palette.coal} />;
+    case 'copperMine':
+      return <Mine heap={palette.copper} />;
+    case 'steelworks':
+      return <Steelworks glowing={status === 'producing'} />;
+    case 'electronicsFactory':
+      return <ElectronicsFactory />;
     default:
       return (
         <mesh position={[0, 0.3, 0]} castShadow>
