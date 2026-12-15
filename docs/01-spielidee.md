@@ -2,12 +2,41 @@
 
 ## Elevator Pitch
 
-_Tradewind Horizons_ ist eine Wirtschafts- und Logistiksimulation: Der Spieler baut Häfen und Produktionsketten auf Inseln auf und verbindet sie über eine globale Flotte. Erfolg entsteht nicht durch reine Produktionsmenge, sondern durch gutes **Timing** – Lieferzeiten, Wetterfenster, Hafenkapazitäten und schwankende Weltmarktpreise.
+_Tradewind Horizons_ ist eine Wirtschafts- und Logistiksimulation in der **Gegenwart**: Der Spieler baut Häfen und Produktionsketten auf Inseln auf und verbindet sie über eine globale Flotte. Erfolg entsteht nicht durch reine Produktionsmenge, sondern durch gutes **Timing** – Lieferzeiten, Wetterfenster, Hafenkapazitäten und schwankende Weltmarktpreise. Er startet mit einem klapprigen Holzkutter und arbeitet sich bis zur modernen Containerreederei hoch.
 
 **Inspiration** (nur als Genre-Referenz, keine Übernahme von Namen, Assets oder Inhalten):
 
 - Aufbau- und Warenkreislauf-Spiele (Insel-/Hafenaufbau, Produktionsketten)
 - Reederei-/Hafensimulationen (Flottenmanagement, Routen, Zeitdruck, Ereignisse)
+
+## Setting: moderne Welt, Start ganz unten
+
+Das Spiel spielt in der heutigen Zeit (ob auf einer fiktiven oder einer stilisierten realen Karte, ist noch offen): Dieselmotoren, Container, Kräne, Wettervorhersage per Satellit, ein vernetzter Weltmarkt. Die Welt ist von Anfang an modern, andere Reedereien fahren längst Containerschiffe.
+
+Der Spieler beginnt trotzdem ganz unten, als kleiner Unternehmer mit gebrauchter, klappriger Ausrüstung: einem alten Holzkutter und einem einfachen Holzsteg. Die Progression ist **Modernisierung, keine Zeitreise**: Er erarbeitet sich Schritt für Schritt bessere Schiffe und Häfen, bis er mit den großen Reedereien mithalten kann.
+
+### Schiffsklassen (Progression)
+
+| Stufe | Schiffsklasse                   | Charakter                                                                     |
+| ----- | ------------------------------- | ----------------------------------------------------------------------------- |
+| 1     | Alter Holzkutter                | Gebraucht und billig, langsam, wenig Ladung, störanfällig                     |
+| 2     | Küstenmotorschiff (Stahl)       | Zuverlässiger, mehr Ladung, höherer Treibstoffverbrauch                       |
+| 3     | Mehrzweckfrachter               | Stück- und Schüttgut, eigenes Ladegeschirr, längere Strecken                  |
+| 4     | Feeder-Containerschiff          | Sehr schnelle Abfertigung, braucht aber ein Containerterminal                 |
+| 5     | Spezialschiffe und Großfrachter | Massengutfrachter, Tanker, Kühlschiff, großes Containerschiff für Hauptrouten |
+
+### Häfen (Progression)
+
+Holzsteg → Kaimauer mit Mobilkran → Stückgut-Terminal → Containerterminal
+
+### Folgen fürs Gameplay
+
+- **Zustand und Wartung:** Alte Schiffe verschleißen, fallen gelegentlich aus und brauchen Reparaturen. Das macht den Umstieg auf neuere Schiffe spürbar lohnend.
+- **Treibstoffpreis** ist eine eigene Marktgröße und beeinflusst die Kosten jeder Route.
+- **Containerisierung** ist der große Sprung im Spielverlauf: Die Abfertigung wird viel schneller, setzt aber teure Terminals voraus.
+- **Waren** wachsen mit: Start mit einfachen Gütern (Getreide, Mehl, Brot), später z. B. Stahl, Elektronik, Kühlware und Treibstoff.
+- **Optik** zeigt den Fortschritt: rostige, kleine Startschiffe neben schlanken, modernen Frachtern.
+- Optional später: Umweltauflagen bzw. Emissionszonen als Herausforderung im späten Spiel.
 
 ## Alleinstellungsmerkmal: Timing als Kernmechanik
 
@@ -81,7 +110,8 @@ Produzieren ──▶ Lagern ──▶ Verladen ──▶ Transportieren ──�
 
 ### Flotte & Routen
 
-- Schiffstypen mit Unterschieden in Kapazität, Geschwindigkeit, Verbrauch, Unterhalt, Ladungsarten
+- Schiffstypen mit Unterschieden in Kapazität, Geschwindigkeit, Verbrauch, Unterhalt, Ladungsarten (Progression siehe [Setting](#setting-moderne-welt-start-ganz-unten))
+- Schiffszustand: Verschleiß, Wartung, Ausfälle
 - Routen mit mehreren Stopps, Lade-/Entladeregeln je Stopp
 - Treibstoff- bzw. Betriebskosten pro Strecke
 

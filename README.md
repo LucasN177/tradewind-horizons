@@ -8,6 +8,7 @@
 
 Eine moderne Wirtschafts- und Logistiksimulation, die den Inseln-/Hafenaufbau und die Warenkreisläufe von **Anno** mit dem globalen Flotten-, Routen- und Zeitmanagement von **Ports of Call** verbindet.
 
+- **Setting:** Moderne Welt (Gegenwart); Start mit klapprigen Holzschiffen, Aufstieg bis zur Containerreederei.
 - **Kernmechanik:** Globale Lieferzeiten, Wetterfenster, Hafenkapazitäten und dynamische Weltmarktpreise bestimmen den Erfolg.
 - **Spielwelt:** Zoombare 2.5D/3D-Weltkarte mit stylischen Low-Poly-Modellen (Schiffe, Kräne, Lagerhäuser, Inseln) und lebendigen Wasser-/Wetter-Animationen.
 - **Plattformen:** Cross-Platform als **Progressive Web App (PWA)** für Desktop (PC/Mac) und Mobile (iPad/iPhone) mit Touch- & Maus-Steuerung.

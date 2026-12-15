@@ -1,7 +1,7 @@
 import type { ScenarioDef } from '../../core/index.ts';
 
 /**
- * Starter scenario for milestone 1: two islands, one production chain, one ship.
+ * Starter scenario for milestone 1: two islands, one production chain and one rickety wooden cutter.
  * West Bay grows grain cheaply; East Cape pays well for bread.
  */
 export const starterScenario: ScenarioDef = {
@@ -77,5 +77,5 @@ export const starterScenario: ScenarioDef = {
       ],
     },
   ],
-  ships: [{ type: 'cog', name: 'Möwe', islandId: 'west-bay' }],
+  ships: [{ type: 'wooden-cutter', name: 'Alte Möwe', islandId: 'west-bay' }],
 };

@@ -70,7 +70,7 @@ const { state, events } = advance(game, definitions, ticks, commands);
 ## Startszenario „Zwei Inseln"
 
 - **Westbucht:** günstiges Getreide, Startfarm, 4 Bauplätze
-- **Ostkap:** hohe Brotnachfrage, 3 Bauplätze, 500 Distanzeinheiten entfernt (2 Tage mit dem Küstenfrachter)
+- **Ostkap:** hohe Brotnachfrage, 3 Bauplätze, 500 Distanzeinheiten entfernt (2 Tage mit dem alten Holzkutter)
 - Kette: Getreidefarm → Mühle (Westbucht) → Schiff → Bäckerei (Ostkap) → Verkauf
 
 Testlauf (2 Farmen + Mühle, Bäckerei, Route, täglicher Brotverkauf, Seed 2026): Investition 7.000 von 12.000 Startkapital. Das erste Brot wird an Tag 8 verkauft, danach steigt das Konto im Schnitt um gut 500 pro Tag (von 3.740 an Tag 7 auf 8.207 an Tag 15). Die Investition ist damit nach etwa drei Wochen wieder eingespielt. Das Balancing ist vorläufig.

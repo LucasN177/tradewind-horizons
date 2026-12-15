@@ -89,13 +89,18 @@ Falls die PWA-Einschränkungen zu stark werden, bleibt Capacitor als Ausweg. Daf
 
 Die README nennt konkrete Spieletitel als Vorbild. Als interne Genre-Beschreibung unproblematisch; für öffentliches Marketing, Store-Texte und im Spiel selbst sollte nur das Genre beschrieben werden, ohne fremde Marken, Namen, Assets oder Inhalte zu übernehmen.
 
+## Getroffene Entscheidungen
+
+| Thema   | Entscheidung                                                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Setting | Moderne Welt (Gegenwart). Der Spieler startet mit klapprigen Holzschiffen und modernisiert sich hoch, siehe [01-spielidee.md](01-spielidee.md#setting-moderne-welt-start-ganz-unten) |
+
 ## Offene Entscheidungen
 
-| #   | Frage                                                | Optionen                                                            |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------------- |
-| 1   | Läuft die Welt weiter, wenn die App geschlossen ist? | Ja, mit Cap · Nur Produktion, keine Ereignisse · Nein (Pause)       |
-| 2   | Maximale Offline-Zeit                                | z. B. 8 h · 24 h · unbegrenzt                                       |
-| 3   | Kartenmodell                                         | Fiktive Inselwelt · stilisierte reale Weltkarte                     |
-| 4   | Antriebsepoche / Setting                             | Segel · Dampf · modern (Container) · Epochenwechsel als Progression |
-| 5   | Ziel/Ende des Spiels                                 | Endlos-Sandbox · Kampagne mit Szenarien · beides                    |
-| 6   | Monetarisierung                                      | Einmalkauf · kostenlos · offen                                      |
+| #   | Frage                                                | Optionen                                                      |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Läuft die Welt weiter, wenn die App geschlossen ist? | Ja, mit Cap · Nur Produktion, keine Ereignisse · Nein (Pause) |
+| 2   | Maximale Offline-Zeit                                | z. B. 8 h · 24 h · unbegrenzt                                 |
+| 3   | Kartenmodell                                         | Fiktive Inselwelt · stilisierte reale Weltkarte               |
+| 4   | Ziel/Ende des Spiels                                 | Endlos-Sandbox · Kampagne mit Szenarien · beides              |
+| 5   | Monetarisierung                                      | Einmalkauf · kostenlos · offen                                |

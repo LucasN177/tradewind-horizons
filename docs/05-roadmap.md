@@ -34,6 +34,8 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - Lieferverträge mit Fristen
 - Offline-Catch-up (gemäß getroffener Entscheidung)
 - Ereignisse
+- Schiffszustand: Verschleiß, Wartung, Ausfälle (vor allem alte Holzschiffe)
+- Treibstoffpreis als Marktgröße
 
 ## Meilenstein 4 – Optik & Mobile-Politur
 
@@ -45,7 +47,7 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 ## Meilenstein 5 – Inhalt & Balancing
 
 - Weitere Waren, Ketten, Schiffstypen, Inseln
-- Progression (Freischaltungen, Epochen o. Ä.)
+- Progression vom Holzkutter bis zum Containerschiff und vom Holzsteg bis zum Containerterminal
 - Tutorial / Onboarding
 
 ## Später
