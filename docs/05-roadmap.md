@@ -10,18 +10,20 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - CI: Lint, Typecheck, Tests
 - Deployment auf GitHub Pages zum Testen als PWA (siehe [07-entwicklung.md](07-entwicklung.md))
 
-## Meilenstein 1 – Headless Core (ohne Grafik)
+## Meilenstein 1 – Headless Core (ohne Grafik) ✅
 
 - GameState-Modell, Tick-Schleife, seeded PRNG
 - 3 Waren, 1 Produktionskette, 2 Inseln, 1 Schiffstyp, 1 Route
 - Einfacher Markt mit Angebot/Nachfrage-Preis
 - Commands und Unit-Tests; Determinismus-Test (gleicher Seed + Commands ⇒ gleicher State)
+- Umsetzung und Regeln: [08-simulation.md](08-simulation.md)
 
 ## Meilenstein 2 – Spielbarer Prototyp (MVP)
 
 - Core im Web Worker, Snapshots nach Zustand
 - 2D- oder einfache 3D-Weltkarte mit Platzhalter-Geometrie
 - HUD: Geld, Lager, Schiffe, Route anlegen, Gebäude bauen, Geschwindigkeit
+- Stopp-Option „warten bis voll beladen" (Erkenntnis aus M1)
 - Speichern/Laden mit Dexie, Autosave, Export/Import
 - **Ziel:** Macht der Kern-Loop Spaß? Playtest auf Desktop und iPhone/iPad
 

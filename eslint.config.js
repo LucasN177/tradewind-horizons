@@ -82,5 +82,12 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Tests may assert that fixture data exists.
+    files: ['**/*.test.ts', 'src/core/testing/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
   prettier,
 );

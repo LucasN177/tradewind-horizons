@@ -1,0 +1,28 @@
+import type { BuildingTypeId, GoodId, ShipTypeId } from './definitions.ts';
+import type { BuildingId, IslandId, RouteId, RouteStop, ShipId } from './state.ts';
+
+/** Player actions. The core validates them and applies them at the start of the next tick. */
+export type Command =
+  | { type: 'buildBuilding'; islandId: IslandId; buildingType: BuildingTypeId }
+  | { type: 'setBuildingActive'; buildingId: BuildingId; active: boolean }
+  | { type: 'buyShip'; shipType: ShipTypeId; islandId: IslandId; name: string }
+  | { type: 'createRoute'; name: string; stops: RouteStop[] }
+  | { type: 'assignRoute'; shipId: ShipId; routeId: RouteId | null }
+  | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }
+  | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number };
+
+export type RejectionReason =
+  | 'unknown_island'
+  | 'unknown_building'
+  | 'unknown_building_type'
+  | 'unknown_ship'
+  | 'unknown_ship_type'
+  | 'unknown_route'
+  | 'unknown_good'
+  | 'not_traded_here'
+  | 'invalid_amount'
+  | 'insufficient_funds'
+  | 'insufficient_goods'
+  | 'insufficient_storage'
+  | 'no_free_slot'
+  | 'invalid_route';

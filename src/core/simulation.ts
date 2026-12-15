@@ -1,0 +1,53 @@
+import { applyCommands } from './commands.ts';
+import type { SimContext } from './context.ts';
+import type { Command } from './model/commands.ts';
+import type { GameDefinitions } from './model/definitions.ts';
+import type { GameEvent } from './model/events.ts';
+import type { GameState } from './model/state.ts';
+import { payUpkeep, updateMarkets } from './systems/daily.ts';
+import { runFleet } from './systems/fleet.ts';
+import { runProduction } from './systems/production.ts';
+import { isStartOfDay } from './time.ts';
+
+export interface StepResult {
+  readonly state: GameState;
+  readonly events: readonly GameEvent[];
+}
+
+/** One tick on a working copy. Order: commands → production → fleet → clock → daily. */
+function tick(ctx: SimContext, commands: readonly Command[]): void {
+  applyCommands(ctx, commands);
+  runProduction(ctx);
+  runFleet(ctx);
+  ctx.state.tick += 1;
+  if (isStartOfDay(ctx.state.tick)) {
+    payUpkeep(ctx);
+    updateMarkets(ctx);
+  }
+}
+
+/**
+ * Advances the simulation by `ticks` ticks. Commands are applied at the start of the first tick.
+ * Pure from the outside: the given state is not modified.
+ */
+export function advance(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  ticks: number,
+  commands: readonly Command[] = [],
+): StepResult {
+  if (!Number.isInteger(ticks) || ticks < 0) throw new RangeError(`Invalid tick count ${ticks}`);
+  const ctx: SimContext = { state: structuredClone(state) as GameState, defs, events: [] };
+  for (let i = 0; i < ticks; i++) tick(ctx, i === 0 ? commands : []);
+  if (ticks === 0 && commands.length > 0) applyCommands(ctx, commands);
+  return { state: ctx.state, events: ctx.events };
+}
+
+/** Advances by exactly one tick. */
+export function step(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  commands: readonly Command[] = [],
+): StepResult {
+  return advance(state, defs, 1, commands);
+}
