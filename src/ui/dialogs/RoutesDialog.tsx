@@ -12,6 +12,7 @@ const actionLabel: Record<StopActionType, string> = {
   load: 'Laden',
   unload: 'Ausladen ins Lager',
   sell: 'Am Markt verkaufen',
+  deliver: 'An Vertrag liefern',
 };
 
 const inputClass = 'rounded-lg bg-sea-950 px-2 py-1.5 text-sm';

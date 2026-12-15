@@ -1,5 +1,5 @@
 import type { BuildingTypeId, GoodId, ShipTypeId } from './definitions.ts';
-import type { BuildingId, IslandId, RouteId, RouteStop, ShipId } from './state.ts';
+import type { BuildingId, ContractId, IslandId, RouteId, RouteStop, ShipId } from './state.ts';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -9,7 +9,12 @@ export type Command =
   | { type: 'createRoute'; name: string; stops: RouteStop[] }
   | { type: 'assignRoute'; shipId: ShipId; routeId: RouteId | null }
   | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }
-  | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number };
+  | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number }
+  | { type: 'upgradePort'; islandId: IslandId }
+  | { type: 'repairShip'; shipId: ShipId }
+  | { type: 'acceptContract'; contractId: ContractId }
+  /** Delivers from the destination island's storage. */
+  | { type: 'deliverContract'; contractId: ContractId };
 
 export type RejectionReason =
   | 'unknown_island'
@@ -25,4 +30,10 @@ export type RejectionReason =
   | 'insufficient_goods'
   | 'insufficient_storage'
   | 'no_free_slot'
-  | 'invalid_route';
+  | 'invalid_route'
+  | 'max_level'
+  | 'not_docked'
+  | 'nothing_to_repair'
+  | 'unknown_contract'
+  | 'contract_not_offered'
+  | 'contract_not_active';

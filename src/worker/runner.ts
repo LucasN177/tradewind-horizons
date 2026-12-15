@@ -65,6 +65,14 @@ export class SimulationRunner {
     this.dirty = true;
   }
 
+  /** Replaces the state with a caught-up one and reports its events with the next snapshot. */
+  applyCatchUp(state: GameState, events: readonly GameEvent[]): void {
+    this.state = state;
+    this.events.push(...events);
+    this.carry = 0;
+    this.dirty = true;
+  }
+
   /** Advances by the real time that has passed. */
   update(elapsedMs: number): void {
     const exact =

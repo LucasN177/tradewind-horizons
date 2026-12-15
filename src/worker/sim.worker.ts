@@ -2,6 +2,8 @@
 import * as Comlink from 'comlink';
 import type { Command, GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
+import type { Settings } from '../persistence/settings.ts';
+import { catchUp, type OfflineSummary } from './offline.ts';
 import { SimulationRunner, type Snapshot, type Speed } from './runner.ts';
 
 const UPDATE_INTERVAL_MS = 100;
@@ -10,9 +12,10 @@ let runner: SimulationRunner | null = null;
 let listener: ((snapshot: Snapshot) => void) | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let last = performance.now();
+let suspended = false;
 
 function loop(): void {
-  if (!runner) return;
+  if (!runner || suspended) return;
   const now = performance.now();
   runner.update(now - last);
   last = now;
@@ -55,6 +58,24 @@ const api = {
     last = performance.now();
     r.setSpeed(speed);
     loop();
+  },
+
+  /** Stops the clock while the app is in the background (time is caught up on resume). */
+  suspend(): void {
+    if (!runner || suspended) return;
+    runner.update(performance.now() - last);
+    suspended = true;
+  },
+
+  /** Simulates time the app was away, then continues in real time. */
+  resume(elapsedMs: number, settings: Settings): OfflineSummary | null {
+    const r = requireRunner();
+    const result = catchUp(r.current, definitions, elapsedMs, settings);
+    if (result.state !== r.current) r.applyCatchUp(result.state, result.events);
+    suspended = false;
+    last = performance.now();
+    loop();
+    return result.summary;
   },
 
   /** Latest state including all commands sent so far (used for saving). */

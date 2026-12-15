@@ -1,9 +1,22 @@
-import { shipCapacity, shipCargoTotal, type GameState, type ShipState } from '../../core/index.ts';
+import {
+  breakdownChance,
+  shipCapacity,
+  shipCargoTotal,
+  type GameState,
+  type ShipState,
+} from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { Button } from '../components/Button.tsx';
 import { ProgressBar, Section } from '../components/Section.tsx';
-import { formatDuration, goodName, islandName, shipTypeName } from '../format.ts';
+import {
+  formatDuration,
+  formatMoney,
+  goodName,
+  islandName,
+  portStatusText,
+  shipTypeName,
+} from '../format.ts';
 
 function Location({ game, ship }: { game: GameState; ship: ShipState }) {
   const location = ship.location;
@@ -18,9 +31,15 @@ function Location({ game, ship }: { game: GameState; ship: ShipState }) {
         >
           {islandName(game, location.islandId)}
         </button>
-        {ship.waitedTicks > 0
-          ? ` · wartet auf volle Ladung (${formatDuration(ship.waitedTicks)})`
-          : ''}
+        <div className="text-xs text-sand-200/60">
+          {portStatusText[ship.port.status]}
+          {ship.port.status === 'berthed' && ship.port.handlingTicks > 0
+            ? ` · noch ${formatDuration(ship.port.handlingTicks)}`
+            : ''}
+          {ship.waitedTicks > 0
+            ? ` · wartet auf volle Ladung (${formatDuration(ship.waitedTicks)})`
+            : ''}
+        </div>
       </div>
     );
   }
@@ -38,6 +57,31 @@ function Location({ game, ship }: { game: GameState; ship: ShipState }) {
   );
 }
 
+function Condition({ ship }: { ship: ShipState }) {
+  const def = definitions.ships[ship.type];
+  const missing = 100 - ship.condition;
+  const cost = missing * (def?.repairCostPerPoint ?? 0);
+  const risk = breakdownChance(ship.condition);
+  return (
+    <Section
+      title="Zustand"
+      aside={<span className="text-xs text-sand-200/60">{ship.condition} %</span>}
+    >
+      <ProgressBar value={ship.condition / 100} />
+      <p className="text-xs text-sand-200/60">
+        {risk > 0 ? `Pannenrisiko pro Fahrt: ${risk} %` : 'Kein erhöhtes Pannenrisiko.'}
+        {def ? ` · Verschleiß ca. ${def.wearPerDay} % pro Seetag` : ''}
+      </p>
+      <Button
+        disabled={missing === 0 || ship.location.kind !== 'docked'}
+        onClick={() => sendCommands([{ type: 'repairShip', shipId: ship.id }])}
+      >
+        Reparieren{missing > 0 ? ` (${formatMoney(cost)})` : ''}
+      </Button>
+    </Section>
+  );
+}
+
 export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) {
   const capacity = shipCapacity(definitions, ship);
   const cargo = Object.entries(ship.cargo);
@@ -47,6 +91,8 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Section title="Position">
         <Location game={game} ship={ship} />
       </Section>
+
+      <Condition ship={ship} />
 
       <Section
         title="Ladung"

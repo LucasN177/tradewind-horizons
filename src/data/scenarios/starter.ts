@@ -8,6 +8,34 @@ export const starterScenario: ScenarioDef = {
   id: 'starter',
   name: 'Zwei Inseln',
   startMoney: 12_000_00,
+  fuelBasePrice: 1_50,
+  eventChancePercent: 15,
+  contractTemplates: [
+    {
+      good: 'bread',
+      islandId: 'east-cape',
+      minAmount: 30,
+      maxAmount: 60,
+      premiumPercent: 40,
+      durationDays: 5,
+    },
+    {
+      good: 'flour',
+      islandId: 'east-cape',
+      minAmount: 20,
+      maxAmount: 40,
+      premiumPercent: 30,
+      durationDays: 4,
+    },
+    {
+      good: 'bread',
+      islandId: 'west-bay',
+      minAmount: 20,
+      maxAmount: 40,
+      premiumPercent: 60,
+      durationDays: 6,
+    },
+  ],
   islands: [
     {
       id: 'west-bay',
@@ -15,6 +43,8 @@ export const starterScenario: ScenarioDef = {
       position: { x: 0, y: 0 },
       buildSlots: 4,
       storageCapacity: 100,
+      windRisk: 20,
+      stormRisk: 5,
       buildings: ['farm'],
       market: [
         {
@@ -49,6 +79,8 @@ export const starterScenario: ScenarioDef = {
       position: { x: 300, y: 400 },
       buildSlots: 3,
       storageCapacity: 100,
+      windRisk: 25,
+      stormRisk: 8,
       market: [
         {
           good: 'grain',

@@ -10,14 +10,19 @@ const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: 
 export function TopBar({
   onOpenRoutes,
   onOpenSaves,
+  onOpenContracts,
+  onOpenSettings,
 }: {
   onOpenRoutes: () => void;
   onOpenSaves: () => void;
+  onOpenContracts: () => void;
+  onOpenSettings: () => void;
 }) {
   const game = useGameStore((s) => s.game);
   const speed = useGameStore((s) => s.speed);
   const online = useOnlineStatus();
   if (!game) return null;
+  const offers = Object.values(game.contracts).filter((c) => c.status === 'offered').length;
 
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 bg-sea-900 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
@@ -29,6 +34,8 @@ export function TopBar({
         </div>
         <div className="text-xs text-sand-200/60 tabular-nums">
           {formatClock(game.tick)}
+          {' · Treibstoff '}
+          {formatMoney(game.world.fuelPrice)}
           {online ? '' : ' · offline'}
         </div>
       </div>
@@ -55,8 +62,19 @@ export function TopBar({
       </div>
 
       <div className="ml-auto flex gap-2">
+        <Button onClick={onOpenContracts}>
+          Verträge
+          {offers > 0 ? (
+            <span className="ml-1.5 rounded-full bg-sun-400 px-1.5 text-xs text-sea-950">
+              {offers}
+            </span>
+          ) : null}
+        </Button>
         <Button onClick={onOpenRoutes}>Routen</Button>
         <Button onClick={onOpenSaves}>Spielstände</Button>
+        <Button variant="ghost" onClick={onOpenSettings} aria-label="Einstellungen">
+          ⚙
+        </Button>
       </div>
     </header>
   );

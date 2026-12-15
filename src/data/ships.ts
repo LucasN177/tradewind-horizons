@@ -9,5 +9,8 @@ export const ships = {
     upkeepPerDay: 60_00,
     capacity: 40,
     speedPerDay: 250,
+    fuelPerDay: 20,
+    wearPerDay: 3,
+    repairCostPerPoint: 20_00,
   },
 } as const satisfies Record<string, ShipDef>;

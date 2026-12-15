@@ -1,4 +1,4 @@
-# Speichern (Stand Meilenstein 2)
+# Speichern (Stand Meilenstein 3)
 
 ## Was ist Dexie?
 
@@ -45,6 +45,21 @@ GameState ──JSON──▶ Hülle {format, schemaVersion, savedAt, state} ─
 
 Beim Start wird der Autosave geladen; ohne Autosave beginnt ein neues Spiel mit zufälligem Seed.
 
+## Während du weg warst
+
+Was passiert, solange das Spiel geschlossen oder im Hintergrund ist, legt der Spieler in den **Einstellungen** (⚙) fest. Gespeichert wird das in der Tabelle `settings`, nicht im Spielstand.
+
+| Modus                        | Verhalten                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Welt läuft weiter (Standard) | Schiffe, Märkte, Wetter und Verträge laufen weiter. Pannen und Hafenstreiks bleiben aus (`safeMode`). |
+| Nur Produktion               | Gebäude produzieren ins Lager, die Uhr und alles andere stehen.                                       |
+| Pausiert                     | Nichts passiert.                                                                                      |
+
+- Umrechnung: 1 Stunde Abwesenheit = 1 Spieltag. Nachgerechnet wird höchstens **8 h** (Standard) oder **24 h**.
+- Beim Start zählt die Zeit seit dem Autosave (`savedAt`). Geht die App in den Hintergrund, hält der Worker an und rechnet beim Zurückkommen die Zeit nach.
+- Ab einer Spielstunde zeigt das Spiel eine Zusammenfassung „Während du weg warst" (Kontostand, Verkäufe, Ankünfte, Verträge bzw. Produktion).
+- Logik: `src/worker/offline.ts` (`offlineTicks`, `catchUp`), getestet ohne Browser.
+
 ## Export und Import
 
 - **Export** lädt den Spielstand als `.twh`-Datei herunter (gleiches Format wie in der Datenbank: gzip-komprimiertes JSON).
@@ -55,7 +70,9 @@ Beim Start wird der Autosave geladen; ohne Autosave beginnt ein neues Spiel mit 
 
 - Jeder Spielstand trägt `format` (Kennung) und `schemaVersion`.
 - Beim Laden wird geprüft: richtiges Format, Version nicht neuer als das Spiel, Spieldaten vorhanden.
-- Ändert sich `GameState` inkompatibel, wird `SCHEMA_VERSION` erhöht und in `src/persistence/saveFormat.ts` eine Migration von der alten zur neuen Version eingetragen. Alte Spielstände werden beim Laden schrittweise hochmigriert.
+- Ändert sich `GameState` inkompatibel, wird `SCHEMA_VERSION` erhöht und in `src/persistence/migrations.ts` eine Migration von der alten zur neuen Version eingetragen. Alte Spielstände werden beim Laden schrittweise hochmigriert.
+- **v1 → v2 (M3):** ergänzt Hafenstufe, Wetter, Schiffszustand, Verträge, Ereignisse und Treibstoffpreis; Werte kommen aus dem Szenario. Getestet in `migrations.test.ts`.
+- Die Datenbank selbst hat ebenfalls Versionen (Dexie `version(2)` fügt die Tabelle `settings` hinzu).
 
 ## Schutz vor Datenverlust
 
@@ -67,7 +84,10 @@ Beim Start wird der Autosave geladen; ohne Autosave beginnt ein neues Spiel mit 
 | Datei                           | Aufgabe                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
 | `src/persistence/db.ts`         | Dexie-Datenbank und Tabellen                                       |
-| `src/persistence/saveFormat.ts` | Kodieren/Dekodieren, Prüfung, Migrationen                          |
+| `src/persistence/saveFormat.ts` | Kodieren/Dekodieren, Prüfung                                       |
+| `src/persistence/migrations.ts` | Migrationen alter Spielstände                                      |
+| `src/persistence/settings.ts`   | Einstellungen (Offline-Modus, Obergrenze)                          |
+| `src/worker/offline.ts`         | Offline-Nachrechnen und Zusammenfassung                            |
 | `src/persistence/storage.ts`    | `StorageAdapter`-Schnittstelle, `DexieStorage`, Persistenz-Anfrage |
 | `src/persistence/files.ts`      | Export/Import als Datei                                            |
 | `src/state/session.ts`          | Autosave-Zeitpunkte, Laden beim Start, Neues Spiel                 |

@@ -1,5 +1,11 @@
 import type { RngState } from '../rng.ts';
-import type { BuildingTypeId, GoodId, ScenarioId, ShipTypeId } from './definitions.ts';
+import type {
+  BuildingTypeId,
+  ContractTemplate,
+  GoodId,
+  ScenarioId,
+  ShipTypeId,
+} from './definitions.ts';
 
 /**
  * The complete, serializable game state (plain data only).
@@ -11,7 +17,10 @@ export type BuildingId = string;
 export type ShipId = string;
 export type RouteId = string;
 
-export const SCHEMA_VERSION = 1;
+export type ContractId = string;
+export type EffectId = string;
+
+export const SCHEMA_VERSION = 2;
 
 export interface Position {
   readonly x: number;
@@ -26,6 +35,16 @@ export interface MarketGoodState {
   demandPerDay: number;
 }
 
+export type WeatherKind = 'calm' | 'windy' | 'storm';
+
+export interface WeatherState {
+  current: WeatherKind;
+  /** Upcoming weather periods, nearest first. */
+  forecast: WeatherKind[];
+  windRisk: number;
+  stormRisk: number;
+}
+
 export interface IslandState {
   id: IslandId;
   name: string;
@@ -34,6 +53,9 @@ export interface IslandState {
   storageCapacity: number;
   storage: Record<GoodId, number>;
   market: Record<GoodId, MarketGoodState>;
+  /** Index into GameDefinitions.ports. */
+  portLevel: number;
+  weather: WeatherState;
 }
 
 export type BuildingStatus = 'producing' | 'missing_input' | 'output_blocked' | 'paused';
@@ -60,6 +82,20 @@ export type ShipLocation =
       totalTicks: number;
     };
 
+/**
+ * idle: not handling a route stop · queued: waiting for a free berth ·
+ * berthed: being loaded/unloaded · stormbound: ready to leave but held by a storm
+ */
+export type PortStatus = 'idle' | 'queued' | 'berthed' | 'stormbound';
+
+export interface ShipPortState {
+  status: PortStatus;
+  /** Tick the current status began (queue order). */
+  since: number;
+  /** Remaining handling time while berthed. */
+  handlingTicks: number;
+}
+
 export interface ShipState {
   id: ShipId;
   type: ShipTypeId;
@@ -71,9 +107,12 @@ export interface ShipState {
   nextStopIndex: number;
   /** Ticks spent waiting for a full load at the current stop. */
   waitedTicks: number;
+  /** 0–100; low condition makes breakdowns likely. */
+  condition: number;
+  port: ShipPortState;
 }
 
-export type StopActionType = 'load' | 'unload' | 'sell';
+export type StopActionType = 'load' | 'unload' | 'sell' | 'deliver';
 
 export interface StopAction {
   type: StopActionType;
@@ -93,6 +132,43 @@ export interface RouteState {
   id: RouteId;
   name: string;
   stops: RouteStop[];
+}
+
+export type ContractStatus = 'offered' | 'active';
+
+export interface ContractState {
+  id: ContractId;
+  good: GoodId;
+  /** Destination island. */
+  islandId: IslandId;
+  amount: number;
+  delivered: number;
+  reward: number;
+  penalty: number;
+  status: ContractStatus;
+  /** Offer disappears if not accepted by then. */
+  offerExpiresTick: number;
+  /** Time to deliver once accepted. */
+  durationTicks: number;
+  /** Set when accepted. */
+  deadlineTick: number;
+}
+
+export type EffectKind = 'demandBoom' | 'portStrike';
+
+export interface EffectState {
+  id: EffectId;
+  kind: EffectKind;
+  islandId: IslandId;
+  good: GoodId | null;
+  endTick: number;
+}
+
+export interface WorldState {
+  fuelPrice: number;
+  fuelBasePrice: number;
+  eventChancePercent: number;
+  contractTemplates: ContractTemplate[];
 }
 
 export interface Finances {
@@ -115,4 +191,7 @@ export interface GameState {
   buildings: Record<BuildingId, BuildingState>;
   ships: Record<ShipId, ShipState>;
   routes: Record<RouteId, RouteState>;
+  contracts: Record<ContractId, ContractState>;
+  effects: Record<EffectId, EffectState>;
+  world: WorldState;
 }

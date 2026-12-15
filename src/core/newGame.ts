@@ -4,6 +4,7 @@ import type { GameDefinitions, ScenarioDef } from './model/definitions.ts';
 import { SCHEMA_VERSION, type GameState, type MarketGoodState } from './model/state.ts';
 import { createRng } from './rng.ts';
 import { changeStock } from './systems/storage.ts';
+import { createWeather } from './systems/weather.ts';
 import { validateDefinitions, validateScenario } from './validation.ts';
 
 export function createNewGame(
@@ -26,6 +27,14 @@ export function createNewGame(
     buildings: {},
     ships: {},
     routes: {},
+    contracts: {},
+    effects: {},
+    world: {
+      fuelPrice: scenario.fuelBasePrice,
+      fuelBasePrice: scenario.fuelBasePrice,
+      eventChancePercent: scenario.eventChancePercent,
+      contractTemplates: structuredClone([...scenario.contractTemplates]),
+    },
   };
 
   for (const setup of scenario.islands) {
@@ -39,7 +48,11 @@ export function createNewGame(
         demandPerDay: m.demandPerDay,
       };
     }
+    const [weather, rng] = createWeather(setup.windRisk ?? 0, setup.stormRisk ?? 0, state.rng);
+    state.rng = rng;
     const island = {
+      portLevel: setup.portLevel ?? 0,
+      weather,
       id: setup.id,
       name: setup.name,
       position: { x: setup.position.x, y: setup.position.y },
@@ -67,6 +80,8 @@ export function createNewGame(
       routeId: null,
       nextStopIndex: 0,
       waitedTicks: 0,
+      condition: 100,
+      port: { status: 'idle', since: 0, handlingTicks: 0 },
     };
   }
 

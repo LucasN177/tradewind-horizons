@@ -31,7 +31,7 @@ Die Kombination aus Aufbau-/Produktionsketten **und** globaler Flotten-/Routen-S
 Aufbauspiele laufen klassisch nur, wenn gespielt wird; Offline-Fortschritt erzeugt eher ein „Idle-Game"-Gefühl. Zudem kann naive Nachsimulation vieler Stunden auf dem Handy lange dauern.
 **Empfehlungen:**
 
-- Bewusst entscheiden, ob Offline-Fortschritt Kernfeature ist (siehe offene Entscheidungen).
+- Entschieden (M3): Offline-Fortschritt ist eine Spielereinstellung, siehe „Getroffene Entscheidungen".
 - Falls ja: Obergrenze setzen und event-basiert statt tickweise nachsimulieren.
 - Offline-Fortschritt sollte nicht zu Verlusten führen, die der Spieler nicht verhindern konnte (z. B. Sturm zerstört Schiff, während App geschlossen ist).
 
@@ -91,16 +91,15 @@ Die README nennt konkrete Spieletitel als Vorbild. Als interne Genre-Beschreibun
 
 ## Getroffene Entscheidungen
 
-| Thema   | Entscheidung                                                                                                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Setting | Moderne Welt (Gegenwart). Der Spieler startet mit klapprigen Holzschiffen und modernisiert sich hoch, siehe [01-spielidee.md](01-spielidee.md#setting-moderne-welt-start-ganz-unten) |
+| Thema               | Entscheidung                                                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setting             | Moderne Welt (Gegenwart). Der Spieler startet mit klapprigen Holzschiffen und modernisiert sich hoch, siehe [01-spielidee.md](01-spielidee.md#setting-moderne-welt-start-ganz-unten)                                                                                |
+| Offline-Fortschritt | Spielereinstellung: „Welt läuft weiter" (Standard), „Nur Produktion" oder „Pausiert"; nachgerechnet werden höchstens 8 h (Standard) oder 24 h. 1 h Abwesenheit = 1 Spieltag, ohne schädliche Zufälle. Siehe [09-speichern.md](09-speichern.md#während-du-weg-warst) |
 
 ## Offene Entscheidungen
 
-| #   | Frage                                                | Optionen                                                      |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------- |
-| 1   | Läuft die Welt weiter, wenn die App geschlossen ist? | Ja, mit Cap · Nur Produktion, keine Ereignisse · Nein (Pause) |
-| 2   | Maximale Offline-Zeit                                | z. B. 8 h · 24 h · unbegrenzt                                 |
-| 3   | Kartenmodell                                         | Fiktive Inselwelt · stilisierte reale Weltkarte               |
-| 4   | Ziel/Ende des Spiels                                 | Endlos-Sandbox · Kampagne mit Szenarien · beides              |
-| 5   | Monetarisierung                                      | Einmalkauf · kostenlos · offen                                |
+| #   | Frage                | Optionen                                         |
+| --- | -------------------- | ------------------------------------------------ |
+| 3   | Kartenmodell         | Fiktive Inselwelt · stilisierte reale Weltkarte  |
+| 4   | Ziel/Ende des Spiels | Endlos-Sandbox · Kampagne mit Szenarien · beides |
+| 5   | Monetarisierung      | Einmalkauf · kostenlos · offen                   |

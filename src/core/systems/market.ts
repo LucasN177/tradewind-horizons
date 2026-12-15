@@ -54,9 +54,14 @@ export function buyFromMarket(market: MarketGoodState, amount: number): number {
 }
 
 /** Daily supply/demand drift with a small random swing. */
-export function updateMarketDaily(market: MarketGoodState, rng: RngState): RngState {
+export function updateMarketDaily(
+  market: MarketGoodState,
+  rng: RngState,
+  demandMultiplier = 1,
+): RngState {
+  const demand = market.demandPerDay * demandMultiplier;
   const [noisePercent, next] = nextInt(rng, -DAILY_NOISE_PERCENT, DAILY_NOISE_PERCENT);
-  const noise = Math.trunc((market.demandPerDay * noisePercent) / 100);
-  market.stock = Math.max(0, market.stock + market.supplyPerDay - market.demandPerDay + noise);
+  const noise = Math.trunc((demand * noisePercent) / 100);
+  market.stock = Math.max(0, market.stock + market.supplyPerDay - demand + noise);
   return next;
 }

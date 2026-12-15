@@ -1,6 +1,12 @@
 import type { GameState } from '../core/index.ts';
 import { TradewindDatabase, type SaveMeta } from './db.ts';
 import { decodeSave, encodeSave } from './saveFormat.ts';
+import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from './settings.ts';
+
+export interface LoadedSave {
+  state: GameState;
+  savedAt: number;
+}
 
 export const AUTOSAVE_SLOT = 'auto';
 
@@ -9,8 +15,13 @@ export interface StorageAdapter {
   list(): Promise<SaveMeta[]>;
   save(slot: string, name: string, state: GameState): Promise<SaveMeta>;
   load(slot: string): Promise<GameState | null>;
+  loadWithTime(slot: string): Promise<LoadedSave | null>;
   remove(slot: string): Promise<void>;
+  loadSettings(): Promise<Settings>;
+  saveSettings(settings: Settings): Promise<void>;
 }
+
+const SETTINGS_KEY = 'settings';
 
 export class DexieStorage implements StorageAdapter {
   private readonly db: TradewindDatabase;
@@ -45,8 +56,21 @@ export class DexieStorage implements StorageAdapter {
   }
 
   async load(slot: string): Promise<GameState | null> {
+    return (await this.loadWithTime(slot))?.state ?? null;
+  }
+
+  async loadWithTime(slot: string): Promise<LoadedSave | null> {
     const blob = await this.db.saveData.get(slot);
-    return blob ? decodeSave(blob.data).state : null;
+    return blob ? decodeSave(blob.data) : null;
+  }
+
+  async loadSettings(): Promise<Settings> {
+    const row = await this.db.settings.get(SETTINGS_KEY);
+    return row ? normalizeSettings(row.value) : { ...DEFAULT_SETTINGS };
+  }
+
+  async saveSettings(settings: Settings): Promise<void> {
+    await this.db.settings.put({ key: SETTINGS_KEY, value: settings });
   }
 
   async remove(slot: string): Promise<void> {

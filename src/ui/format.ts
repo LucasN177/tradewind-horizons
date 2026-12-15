@@ -3,6 +3,9 @@ import {
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
   type BuildingStatus,
+  type EffectKind,
+  type PortStatus,
+  type WeatherKind,
   type GameEvent,
   type GameState,
   type RejectionReason,
@@ -59,10 +62,40 @@ export const reasonText: Record<RejectionReason, string> = {
   insufficient_storage: 'Nicht genug Lagerplatz',
   no_free_slot: 'Kein freier Bauplatz',
   invalid_route: 'Route ungültig (mind. 2 Stopps, keine zwei gleichen Inseln hintereinander)',
+  max_level: 'Höchste Ausbaustufe erreicht',
+  not_docked: 'Schiff ist nicht im Hafen',
+  nothing_to_repair: 'Schiff ist bereits in Bestzustand',
+  unknown_contract: 'Unbekannter Vertrag',
+  contract_not_offered: 'Vertrag ist kein offenes Angebot mehr',
+  contract_not_active: 'Vertrag ist nicht aktiv',
 };
+
+export const weatherIcon: Record<WeatherKind, string> = { calm: '☀️', windy: '💨', storm: '⛈️' };
+export const weatherText: Record<WeatherKind, string> = {
+  calm: 'Ruhig',
+  windy: 'Windig (+25 % Fahrzeit)',
+  storm: 'Sturm (kein Auslaufen)',
+};
+
+export const portStatusText: Record<PortStatus, string> = {
+  idle: 'Liegt vor Anker',
+  queued: 'Wartet auf freien Liegeplatz',
+  berthed: 'Wird abgefertigt',
+  stormbound: 'Wartet wegen Sturm',
+};
+
+export function effectText(kind: EffectKind, good: string | null): string {
+  return kind === 'demandBoom'
+    ? `Nachfrageboom: ${goodName(good ?? '')}`
+    : 'Hafenstreik: keine Abfertigung';
+}
 
 /** Human-readable text for the event log; null hides the event. */
 export function describeEvent(state: GameState, event: GameEvent): string | null {
+  const contractLabel = (id: string) => {
+    const c = state.contracts[id];
+    return c ? `${c.amount} ${goodName(c.good)} → ${islandName(state, c.islandId)}` : 'Vertrag';
+  };
   const shipName = (id: string) => state.ships[id]?.name ?? id;
   switch (event.type) {
     case 'commandRejected':
@@ -78,7 +111,7 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
         ? `${shipName(event.shipId)} fährt jetzt „${state.routes[event.routeId]?.name ?? ''}"`
         : `${shipName(event.shipId)} hat keine Route mehr`;
     case 'shipDeparted':
-      return `${shipName(event.shipId)} legt ab nach ${islandName(state, event.toIslandId)}`;
+      return `${shipName(event.shipId)} legt ab nach ${islandName(state, event.toIslandId)}${event.windy ? ' (Wind)' : ''}${event.fuelCost ? ` · Treibstoff −${formatMoney(event.fuelCost)}` : ''}`;
     case 'shipArrived':
       return `${shipName(event.shipId)} erreicht ${islandName(state, event.islandId)}`;
     case 'goodsSold':
@@ -87,5 +120,33 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${formatNumber(event.amount)} ${goodName(event.good)} gekauft: −${formatMoney(event.cost)}`;
     case 'upkeepPaid':
       return `Unterhalt bezahlt: −${formatMoney(event.amount)}`;
+    case 'portUpgraded':
+      return `Hafen ${islandName(state, event.islandId)} ausgebaut (${formatMoney(event.cost)})`;
+    case 'demurragePaid':
+      return `Liegegeld für ${shipName(event.shipId)}: −${formatMoney(event.amount)}`;
+    case 'shipStormbound':
+      return `${shipName(event.shipId)} wartet wegen Sturm in ${islandName(state, event.islandId)}`;
+    case 'stormStarted':
+      return `Sturm über ${islandName(state, event.islandId)}`;
+    case 'shipBrokeDown':
+      return `Motorschaden: ${shipName(event.shipId)} kommt nur langsam voran`;
+    case 'shipRepaired':
+      return `${shipName(event.shipId)} repariert (${formatMoney(event.cost)})`;
+    case 'contractOffered':
+      return `Neues Vertragsangebot: ${contractLabel(event.contractId)}`;
+    case 'contractOfferExpired':
+      return null;
+    case 'contractAccepted':
+      return `Vertrag angenommen: ${contractLabel(event.contractId)}`;
+    case 'contractDelivered':
+      return null;
+    case 'contractCompleted':
+      return `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): +${formatMoney(event.reward)}`;
+    case 'contractFailed':
+      return `Vertrag verpasst (${goodName(event.good)} → ${islandName(state, event.islandId)}): −${formatMoney(event.penalty)}`;
+    case 'effectStarted':
+      return `${islandName(state, event.islandId)}: ${effectText(event.kind, event.good)}`;
+    case 'effectEnded':
+      return `${islandName(state, event.islandId)}: ${event.kind === 'demandBoom' ? 'Nachfrageboom' : 'Hafenstreik'} vorbei`;
   }
 }

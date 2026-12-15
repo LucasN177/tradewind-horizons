@@ -1,0 +1,53 @@
+import { FORECAST_PERIODS } from '../core/index.ts';
+import { scenarios } from '../data/index.ts';
+
+/**
+ * Save game migrations: entry N turns a schema-N state into schema N+1.
+ * They work on plain JSON objects, because old states do not match today's types.
+ */
+type Json = Record<string, unknown>;
+export type Migration = (state: Json) => Json;
+
+const asRecord = (value: unknown): Record<string, Json> =>
+  typeof value === 'object' && value !== null ? (value as Record<string, Json>) : {};
+
+/** v1 (milestone 2) → v2 (milestone 3): ports, weather, ship condition, contracts, effects, fuel. */
+function v1ToV2(state: Json): Json {
+  const scenario = scenarios[String(state.scenarioId)];
+  const tick = typeof state.tick === 'number' ? state.tick : 0;
+
+  const islands = asRecord(state.islands);
+  for (const [id, island] of Object.entries(islands)) {
+    const setup = scenario?.islands.find((i) => i.id === id);
+    island.portLevel = setup?.portLevel ?? 0;
+    island.weather = {
+      current: 'calm',
+      forecast: Array.from({ length: FORECAST_PERIODS }, () => 'calm'),
+      windRisk: setup?.windRisk ?? 0,
+      stormRisk: setup?.stormRisk ?? 0,
+    };
+  }
+
+  for (const ship of Object.values(asRecord(state.ships))) {
+    ship.condition = 100;
+    ship.port = { status: 'idle', since: tick, handlingTicks: 0 };
+  }
+
+  return {
+    ...state,
+    schemaVersion: 2,
+    rng: state.rng ?? { seed: 1 },
+    contracts: {},
+    effects: {},
+    world: {
+      fuelPrice: scenario?.fuelBasePrice ?? 150,
+      fuelBasePrice: scenario?.fuelBasePrice ?? 150,
+      eventChancePercent: scenario?.eventChancePercent ?? 0,
+      contractTemplates: structuredClone([...(scenario?.contractTemplates ?? [])]),
+    },
+  };
+}
+
+export const migrations: Readonly<Record<number, Migration>> = {
+  1: v1ToV2,
+};

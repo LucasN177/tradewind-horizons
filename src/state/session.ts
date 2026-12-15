@@ -2,6 +2,7 @@ import { createNewGame, type Command, type GameState } from '../core/index.ts';
 import { definitions, starterScenario } from '../data/index.ts';
 import { exportSaveFile, readSaveFile } from '../persistence/files.ts';
 import { SaveFormatError } from '../persistence/saveFormat.ts';
+import type { Settings } from '../persistence/settings.ts';
 import {
   AUTOSAVE_SLOT,
   DexieStorage,
@@ -24,6 +25,7 @@ let storage: StorageAdapter | null = null;
 let started = false;
 let logCounter = 0;
 let applyUpdateFn: ((reload?: boolean) => Promise<void>) | null = null;
+let hiddenAt: number | null = null;
 
 const set = useGameStore.setState;
 const get = useGameStore.getState;
@@ -83,29 +85,64 @@ export async function initSession(): Promise<void> {
     storage = new DexieStorage();
     client = createSimulationClient();
 
+    const settings = await storage.loadSettings().catch(() => get().settings);
+    set({ settings });
+
     let state: GameState | null = null;
+    let savedAt: number | null = null;
     let notice: string | null = null;
     try {
-      state = await storage.load(AUTOSAVE_SLOT);
-      if (state) notice = 'Autosave geladen.';
+      const loaded = await storage.loadWithTime(AUTOSAVE_SLOT);
+      if (loaded) {
+        state = loaded.state;
+        savedAt = loaded.savedAt;
+        notice = 'Autosave geladen.';
+      }
     } catch (error) {
       notice = `Autosave konnte nicht geladen werden (${message(error)}). Neues Spiel gestartet.`;
     }
     state ??= createNewGame(definitions, starterScenario, randomSeed());
 
     await client.start(state, onSnapshot);
+    if (savedAt) {
+      await client.suspend();
+      const summary = await client.resume(Date.now() - savedAt, settings);
+      if (summary) set({ offlineSummary: summary });
+    }
     set({ phase: 'ready', notice });
     await refreshSaves();
     set({ persistentStorage: await requestPersistentStorage().catch(() => false) });
 
     setInterval(() => void autosave().catch(() => undefined), AUTOSAVE_INTERVAL_MS);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') autosaveFromSnapshot();
-    });
+    document.addEventListener('visibilitychange', () => void onVisibilityChange());
     window.addEventListener('pagehide', autosaveFromSnapshot);
   } catch (error) {
     set({ phase: 'error', error: message(error) });
   }
+}
+
+async function onVisibilityChange(): Promise<void> {
+  if (!client) return;
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now();
+    autosaveFromSnapshot();
+    await client.suspend();
+    return;
+  }
+  const elapsed = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+  hiddenAt = null;
+  const summary = await client.resume(elapsed, get().settings);
+  if (summary) set({ offlineSummary: summary });
+  await autosave().catch(() => undefined);
+}
+
+export async function updateSettings(settings: Settings): Promise<void> {
+  set({ settings });
+  await storage?.saveSettings(settings);
+}
+
+export function dismissOfflineSummary(): void {
+  set({ offlineSummary: null });
 }
 
 export function sendCommands(commands: Command[]): void {

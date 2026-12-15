@@ -1,4 +1,4 @@
-# Simulation-Core (Stand Meilenstein 2)
+# Simulation-Core (Stand Meilenstein 3)
 
 Beschreibt, wie der headless Core in `src/core` aktuell rechnet. Spielinhalte (Waren, Gebäude, Schiffe, Szenarien) liegen getrennt in `src/data`.
 
@@ -21,8 +21,10 @@ import { createNewGame, advance, step } from './core';
 import { definitions, starterScenario } from './data';
 
 const game = createNewGame(definitions, starterScenario, seed);
-const { state, events } = advance(game, definitions, ticks, commands);
+const { state, events } = advance(game, definitions, ticks, commands, options);
 ```
+
+- `options` (optional): `safeMode` schaltet schädliche Zufälle ab (Pannen, Hafenstreiks), `productionOnly` lässt nur die Gebäude laufen, ohne die Uhr weiterzustellen. Beides nutzt das Offline-Nachrechnen.
 
 - `advance` ist von außen rein funktional: der übergebene State bleibt unverändert, intern wird einmal geklont und dann mutiert (schnell genug für Catch-up).
 - Commands werden zu Beginn des ersten Ticks angewendet. Ungültige Commands werden übersprungen und als `commandRejected`-Event mit Grund gemeldet.
@@ -31,10 +33,12 @@ const { state, events } = advance(game, definitions, ticks, commands);
 ## Ablauf eines Ticks
 
 1. Commands anwenden
-2. Produktion (alle Gebäude)
+2. Produktion (alle Gebäude); bei `productionOnly` endet der Tick hier
 3. Flotte (alle Schiffe)
 4. Uhr +1
-5. Zu Tagesbeginn: Unterhalt zahlen, Märkte aktualisieren
+5. Alle 6 Stunden: Wetter weiterschalten
+6. Abgelaufene Ereignisse beenden, Vertragsfristen prüfen
+7. Zu Tagesbeginn: Unterhalt (Gebäude, Schiffe, Häfen), Märkte (mit Nachfrageboom), Treibstoffpreis, Weltereignis würfeln, neue Vertragsangebote
 
 ## Systeme
 
@@ -59,13 +63,43 @@ const { state, events } = advance(game, definitions, ticks, commands);
 
 - Fahrzeit = `ceil(Distanz × 1440 / Geschwindigkeit pro Tag)` Ticks, Distanz euklidisch zwischen Inselpositionen.
 - Eine Route hat ≥ 2 Stopps, aufeinanderfolgende Stopps auf verschiedenen Inseln.
-- An jedem Stopp werden Aktionen der Reihe nach ausgeführt: `load`, `unload`, `sell` (Menge oder `all`). Danach fährt das Schiff sofort zum nächsten Stopp. Abfertigungszeiten kommen mit den Hafenkapazitäten in Meilenstein 3.
+- An jedem Stopp werden Aktionen der Reihe nach ausgeführt: `load`, `unload`, `sell`, `deliver` (an aktive Verträge dieser Insel, früheste Frist zuerst), jeweils Menge oder `all`.
+- Ablauf im Hafen: `queued` (wartet auf Liegeplatz) → `berthed` (Abfertigung läuft) → ablegen. Ein Sturm im Hafen hält das Schiff fest (`stormbound`).
 - **Warten bis voll beladen** (Stopp-Option `waitUntilFull`, seit M2): Das Schiff bleibt liegen und führt die Aktionen jeden Tick erneut aus (lädt also neu produzierte Ware nach), bis es voll ist, höchstens 1 Tag (`MAX_WAIT_TICKS`).
+
+### Häfen (seit M3)
+
+- Hafenstufen: Holzsteg (1 Liegeplatz, 20 Einheiten/h) → Kaimauer mit Mobilkran (2, 60/h) → Stückgut-Terminal (3, 150/h) → Containerterminal (4, 400/h). Jede Stufe hat Ausbaukosten und täglichen Unterhalt (Command `upgradePort`).
+- Abfertigungszeit = Grundzeit der Stufe + bewegte Einheiten ÷ Umschlagleistung.
+- Sind alle Liegeplätze belegt, stellt sich das Schiff in die Warteschlange (wer zuerst kommt, wird zuerst bedient). Beim Anlegen wird **Liegegeld** für die Wartezeit fällig.
+- Hafenstreik (Ereignis): keine Liegeplätze, bis der Streik vorbei ist.
+
+### Wetter (seit M3)
+
+- Je Insel ein Zustand `calm`, `windy` oder `storm`, gewechselt alle 6 Spielstunden (Markov-Kette mit Wind- und Sturmrisiko der Insel; ein Sturm hält mit 30 % an).
+- Vorhersage für die nächsten 4 Perioden, im Insel-Panel sichtbar: so lassen sich Wetterfenster planen.
+- Wind am Start- oder Zielhafen: Fahrt +25 %. Sturm im Hafen: kein Auslaufen.
+
+### Treibstoff und Schiffszustand (seit M3)
+
+- Treibstoffpreis schwankt täglich (±6 %) und kehrt langsam zum Basispreis zurück. Kosten beim Ablegen: `Verbrauch pro Tag × Fahrzeit × Preis`.
+- Jede Fahrt kostet Zustand (`wearPerDay` je Seetag). Unter 50 % drohen Pannen: Chance `50 − Zustand` % pro Fahrt, eine Panne verdoppelt die Fahrzeit.
+- Reparatur nur im Hafen (Command `repairShip`), Kosten je fehlendem Prozentpunkt.
+
+### Lieferverträge (seit M3)
+
+- Täglich können aus den Vorlagen des Szenarios Angebote entstehen (höchstens 3 offen, 2 Tage gültig).
+- Prämie = Menge × Basispreis am Ziel × (100 + Aufschlag) %. Nach Annahme läuft die Frist; Teillieferungen sind möglich (per Route oder aus dem Insellager).
+- Frist verpasst: Vertrag fällt weg, 25 % der Prämie als Strafe.
+
+### Weltereignisse (seit M3)
+
+- Tägliche Chance (Szenario: 15 %) auf ein Ereignis: **Nachfrageboom** (doppelte Nachfrage einer Ware für 3 Tage) oder **Hafenstreik** (12 Stunden keine Abfertigung). Im `safeMode` gibt es nur Booms.
 
 ### Finanzen
 
 - Bau- und Kaufkosten nur bei ausreichendem Guthaben.
-- Unterhalt für Gebäude und Schiffe wird täglich abgebucht; das Konto darf negativ werden (Bankrott-Regel ist noch offen).
+- Unterhalt für Gebäude, Schiffe und ausgebaute Häfen wird täglich abgebucht; das Konto darf negativ werden (Bankrott-Regel ist noch offen).
 - `finances.income` / `finances.expenses` summieren alle Einnahmen und Ausgaben.
 
 ## Startszenario „Zwei Inseln"

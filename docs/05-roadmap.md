@@ -28,15 +28,16 @@ Ziel: Den Kern-Loop so früh wie möglich spielbar machen und erst danach in Bre
 - PWA-Update nur nach Bestätigung, vorher wird gespeichert
 - **Ziel:** Macht der Kern-Loop Spaß? Playtest auf Desktop und iPhone/iPad
 
-## Meilenstein 3 – Systeme vertiefen
+## Meilenstein 3 – Systeme vertiefen ✅ (Balancing offen)
 
-- Hafenkapazitäten, Warteschlangen, Liegegeld
-- Wetter und Wetterfenster
-- Lieferverträge mit Fristen
-- Offline-Catch-up (gemäß getroffener Entscheidung)
-- Ereignisse
-- Schiffszustand: Verschleiß, Wartung, Ausfälle (vor allem alte Holzschiffe)
+- Hafenkapazitäten, Warteschlangen, Liegegeld, Hafenausbau in 4 Stufen
+- Wetter mit Vorhersage (Wetterfenster), Sturm hält Schiffe im Hafen
+- Lieferverträge mit Fristen, Prämie und Strafe
+- Offline-Catch-up als Einstellung (siehe [09-speichern.md](09-speichern.md#während-du-weg-warst))
+- Weltereignisse: Nachfrageboom, Hafenstreik
+- Schiffszustand: Verschleiß, Reparatur, Pannen
 - Treibstoffpreis als Marktgröße
+- Spielstand-Migration v1 → v2
 
 ## Meilenstein 4 – Optik & Mobile-Politur
 

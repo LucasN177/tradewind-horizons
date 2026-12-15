@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import type { GameEvent, GameState } from '../core/index.ts';
 import type { SaveMeta } from '../persistence/db.ts';
+import { DEFAULT_SETTINGS, type Settings } from '../persistence/settings.ts';
+import type { OfflineSummary } from '../worker/offline.ts';
 import type { Speed } from '../worker/runner.ts';
 
 export type Selection = { kind: 'island'; id: string } | { kind: 'ship'; id: string } | null;
@@ -24,6 +26,9 @@ export interface GameStoreState {
   persistentStorage: boolean | null;
   updateAvailable: boolean;
   notice: string | null;
+  settings: Settings;
+  /** Shown once after the app was away for a while. */
+  offlineSummary: OfflineSummary | null;
 }
 
 export const LOG_LIMIT = 50;
@@ -40,4 +45,6 @@ export const useGameStore = create<GameStoreState>(() => ({
   persistentStorage: null,
   updateAvailable: false,
   notice: null,
+  settings: DEFAULT_SETTINGS,
+  offlineSummary: null,
 }));

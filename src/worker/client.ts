@@ -1,5 +1,7 @@
 import * as Comlink from 'comlink';
 import type { Command, GameState } from '../core/index.ts';
+import type { Settings } from '../persistence/settings.ts';
+import type { OfflineSummary } from './offline.ts';
 import type { Snapshot, Speed } from './runner.ts';
 import type { SimWorkerApi } from './sim.worker.ts';
 
@@ -10,6 +12,8 @@ export interface SimulationClient {
   send(commands: Command[]): Promise<void>;
   setSpeed(speed: Speed): Promise<void>;
   getState(): Promise<GameState>;
+  suspend(): Promise<void>;
+  resume(elapsedMs: number, settings: Settings): Promise<OfflineSummary | null>;
 }
 
 export function createSimulationClient(): SimulationClient {
@@ -21,5 +25,7 @@ export function createSimulationClient(): SimulationClient {
     send: (commands) => remote.send(commands),
     setSpeed: (speed) => remote.setSpeed(speed),
     getState: () => remote.getState(),
+    suspend: () => remote.suspend(),
+    resume: (elapsedMs, settings) => remote.resume(elapsedMs, settings),
   };
 }

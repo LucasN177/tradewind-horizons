@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { applyUpdate, dismissNotice, initSession, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { Button } from './components/Button.tsx';
+import { ContractsDialog } from './dialogs/ContractsDialog.tsx';
+import { OfflineSummaryDialog } from './dialogs/OfflineSummaryDialog.tsx';
 import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
+import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
 import { MapView } from './MapView.tsx';
@@ -69,6 +72,8 @@ export function App() {
   const error = useGameStore((s) => s.error);
   const [routesOpen, setRoutesOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
+  const [contractsOpen, setContractsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     void initSession();
@@ -91,7 +96,12 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <UpdateBanner />
-      <TopBar onOpenRoutes={() => setRoutesOpen(true)} onOpenSaves={() => setSavesOpen(true)} />
+      <TopBar
+        onOpenRoutes={() => setRoutesOpen(true)}
+        onOpenSaves={() => setSavesOpen(true)}
+        onOpenContracts={() => setContractsOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <main className="relative min-h-0 flex-1">
           <MapView />
@@ -104,6 +114,9 @@ export function App() {
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
       <SavesDialog open={savesOpen} onOpenChange={setSavesOpen} />
+      <ContractsDialog open={contractsOpen} onOpenChange={setContractsOpen} />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <OfflineSummaryDialog />
     </div>
   );
 }

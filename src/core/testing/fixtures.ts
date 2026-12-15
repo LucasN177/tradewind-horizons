@@ -36,8 +36,31 @@ export const testDefs: GameDefinitions = {
       upkeepPerDay: 300,
       capacity: 10,
       speedPerDay: 1440,
+      fuelPerDay: 0,
+      wearPerDay: 0,
+      repairCostPerPoint: 10,
     },
   },
+  ports: [
+    {
+      name: 'Steg',
+      berths: 2,
+      unitsPerHour: 0,
+      baseHandlingTicks: 0,
+      demurragePerHour: 0,
+      upgradeCost: 0,
+      upkeepPerDay: 0,
+    },
+    {
+      name: 'Kai',
+      berths: 1,
+      unitsPerHour: 60,
+      baseHandlingTicks: 30,
+      demurragePerHour: 600,
+      upgradeCost: 1000,
+      upkeepPerDay: 50,
+    },
+  ],
 };
 
 /** Island A at (0,0), island B at (30,40): distance 50 → 50 ticks for the test boat. */
@@ -45,6 +68,9 @@ export const testScenario: ScenarioDef = {
   id: 'test',
   name: 'Test',
   startMoney: 10_000,
+  fuelBasePrice: 100,
+  eventChancePercent: 0,
+  contractTemplates: [],
   islands: [
     {
       id: 'a',

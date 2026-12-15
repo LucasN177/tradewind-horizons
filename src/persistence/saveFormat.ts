@@ -1,5 +1,6 @@
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import { SCHEMA_VERSION, type GameState } from '../core/index.ts';
+import { migrations } from './migrations.ts';
 
 /** Identifies our files, so a random .json or .gz is rejected early. */
 export const SAVE_FORMAT = 'tradewind-horizons-save';
@@ -14,14 +15,6 @@ export interface SaveEnvelope {
 export class SaveFormatError extends Error {
   override name = 'SaveFormatError';
 }
-
-type Migration = (state: Record<string, unknown>) => Record<string, unknown>;
-
-/**
- * Migrations from version N to N+1, keyed by N. Add one whenever GameState changes
- * in a way older saves cannot be read as they are.
- */
-const migrations: Record<number, Migration> = {};
 
 function migrate(envelope: Record<string, unknown>): GameState {
   let version = envelope.schemaVersion;
@@ -42,7 +35,11 @@ function migrate(envelope: Record<string, unknown>): GameState {
     version += 1;
   }
   const result = state as GameState;
-  if (typeof result.tick !== 'number' || typeof result.islands !== 'object') {
+  if (
+    typeof result.tick !== 'number' ||
+    typeof result.islands !== 'object' ||
+    typeof result.world !== 'object'
+  ) {
     throw new SaveFormatError('Spielstand ist unvollständig.');
   }
   return result;

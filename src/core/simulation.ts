@@ -1,28 +1,45 @@
 import { applyCommands } from './commands.ts';
-import type { SimContext } from './context.ts';
+import { DEFAULT_OPTIONS, type SimContext, type SimOptions } from './context.ts';
 import type { Command } from './model/commands.ts';
 import type { GameDefinitions } from './model/definitions.ts';
 import type { GameEvent } from './model/events.ts';
 import type { GameState } from './model/state.ts';
+import { checkContractDeadlines, offerContracts } from './systems/contracts.ts';
 import { payUpkeep, updateMarkets } from './systems/daily.ts';
+import { endExpiredEffects, rollWorldEvent } from './systems/effects.ts';
 import { runFleet } from './systems/fleet.ts';
+import { updateFuelPrice } from './systems/fuel.ts';
 import { runProduction } from './systems/production.ts';
+import { updateWeather } from './systems/weather.ts';
 import { isStartOfDay } from './time.ts';
+
+export type { SimOptions } from './context.ts';
 
 export interface StepResult {
   readonly state: GameState;
   readonly events: readonly GameEvent[];
 }
 
-/** One tick on a working copy. Order: commands → production → fleet → clock → daily. */
+/**
+ * One tick on a working copy.
+ * Order: commands → production → fleet → clock → weather/effects/contracts → daily.
+ */
 function tick(ctx: SimContext, commands: readonly Command[]): void {
   applyCommands(ctx, commands);
   runProduction(ctx);
+  if (ctx.options.productionOnly) return;
+
   runFleet(ctx);
   ctx.state.tick += 1;
+  updateWeather(ctx);
+  endExpiredEffects(ctx);
+  checkContractDeadlines(ctx);
   if (isStartOfDay(ctx.state.tick)) {
     payUpkeep(ctx);
     updateMarkets(ctx);
+    updateFuelPrice(ctx);
+    rollWorldEvent(ctx);
+    offerContracts(ctx);
   }
 }
 
@@ -35,9 +52,15 @@ export function advance(
   defs: GameDefinitions,
   ticks: number,
   commands: readonly Command[] = [],
+  options: Partial<SimOptions> = {},
 ): StepResult {
   if (!Number.isInteger(ticks) || ticks < 0) throw new RangeError(`Invalid tick count ${ticks}`);
-  const ctx: SimContext = { state: structuredClone(state) as GameState, defs, events: [] };
+  const ctx: SimContext = {
+    state: structuredClone(state) as GameState,
+    defs,
+    events: [],
+    options: { ...DEFAULT_OPTIONS, ...options },
+  };
   for (let i = 0; i < ticks; i++) tick(ctx, i === 0 ? commands : []);
   if (ticks === 0 && commands.length > 0) applyCommands(ctx, commands);
   return { state: ctx.state, events: ctx.events };

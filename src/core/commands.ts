@@ -1,4 +1,5 @@
 import { addMoney, emit, nextId, spendMoney, type SimContext } from './context.ts';
+import { remaining, deliverToContract } from './systems/contracts.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
@@ -93,6 +94,8 @@ function apply(ctx: SimContext, command: Command): Result {
         routeId: null,
         nextStopIndex: 0,
         waitedTicks: 0,
+        condition: 100,
+        port: { status: 'idle', since: state.tick, handlingTicks: 0 },
       };
       emit(ctx, { type: 'shipBought', shipId, cost: def.cost });
       return null;
@@ -119,6 +122,9 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!ship) return 'unknown_ship';
       if (command.routeId !== null && !state.routes[command.routeId]) return 'unknown_route';
       ship.routeId = command.routeId;
+      if (ship.port.status !== 'idle') {
+        ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
+      }
       ship.nextStopIndex = 0;
       ship.waitedTicks = 0;
       emit(ctx, { type: 'routeAssigned', shipId: ship.id, routeId: command.routeId });
@@ -165,6 +171,55 @@ function apply(ctx: SimContext, command: Command): Result {
         amount: command.amount,
         cost,
       });
+      return null;
+    }
+
+    case 'upgradePort': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      const level = island.portLevel + 1;
+      const def = defs.ports[level];
+      if (!def) return 'max_level';
+      if (state.money < def.upgradeCost) return 'insufficient_funds';
+      spendMoney(state, def.upgradeCost);
+      island.portLevel = level;
+      emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost: def.upgradeCost });
+      return null;
+    }
+
+    case 'repairShip': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      if (ship.location.kind !== 'docked') return 'not_docked';
+      if (ship.condition >= 100) return 'nothing_to_repair';
+      const cost = (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
+      if (state.money < cost) return 'insufficient_funds';
+      spendMoney(state, cost);
+      ship.condition = 100;
+      emit(ctx, { type: 'shipRepaired', shipId: ship.id, cost });
+      return null;
+    }
+
+    case 'acceptContract': {
+      const contract = state.contracts[command.contractId];
+      if (!contract) return 'unknown_contract';
+      if (contract.status !== 'offered') return 'contract_not_offered';
+      contract.status = 'active';
+      contract.deadlineTick = state.tick + contract.durationTicks;
+      emit(ctx, { type: 'contractAccepted', contractId: contract.id });
+      return null;
+    }
+
+    case 'deliverContract': {
+      const contract = state.contracts[command.contractId];
+      if (!contract) return 'unknown_contract';
+      if (contract.status !== 'active') return 'contract_not_active';
+      const island = state.islands[contract.islandId];
+      if (!island) return 'unknown_island';
+      const amount = Math.min(stockOf(island.storage, contract.good), remaining(contract));
+      if (amount <= 0) return 'insufficient_goods';
+      changeStock(island.storage, contract.good, -amount);
+      deliverToContract(ctx, contract, amount);
       return null;
     }
   }

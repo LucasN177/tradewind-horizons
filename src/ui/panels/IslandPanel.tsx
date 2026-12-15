@@ -1,7 +1,14 @@
 import {
+  availableBerths,
+  berthedShips,
   buyPrice,
+  contractRemaining,
   freeBuildSlots,
+  isStrikeActive,
+  portLevelDef,
+  portQueue,
   sellPrice,
+  WEATHER_PERIOD_TICKS,
   type GameState,
   type IslandState,
 } from '../../core/index.ts';
@@ -9,7 +16,17 @@ import { definitions } from '../../data/index.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { Button } from '../components/Button.tsx';
 import { ProgressBar, Section } from '../components/Section.tsx';
-import { buildingName, buildingStatusText, formatMoney, goodName } from '../format.ts';
+import {
+  buildingName,
+  buildingStatusText,
+  effectText,
+  formatDuration,
+  formatMoney,
+  formatNumber,
+  goodName,
+  weatherIcon,
+  weatherText,
+} from '../format.ts';
 
 const TRADE_STEP = 10;
 
@@ -201,7 +218,7 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
     (s) => s.location.kind === 'docked' && s.location.islandId === island.id,
   );
   return (
-    <Section title="Hafen">
+    <Section title="Schiffe">
       {docked.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {docked.map((ship) => (
@@ -246,13 +263,133 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
   );
 }
 
+function Weather({ game, island }: { game: GameState; island: IslandState }) {
+  const untilNext = WEATHER_PERIOD_TICKS - (game.tick % WEATHER_PERIOD_TICKS);
+  const effects = Object.values(game.effects).filter((e) => e.islandId === island.id);
+  return (
+    <Section title="Wetter & Lage">
+      <div className="flex items-center gap-3 text-sm">
+        <span className="text-2xl" aria-hidden>
+          {weatherIcon[island.weather.current]}
+        </span>
+        <span>{weatherText[island.weather.current]}</span>
+      </div>
+      <ol className="flex gap-2 text-xs text-sand-200/70" aria-label="Vorhersage">
+        {island.weather.forecast.map((kind, i) => (
+          <li key={i} className="rounded-md bg-sea-950/60 px-2 py-1 text-center">
+            <div className="text-base" aria-label={weatherText[kind]}>
+              {weatherIcon[kind]}
+            </div>
+            in {formatDuration(untilNext + i * WEATHER_PERIOD_TICKS)}
+          </li>
+        ))}
+      </ol>
+      {effects.map((effect) => (
+        <p key={effect.id} className="rounded-md bg-sun-400/15 px-2 py-1 text-xs text-sun-400">
+          {effectText(effect.kind, effect.good)} · noch {formatDuration(effect.endTick - game.tick)}
+        </p>
+      ))}
+    </Section>
+  );
+}
+
+function Port({ game, island }: { game: GameState; island: IslandState }) {
+  const level = portLevelDef(definitions, island);
+  const next = definitions.ports[island.portLevel + 1];
+  const queue = portQueue(game, island.id);
+  const berthed = berthedShips(game, island.id);
+  const strike = isStrikeActive(game, island.id);
+  return (
+    <Section title="Hafen" aside={<span className="text-xs text-sand-200/60">{level.name}</span>}>
+      <div className="grid grid-cols-3 gap-2 text-sm">
+        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
+          <div className="text-xs text-sand-200/60">Liegeplätze</div>
+          <div className="font-semibold tabular-nums">
+            {berthed.length} / {availableBerths(game, definitions, island)}
+          </div>
+        </div>
+        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
+          <div className="text-xs text-sand-200/60">Warteschlange</div>
+          <div className={`font-semibold tabular-nums ${queue.length ? 'text-sun-400' : ''}`}>
+            {queue.length}
+          </div>
+        </div>
+        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
+          <div className="text-xs text-sand-200/60">Umschlag</div>
+          <div className="font-semibold tabular-nums">{level.unitsPerHour}/h</div>
+        </div>
+      </div>
+      <p className="text-xs text-sand-200/60">
+        Liegegeld beim Warten: {formatMoney(level.demurragePerHour)}/h
+        {strike ? ' · Streik: keine Abfertigung' : ''}
+      </p>
+      {next ? (
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <div>
+            <div className="font-medium">Ausbau: {next.name}</div>
+            <div className="text-xs text-sand-200/60">
+              {next.berths} Liegeplätze · {next.unitsPerHour}/h · Unterhalt{' '}
+              {formatMoney(next.upkeepPerDay)}/Tag
+            </div>
+          </div>
+          <Button
+            disabled={game.money < next.upgradeCost}
+            onClick={() => sendCommands([{ type: 'upgradePort', islandId: island.id }])}
+          >
+            {formatMoney(next.upgradeCost)}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-xs text-sand-200/60">Höchste Ausbaustufe erreicht.</p>
+      )}
+    </Section>
+  );
+}
+
+function Contracts({ game, island }: { game: GameState; island: IslandState }) {
+  const active = Object.values(game.contracts).filter(
+    (c) => c.status === 'active' && c.islandId === island.id,
+  );
+  if (active.length === 0) return null;
+  return (
+    <Section title="Aktive Verträge hierher">
+      <ul className="space-y-2">
+        {active.map((c) => (
+          <li
+            key={c.id}
+            className="flex items-center justify-between gap-2 rounded-lg bg-sea-950/60 p-2 text-sm"
+          >
+            <div>
+              <div className="font-medium">
+                {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)}
+              </div>
+              <div className="text-xs text-sand-200/60">
+                Frist in {formatDuration(c.deadlineTick - game.tick)} · {formatMoney(c.reward)}
+              </div>
+            </div>
+            <Button
+              disabled={(island.storage[c.good] ?? 0) === 0 || contractRemaining(c) === 0}
+              onClick={() => sendCommands([{ type: 'deliverContract', contractId: c.id }])}
+            >
+              Aus Lager liefern
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 export function IslandPanel({ game, island }: { game: GameState; island: IslandState }) {
   return (
     <div className="space-y-5">
+      <Weather game={game} island={island} />
+      <Contracts game={game} island={island} />
       <Storage island={island} />
       <Buildings game={game} island={island} />
       <Market game={game} island={island} />
       <Build game={game} island={island} />
+      <Port game={game} island={island} />
       <Harbor game={game} island={island} />
     </div>
   );

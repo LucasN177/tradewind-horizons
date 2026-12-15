@@ -1,6 +1,7 @@
 import { shipPosition, type GameState } from '../core/index.ts';
 import { select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
+import { weatherIcon } from './format.ts';
 
 const PADDING = 120;
 const ISLAND_RADIUS = 42;
@@ -100,6 +101,14 @@ export function MapView() {
               fill="#f1e3c2"
             >
               {island.name}
+            </text>
+            <text
+              x={island.position.x + ISLAND_RADIUS}
+              y={island.position.y - ISLAND_RADIUS}
+              fontSize="30"
+              textAnchor="middle"
+            >
+              {weatherIcon[island.weather.current]}
             </text>
           </g>
         );

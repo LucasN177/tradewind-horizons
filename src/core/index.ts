@@ -12,3 +12,15 @@ export { distanceBetween, travelTicks } from './systems/fleet.ts';
 export { TICKS_PER_DAY, TICKS_PER_HOUR, dayOf } from './time.ts';
 export { MAX_WAIT_TICKS } from './systems/fleet.ts';
 export { freeBuildSlots, shipCapacity, shipCargoTotal, shipPosition } from './queries.ts';
+export type { SimOptions } from './context.ts';
+export { breakdownChance, WIND_DELAY_PERCENT } from './systems/fleet.ts';
+export { fuelUnitsFor } from './systems/fuel.ts';
+export {
+  availableBerths,
+  berthedShips,
+  isStrikeActive,
+  portLevelDef,
+  portQueue,
+} from './systems/ports.ts';
+export { FORECAST_PERIODS, WEATHER_PERIOD_TICKS } from './systems/weather.ts';
+export { remaining as contractRemaining, MAX_OPEN_OFFERS } from './systems/contracts.ts';

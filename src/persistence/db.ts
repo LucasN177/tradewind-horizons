@@ -18,15 +18,28 @@ export interface SaveBlob {
   data: Uint8Array;
 }
 
+/** Player preferences, stored as key/value rows. */
+export interface SettingRow {
+  key: string;
+  value: unknown;
+}
+
 export class TradewindDatabase extends Dexie {
   saves!: EntityTable<SaveMeta, 'slot'>;
   saveData!: EntityTable<SaveBlob, 'slot'>;
+  settings!: EntityTable<SettingRow, 'key'>;
 
   constructor(name = 'tradewind-horizons') {
     super(name);
     this.version(1).stores({
       saves: '&slot, updatedAt',
       saveData: '&slot',
+    });
+    // v2 (milestone 3): player settings
+    this.version(2).stores({
+      saves: '&slot, updatedAt',
+      saveData: '&slot',
+      settings: '&key',
     });
   }
 }
