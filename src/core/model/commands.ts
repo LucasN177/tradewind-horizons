@@ -16,6 +16,8 @@ export type Command =
   /** Delivers from the destination island's storage. */
   | { type: 'deliverContract'; contractId: ContractId }
   | { type: 'unlockIsland'; islandId: IslandId }
+  /** Name is trimmed; 1–MAX_ISLAND_NAME_LENGTH characters, unique among islands. */
+  | { type: 'renameIsland'; islandId: IslandId; name: string }
   /** minPrice in cents per unit; null removes the order. */
   | { type: 'setSellOrder'; islandId: IslandId; good: GoodId; minPrice: number | null }
   /** After winning a campaign: keep playing without goals or time limit. */
@@ -48,4 +50,6 @@ export type RejectionReason =
   | 'port_too_small'
   | 'needs_reefer'
   | 'game_over'
-  | 'not_won';
+  | 'not_won'
+  | 'invalid_name'
+  | 'name_taken';

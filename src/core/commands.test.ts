@@ -10,6 +10,25 @@ function rejection(state: GameState, command: Command): RejectionReason | undefi
 }
 
 describe('commands', () => {
+  it('renames islands with a trimmed, unique name', () => {
+    const { state } = step(newTestGame(), testDefs, [
+      { type: 'renameIsland', islandId: 'a', name: '  Neue   Heimat ' },
+    ]);
+    expect(state.islands.a?.name).toBe('Neue Heimat');
+    const game = newTestGame();
+    expect(rejection(game, { type: 'renameIsland', islandId: 'a', name: '   ' })).toBe(
+      'invalid_name',
+    );
+    expect(rejection(game, { type: 'renameIsland', islandId: 'a', name: 'x'.repeat(25) })).toBe(
+      'invalid_name',
+    );
+    expect(rejection(game, { type: 'renameIsland', islandId: 'a', name: 'b' })).toBe('name_taken');
+    expect(rejection(game, { type: 'renameIsland', islandId: 'a', name: 'a' })).toBeUndefined();
+    expect(rejection(game, { type: 'renameIsland', islandId: 'x', name: 'Y' })).toBe(
+      'unknown_island',
+    );
+  });
+
   it('builds a building and charges its cost', () => {
     const { state, events } = step(newTestGame(), testDefs, [
       { type: 'buildBuilding', islandId: 'a', buildingType: 'smelter' },

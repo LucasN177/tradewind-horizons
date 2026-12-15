@@ -45,6 +45,8 @@ GameState ──JSON──▶ Hülle {format, schemaVersion, savedAt, state} ─
 
 Beim Start wird der Autosave geladen; ohne Autosave beginnt ein neues Spiel mit zufälligem Seed.
 
+**Löschen:** Benannte Spielstände lassen sich unter „Spielstände“ löschen. Der Autosave heißt dort „Aktuelles Spiel“ und lässt sich ebenfalls löschen (`deleteCurrentGame`): Danach geht es ins Hauptmenü, „Weiterspielen“ verschwindet und bis zum nächsten neuen oder geladenen Spiel wird nicht automatisch gespeichert (`hasSave` ist `false`). Benannte Spielstände bleiben erhalten.
+
 ## Während du weg warst
 
 Was passiert, solange das Spiel geschlossen oder im Hintergrund ist, legt der Spieler in den **Einstellungen** (⚙) fest. Gespeichert wird das in der Tabelle `settings`, nicht im Spielstand.

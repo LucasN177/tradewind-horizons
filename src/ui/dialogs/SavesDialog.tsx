@@ -3,6 +3,7 @@ import { dayOf } from '../../core/index.ts';
 import { AUTOSAVE_SLOT } from '../../persistence/storage.ts';
 import { SAVE_FILE_EXTENSION } from '../../persistence/files.ts';
 import {
+  deleteCurrentGame,
   deleteSave,
   exportGame,
   importGame,
@@ -80,7 +81,7 @@ export function SavesDialog({
               >
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">
-                    {save.slot === AUTOSAVE_SLOT ? 'Autosave' : save.name}
+                    {save.slot === AUTOSAVE_SLOT ? 'Aktuelles Spiel (Autosave)' : save.name}
                   </div>
                   <div className="text-xs text-sand-200/60">
                     {formatDate(save.updatedAt)} · Tag {dayOf(save.tick) + 1} ·{' '}
@@ -122,7 +123,23 @@ export function SavesDialog({
                       Löschen
                     </Button>
                   </>
-                ) : null}
+                ) : (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      if (
+                        confirm(
+                          'Das aktuelle Spiel endgültig löschen? Benannte Spielstände bleiben erhalten. Danach geht es zurück ins Hauptmenü.',
+                        )
+                      ) {
+                        void deleteCurrentGame();
+                        close();
+                      }
+                    }}
+                  >
+                    Löschen
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

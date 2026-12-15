@@ -115,6 +115,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 ### Verkaufsaufträge (seit M5)
 
 - `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).
+- `renameIsland` gibt einer Insel einen eigenen Namen (getrimmt, 1–24 Zeichen, keine zwei Inseln gleich, Groß-/Kleinschreibung egal). Geht auch nach Spielende, weil es die Simulation nicht berührt.
 - Stündlich wird aus dem Insellager verkauft, solange der Markt mindestens den Mindestpreis zahlt. Jede Einheit senkt den Preis, der Auftrag stoppt also von selbst.
 - Was aktive Verträge an derselben Insel noch brauchen, bleibt im Lager.
 

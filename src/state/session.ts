@@ -70,11 +70,12 @@ async function writeSave(slot: string, name: string, state: GameState): Promise<
 /** Saves from the latest snapshot without a worker round trip (for page hide). */
 function autosaveFromSnapshot(): void {
   const game = get().game;
-  if (game) void writeSave(AUTOSAVE_SLOT, 'Autosave', game).catch(() => undefined);
+  if (game && get().hasSave) void writeSave(AUTOSAVE_SLOT, 'Autosave', game).catch(() => undefined);
 }
 
 async function autosave(): Promise<void> {
-  if (!client) return;
+  // No game to keep (first start, or the current game was deleted).
+  if (!client || !get().hasSave) return;
   await writeSave(AUTOSAVE_SLOT, 'Autosave', await client.getState());
 }
 
@@ -246,6 +247,27 @@ export async function loadSave(slot: string): Promise<void> {
 
 export async function deleteSave(slot: string): Promise<void> {
   await storage?.remove(slot);
+  await refreshSaves();
+}
+
+/**
+ * Deletes the current game (the autosave behind "Weiterspielen"). Named saves stay. The menu
+ * then offers only a new game; a fresh, unsaved world waits behind it.
+ */
+export async function deleteCurrentGame(): Promise<void> {
+  if (!client || !storage) return;
+  set({ hasSave: false }); // stops autosaving before anything else
+  await client.load(createNewGame(definitions, starterScenario, randomSeed()));
+  await client.setSpeed(0);
+  await storage.remove(AUTOSAVE_SLOT);
+  set({
+    screen: 'menu',
+    log: [],
+    selection: null,
+    focusIslandId: null,
+    offlineSummary: null,
+    notice: 'Aktuelles Spiel gelöscht.',
+  });
   await refreshSaves();
 }
 

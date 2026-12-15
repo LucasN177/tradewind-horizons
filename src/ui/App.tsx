@@ -18,6 +18,7 @@ import { TutorialCard } from './TutorialCard.tsx';
 import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
 import { ShipPanel } from './panels/ShipPanel.tsx';
+import { IslandTitle } from './IslandTitle.tsx';
 import { TopBar } from './TopBar.tsx';
 
 function DetailPanel() {
@@ -31,8 +32,12 @@ function DetailPanel() {
 
   return (
     <aside className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-white/10 bg-sea-900 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:max-h-none md:w-[26rem] md:border-t-0 md:border-l">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{island?.name ?? ship?.name}</h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        {island ? (
+          <IslandTitle key={island.id} island={island} />
+        ) : (
+          <h2 className="text-lg font-semibold">{ship?.name}</h2>
+        )}
         <Button variant="ghost" onClick={() => select(null)} aria-label="Schließen">
           ×
         </Button>
@@ -126,7 +131,7 @@ export function App() {
           {inGame ? (
             <>
               <TutorialCard />
-              <div className="absolute bottom-2 left-2 max-w-[min(28rem,90%)]">
+              <div className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] max-w-[min(28rem,90%)]">
                 <EventLog />
               </div>
             </>

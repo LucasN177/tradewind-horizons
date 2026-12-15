@@ -9,9 +9,20 @@
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
+}
+
+/*
+ * The app always fills the whole screen. "height: 100%" is not enough on iOS: Safari sizes
+ * it to the smallest viewport, and the installed app (status bar "black-translucent") is one
+ * status bar too short, so a strip of the body background showed at the bottom.
+ * A fixed box with inset 0 follows the real visible area in both cases.
+ */
+#root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
 }
 
 body {

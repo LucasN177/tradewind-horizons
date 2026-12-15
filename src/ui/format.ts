@@ -77,6 +77,8 @@ export const reasonText: Record<RejectionReason, string> = {
   needs_reefer: 'Kühlware braucht ein Kühlschiff',
   game_over: 'Spiel ist beendet',
   not_won: 'Nur nach gewonnener Kampagne möglich',
+  invalid_name: 'Name muss 1 bis 24 Zeichen lang sein',
+  name_taken: 'Eine andere Insel heißt schon so',
 };
 
 export const lossText: Record<LossReason, string> = {

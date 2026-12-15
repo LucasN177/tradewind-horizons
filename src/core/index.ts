@@ -34,4 +34,4 @@ export {
   REPUTATION_PER_FAILURE,
   REPUTATION_START,
 } from './systems/progress.ts';
-export { routeFitsShip } from './commands.ts';
+export { MAX_ISLAND_NAME_LENGTH, routeFitsShip } from './commands.ts';

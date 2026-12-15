@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.2 – 2026-12-15
+
+- Kein dunkler Balken mehr am unteren Rand auf iPhone und iPad
+- Inseln umbenennen: Stift neben dem Inselnamen
+- Das aktuelle Spiel lässt sich unter „Spielstände“ löschen (benannte Spielstände ließen sich schon vorher löschen)
+
 ## 0.6.1 – 2026-12-15
 
 - Ruhigeres Tempo: Ein Spieltag dauert bei 1× jetzt 72 statt 24 Sekunden

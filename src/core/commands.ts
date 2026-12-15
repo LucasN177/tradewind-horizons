@@ -9,6 +9,8 @@ import { changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
 
+export const MAX_ISLAND_NAME_LENGTH = 24;
+
 function isPositiveInt(value: number): boolean {
   return Number.isInteger(value) && value > 0;
 }
@@ -81,7 +83,13 @@ export function routeFitsShip(
 
 function apply(ctx: SimContext, command: Command): Result {
   const { state, defs } = ctx;
-  if (state.progress.status !== 'running' && command.type !== 'continueEndless') return 'game_over';
+  // Renaming is allowed after the game ended too: it changes nothing in the simulation.
+  if (
+    state.progress.status !== 'running' &&
+    command.type !== 'continueEndless' &&
+    command.type !== 'renameIsland'
+  )
+    return 'game_over';
 
   switch (command.type) {
     case 'buildBuilding': {
@@ -270,6 +278,20 @@ function apply(ctx: SimContext, command: Command): Result {
       spendMoney(state, island.unlockCost, 'investments');
       island.unlocked = true;
       emit(ctx, { type: 'islandUnlocked', islandId: island.id, cost: island.unlockCost });
+      return null;
+    }
+
+    case 'renameIsland': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      const name = command.name.trim().replace(/\s+/g, ' ');
+      if (name.length === 0 || name.length > MAX_ISLAND_NAME_LENGTH) return 'invalid_name';
+      const lower = name.toLocaleLowerCase('de');
+      const taken = Object.values(state.islands).some(
+        (other) => other.id !== island.id && other.name.toLocaleLowerCase('de') === lower,
+      );
+      if (taken) return 'name_taken';
+      island.name = name;
       return null;
     }
 
