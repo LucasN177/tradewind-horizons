@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { islandBiome, islandStyle } from './islandStyle.ts';
 import { buildingSlot, GROUND_Y, ISLAND_RADIUS, PORT_DISTANCE } from './layout.ts';
-import { coastRadius, terrainHeight, terrainShape } from './terrain.ts';
+import { coastRadius, storageSpot, terrainHeight, terrainShape } from './terrain.ts';
 
 const DEPOSITS = [[], ['ironMine'], ['forestry'], ['fishery']] as const;
 
@@ -18,6 +18,12 @@ describe('island terrain', () => {
         }
         // The way from the centre down to the quay has no hills.
         for (const z of [0, 1, 2, 3]) expect(terrainHeight(shape, 0, z)).toBeCloseTo(GROUND_Y, 5);
+        // The storage's whole yard (at its largest) is level too.
+        const store = storageSpot(shape);
+        for (let dx = -1.35; dx <= 1.35; dx += 0.45)
+          for (let dz = -0.85; dz <= 0.85; dz += 0.425)
+            // The far corners may touch the foot of a hill by a hair (< 0.005).
+            expect(terrainHeight(shape, store.x + dx, store.z + dz)).toBeCloseTo(GROUND_Y, 2);
         // Out at the harbour front the ground lies below the sea.
         expect(terrainHeight(shape, 0, PORT_DISTANCE + 1)).toBeLessThan(0);
       }

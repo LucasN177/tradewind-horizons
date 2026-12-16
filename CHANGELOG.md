@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.5 – 2026-12-16
+
+- Das Lager steht jetzt sichtbar auf jeder erschlossenen Insel, neben dem Weg zum Hafen, und wächst mit jedem Ausbau: je 100 Plätze ein weiteres Tor in der Lagerhalle, ab 600 eine zweite, höhere Halle dahinter, ab 800 und bei 1.000 je ein Silo. Mit der Größe wachsen auch die Kisten- und Fässerstapel im Hof
+- Die Dörfer suchen sich ihren Platz um das Lager herum und behalten ihre Häuserzahl
+
 ## 0.7.4 – 2026-12-16
 
 - Lager ausbauen: im Insel-Menü unter „Lager“. Jeder Ausbau bringt 100 Plätze je Ware mehr, bis 1.000. Der Preis steigt mit der Größe des Lagers (25 € je vorhandenem Platz, mindestens 2.000 €)

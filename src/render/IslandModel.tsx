@@ -22,6 +22,7 @@ import type { WeatherKind } from '../core/index.ts';
 import { islandStyle, type IslandStyle } from './islandStyle.ts';
 import { decorationRandom, ISLAND_RADIUS } from './layout.ts';
 import { Surf } from './life.tsx';
+import { StorageModel } from './StorageModel.tsx';
 import { villageHouse, type HouseVariant } from './villageHouses.ts';
 import { palette } from './palette.ts';
 import {
@@ -30,6 +31,7 @@ import {
   islandAngle,
   POND_LEVEL,
   outlineGeometry,
+  storageSpot,
   surfGeometry,
   terrainGeometry,
   terrainHeight,
@@ -37,6 +39,9 @@ import {
   terrainUp,
   type TerrainShape,
 } from './terrain.ts';
+
+/** The storage is drawn a little larger than the houses, so it reads as the island's store. */
+const STORE_SCALE = 1.3;
 
 /** Not yet developed islands: colours washed towards grey. */
 const MUTED = new Color('#9a9c94');
@@ -335,12 +340,21 @@ function decorations(
 
   // Village on developed islands: houses on both sides of the harbour.
   if (village) {
+    // Keep the storage's ground clear (at its largest, so nothing moves when it grows).
+    const store = storageSpot(shape);
+    for (let dx = -1.2; dx <= 1.2; dx += 0.4)
+      for (const dz of [-0.8, -0.4, 0, 0.4, 0.8]) {
+        const x = store.x + dx;
+        const z = store.z + dz;
+        taken.push({ x, z, y: terrainHeight(shape, x, z) });
+      }
     const houses = 3 + Math.floor(random() * 3);
     const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a', '#cfe0e6', '#f0d9a8'];
     const roofs = ['#a6462f', '#8f3f2c', '#6f5a48', '#3f5f7a', '#b2573a'];
-    for (let i = 0; i < houses; i++) {
+    // A few tries per house: spots on slopes, by the pond or the store are skipped.
+    for (let i = 0, built = 0; i < houses * 4 && built < houses; i++) {
       const side = i % 2 === 0 ? 1 : -1;
-      const angle = side * (0.8 + random() * 0.6);
+      const angle = side * (0.75 + random() * 0.75);
       const r = ISLAND_RADIUS * (0.45 + random() * 0.22);
       const x = Math.sin(angle) * r;
       const z = Math.cos(angle) * r;
@@ -350,6 +364,7 @@ function decorations(
       const y = terrainHeight(shape, x, z);
       if (terrainUp(shape, x, z) < 0.92) continue;
       taken.push({ x, z, y });
+      built += 1;
       // Houses face mostly towards the harbour (and the camera); the fishers' huts and barns mix in by biome.
       const turn = Math.atan2(x, z) * 0.35 + (random() - 0.5) * 0.5;
       const pick = random();
@@ -499,6 +514,7 @@ export function Terrain({
   segments = 72,
   scale = 1,
   selected = false,
+  storageCapacity = null,
 }: {
   seed: number;
   trees: number;
@@ -513,12 +529,14 @@ export function Terrain({
   scale?: number;
   /** Draw the selection outline along the coast. */
   selected?: boolean;
+  /** Storage capacity per good on developed islands; null hides the store. */
+  storageCapacity?: number | null;
 }) {
   const depositKey = deposits.join(',');
   // Eased towards the weather's wind in the frame loop (a uniform, not React state).
   const [wind] = useState(() => ({ value: WIND[weather] }));
   const material = useMemo(() => swayMaterial(wind), [wind]);
-  const { ground, surf, outline, decor, pond } = useMemo(() => {
+  const { ground, surf, outline, decor, pond, store } = useMemo(() => {
     const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed, scale);
     const shape = terrainShape(style, seed);
     return {
@@ -531,6 +549,10 @@ export function Terrain({
       outline: outlineGeometry(shape, segments, 1.22, 1.27, WATER_LEVEL + 0.03),
       decor: decorations(shape, seed, trees, muted, !muted),
       pond: shape.pond,
+      store: {
+        ...storageSpot(shape),
+        y: terrainHeight(shape, storageSpot(shape).x, storageSpot(shape).z),
+      },
     };
   }, [seed, trees, depositKey, muted, segments, scale]);
 
@@ -561,6 +583,15 @@ export function Terrain({
         </mesh>
       ) : null}
       <Surf geometry={surf} strength={WIND[weather] > 2 ? 1.25 : 1} />
+      {storageCapacity !== null ? (
+        <group
+          position={[store.x, store.y, store.z]}
+          rotation={[0, store.turn, 0]}
+          scale={STORE_SCALE}
+        >
+          <StorageModel capacity={storageCapacity} />
+        </group>
+      ) : null}
       {pond ? (
         <mesh position={[pond.x, POND_LEVEL, pond.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[pond.radius * 1.15, 24]} />

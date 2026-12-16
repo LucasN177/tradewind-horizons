@@ -201,6 +201,15 @@ export function terrainShape(style: IslandStyle, seed: number): TerrainShape {
   return { style, bumps, pond, offset: random() * 100 };
 }
 
+/**
+ * Where the island's storage stands: beside the way up from the harbour, on the side away from
+ * the pond, on level ground. Turned a little towards the way.
+ */
+export function storageSpot(shape: TerrainShape): { x: number; z: number; turn: number } {
+  const side = shape.pond && shape.pond.x < 0 ? 1 : -1;
+  return { x: side * 1.2, z: 1.35, turn: -side * 0.3 };
+}
+
 /** Relief on top of the plateau; zero around the buildings and the harbour. */
 function relief(shape: TerrainShape, x: number, z: number, r: number, t: number): number {
   if (shape.bumps.length === 0) return 0;
