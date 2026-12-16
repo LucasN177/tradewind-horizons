@@ -3,8 +3,11 @@ import { definitions } from '../../data/index.ts';
 import { focusIsland, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
+import { Chip } from '../components/Cards.tsx';
+import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { formatMoney, islandName } from '../format.ts';
+import { portIcon, shipIcon } from '../icons.ts';
 
 /** "Küstenmotorschiff 2", counting up until no ship has that name yet. */
 function newShipName(game: GameState, def: ShipDef): string {
@@ -13,6 +16,15 @@ function newShipName(game: GameState, def: ShipDef): string {
     const name = `${def.name} ${n}`;
     if (!taken.has(name.toLocaleLowerCase('de'))) return name;
   }
+}
+
+function Stat({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-1.5 rounded-lg bg-sea-900/80 px-2 py-1" title={label}>
+      <span aria-hidden>{icon}</span>
+      <span className="tabular-nums">{value}</span>
+    </div>
+  );
 }
 
 /** Buys ships; every new ship is launched at the main island. */
@@ -33,81 +45,93 @@ export function ShipyardDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Werft"
+      title="⚓ Werft"
       description="Neue Schiffe laufen an der Hauptinsel vom Stapel."
     >
       <div className="space-y-4">
-        <p className="text-sm">
-          Hauptinsel:{' '}
-          <button
-            type="button"
-            className="font-semibold underline decoration-white/20 underline-offset-4 hover:decoration-white/60"
-            onClick={() => {
-              focusIsland(game.world.homeIslandId);
-              onOpenChange(false);
-            }}
-          >
-            {islandName(game, game.world.homeIslandId)}
-          </button>
-          <span className="text-sand-200/60">
-            {' '}
-            · Hafen: {definitions.ports[portLevel]?.name ?? '–'}
+        <div className={`${card} flex items-center gap-3`}>
+          <span aria-hidden className="text-3xl">
+            ⚓
           </span>
-        </p>
+          <div className="min-w-0 flex-1">
+            <div className={muted}>Hauptinsel</div>
+            <button
+              type="button"
+              className="font-semibold underline decoration-white/20 underline-offset-4 hover:decoration-white/60"
+              onClick={() => {
+                focusIsland(game.world.homeIslandId);
+                onOpenChange(false);
+              }}
+            >
+              {islandName(game, game.world.homeIslandId)}
+            </button>
+          </div>
+          <Chip>
+            {portIcon(portLevel)} {definitions.ports[portLevel]?.name ?? '–'}
+          </Chip>
+        </div>
         <ul className="space-y-2">
           {Object.values(definitions.ships).map((def) => {
             const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
             const count = owned(def.id);
             return (
-              <li
-                key={def.id}
-                className="flex items-center justify-between gap-3 rounded-lg bg-sea-950/60 p-3 text-sm"
-              >
-                <div className="min-w-0">
-                  <div className="font-medium">
-                    {def.name}
-                    {count > 0 ? (
-                      <span className="ml-2 text-xs font-normal text-sand-200/60">
-                        {count} in der Flotte
-                      </span>
+              <li key={def.id} className={`${card} ${needsPort ? 'opacity-70' : ''}`}>
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden
+                    className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sea-700/50 text-3xl"
+                  >
+                    {shipIcon(def.id)}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{def.name}</span>
+                      {count > 0 ? <Chip>🚢 {count} in der Flotte</Chip> : null}
+                    </div>
+                    {def.description ? <p className={muted}>{def.description}</p> : null}
+                    <div className="flex flex-wrap gap-1.5 text-xs">
+                      <Stat icon="📦" label="Ladung" value={`${def.capacity}`} />
+                      <Stat icon="💨" label="Tempo" value={`${def.speedPerDay} sm/Tag`} />
+                      <Stat
+                        icon="🧾"
+                        label="Unterhalt"
+                        value={`${formatMoney(def.upkeepPerDay)}/Tag`}
+                      />
+                      {def.reefer ? <Stat icon="🧊" label="Kühlräume" value="Kühlung" /> : null}
+                      {def.ownGearUnitsPerHour ? (
+                        <Stat
+                          icon="🏗️"
+                          label="Eigene Kräne"
+                          value={`${def.ownGearUnitsPerHour}/h`}
+                        />
+                      ) : null}
+                    </div>
+                    {needsPort ? (
+                      <p className="text-xs text-sun-400">
+                        🔒 Braucht an der Hauptinsel:{' '}
+                        {definitions.ports[def.requiresPortLevel ?? 0]?.name}
+                      </p>
                     ) : null}
                   </div>
-                  <div className="text-xs text-sand-200/60">
-                    {def.capacity} Einheiten · {def.speedPerDay} sm/Tag · Unterhalt{' '}
-                    {formatMoney(def.upkeepPerDay)}/Tag
-                    {def.reefer ? ' · Kühlräume' : ''}
-                    {def.ownGearUnitsPerHour
-                      ? ` · eigene Kräne (${def.ownGearUnitsPerHour}/h)`
-                      : ''}
-                  </div>
-                  {def.description ? (
-                    <div className="text-xs text-sand-200/50">{def.description}</div>
-                  ) : null}
-                  {needsPort ? (
-                    <div className="text-xs text-sun-400">
-                      Braucht an der Hauptinsel:{' '}
-                      {definitions.ports[def.requiresPortLevel ?? 0]?.name}
-                    </div>
-                  ) : null}
+                  <Button
+                    variant="primary"
+                    className="shrink-0"
+                    disabled={needsPort || game.money < def.cost}
+                    onClick={() =>
+                      sendCommands([
+                        { type: 'buyShip', shipType: def.id, name: newShipName(game, def) },
+                      ])
+                    }
+                  >
+                    🛒 {formatMoney(def.cost)}
+                  </Button>
                 </div>
-                <Button
-                  variant="primary"
-                  className="shrink-0"
-                  disabled={needsPort || game.money < def.cost}
-                  onClick={() =>
-                    sendCommands([
-                      { type: 'buyShip', shipType: def.id, name: newShipName(game, def) },
-                    ])
-                  }
-                >
-                  {formatMoney(def.cost)}
-                </Button>
               </li>
             );
           })}
         </ul>
-        <p className="text-xs text-sand-200/60">
-          Umbenennen kannst du ein Schiff mit dem Stift neben seinem Namen.
+        <p className={muted}>
+          ✏️ Umbenennen kannst du ein Schiff mit dem Stift neben seinem Namen.
         </p>
       </div>
     </Modal>

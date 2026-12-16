@@ -5,34 +5,57 @@ import {
   shipCargoTotal,
   type Command,
   type GameState,
+  type PortStatus,
   type ShipState,
 } from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
+import { Chip, Tile } from '../components/Cards.tsx';
+import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { ProgressBar } from '../components/Section.tsx';
-import {
-  formatDuration,
-  formatMoney,
-  islandName,
-  portStatusText,
-  shipTypeName,
-} from '../format.ts';
+import { formatDuration, formatMoney, islandName, shipTypeName } from '../format.ts';
+import { shipIcon } from '../icons.ts';
 import { AutoRepairToggle } from '../panels/ShipPanel.tsx';
 
-function whereabouts(game: GameState, ship: ShipState): string {
+const PORT_ICONS: Record<PortStatus, string> = {
+  idle: '⚓',
+  queued: '⏳',
+  berthed: '🏗️',
+  stormbound: '⛈️',
+};
+
+function Whereabouts({ game, ship }: { game: GameState; ship: ShipState }) {
   const location = ship.location;
   if (location.kind === 'docked') {
-    return `${portStatusText[ship.port.status]} · ${islandName(game, location.islandId)}`;
+    return (
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden>{PORT_ICONS[ship.port.status]}</span>
+        {islandName(game, location.islandId)}
+      </span>
+    );
   }
-  return `→ ${islandName(game, location.toIslandId)} · Ankunft in ${formatDuration(
-    location.totalTicks - location.elapsedTicks,
-  )}`;
+  return (
+    <span className="flex items-center gap-1.5">
+      <span aria-hidden>🌊</span>→ {islandName(game, location.toIslandId)}
+      <span className="text-sand-200/50">
+        · ⏱ {formatDuration(location.totalTicks - location.elapsedTicks)}
+      </span>
+    </span>
+  );
 }
 
-function ShipRow({ game, ship, onOpen }: { game: GameState; ship: ShipState; onOpen: () => void }) {
+function ShipCard({
+  game,
+  ship,
+  onOpen,
+}: {
+  game: GameState;
+  ship: ShipState;
+  onOpen: () => void;
+}) {
   const capacity = shipCapacity(definitions, ship);
   const cargo = shipCargoTotal(ship);
   const route = ship.routeId ? game.routes[ship.routeId]?.name : undefined;
@@ -43,33 +66,45 @@ function ShipRow({ game, ship, onOpen }: { game: GameState; ship: ShipState; onO
   const docked = ship.location.kind === 'docked';
 
   return (
-    <li className="space-y-2 rounded-xl bg-sea-950/60 p-3">
-      <div className="flex items-baseline justify-between gap-2">
+    <li className={`${card} space-y-2.5`}>
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onOpen}
-          className="truncate text-left font-semibold underline decoration-white/20 underline-offset-4 hover:decoration-white/60"
+          aria-label={`${ship.name} öffnen`}
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl transition-colors hover:bg-sea-700 focus-visible:outline-2 focus-visible:outline-sun-400"
         >
-          {ship.name}
+          {shipIcon(ship.type)}
         </button>
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="block max-w-full truncate text-left font-semibold hover:underline"
+          >
+            {ship.name}
+          </button>
+          <div className={`truncate ${muted}`}>{shipTypeName(ship.type)}</div>
+        </div>
         <span
-          className={`shrink-0 text-xs tabular-nums ${result < 0 ? 'text-red-400' : 'text-sand-200/60'}`}
+          className={`shrink-0 text-xs font-semibold tabular-nums ${result < 0 ? 'text-sun-400' : 'text-emerald-300'}`}
           title="Betriebsergebnis seit Kauf"
         >
-          {result >= 0 ? '+' : ''}
-          {formatMoney(result)}
+          {result >= 0 ? '+' : '−'}
+          {formatMoney(Math.abs(result))}
         </span>
       </div>
-      <div className="text-xs text-sand-200/60">
-        {shipTypeName(ship.type)} · {route ?? 'ohne Route'}
-        <br />
-        {whereabouts(game, ship)}
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        {route ? <Chip>🧭 {route}</Chip> : <Chip tone="sun">🧭 Ohne Route</Chip>}
+        <span className="text-sand-200/80">
+          <Whereabouts game={game} ship={ship} />
+        </span>
       </div>
       <div className="grid grid-cols-2 gap-3 text-xs">
         <div className="space-y-1">
           <div className="flex justify-between">
-            <span className="text-sand-200/60">Zustand</span>
-            <span className={`tabular-nums ${risky ? 'font-semibold text-red-400' : ''}`}>
+            <span className="text-sand-200/60">🛠️ Zustand</span>
+            <span className={`tabular-nums ${risky ? 'font-semibold text-sun-400' : ''}`}>
               {ship.condition} %
             </span>
           </div>
@@ -77,7 +112,7 @@ function ShipRow({ game, ship, onOpen }: { game: GameState; ship: ShipState; onO
         </div>
         <div className="space-y-1">
           <div className="flex justify-between">
-            <span className="text-sand-200/60">Ladung</span>
+            <span className="text-sand-200/60">📦 Ladung</span>
             <span className="tabular-nums">
               {cargo} / {capacity}
             </span>
@@ -85,7 +120,7 @@ function ShipRow({ game, ship, onOpen }: { game: GameState; ship: ShipState; onO
           <ProgressBar value={capacity ? cargo / capacity : 0} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2">
         <AutoRepairToggle ship={ship} compact />
         <Button
           className="min-h-8 text-xs"
@@ -93,7 +128,7 @@ function ShipRow({ game, ship, onOpen }: { game: GameState; ship: ShipState; onO
           title={docked ? undefined : 'Nur im Hafen möglich'}
           onClick={() => sendCommands([{ type: 'repairShip', shipId: ship.id }])}
         >
-          Reparieren{cost > 0 ? ` (${formatMoney(cost)})` : ''}
+          🔧 {cost > 0 ? formatMoney(cost) : 'Intakt'}
         </Button>
       </div>
     </li>
@@ -116,15 +151,24 @@ export function FleetDialog({
     (s) => s.location.kind === 'docked' && repairCost(definitions, s) > 0,
   );
   const repairAllCost = repairable.reduce((sum, s) => sum + repairCost(definitions, s), 0);
+  const atSea = ships.filter((s) => s.location.kind === 'sailing').length;
+  const idle = ships.filter((s) => s.routeId === null).length;
+  const risky = ships.filter((s) => breakdownChance(s.condition) > 0).length;
 
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Flotte"
-      description={`${ships.length} ${ships.length === 1 ? 'Schiff' : 'Schiffe'}`}
+      title="🚢 Flotte"
+      description={`${ships.length} ${ships.length === 1 ? 'Schiff' : 'Schiffe'} auf einen Blick`}
     >
       <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Tile icon="🚢" label="Schiffe" value={ships.length} />
+          <Tile icon="🌊" label="Auf See" value={atSea} />
+          <Tile icon="🧭" label="Ohne Route" value={idle} tone={idle > 0 ? 'warn' : undefined} />
+          <Tile icon="⚠️" label="Pannengefahr" value={risky} tone={risky > 0 ? 'warn' : 'good'} />
+        </div>
         {ships.length > 1 ? (
           <div className="flex flex-wrap gap-2">
             <Button
@@ -139,7 +183,7 @@ export function FleetDialog({
                 )
               }
             >
-              Auto-Reparatur für alle {allAuto ? 'aus' : 'an'}
+              🔧 Auto-Reparatur für alle {allAuto ? 'aus' : 'an'}
             </Button>
             <Button
               className="text-xs"
@@ -148,19 +192,24 @@ export function FleetDialog({
                 sendCommands(repairable.map((s): Command => ({ type: 'repairShip', shipId: s.id })))
               }
             >
-              Alle im Hafen reparieren
+              🛠️ Alle im Hafen reparieren
               {repairAllCost > 0 ? ` (${formatMoney(repairAllCost)})` : ''}
             </Button>
           </div>
         ) : null}
         {ships.length === 0 ? (
-          <p className="text-sm text-sand-200/60">
-            Noch keine Schiffe. Kaufe eins in der Werft (⚓ unten rechts).
-          </p>
+          <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
+            <div className="text-4xl" aria-hidden>
+              ⚓
+            </div>
+            <p className="mt-2 text-sm text-sand-200/70">
+              Noch keine Schiffe. Kaufe eins in der Werft (⚓ unten rechts).
+            </p>
+          </div>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {ships.map((ship) => (
-              <ShipRow
+              <ShipCard
                 key={ship.id}
                 game={game}
                 ship={ship}
@@ -172,9 +221,9 @@ export function FleetDialog({
             ))}
           </ul>
         )}
-        <p className="text-xs text-sand-200/60">
-          Auto-Reparatur setzt ein Schiff in jedem Hafen wieder auf 100 %, sobald das Geld reicht.
-          Die Kosten sind dieselben wie von Hand, nur vergisst du es nicht.
+        <p className={muted}>
+          ℹ️ Auto-Reparatur setzt ein Schiff in jedem Hafen wieder auf 100 %, sobald das Geld
+          reicht. Die Kosten sind dieselben wie von Hand, nur vergisst du es nicht.
         </p>
       </div>
     </Modal>

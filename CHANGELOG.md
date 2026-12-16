@@ -2,6 +2,17 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.9 – 2026-12-16
+
+- Alle übrigen Menüs sind jetzt im Karten-Stil mit Icons, passend zu Insel-, Schiffs- und Routen-Menü
+- Flotte: Kacheln für Schiffe, auf See, ohne Route und Pannengefahr; jedes Schiff als Karte mit Icon, Route, Position, Zustand, Ladung und Reparatur
+- Werft: Hauptinsel mit Hafenstufe oben, jedes Schiff mit großem Icon und Werten als Icons (Ladung, Tempo, Unterhalt, Kühlung, Kräne)
+- Bauen: Gebäude als Karten mit Icon, Rezept als Waren-Icons, Zykluszeit und Unterhalt
+- Verträge: Kacheln für Angebote, laufende Verträge und offene Prämien; Verträge mit Waren-Icon, Fortschrittsbalken und Frist
+- Ziele: Kacheln für Fortschritt, Ansehen und Verträge, jedes Ziel mit eigenem Icon und Balken
+- Finanzen: Kacheln mit Icons, Buchungsarten und Schiffe mit Icons, alles in Karten
+- Einstellungen, Spielstände, Neues Spiel, „Während du weg warst“, Spielende und „Was ist neu“ mit Icons und im neuen Stil
+
 ## 0.7.8 – 2026-12-16
 
 - Das Routen-Menü ist neu und im Karten-Stil: oben Kacheln für die Zahl der Routen und der Schiffe ohne Route, daneben „Neue Route“

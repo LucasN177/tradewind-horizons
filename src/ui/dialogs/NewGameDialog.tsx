@@ -3,7 +3,8 @@ import { archipelagoScenario, campaign } from '../../data/index.ts';
 import { startNewGame } from '../../state/session.ts';
 import { Button } from '../components/Button.tsx';
 import { Modal } from '../components/Modal.tsx';
-import { Section } from '../components/Section.tsx';
+import { muted } from '../components/cardStyles.ts';
+import { Card, CardTitle, Chip } from '../components/Cards.tsx';
 import { formatMoney, goalLabel } from '../format.ts';
 
 function ScenarioCard({
@@ -16,26 +17,34 @@ function ScenarioCard({
   onStart: () => void;
 }) {
   return (
-    <li className="space-y-2 rounded-lg bg-sea-950/60 p-3">
+    <li className="space-y-2 rounded-xl bg-sea-900/60 p-3">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          {label ? <div className="text-xs text-sand-200/60">{label}</div> : null}
-          <div className="font-semibold">{scenario.name}</div>
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
+          >
+            {scenario.mode === 'campaign' ? '🏆' : '🏝️'}
+          </span>
+          <div>
+            {label ? <div className={muted}>{label}</div> : null}
+            <div className="font-semibold">{scenario.name}</div>
+          </div>
         </div>
         <Button variant="primary" onClick={onStart}>
-          Starten
+          ▶️ Starten
         </Button>
       </div>
       <p className="text-sm text-sand-200/80">{scenario.description}</p>
-      <p className="text-xs text-sand-200/60">
-        Startkapital {formatMoney(scenario.startMoney)}
-        {scenario.timeLimitDays
-          ? ` · Zeitlimit ${scenario.timeLimitDays} Tage`
-          : ' · ohne Zeitlimit'}
-        {scenario.tutorial ? ' · mit Einführung' : ''}
-      </p>
-      <p className="text-xs text-sand-200/60">
-        {scenario.mode === 'campaign' ? 'Ziele: ' : 'Etappenziele: '}
+      <div className="flex flex-wrap gap-1.5 text-xs">
+        <Chip>💰 {formatMoney(scenario.startMoney)}</Chip>
+        <Chip>
+          {scenario.timeLimitDays ? `⏳ ${scenario.timeLimitDays} Tage` : '♾️ ohne Zeitlimit'}
+        </Chip>
+        {scenario.tutorial ? <Chip tone="sun">🎓 mit Einführung</Chip> : null}
+      </div>
+      <p className={muted}>
+        🎯 {scenario.mode === 'campaign' ? 'Ziele: ' : 'Etappenziele: '}
         {scenario.goals.map(goalLabel).join(' · ')}
       </p>
     </li>
@@ -68,30 +77,36 @@ export function NewGameDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Neues Spiel"
+      title="🆕 Neues Spiel"
       description="Endlosspiel ohne Frist oder Kampagne mit Zielen und Zeitlimit. In beiden Modi bist du nach sieben Tagen im Minus bankrott."
     >
-      <div className="space-y-6">
-        <Section title="Endlosspiel">
-          <ul>
-            <ScenarioCard
-              scenario={archipelagoScenario}
-              onStart={() => start(archipelagoScenario)}
-            />
-          </ul>
-        </Section>
-        <Section title="Kampagne">
-          <ul className="space-y-3">
-            {campaign.map((scenario, i) => (
+      <div className="space-y-3">
+        <Card>
+          <CardTitle icon="♾️">Endlosspiel</CardTitle>
+          <div className="space-y-2">
+            <ul>
               <ScenarioCard
-                key={scenario.id}
-                scenario={scenario}
-                label={`Kapitel ${i + 1}`}
-                onStart={() => start(scenario)}
+                scenario={archipelagoScenario}
+                onStart={() => start(archipelagoScenario)}
               />
-            ))}
-          </ul>
-        </Section>
+            </ul>
+          </div>
+        </Card>
+        <Card>
+          <CardTitle icon="🏆">Kampagne</CardTitle>
+          <div className="space-y-2">
+            <ul className="space-y-3">
+              {campaign.map((scenario, i) => (
+                <ScenarioCard
+                  key={scenario.id}
+                  scenario={scenario}
+                  label={`Kapitel ${i + 1}`}
+                  onStart={() => start(scenario)}
+                />
+              ))}
+            </ul>
+          </div>
+        </Card>
       </div>
     </Modal>
   );

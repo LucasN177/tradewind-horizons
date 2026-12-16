@@ -6,9 +6,9 @@ import { Modal } from '../components/Modal.tsx';
 
 function ReleaseNotes({ release }: { release: Release }) {
   return (
-    <section className="space-y-2">
+    <section className="space-y-2 rounded-xl border border-white/5 bg-sea-950/60 p-3">
       <h3 className="text-sm font-semibold">
-        Version {release.version}{' '}
+        🏷️ Version {release.version}{' '}
         <span className="font-normal text-sand-200/50">· {release.date}</span>
       </h3>
       <ul className="list-disc space-y-1 pl-5 text-sm text-sand-200/85">
@@ -42,16 +42,16 @@ export function WhatsNewDialog({
     <Modal
       open={open || unseen}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      title={unseen ? `Neu in Version ${__APP_VERSION__}` : 'Was ist neu'}
+      title={unseen ? `✨ Neu in Version ${__APP_VERSION__}` : '✨ Was ist neu'}
       description={unseen ? 'Das Spiel wurde aktualisiert.' : 'Alle Versionen'}
     >
-      <div className="space-y-5">
+      <div className="space-y-3">
         {list.map((release) => (
           <ReleaseNotes key={release.version} release={release} />
         ))}
         {unseen ? (
           <Button variant="primary" onClick={close}>
-            Weiter
+            ▶️ Weiter
           </Button>
         ) : null}
       </div>

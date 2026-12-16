@@ -461,7 +461,7 @@ export function RoutesDialog({
         onOpenChange(o);
         if (!o) setEditing(false);
       }}
-      title={editing ? 'Neue Route' : 'Routen'}
+      title={editing ? '🗺️ Neue Route' : '🧭 Routen'}
       description={
         editing
           ? 'Lege die Halte in ihrer Reihenfolge fest und was das Schiff dort tut.'

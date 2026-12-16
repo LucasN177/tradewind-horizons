@@ -69,7 +69,13 @@ export function Tile({
   );
 }
 
-export function Chip({ children, tone }: { children: ReactNode; tone?: 'sun' | 'sea' }) {
+export function Chip({
+  children,
+  tone,
+}: {
+  children: ReactNode;
+  tone?: 'sun' | 'sea' | undefined;
+}) {
   const colors =
     tone === 'sun'
       ? 'border-sun-400/40 bg-sun-400/10 text-sun-400'

@@ -28,11 +28,11 @@ export function GameOverDialog({
     <Modal
       open={dismissed !== key}
       onOpenChange={(open) => (open ? null : close())}
-      title={status === 'won' ? '🏆 Kampagne gewonnen!' : 'Spiel verloren'}
+      title={status === 'won' ? '🏆 Kampagne gewonnen!' : '💀 Spiel verloren'}
       description={`Tag ${dayOf(game.tick) + 1} · Kontostand ${formatMoney(game.money)}`}
     >
       <div className="space-y-4">
-        <p className="text-sm">
+        <p className="rounded-xl bg-sea-950/60 p-3 text-sm">
           {status === 'won'
             ? 'Alle Ziele erreicht. Du kannst mit dieser Reederei im Endlosspiel weitermachen oder das nächste Kapitel beginnen.'
             : lossReason
@@ -48,7 +48,7 @@ export function GameOverDialog({
                 close();
               }}
             >
-              Nächstes Kapitel: {next.name}
+              ⏭️ Nächstes Kapitel: {next.name}
             </Button>
           ) : null}
           {status === 'won' ? (
@@ -59,7 +59,7 @@ export function GameOverDialog({
                 close();
               }}
             >
-              Endlos weiterspielen
+              ♾️ Endlos weiterspielen
             </Button>
           ) : null}
           <Button
@@ -68,7 +68,7 @@ export function GameOverDialog({
               onNewGame();
             }}
           >
-            Neues Spiel
+            🆕 Neues Spiel
           </Button>
           <Button
             variant="ghost"
@@ -77,7 +77,7 @@ export function GameOverDialog({
               onLoad();
             }}
           >
-            Spielstand laden
+            📂 Spielstand laden
           </Button>
         </div>
       </div>

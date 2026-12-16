@@ -1,10 +1,21 @@
-import { BANKRUPTCY_DAYS, goalProgress } from '../../core/index.ts';
+import { BANKRUPTCY_DAYS, goalProgress, type GoalDef } from '../../core/index.ts';
 import { scenarios } from '../../data/index.ts';
 import { useGameStore } from '../../state/store.ts';
+import { Card, CardTitle, Chip, Tile } from '../components/Cards.tsx';
+import { muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
-import { ProgressBar, Section } from '../components/Section.tsx';
+import { ProgressBar } from '../components/Section.tsx';
 import { formatMoney, formatNumber, goalLabel, lossText } from '../format.ts';
 import { daysLeft, reputationLabel } from '../progress.ts';
+
+const GOAL_ICONS: Record<GoalDef['kind'], string> = {
+  money: '💰',
+  portLevel: '⚓',
+  ownShip: '🚢',
+  contracts: '📜',
+  islands: '🏝️',
+  building: '🏭',
+};
 
 export function GoalsDialog({
   open,
@@ -18,87 +29,110 @@ export function GoalsDialog({
   const { progress } = game;
   const scenario = scenarios[game.scenarioId];
   const left = daysLeft(game);
-  const money = (value: number, isMoney: boolean) =>
-    isMoney ? formatMoney(value) : formatNumber(value);
+  const value = (v: number, isMoney: boolean) => (isMoney ? formatMoney(v) : formatNumber(v));
+  const done = progress.completedGoals.length;
+  const total = progress.goals.length;
 
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={scenario?.name ?? 'Ziele'}
+      title={`🏁 ${scenario?.name ?? 'Ziele'}`}
       description={
         progress.mode === 'campaign'
-          ? `Kampagne · ${left === null ? '' : `noch ${left} ${left === 1 ? 'Tag' : 'Tage'}`}`
+          ? `Kampagne${left === null ? '' : ` · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}`}`
           : 'Endlosspiel · Etappenziele ohne Frist'
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {progress.status !== 'running' ? (
-          <p className="rounded-lg bg-sun-400/15 p-2 text-sm text-sun-400">
+          <p className="rounded-lg bg-sun-400/15 px-3 py-2 text-sm text-sun-400">
             {progress.status === 'won'
-              ? 'Kampagne gewonnen.'
-              : `Spiel verloren. ${progress.lossReason ? lossText[progress.lossReason] : ''}`}
+              ? '🏆 Kampagne gewonnen.'
+              : `💀 Spiel verloren. ${progress.lossReason ? lossText[progress.lossReason] : ''}`}
           </p>
         ) : null}
-        <Section
-          title={progress.mode === 'campaign' ? 'Ziele' : 'Etappenziele'}
-          aside={
-            <span className="text-xs text-sand-200/60">
-              {progress.completedGoals.length} / {progress.goals.length}
-            </span>
-          }
-        >
-          {progress.goals.length === 0 ? (
-            <p className="text-sm text-sand-200/60">Keine Ziele in diesem Spiel.</p>
-          ) : null}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Tile
+            icon="🏁"
+            label="Ziele"
+            value={`${done}/${total}`}
+            tone={done === total && total > 0 ? 'good' : undefined}
+          />
+          <Tile icon="⭐" label="Ansehen" value={`${progress.reputation}/100`} />
+          <Tile
+            icon="✅"
+            label="Verträge erfüllt"
+            value={progress.contractsCompleted}
+            tone="good"
+          />
+          <Tile
+            icon="❌"
+            label="Verträge verpasst"
+            value={progress.contractsFailed}
+            tone={progress.contractsFailed > 0 ? 'warn' : undefined}
+          />
+        </div>
+
+        <Card>
+          <CardTitle icon="🎯" aside={<Chip>{`${done}/${total}`}</Chip>}>
+            {progress.mode === 'campaign' ? 'Ziele' : 'Etappenziele'}
+          </CardTitle>
+          {total === 0 ? <p className={muted}>Keine Ziele in diesem Spiel.</p> : null}
           <ul className="space-y-2">
             {progress.goals.map((goal) => {
-              const done = progress.completedGoals.includes(goal.id);
+              const finished = progress.completedGoals.includes(goal.id);
               const { current, target } = goalProgress(game, goal);
               return (
-                <li key={goal.id} className="space-y-1 rounded-lg bg-sea-950/60 p-2 text-sm">
-                  <div className="flex justify-between gap-2">
-                    <span className={done ? 'text-sun-400' : ''}>
-                      {done ? '✓ ' : ''}
-                      {goalLabel(goal)}
-                    </span>
-                    {done ? null : (
-                      <span className="text-xs text-sand-200/60 tabular-nums">
-                        {money(current, goal.kind === 'money')} /{' '}
-                        {money(target, goal.kind === 'money')}
-                      </span>
-                    )}
+                <li
+                  key={goal.id}
+                  className={`flex items-center gap-3 rounded-xl p-2.5 text-sm ${finished ? 'bg-emerald-400/10' : 'bg-sea-900/60'}`}
+                >
+                  <span
+                    aria-hidden
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-xl"
+                  >
+                    {finished ? '✅' : GOAL_ICONS[goal.kind]}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-2">
+                      <span className={finished ? 'text-emerald-300' : ''}>{goalLabel(goal)}</span>
+                      {finished ? (
+                        <span className="text-xs text-emerald-300">Geschafft</span>
+                      ) : (
+                        <span className="text-xs text-sand-200/60 tabular-nums">
+                          {value(current, goal.kind === 'money')} /{' '}
+                          {value(target, goal.kind === 'money')}
+                        </span>
+                      )}
+                    </div>
+                    {finished ? null : <ProgressBar value={target ? current / target : 0} />}
                   </div>
-                  {done ? null : <ProgressBar value={target ? current / target : 0} />}
                 </li>
               );
             })}
           </ul>
-        </Section>
-        <Section title="Reederei">
-          <dl className="grid grid-cols-2 gap-2 text-sm">
-            <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-              <dt className="text-xs text-sand-200/60">Ansehen</dt>
-              <dd>
-                {progress.reputation} / 100 · {reputationLabel(progress.reputation)}
-              </dd>
-            </div>
-            <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-              <dt className="text-xs text-sand-200/60">Verträge erfüllt / verpasst</dt>
-              <dd>
-                {progress.contractsCompleted} / {progress.contractsFailed}
-              </dd>
-            </div>
-          </dl>
-          <p className="text-xs text-sand-200/60">
+        </Card>
+
+        <Card>
+          <CardTitle icon="⭐" aside={<Chip>{reputationLabel(progress.reputation)}</Chip>}>
+            Ansehen der Reederei
+          </CardTitle>
+          <ProgressBar value={progress.reputation / 100} />
+          <p className={`mt-2 ${muted}`}>
             Erfüllte Verträge heben das Ansehen, verpasste senken es. Große, gut bezahlte Aufträge
-            gibt es erst ab gutem Ansehen. Wer {BANKRUPTCY_DAYS} Tage in Folge im Minus ist, geht
-            bankrott
-            {progress.negativeDays > 0
-              ? ` – du bist seit ${progress.negativeDays} ${progress.negativeDays === 1 ? 'Tag' : 'Tagen'} im Minus!`
-              : '.'}
+            gibt es erst ab gutem Ansehen.
           </p>
-        </Section>
+        </Card>
+
+        <p
+          className={`rounded-lg px-3 py-2 text-xs ${progress.negativeDays > 0 ? 'bg-sun-400/15 text-sun-400' : 'bg-sea-950/60 text-sand-200/60'}`}
+        >
+          💸 Wer {BANKRUPTCY_DAYS} Tage in Folge im Minus ist, geht bankrott
+          {progress.negativeDays > 0
+            ? ` – du bist seit ${progress.negativeDays} ${progress.negativeDays === 1 ? 'Tag' : 'Tagen'} im Minus!`
+            : '.'}
+        </p>
       </div>
     </Modal>
   );

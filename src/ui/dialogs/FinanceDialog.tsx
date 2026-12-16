@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { FINANCE_HISTORY_DAYS, isIncomeCategory, type GameState } from '../../core/index.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Modal } from '../components/Modal.tsx';
-import { Section } from '../components/Section.tsx';
+import { Card, CardTitle } from '../components/Cards.tsx';
+import { card, muted } from '../components/cardStyles.ts';
 import {
   CATEGORY_ORDER,
+  categoryIcon,
   categoryText,
   dayResult,
   routeRows,
@@ -14,6 +16,7 @@ import {
   type EntityRow,
 } from '../finance.ts';
 import { formatMoney, shipTypeName } from '../format.ts';
+import { shipIcon } from '../icons.ts';
 
 /** Gain/loss pair, validated against the panel surface (sea-900) for colour-vision deficiencies. */
 const GAIN = '#3aa9c9';
@@ -24,19 +27,34 @@ function signed(cents: number): string {
   return `${cents > 0 ? '+' : ''}${formatMoney(cents)}`;
 }
 
-function Tile({ label, value, tone }: { label: string; value: string; tone?: 'gain' | 'loss' }) {
+function MoneyTile({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+  tone?: 'gain' | 'loss' | undefined;
+}) {
   return (
-    <div className="rounded-lg bg-sea-950/60 px-3 py-2">
-      <div className="text-xs text-sand-200/60">{label}</div>
-      <div className="flex items-center gap-1.5 text-lg font-semibold tabular-nums">
-        {tone ? (
-          <span
-            aria-hidden
-            className="inline-block size-2 rounded-full"
-            style={{ background: tone === 'gain' ? GAIN : LOSS }}
-          />
-        ) : null}
-        {value}
+    <div className={`${card} flex items-center gap-3 px-3 py-2.5`}>
+      <span aria-hidden className="text-2xl">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs text-sand-200/60">{label}</div>
+        <div className="flex items-center gap-1.5 text-base font-semibold tabular-nums">
+          {tone ? (
+            <span
+              aria-hidden
+              className="inline-block size-2 rounded-full"
+              style={{ background: tone === 'gain' ? GAIN : LOSS }}
+            />
+          ) : null}
+          {value}
+        </div>
       </div>
     </div>
   );
@@ -126,7 +144,12 @@ function Categories({ game }: { game: GameState }) {
       <tbody>
         {rows.map((category) => (
           <tr key={category} className="border-t border-white/5">
-            <td className="py-1.5">{categoryText[category]}</td>
+            <td className="py-1.5">
+              <span aria-hidden className="mr-2">
+                {categoryIcon[category]}
+              </span>
+              {categoryText[category]}
+            </td>
             <td className="text-right tabular-nums">
               {isIncomeCategory(category) ? '+' : '−'}
               {formatMoney(sums[category] ?? 0)}
@@ -138,7 +161,15 @@ function Categories({ game }: { game: GameState }) {
   );
 }
 
-function Entities({ rows, empty }: { rows: EntityRow[]; empty: string }) {
+function Entities({
+  rows,
+  empty,
+  icon,
+}: {
+  rows: EntityRow[];
+  empty: string;
+  icon: (row: EntityRow) => string;
+}) {
   if (rows.length === 0) return <p className="text-sm text-sand-200/60">{empty}</p>;
   return (
     <table className="w-full text-sm">
@@ -154,7 +185,12 @@ function Entities({ rows, empty }: { rows: EntityRow[]; empty: string }) {
         {rows.map((row) => (
           <tr key={row.id} className="border-t border-white/5">
             <td className="py-1.5">
-              <div>{row.name}</div>
+              <div>
+                <span aria-hidden className="mr-1.5">
+                  {icon(row)}
+                </span>
+                {row.name}
+              </div>
               <div className="text-xs text-sand-200/50">{row.detail}</div>
             </td>
             <td className="text-right tabular-nums">{formatMoney(row.totals.income)}</td>
@@ -192,40 +228,47 @@ export function FinanceDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Finanzen"
-      description={`Kontostand ${formatMoney(game.money)} · Verlauf der letzten ${FINANCE_HISTORY_DAYS} Tage`}
+      title="💶 Finanzen"
+      description={`Kontostand ${formatMoney(game.money)} · Kacheln: letzte 7 Tage · Verlauf: ${FINANCE_HISTORY_DAYS} Tage`}
     >
-      <div className="space-y-6">
-        <Section title="Letzte 7 Tage">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Tile label="Einnahmen" value={formatMoney(sum('income'))} />
-            <Tile label="Laufende Kosten" value={formatMoney(sum('expenses'))} />
-            <Tile
-              label="Ergebnis"
-              value={signed(sum('result'))}
-              tone={sum('result') >= 0 ? 'gain' : 'loss'}
-            />
-            <Tile label="Investitionen" value={formatMoney(sum('investments'))} />
-          </div>
-        </Section>
-        <Section title="Ergebnis pro Tag">
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <MoneyTile icon="💰" label="Einnahmen" value={formatMoney(sum('income'))} />
+          <MoneyTile icon="🧾" label="Laufende Kosten" value={formatMoney(sum('expenses'))} />
+          <MoneyTile
+            icon={sum('result') >= 0 ? '📈' : '📉'}
+            label="Ergebnis"
+            value={signed(sum('result'))}
+            tone={sum('result') >= 0 ? 'gain' : 'loss'}
+          />
+          <MoneyTile icon="🏗️" label="Investitionen" value={formatMoney(sum('investments'))} />
+        </div>
+        <Card>
+          <CardTitle icon="📊">Ergebnis pro Tag</CardTitle>
           {days.length > 0 ? (
             <DailyChart days={days} today={today} />
           ) : (
-            <p className="text-sm text-sand-200/60">Noch keine Buchungen.</p>
+            <p className={muted}>Noch keine Buchungen.</p>
           )}
-        </Section>
-        <Section title={`Nach Art (${FINANCE_HISTORY_DAYS} Tage)`}>
+        </Card>
+        <Card>
+          <CardTitle icon="🗂️">{`Nach Art (${FINANCE_HISTORY_DAYS} Tage)`}</CardTitle>
           <Categories game={game} />
-        </Section>
-        <Section title="Schiffe (seit Kauf)">
-          <Entities rows={shipRows(game, shipTypeName)} empty="Keine Schiffe." />
-        </Section>
-        <Section title="Routen (seit Anlage)">
-          <Entities rows={routeRows(game)} empty="Noch keine Routen." />
-        </Section>
-        <p className="text-xs text-sand-200/50">
-          Schiffe und Routen: Verkäufe aus dem Laderaum, Treibstoff, Unterhalt, Liegegeld und
+        </Card>
+        <Card>
+          <CardTitle icon="🚢">Schiffe (seit Kauf)</CardTitle>
+          <Entities
+            rows={shipRows(game, shipTypeName)}
+            empty="Keine Schiffe."
+            icon={(row) => shipIcon(game.ships[row.id]?.type ?? '')}
+          />
+        </Card>
+        <Card>
+          <CardTitle icon="🧭">Routen (seit Anlage)</CardTitle>
+          <Entities rows={routeRows(game)} empty="Noch keine Routen." icon={() => '🧭'} />
+        </Card>
+        <p className={muted}>
+          ℹ️ Schiffe und Routen: Verkäufe aus dem Laderaum, Treibstoff, Unterhalt, Liegegeld und
           Reparaturen. Vertragsprämien und Auto-Verkäufe aus dem Insellager zählen nur in der
           Gesamtübersicht.
         </p>

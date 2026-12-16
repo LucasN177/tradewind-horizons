@@ -5,9 +5,12 @@ import { depositIcon } from '../../render/deposits.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
+import { Card, CardTitle, Chip } from '../components/Cards.tsx';
+import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
-import { Section } from '../components/Section.tsx';
-import { formatMoney, recipe } from '../format.ts';
+import { Recipe } from '../components/Recipe.tsx';
+import { formatDuration, formatMoney } from '../format.ts';
+import { buildingIcon } from '../icons.ts';
 
 function BuildList({ game, island }: { game: GameState; island: IslandState }) {
   const free = freeBuildSlots(game, island);
@@ -15,38 +18,48 @@ function BuildList({ game, island }: { game: GameState; island: IslandState }) {
   const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
   const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
   return (
-    <div className="space-y-5">
-      <Section
-        title="Gebäude"
-        aside={
-          <span className={`text-xs ${free === 0 ? 'text-sun-400' : 'text-sand-200/60'}`}>
-            {free} von {island.buildSlots} Plätzen frei
-          </span>
-        }
-      >
-        <ul className="space-y-2">
-          {possible.map((def) => (
-            <li
-              key={def.id}
-              className="flex items-center justify-between gap-3 rounded-lg bg-sea-950/60 p-3 text-sm"
-            >
-              <div>
-                <div className="font-medium">
-                  {def.requiresDeposit ? (
-                    <span className="mr-1" title="Nutzt das Vorkommen dieser Insel">
-                      {depositIcon(def.id)}
-                    </span>
-                  ) : null}
-                  {def.name}
-                </div>
-                <div className="text-xs text-sand-200/60">
-                  {recipe(def.inputs, def.outputs)} · Unterhalt {formatMoney(def.upkeepPerDay)}
-                  /Tag
-                </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip tone={free === 0 ? 'sun' : undefined}>
+          🏗️ {free} von {island.buildSlots} Bauplätzen frei
+        </Chip>
+        <Chip tone={game.money < 0 ? 'sun' : undefined}>
+          💰 Kontostand {formatMoney(game.money)}
+        </Chip>
+      </div>
+      {free === 0 ? (
+        <p className="rounded-lg bg-sun-400/15 px-3 py-2 text-sm text-sun-400">
+          ⚠️ Alle Bauplätze dieser Insel sind belegt. Verkaufe ein Gebäude, um Platz zu schaffen.
+        </p>
+      ) : null}
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {possible.map((def) => (
+          <li key={def.id} className={`${card} flex flex-col gap-2`}>
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
+              >
+                {buildingIcon(def.id)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-semibold">{def.name}</div>
+                {def.requiresDeposit ? (
+                  <div className="text-xs text-sun-400">
+                    {depositIcon(def.id)} nutzt das Vorkommen hier
+                  </div>
+                ) : null}
               </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
+              <Recipe inputs={def.inputs} outputs={def.outputs} />
+              <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
+            </div>
+            <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-2">
+              <span className={muted}>🧾 {formatMoney(def.upkeepPerDay)}/Tag</span>
               <Button
                 variant="primary"
-                className="shrink-0"
+                className="min-h-8 text-xs"
                 disabled={free === 0 || game.money < def.cost}
                 onClick={() =>
                   sendCommands([
@@ -54,48 +67,50 @@ function BuildList({ game, island }: { game: GameState; island: IslandState }) {
                   ])
                 }
               >
-                {formatMoney(def.cost)}
+                🔨 {formatMoney(def.cost)}
               </Button>
-            </li>
-          ))}
-        </ul>
-        {free === 0 ? (
-          <p className="text-xs text-sun-400">Alle Bauplätze dieser Insel sind belegt.</p>
-        ) : null}
-      </Section>
+            </div>
+          </li>
+        ))}
+      </ul>
       {elsewhere.length > 0 ? (
-        <Section title="Braucht ein Vorkommen, das es hier nicht gibt">
-          <ul className="space-y-1 text-xs text-sand-200/60">
+        <Card>
+          <CardTitle icon="🔒">Braucht ein Vorkommen, das es hier nicht gibt</CardTitle>
+          <ul className="space-y-1.5 text-sm">
             {elsewhere.map((d) => {
               const where = Object.values(game.islands).filter((i) => i.deposits.includes(d.id));
               return (
-                <li key={d.id}>
-                  <span aria-hidden>{depositIcon(d.id)}</span> {d.name} ·{' '}
-                  {where.length === 0 ? (
-                    'auf keiner Insel'
-                  ) : (
-                    <>
-                      auf{' '}
-                      {where.map((i, n) => (
-                        <Fragment key={i.id}>
-                          {n > 0 ? ', ' : ''}
-                          <button
-                            type="button"
-                            className="underline decoration-white/20 underline-offset-2 hover:decoration-white/60"
-                            onClick={() => select({ kind: 'island', id: i.id })}
-                          >
-                            {i.name}
-                          </button>
-                          {i.unlocked ? '' : ' 🔒'}
-                        </Fragment>
-                      ))}
-                    </>
-                  )}
+                <li key={d.id} className="flex flex-wrap items-center gap-x-2">
+                  <span aria-hidden>{buildingIcon(d.id)}</span>
+                  <span className="font-medium">{d.name}</span>
+                  <span className={muted}>
+                    {depositIcon(d.id)}{' '}
+                    {where.length === 0 ? (
+                      'auf keiner Insel'
+                    ) : (
+                      <>
+                        auf{' '}
+                        {where.map((i, n) => (
+                          <Fragment key={i.id}>
+                            {n > 0 ? ', ' : ''}
+                            <button
+                              type="button"
+                              className="underline decoration-white/20 underline-offset-2 hover:decoration-white/60"
+                              onClick={() => select({ kind: 'island', id: i.id })}
+                            >
+                              {i.name}
+                            </button>
+                            {i.unlocked ? '' : ' 🔒'}
+                          </Fragment>
+                        ))}
+                      </>
+                    )}
+                  </span>
                 </li>
               );
             })}
           </ul>
-        </Section>
+        </Card>
       ) : null}
     </div>
   );
@@ -118,14 +133,15 @@ export function BuildDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={island ? `Bauen auf ${island.name}` : 'Bauen'}
+      title={island ? `🔨 Bauen auf ${island.name}` : '🔨 Bauen'}
       description="Gebäude produzieren ins Lager der Insel."
     >
       {!island ? (
-        <p className="text-sm text-sand-200/60">Wähle zuerst eine Insel auf der Karte aus.</p>
+        <p className="text-sm text-sand-200/60">🗺️ Wähle zuerst eine Insel auf der Karte aus.</p>
       ) : !island.unlocked ? (
         <p className="text-sm text-sand-200/60">
-          {island.name} ist noch nicht erschlossen. Erschließe sie im Insel-Menü, um dort zu bauen.
+          🔒 {island.name} ist noch nicht erschlossen. Erschließe sie im Insel-Menü, um dort zu
+          bauen.
         </p>
       ) : (
         <BuildList game={game} island={island} />
