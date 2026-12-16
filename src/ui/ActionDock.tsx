@@ -6,12 +6,14 @@ const iconButton =
   'relative size-14 rounded-2xl! p-0! shadow-lg disabled:opacity-70! disabled:grayscale disabled:bg-sea-900!';
 const icon = 'text-3xl leading-none';
 
-/** Bottom-right corner of the map: building on the selected island and the fleet overview. */
+/** Bottom-right corner of the map: building on the selected island, the shipyard and the fleet. */
 export function ActionDock({
   onOpenBuild,
+  onOpenShipyard,
   onOpenFleet,
 }: {
   onOpenBuild: () => void;
+  onOpenShipyard: () => void;
   onOpenFleet: () => void;
 }) {
   const game = useGameStore((s) => s.game);
@@ -27,6 +29,8 @@ export function ActionDock({
     : island
       ? 'Bauen: Die Insel ist noch nicht erschlossen'
       : 'Bauen: Wähle zuerst eine Insel aus';
+  const home = game.islands[game.world.homeIslandId];
+  const shipyardLabel = home ? `Werft (neue Schiffe laufen in ${home.name} vom Stapel)` : 'Werft';
   const fleetLabel =
     needsRepair > 0 ? `Flotte (${needsRepair} Schiffe mit erhöhtem Pannenrisiko)` : 'Flotte';
 
@@ -41,6 +45,16 @@ export function ActionDock({
       >
         <span className={icon} aria-hidden>
           🔨
+        </span>
+      </Button>
+      <Button
+        className={iconButton}
+        onClick={onOpenShipyard}
+        aria-label={shipyardLabel}
+        title={shipyardLabel}
+      >
+        <span className={icon} aria-hidden>
+          ⚓
         </span>
       </Button>
       <Button

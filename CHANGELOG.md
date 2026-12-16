@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.11 – 2026-12-16
+
+- Die Werft ist von der oberen Leiste nach unten rechts gezogen: ⚓ zwischen 🔨 Bauen und ⛵ Flotte
+
 ## 0.6.10 – 2026-12-16
 
 - Die Knöpfe unten rechts sind jetzt große Symbole ohne Text: 🔨 Bauen und ⛵ Flotte. Ohne ausgewählte Insel ist der Hammer grau

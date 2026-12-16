@@ -138,7 +138,6 @@ export function App() {
       {inGame ? (
         <TopBar
           onOpenRoutes={() => setRoutesOpen(true)}
-          onOpenShipyard={() => setShipyardOpen(true)}
           onOpenSaves={() => setSavesOpen(true)}
           onOpenContracts={() => setContractsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -159,6 +158,7 @@ export function App() {
               <div className="pointer-events-none absolute right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))]">
                 <ActionDock
                   onOpenBuild={() => setBuildOpen(true)}
+                  onOpenShipyard={() => setShipyardOpen(true)}
                   onOpenFleet={() => setFleetOpen(true)}
                 />
               </div>

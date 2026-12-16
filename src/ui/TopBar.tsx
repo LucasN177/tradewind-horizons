@@ -11,7 +11,6 @@ const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: 
 
 export function TopBar({
   onOpenRoutes,
-  onOpenShipyard,
   onOpenSaves,
   onOpenContracts,
   onOpenSettings,
@@ -21,7 +20,6 @@ export function TopBar({
   onOpenFinances: () => void;
   onOpenGoals: () => void;
   onOpenRoutes: () => void;
-  onOpenShipyard: () => void;
   onOpenSaves: () => void;
   onOpenContracts: () => void;
   onOpenSettings: () => void;
@@ -98,7 +96,6 @@ export function TopBar({
             </span>
           ) : null}
         </Button>
-        <Button onClick={onOpenShipyard}>Werft</Button>
         <Button onClick={onOpenRoutes}>Routen</Button>
         <Button onClick={onOpenSaves}>Spielstände</Button>
         <Button variant="ghost" onClick={openMenu} aria-label="Hauptmenü" title="Hauptmenü">
