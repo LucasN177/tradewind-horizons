@@ -2,13 +2,14 @@ import type { GameDefinitions, ScenarioDef } from '../core/index.ts';
 import { buildings } from './buildings.ts';
 import { goods } from './goods.ts';
 import { ports } from './ports.ts';
+import { ranks } from './ranks.ts';
 import { archipelagoScenario } from './scenarios/archipelago.ts';
 import { containerAgeScenario } from './scenarios/containerAge.ts';
 import { starterScenario } from './scenarios/starter.ts';
 import { timberNorthScenario } from './scenarios/timberNorth.ts';
 import { ships } from './ships.ts';
 
-export const definitions: GameDefinitions = { goods, buildings, ships, ports };
+export const definitions: GameDefinitions = { goods, buildings, ships, ports, ranks };
 
 export { archipelagoScenario, containerAgeScenario, starterScenario, timberNorthScenario };
 

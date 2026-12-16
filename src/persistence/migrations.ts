@@ -112,6 +112,13 @@ function v6ToV7(state: Json): Json {
   return { ...state, schemaVersion: 7, world: { ...world, homeIslandId } };
 }
 
+/** v7 (0.10.0) → v8 (0.11.0): best reputation so far, for company ranks. */
+function v7ToV8(state: Json): Json {
+  const progress = asRecord({ progress: state.progress }).progress ?? {};
+  const reputation = typeof progress.reputation === 'number' ? progress.reputation : 50;
+  return { ...state, schemaVersion: 8, progress: { ...progress, bestReputation: reputation } };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
@@ -119,4 +126,5 @@ export const migrations: Readonly<Record<number, Migration>> = {
   4: v4ToV5,
   5: v5ToV6,
   6: v6ToV7,
+  7: v7ToV8,
 };

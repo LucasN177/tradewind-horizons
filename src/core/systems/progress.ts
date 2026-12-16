@@ -15,6 +15,35 @@ export function changeReputation(ctx: SimContext, delta: number): void {
   if (next === progress.reputation) return;
   progress.reputation = next;
   emit(ctx, { type: 'reputationChanged', reputation: next, delta });
+  if (next > progress.bestReputation) {
+    const before = rankOf(ctx.defs, progress.bestReputation);
+    progress.bestReputation = next;
+    const after = rankOf(ctx.defs, next);
+    for (let rank = before + 1; rank <= after; rank++) emit(ctx, { type: 'rankReached', rank });
+  }
+}
+
+/** Index of the highest rank a reputation reaches (0 without ranks). */
+export function rankOf(defs: GameDefinitions, reputation: number): number {
+  let rank = 0;
+  (defs.ranks ?? []).forEach((r, i) => {
+    if (reputation >= r.minReputation) rank = i;
+  });
+  return rank;
+}
+
+/** The company's current rank, from the best reputation it ever had. */
+export function companyRank(state: Readonly<GameState>, defs: GameDefinitions): number {
+  return rankOf(defs, state.progress.bestReputation);
+}
+
+/** Whether the company is ranked high enough for something that needs a rank. */
+export function hasRank(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  required: number | undefined,
+): boolean {
+  return !required || !defs.ranks || companyRank(state, defs) >= required;
 }
 
 export interface GoalProgress {

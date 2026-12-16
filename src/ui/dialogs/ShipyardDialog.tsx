@@ -10,6 +10,7 @@ import { Modal } from '../components/Modal.tsx';
 import { formatMoney, islandName } from '../format.ts';
 import { portIcon, shipIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
+import { rankLock } from '../progress.ts';
 
 /** "Küstenmotorschiff 2", counting up until no ship has that name yet. */
 function newShipName(game: GameState, def: ShipDef): string {
@@ -75,10 +76,11 @@ export function ShipyardDialog({
         <ul className="space-y-2">
           {Object.values(definitions.ships).map((def) => {
             const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
+            const lock = rankLock(game, def.requiresRank);
             const count = owned(def.id);
             const plan = home ? planMaterials(home, def.materials, def.cost) : null;
             return (
-              <li key={def.id} className={`${card} ${needsPort ? 'opacity-70' : ''}`}>
+              <li key={def.id} className={`${card} ${needsPort || lock ? 'opacity-70' : ''}`}>
                 <div className="flex items-start gap-3">
                   <span
                     aria-hidden
@@ -115,14 +117,17 @@ export function ShipyardDialog({
                         {definitions.ports[def.requiresPortLevel ?? 0]?.name}
                       </p>
                     ) : null}
-                    {home && plan ? (
+                    {lock ? <p className="text-xs text-sun-400">{lock}</p> : null}
+                    {home && plan && !lock ? (
                       <Materials island={home} materials={def.materials} plan={plan} />
                     ) : null}
                   </div>
                   <Button
                     variant="primary"
                     className="shrink-0"
-                    disabled={!plan || needsPort || plan.blocked || game.money < plan.total}
+                    disabled={
+                      !plan || needsPort || lock !== null || plan.blocked || game.money < plan.total
+                    }
                     onClick={() => {
                       sendCommands([
                         ...(plan?.prefix ?? []),

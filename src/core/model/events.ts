@@ -97,6 +97,7 @@ export type GameEvent = { tick: number } & (
     }
   | { type: 'islandUnlocked'; islandId: IslandId; cost: number }
   | { type: 'reputationChanged'; reputation: number; delta: number }
+  | { type: 'rankReached'; rank: number }
   /** Balance was negative at the start of the day; the game is lost when daysLeft reaches 0. */
   | { type: 'bankruptcyWarning'; daysLeft: number }
   | { type: 'goalCompleted'; goalId: string }

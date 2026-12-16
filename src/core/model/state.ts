@@ -22,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export interface Position {
   readonly x: number;
@@ -248,6 +248,8 @@ export interface ProgressState {
   lossReason: LossReason | null;
   /** 0–100; rises with fulfilled contracts, falls with missed ones; unlocks better offers. */
   reputation: number;
+  /** Highest reputation reached so far; sets the company rank, which never drops again. */
+  bestReputation: number;
   /** Consecutive days that started with a negative balance. */
   negativeDays: number;
   contractsCompleted: number;

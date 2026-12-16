@@ -46,6 +46,9 @@ export {
   REPUTATION_PER_CONTRACT,
   REPUTATION_PER_FAILURE,
   REPUTATION_START,
+  companyRank,
+  hasRank,
+  rankOf,
 } from './systems/progress.ts';
 export {
   BUILDING_RESALE_PERCENT,

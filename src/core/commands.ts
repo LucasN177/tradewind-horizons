@@ -13,7 +13,7 @@ import type { BuildingTypeId, GoodAmount } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, IslandState, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
 import { nearbyIsland, repairCost, repairShip, setCourse, withinSea } from './systems/fleet.ts';
-import { canCarry } from './systems/progress.ts';
+import { canCarry, hasRank } from './systems/progress.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
@@ -190,6 +190,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const def = defs.buildings[command.buildingType];
       if (!def) return 'unknown_building_type';
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
+      if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
       if (buildingsOnIsland(state, island.id) >= island.buildSlots) return 'no_free_slot';
       if (state.money < def.cost) return 'insufficient_funds';
       if (!hasMaterials(island, def.materials)) return 'missing_materials';
@@ -212,6 +213,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!island) return 'unknown_island';
       const def = defs.ships[command.shipType];
       if (!def) return 'unknown_ship_type';
+      if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
       if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
       if (state.money < def.cost) return 'insufficient_funds';
       if (!hasMaterials(island, def.materials)) return 'missing_materials';
@@ -445,6 +447,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const level = island.portLevel + 1;
       const def = defs.ports[level];
       if (!def) return 'max_level';
+      if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
       if (state.money < def.upgradeCost) return 'insufficient_funds';
       if (!hasMaterials(island, def.upgradeMaterials)) return 'missing_materials';
       spendMoney(state, def.upgradeCost, 'investments');

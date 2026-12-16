@@ -16,6 +16,7 @@ export const containerAgeScenario: ScenarioDef = {
     { id: 'feeder', kind: 'ownShip', shipType: 'feeder' },
   ],
   startMoney: 120_000_00,
+  startReputation: 75,
   fuelBasePrice: 1_60,
   eventChancePercent: 15,
   contractTemplates: [

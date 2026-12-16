@@ -36,6 +36,8 @@ export interface BuildingDef {
   readonly requiresDeposit?: boolean;
   /** Building materials taken from the island's storage when it is built. */
   readonly materials?: readonly GoodAmount[];
+  /** Company rank (index into GameDefinitions.ranks) needed to build it. */
+  readonly requiresRank?: number;
 }
 
 export interface ShipDef {
@@ -64,6 +66,8 @@ export interface ShipDef {
   readonly ownGearUnitsPerHour?: number;
   /** Materials taken from the home island's storage when the ship is bought. */
   readonly materials?: readonly GoodAmount[];
+  /** Company rank (index into GameDefinitions.ranks) needed to buy it. */
+  readonly requiresRank?: number;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */
@@ -81,6 +85,8 @@ export interface PortLevelDef {
   readonly upgradeCost: number;
   /** Materials taken from the island's storage for the upgrade TO this level. */
   readonly upgradeMaterials?: readonly GoodAmount[];
+  /** Company rank (index into GameDefinitions.ranks) needed for the upgrade TO this level. */
+  readonly requiresRank?: number;
   readonly upkeepPerDay: number;
 }
 
@@ -113,12 +119,22 @@ export type GoalDef =
       readonly count: number;
     };
 
+/** A named stage of the company's standing, reached with the best reputation so far. */
+export interface RankDef {
+  readonly name: string;
+  readonly icon: string;
+  /** Best reputation (0–100) needed to reach this rank. */
+  readonly minReputation: number;
+}
+
 export interface GameDefinitions {
   readonly goods: Readonly<Record<GoodId, GoodDef>>;
   readonly buildings: Readonly<Record<BuildingTypeId, BuildingDef>>;
   readonly ships: Readonly<Record<ShipTypeId, ShipDef>>;
   /** Port levels in upgrade order; index 0 is the most basic. */
   readonly ports: readonly PortLevelDef[];
+  /** Company ranks from lowest to highest; without ranks nothing is locked by rank. */
+  readonly ranks?: readonly RankDef[];
 }
 
 export interface MarketGoodSetup {
@@ -166,6 +182,8 @@ export interface ScenarioDef {
   /** Shows the "first steps" guide. */
   readonly tutorial?: boolean;
   readonly startMoney: number;
+  /** Reputation at the start (default REPUTATION_START); an established company starts higher. */
+  readonly startReputation?: number;
   /** Fuel price in cents per unit at the start; prices drift around it. */
   readonly fuelBasePrice: number;
   /** Daily chance (percent) of a random world event. */

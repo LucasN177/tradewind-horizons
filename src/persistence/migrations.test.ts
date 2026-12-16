@@ -84,6 +84,13 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('takes the current reputation as the best so far for 0.10 games', () => {
+    const game = createNewGame(definitions, starterScenario, 3);
+    const { bestReputation: _b, ...progress } = { ...game.progress, reputation: 70 };
+    const { state } = decodeSave(encode(7, { ...game, schemaVersion: 7, progress }));
+    expect(state.progress.bestReputation).toBe(70);
+  });
+
   it('makes the first ship island of the scenario the main island of 0.6.4 games', () => {
     const v7 = createNewGame(definitions, starterScenario, 3);
     const { homeIslandId: _h, ...world } = v7.world;

@@ -79,6 +79,7 @@ export const reasonText: Record<RejectionReason, string> = {
   invalid_amount: 'Ungültige Menge',
   insufficient_funds: 'Nicht genug Geld',
   missing_materials: 'Baumaterial fehlt im Lager der Insel',
+  rank_too_low: 'Dafür braucht die Reederei mehr Ansehen',
   insufficient_goods: 'Nicht genug Ware',
   insufficient_storage: 'Nicht genug Lagerplatz',
   no_free_slot: 'Kein freier Bauplatz',
@@ -222,6 +223,12 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${islandName(state, event.islandId)} erschlossen (${formatMoney(event.cost)})`;
     case 'reputationChanged':
       return null;
+    case 'rankReached': {
+      const rank = definitions.ranks?.[event.rank];
+      return rank
+        ? `${rank.icon} Neue Stufe: ${rank.name} – neue Schiffe und Gebäude freigeschaltet`
+        : null;
+    }
     case 'bankruptcyWarning':
       return `⚠️ Konto im Minus: noch ${event.daysLeft} ${event.daysLeft === 1 ? 'Tag' : 'Tage'} bis zum Bankrott`;
     case 'goalCompleted': {

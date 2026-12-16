@@ -99,6 +99,7 @@ export const buildings = {
   },
   steelworks: {
     id: 'steelworks',
+    requiresRank: 2,
     materials: [{ good: 'steel', amount: 40 }],
     name: 'Stahlwerk',
     cost: 15_000_00,
@@ -112,6 +113,7 @@ export const buildings = {
   },
   copperMine: {
     id: 'copperMine',
+    requiresRank: 2,
     materials: [{ good: 'steel', amount: 10 }],
     name: 'Kupfermine',
     cost: 8_000_00,
@@ -123,6 +125,7 @@ export const buildings = {
   },
   electronicsFactory: {
     id: 'electronicsFactory',
+    requiresRank: 3,
     materials: [{ good: 'steel', amount: 30 }],
     name: 'Elektronikwerk',
     cost: 30_000_00,

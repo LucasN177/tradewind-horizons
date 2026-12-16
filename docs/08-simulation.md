@@ -131,6 +131,12 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Im Sturm läuft kein Schiff von Hand aus (`storm`).
 - `transferCargo` lädt oder entlädt sofort zwischen Schiff und Insellager, wenn das Schiff dort liegt oder höchstens `NEAR_PORT_DISTANCE` = 150 Einheiten entfernt ankert. Es wird so viel bewegt, wie da ist und passt; Kühlware nur auf Kühlschiffe.
 
+### Stufen der Reederei (seit 0.11.0)
+
+- `GameDefinitions.ranks` (`src/data/ranks.ts`) nennt Stufen mit Mindest-Ansehen. `progress.bestReputation` merkt sich das höchste Ansehen; daraus folgt die Stufe (`companyRank`), die deshalb nie sinkt. Beim Aufstieg kommt je neuer Stufe ein `rankReached`-Ereignis.
+- Gebäude, Schiffe und Hafenstufen können `requiresRank` haben; sonst lehnen Bauen, Kaufen und Ausbauen mit `rank_too_low` ab. Ohne `ranks` ist nichts gesperrt (Testdaten).
+- Szenarien können mit `startReputation` höher starten. Spielstand-Schema 8: alte Stände übernehmen das aktuelle Ansehen als bestes.
+
 ### Baumaterial (seit 0.10.0)
 
 - `BuildingDef.materials`, `ShipDef.materials` und `PortLevelDef.upgradeMaterials` nennen Waren, die beim Bauen aus dem Lager genommen werden: bei Gebäuden und Hafenausbau aus dem Lager der Insel, bei Schiffen aus dem der Hauptinsel. Fehlt etwas, lehnt der Befehl mit `missing_materials` ab (geprüft nach dem Geld).

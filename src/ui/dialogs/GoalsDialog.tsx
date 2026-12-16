@@ -1,12 +1,64 @@
 import { BANKRUPTCY_DAYS, goalProgress, type GoalDef } from '../../core/index.ts';
-import { scenarios } from '../../data/index.ts';
+import { definitions, scenarios } from '../../data/index.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Card, CardTitle, Chip, Tile } from '../components/Cards.tsx';
 import { muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { ProgressBar } from '../components/Section.tsx';
 import { formatMoney, formatNumber, goalLabel, lossText } from '../format.ts';
-import { daysLeft, reputationLabel } from '../progress.ts';
+import { currentRank, daysLeft, rankUnlocks, reputationLabel } from '../progress.ts';
+
+function RankLadder() {
+  const game = useGameStore((s) => s.game);
+  const ranks = definitions.ranks ?? [];
+  if (!game || ranks.length === 0) return null;
+  const { index: current } = currentRank(game);
+  const best = game.progress.bestReputation;
+  return (
+    <Card>
+      <CardTitle icon="🪜">Stufen der Reederei</CardTitle>
+      <ol className="space-y-2">
+        {ranks.map((rank, i) => {
+          const reached = i <= current;
+          const unlocks = rankUnlocks(i);
+          return (
+            <li
+              key={rank.name}
+              className={`flex items-start gap-3 rounded-xl border p-2.5 ${
+                i === current ? 'border-sun-400/60 bg-sun-400/10' : 'border-white/10 bg-sea-950/40'
+              } ${reached ? '' : 'opacity-75'}`}
+            >
+              <span
+                aria-hidden
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-xl"
+              >
+                {reached ? rank.icon : '🔒'}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{rank.name}</span>
+                  <Chip tone={i === current ? 'sun' : undefined}>★ {rank.minReputation}</Chip>
+                  {i === current ? (
+                    <span className="text-xs text-sun-400">Deine Stufe</span>
+                  ) : !reached ? (
+                    <span className={muted}>noch {rank.minReputation - best} Ansehen</span>
+                  ) : null}
+                </div>
+                <p className={muted}>
+                  {i === 0
+                    ? 'Der Anfang: Farmen, Werkstätten, Kutter und Küstenschiffe.'
+                    : unlocks.length > 0
+                      ? unlocks.join(' · ')
+                      : 'Bessere Verträge'}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
 
 const GOAL_ICONS: Record<GoalDef['kind'], string> = {
   money: '💰',
@@ -121,9 +173,12 @@ export function GoalsDialog({
           <ProgressBar value={progress.reputation / 100} />
           <p className={`mt-2 ${muted}`}>
             Erfüllte Verträge heben das Ansehen, verpasste senken es. Große, gut bezahlte Aufträge
-            gibt es erst ab gutem Ansehen.
+            gibt es erst ab gutem Ansehen. Dein bestes Ansehen bisher ({progress.bestReputation})
+            bestimmt die Stufe der Reederei – eine erreichte Stufe bleibt.
           </p>
         </Card>
+
+        <RankLadder />
 
         <p
           className={`rounded-lg px-3 py-2 text-xs ${progress.negativeDays > 0 ? 'bg-sun-400/15 text-sun-400' : 'bg-sea-950/60 text-sand-200/60'}`}

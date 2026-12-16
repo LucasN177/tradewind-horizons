@@ -26,6 +26,19 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.000) → Containerterminal (60.000).
 
+## Stufen der Reederei (seit 0.11.0)
+
+Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
+
+| Stufe          | Ab Ansehen | Schaltet frei                                             |
+| -------------- | ---------- | --------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                              |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal                      |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff                         |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal |
+
+Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
+
 ## Baumaterial (seit 0.10.0)
 
 Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wird. Schiffe nehmen ihr Material aus dem Lager der Hauptinsel. Was fehlt, kauft das Spiel auf Wunsch am Markt dieser Insel, sofern der genug davon hat; sonst muss es per Schiff hin.
@@ -65,9 +78,9 @@ Im Archipel sind Westbucht, Ostkap und Neuhaven offen; die übrigen Inseln koste
 | ------------------- | -------------------------------- | ----- |
 | Zwei Inseln         | 25 / 33 / 30                     | 55    |
 | Holz für den Norden | 30 / 45 / 28                     | 75    |
-| Containerzeitalter  | 82 / 94 / 92                     | 150   |
+| Containerzeitalter  | 87 / 113 / 103                   | 150   |
 
-Stand 0.10.0 (schnellere Schiffe, Baumaterial; die Bots kaufen fehlendes Material am Markt). Bei 1× dauert ein Spieltag 72 s, Kapitel 1 also etwa eine halbe Stunde.
+Stand 0.11.0 (schnellere Schiffe, Baumaterial, Stufen; die Bots kaufen fehlendes Material am Markt und nehmen Elektronik-Verträge erst mit eigenem Werk an). Bei 1× dauert ein Spieltag 72 s, Kapitel 1 also etwa eine halbe Stunde.
 
 Im Archipel verdient der Brot-Bot in 60 Tagen rund 25.000 € und bleibt im Plus. Erkenntnisse aus dem Tuning:
 

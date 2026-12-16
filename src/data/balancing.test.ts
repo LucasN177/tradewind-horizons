@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advance,
   createNewGame,
+  hasRank,
   quoteMaterials,
   TICKS_PER_DAY,
   type Command,
@@ -51,7 +52,7 @@ function play(scenario: ScenarioDef, policy: Policy, days: number, seed = 1): Pl
   return { state, wonOnDay: null, rejected, trace };
 }
 
-/** Buys missing building materials at the island's market first; nothing if that isn't possible yet. */
+/** Buys missing building materials at the island's market first; nothing if that (or the rank) isn't there yet. */
 function withMaterials(
   state: GameState,
   islandId: string,
@@ -59,6 +60,15 @@ function withMaterials(
   price: number,
   command: Command,
 ): Command[] {
+  const required =
+    command.type === 'buildBuilding'
+      ? definitions.buildings[command.buildingType]?.requiresRank
+      : command.type === 'buyShip'
+        ? definitions.ships[command.shipType]?.requiresRank
+        : command.type === 'upgradePort'
+          ? definitions.ports[state.islands[islandId]!.portLevel + 1]?.requiresRank
+          : undefined;
+  if (!hasRank(state, definitions, required)) return [];
   const quote = quoteMaterials(state.islands[islandId]!, materials);
   if (!quote.purchase || state.money < price + quote.purchaseCost) return [];
   return [...quote.purchase, command];
@@ -199,16 +209,10 @@ const containerBot: Policy = (state, day) => {
       }),
     );
   }
-  const factory = definitions.buildings.electronicsFactory!;
-  const buildFactory =
-    has('copperMine') && !has('electronicsFactory') && state.money > 32_000_00
-      ? withMaterials(state, 'copper-cove', factory.materials, factory.cost, {
-          type: 'buildBuilding',
-          islandId: 'copper-cove',
-          buildingType: 'electronicsFactory',
-        })
-      : [];
-  if (buildFactory.length > 0) {
+  // Once the copper mine runs, a cutter brings steel to Kupferbucht: material for the factory
+  // (which needs the top rank) and later its input; electronics go on to the big port.
+  const ring = Object.values(state.routes).some((r) => r.name === 'Kupferbucht-Ring');
+  if (has('copperMine') && !ring) {
     commands.push(
       route('Kupferbucht-Ring', [
         { islandId: 'ironrock', actions: [{ type: 'load', good: 'steel', amount: 40 }] },
@@ -229,7 +233,16 @@ const containerBot: Policy = (state, day) => {
         shipId: shipsOfType(state, 'wooden-cutter')[0]!,
         routeId: `route-${state.nextId}`,
       },
-      ...buildFactory,
+    );
+  }
+  const factory = definitions.buildings.electronicsFactory!;
+  if (has('copperMine') && !has('electronicsFactory') && state.money > 32_000_00) {
+    commands.push(
+      ...withMaterials(state, 'copper-cove', factory.materials, factory.cost, {
+        type: 'buildBuilding',
+        islandId: 'copper-cove',
+        buildingType: 'electronicsFactory',
+      }),
     );
   }
   const ironrock = state.islands.ironrock!;
@@ -258,7 +271,9 @@ const containerBot: Policy = (state, day) => {
     if (state.ships[id]?.routeId === null)
       commands.push({ type: 'assignRoute', shipId: id, routeId: Object.keys(state.routes)[0]! });
   }
-  return [...commands, ...handleContracts(state, ['steel', 'electronics'])];
+  // Electronics contracts only once the factory runs; missed ones would cost reputation.
+  const goods = has('electronicsFactory') ? ['steel', 'electronics'] : ['steel'];
+  return [...commands, ...handleContracts(state, goods)];
 };
 
 const endlessBot: Policy = (state, day) => [

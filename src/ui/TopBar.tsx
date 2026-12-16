@@ -3,7 +3,7 @@ import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
 import { BANKRUPTCY_DAYS } from '../core/index.ts';
-import { daysLeft } from './progress.ts';
+import { currentRank, daysLeft } from './progress.ts';
 import { formatClock, formatMoney } from './format.ts';
 import { useOnlineStatus } from './useOnlineStatus.ts';
 
@@ -28,6 +28,7 @@ export function TopBar({
   if (!game) return null;
   const offers = Object.values(game.contracts).filter((c) => c.status === 'offered').length;
   const { progress } = game;
+  const { rank } = currentRank(game);
   const left = daysLeft(game);
   const daysToBankruptcy = BANKRUPTCY_DAYS - progress.negativeDays;
 
@@ -77,14 +78,19 @@ export function TopBar({
       </div>
 
       <div className="ml-auto flex flex-wrap gap-2">
-        <Button onClick={onOpenGoals} title={`Ansehen ${progress.reputation}/100`}>
+        <Button
+          onClick={onOpenGoals}
+          title={`${rank?.name ?? 'Ansehen'} · Ansehen ${progress.reputation}/100`}
+        >
           🏁 {progress.completedGoals.length}/{progress.goals.length}
           {left !== null ? (
             <span className={`text-xs ${left <= 5 ? 'text-red-400' : 'text-sand-200/70'}`}>
               · {left} T
             </span>
           ) : null}
-          <span className="text-xs text-sand-200/70">· ★ {progress.reputation}</span>
+          <span className="text-xs text-sand-200/70">
+            · {rank ? `${rank.icon} ` : ''}★ {progress.reputation}
+          </span>
         </Button>
         <Button onClick={onOpenContracts}>
           Verträge

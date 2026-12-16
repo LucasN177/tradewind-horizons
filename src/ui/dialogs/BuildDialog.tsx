@@ -13,6 +13,7 @@ import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
+import { rankLock } from '../progress.ts';
 
 function BuildList({
   game,
@@ -45,6 +46,7 @@ function BuildList({
       <ul className="grid gap-2 sm:grid-cols-2">
         {possible.map((def) => {
           const plan = planMaterials(island, def.materials, def.cost);
+          const lock = rankLock(game, def.requiresRank);
           return (
             <li key={def.id} className={`${card} flex flex-col gap-2`}>
               <div className="flex items-center gap-3">
@@ -67,13 +69,17 @@ function BuildList({
                 <Recipe inputs={def.inputs} outputs={def.outputs} />
                 <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
               </div>
-              <Materials island={island} materials={def.materials} plan={plan} />
+              {lock ? (
+                <p className="text-xs text-sun-400">{lock}</p>
+              ) : (
+                <Materials island={island} materials={def.materials} plan={plan} />
+              )}
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-2">
                 <span className={muted}>🧾 {formatMoney(def.upkeepPerDay)}/Tag</span>
                 <Button
                   variant="primary"
                   className="min-h-8 text-xs"
-                  disabled={free === 0 || plan.blocked || game.money < plan.total}
+                  disabled={free === 0 || lock !== null || plan.blocked || game.money < plan.total}
                   onClick={() => {
                     sendCommands([
                       ...plan.prefix,

@@ -31,6 +31,7 @@ export const ships = {
   },
   multipurpose: {
     id: 'multipurpose',
+    requiresRank: 1,
     materials: [{ good: 'steel', amount: 30 }],
     name: 'Mehrzweckfrachter',
     tier: 3,
@@ -46,6 +47,7 @@ export const ships = {
   },
   reefer: {
     id: 'reefer',
+    requiresRank: 2,
     materials: [{ good: 'steel', amount: 50 }],
     name: 'Kühlschiff',
     tier: 4,
@@ -62,6 +64,7 @@ export const ships = {
   },
   feeder: {
     id: 'feeder',
+    requiresRank: 3,
     materials: [{ good: 'steel', amount: 80 }],
     name: 'Feeder-Containerschiff',
     tier: 5,

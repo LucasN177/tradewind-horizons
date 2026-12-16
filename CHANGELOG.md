@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.11.0 – 2026-12-16
+
+- Neue Stufen der Reederei: 🛶 Kleinreeder, ⚓ Reederei (Ansehen 60), 🏛️ Handelshaus (75) und 👑 Konzern (85)
+- Höhere Stufen schalten frei: Reederei den Mehrzweckfrachter und das Stückgut-Terminal, Handelshaus Stahlwerk, Kupfermine und Kühlschiff, Konzern Elektronikwerk, Feeder-Containerschiff und Containerterminal
+- Es zählt das beste Ansehen bisher: eine erreichte Stufe bleibt, auch wenn das Ansehen wieder sinkt. Ein Aufstieg wird mit einer Meldung gefeiert
+- Die Stufe steht oben neben dem Ansehen; im Ziele-Dialog zeigt eine Stufenleiter, was jede Stufe bringt und wie viel Ansehen noch fehlt
+- Bau-Menü, Werft und Hafenausbau zeigen gesperrte Dinge mit Schloss und der nötigen Stufe
+- Kapitel 3 startet als Handelshaus
+- Spielstände werden auf Schema 8 umgestellt (das bisherige Ansehen gilt als bestes)
+
 ## 0.10.0 – 2026-12-16
 
 - Bauen kostet jetzt auch Material: Konservenfabrik und Minen brauchen Bretter, Stahlwerk, Kupfermine und Elektronikwerk Stahl

@@ -73,6 +73,7 @@ export type RejectionReason =
   | 'invalid_amount'
   | 'insufficient_funds'
   | 'missing_materials'
+  | 'rank_too_low'
   | 'insufficient_goods'
   | 'insufficient_storage'
   | 'no_free_slot'

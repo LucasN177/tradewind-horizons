@@ -41,6 +41,7 @@ import {
 } from '../format.ts';
 import { buildingIcon, goodIcon, portIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
+import { rankLock } from '../progress.ts';
 import { setIslandTab, useIslandTab, type IslandTab } from '../islandTab.ts';
 
 const TRADE_STEP = 10;
@@ -621,6 +622,7 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
   const level = portLevelDef(definitions, island);
   const next = definitions.ports[island.portLevel + 1];
   const portPlan = next ? planMaterials(island, next.upgradeMaterials, next.upgradeCost) : null;
+  const portLock = next ? rankLock(game, next.requiresRank) : null;
   const queue = portQueue(game, island.id);
   const berthed = berthedShips(game, island.id);
   const strike = isStrikeActive(game, island.id);
@@ -684,7 +686,7 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
             </p>
             <Button
               variant="primary"
-              disabled={portPlan.blocked || game.money < portPlan.total}
+              disabled={portLock !== null || portPlan.blocked || game.money < portPlan.total}
               onClick={() =>
                 sendCommands([...portPlan.prefix, { type: 'upgradePort', islandId: island.id }])
               }
@@ -693,7 +695,11 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
             </Button>
           </div>
           <div className="mt-2">
-            <Materials island={island} materials={next.upgradeMaterials} plan={portPlan} />
+            {portLock ? (
+              <p className="text-xs text-sun-400">{portLock}</p>
+            ) : (
+              <Materials island={island} materials={next.upgradeMaterials} plan={portPlan} />
+            )}
           </div>
         </Card>
       ) : (
