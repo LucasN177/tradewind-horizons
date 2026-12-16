@@ -144,6 +144,14 @@ export function anchoragePlacement(island: IslandState, center: Vec2, index: num
   return { ...p, heading: angle + Math.PI };
 }
 
+/** A course starting at an island leaves from its harbour front, not its centre. */
+function seaPoint(game: GameState, p: Position, center: Vec2): Vec2 {
+  const island = Object.values(game.islands).find(
+    (i) => i.position.x === p.x && i.position.y === p.y,
+  );
+  return island ? portPoint(island, center) : toWorld(p);
+}
+
 function headingBetween(a: Vec2, b: Vec2): number {
   return Math.atan2(b.x - a.x, b.z - a.z);
 }
@@ -168,6 +176,24 @@ export function shipPlacement(
     const t =
       location.totalTicks > 0 ? Math.min(1, location.elapsedTicks / location.totalTicks) : 1;
     return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: headingBetween(a, b) };
+  }
+
+  if (location.kind === 'voyage') {
+    const a = seaPoint(game, location.from, center);
+    const b = location.toIslandId
+      ? (() => {
+          const to = game.islands[location.toIslandId];
+          return to ? portPoint(to, center) : toWorld(location.to);
+        })()
+      : toWorld(location.to);
+    const t =
+      location.totalTicks > 0 ? Math.min(1, location.elapsedTicks / location.totalTicks) : 1;
+    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: headingBetween(a, b) };
+  }
+  if (location.kind === 'anchored') {
+    const p = toWorld(location.position);
+    // Bow into the wind of the archipelago: towards its centre, so anchored ships look settled.
+    return { ...p, heading: headingBetween(p, center) };
   }
 
   const island = game.islands[location.islandId];

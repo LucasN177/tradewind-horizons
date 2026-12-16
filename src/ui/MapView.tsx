@@ -2,6 +2,7 @@ import { shipPosition, type GameState } from '../core/index.ts';
 import { select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { depositIcons } from '../render/deposits.ts';
+import { courseFromSvg } from './course.ts';
 import { weatherIcon } from './format.ts';
 
 const PADDING = 120;
@@ -36,6 +37,13 @@ export function MapView() {
       role="img"
       aria-label="Weltkarte"
       onClick={() => select(null)}
+      onClickCapture={(e) => {
+        if (courseFromSvg(game, e, ISLAND_RADIUS * 1.4, false)) e.stopPropagation();
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        courseFromSvg(game, e, ISLAND_RADIUS * 1.4, true);
+      }}
     >
       <defs>
         <pattern id="waves" width="40" height="20" patternUnits="userSpaceOnUse">

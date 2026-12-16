@@ -93,6 +93,9 @@ export const reasonText: Record<RejectionReason, string> = {
   no_deposit: 'Kein passendes Vorkommen auf dieser Insel',
   port_too_small: 'Hafen zu klein für dieses Schiff',
   needs_reefer: 'Kühlware braucht ein Kühlschiff',
+  invalid_target: 'Dorthin kann das Schiff nicht fahren',
+  storm: 'Im Sturm läuft kein Schiff aus',
+  not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
   not_won: 'Nur nach gewonnener Kampagne möglich',
   invalid_name: 'Name muss 1 bis 24 Zeichen lang sein',
@@ -170,6 +173,12 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
         : `${shipName(event.shipId)} hat keine Route mehr`;
     case 'shipDeparted':
       return `${shipName(event.shipId)} legt ab nach ${islandName(state, event.toIslandId)}${event.windy ? ' (Wind)' : ''}${event.fuelCost ? ` · Treibstoff −${formatMoney(event.fuelCost)}` : ''}`;
+    case 'shipCourseSet':
+      return `${shipName(event.shipId)} nimmt Kurs auf ${event.toIslandId ? islandName(state, event.toIslandId) : 'die offene See'}${event.windy ? ' (Wind)' : ''}`;
+    case 'shipAnchored':
+      return `${shipName(event.shipId)} ankert auf See`;
+    case 'cargoTransferred':
+      return `${shipName(event.shipId)}: ${event.amount} ${goodName(event.good)} ${event.direction === 'load' ? 'geladen' : 'ins Lager entladen'} (${islandName(state, event.islandId)})`;
     case 'shipArrived':
       return `${shipName(event.shipId)} erreicht ${islandName(state, event.islandId)}`;
     case 'goodsSold':

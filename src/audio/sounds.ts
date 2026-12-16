@@ -11,6 +11,7 @@ export function soundForEvent(event: GameEvent): SoundName | null {
     case 'contractCompleted':
       return 'coin';
     case 'shipDeparted':
+    case 'shipCourseSet':
       return 'horn';
     case 'buildingBuilt':
     case 'shipBought':

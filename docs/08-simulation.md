@@ -123,6 +123,14 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - `upgradeStorage` (seit 0.7.4) baut das Lager einer erschlossenen Insel um `STORAGE_UPGRADE_STEP` (100) je Ware aus, bis `STORAGE_MAX_CAPACITY` (1.000). Preis: 25 € je Einheit vorhandener Kapazität, mindestens 2.000 € (`storageUpgradeCost`); voll ausgebaut gibt es `max_level`. Ereignis `storageUpgraded`.
 - Verkaufserlöse werden in der Finanzkategorie `assetSales` gebucht und in der Tagesbilanz mit den Investitionen verrechnet, nicht als Betriebseinnahme.
 
+### Steuern von Hand (seit 0.9.0)
+
+- `moveShip` gibt einem Schiff einen Kurs von Hand: zum Hafen einer erschlossenen Insel oder zu einem Punkt auf offener See (innerhalb von `COURSE_MARGIN` = 400 Einheiten um die Inseln). Das Schiff verlässt dabei seine Route.
+- Unterwegs ist das Schiff im Zustand `voyage` (von Punkt zu Punkt, Ziel optional eine Insel). Kosten wie bei einer Routenfahrt: Treibstoff für die ganze Strecke, Verschleiß, Panne, Wind an Start- oder Zielinsel. Ein neuer Kurs unterwegs startet an der aktuellen Position.
+- Am Ziel legt es an (Zielinsel) oder ankert (`anchored`). Bekommt ein ankerndes Schiff eine Route, fährt es zu deren nächstem Halt.
+- Im Sturm läuft kein Schiff von Hand aus (`storm`).
+- `transferCargo` lädt oder entlädt sofort zwischen Schiff und Insellager, wenn das Schiff dort liegt oder höchstens `NEAR_PORT_DISTANCE` = 150 Einheiten entfernt ankert. Es wird so viel bewegt, wie da ist und passt; Kühlware nur auf Kühlschiffe.
+
 ### Verkaufsaufträge (seit M5)
 
 - `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).

@@ -1,4 +1,4 @@
-import { createNewGame, type Command, type GameState } from '../core/index.ts';
+import { createNewGame, type Command, type GameState, type ShipTarget } from '../core/index.ts';
 import { definitions, scenarios, starterScenario } from '../data/index.ts';
 import { exportSaveFile, readSaveFile } from '../persistence/files.ts';
 import { SaveFormatError } from '../persistence/saveFormat.ts';
@@ -209,7 +209,21 @@ export function setSpeed(speed: Speed): void {
 }
 
 export function select(selection: Selection): void {
-  set({ selection });
+  set({ selection, plottingCourse: false });
+}
+
+/** Arms or cancels course plotting: the next tap on the map sends the selected ship there. */
+export function setPlottingCourse(on: boolean): void {
+  set({ plottingCourse: on });
+}
+
+/** Sends the selected ship on a manual course; it leaves its route. */
+export function setCourse(target: ShipTarget): boolean {
+  const selection = useGameStore.getState().selection;
+  if (selection?.kind !== 'ship') return false;
+  sendCommands([{ type: 'moveShip', shipId: selection.id, target }]);
+  set({ plottingCourse: false });
+  return true;
 }
 
 export function dismissNotice(): void {

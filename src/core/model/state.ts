@@ -89,7 +89,19 @@ export type ShipLocation =
       toIslandId: IslandId;
       elapsedTicks: number;
       totalTicks: number;
-    };
+    }
+  /** Manual course set by the player: from where the ship was to an island or open water. */
+  | {
+      kind: 'voyage';
+      from: Position;
+      to: Position;
+      /** Island to dock at on arrival; null = anchor at sea. */
+      toIslandId: IslandId | null;
+      elapsedTicks: number;
+      totalTicks: number;
+    }
+  /** Lying at anchor in open water after a manual course. */
+  | { kind: 'anchored'; position: Position };
 
 /**
  * idle: not handling a route stop · queued: waiting for a free berth ·

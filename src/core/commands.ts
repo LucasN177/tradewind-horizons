@@ -12,9 +12,9 @@ import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
-import { repairCost, repairShip } from './systems/fleet.ts';
+import { nearbyIsland, repairCost, repairShip, setCourse, withinSea } from './systems/fleet.ts';
 import { canCarry } from './systems/progress.ts';
-import { changeStock, freeStorage, stockOf } from './systems/storage.ts';
+import { cargoTotal, changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
 
@@ -284,6 +284,69 @@ function apply(ctx: SimContext, command: Command): Result {
       ship.nextStopIndex = 0;
       ship.waitedTicks = 0;
       emit(ctx, { type: 'routeAssigned', shipId: ship.id, routeId: command.routeId });
+      return null;
+    }
+
+    case 'moveShip': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      const def = defs.ships[ship.type];
+      if (!def) return 'unknown_ship_type';
+      const target = command.target;
+      if (target.kind === 'island') {
+        const island = state.islands[target.islandId];
+        if (!island) return 'unknown_island';
+        if (!island.unlocked) return 'island_locked';
+        if (ship.location.kind === 'docked' && ship.location.islandId === island.id)
+          return 'invalid_target';
+      } else if (!withinSea(state, target.position)) {
+        return 'invalid_target';
+      }
+      if (ship.location.kind === 'docked') {
+        if (state.islands[ship.location.islandId]?.weather.current === 'storm') return 'storm';
+      }
+      setCourse(ctx, ship, def, target);
+      return null;
+    }
+
+    case 'transferCargo': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      const def = defs.ships[ship.type];
+      if (!def) return 'unknown_ship_type';
+      if (!defs.goods[command.good]) return 'unknown_good';
+      if (!isPositiveInt(command.amount)) return 'invalid_amount';
+      const island = nearbyIsland(state, ship);
+      if (!island) return ship.location.kind === 'anchored' ? 'not_near_port' : 'not_docked';
+      if (!island.unlocked) return 'island_locked';
+      const good = command.good;
+      let amount: number;
+      if (command.direction === 'load') {
+        if (!canCarry(defs, ship.type, good)) return 'needs_reefer';
+        const available = stockOf(island.storage, good);
+        if (available <= 0) return 'insufficient_goods';
+        const space = def.capacity - cargoTotal(ship);
+        if (space <= 0) return 'insufficient_storage';
+        amount = Math.min(command.amount, available, space);
+        changeStock(island.storage, good, -amount);
+        changeStock(ship.cargo, good, amount);
+      } else {
+        const aboard = stockOf(ship.cargo, good);
+        if (aboard <= 0) return 'insufficient_goods';
+        const space = freeStorage(island, good);
+        if (space <= 0) return 'insufficient_storage';
+        amount = Math.min(command.amount, aboard, space);
+        changeStock(ship.cargo, good, -amount);
+        changeStock(island.storage, good, amount);
+      }
+      emit(ctx, {
+        type: 'cargoTransferred',
+        shipId: ship.id,
+        islandId: island.id,
+        good,
+        amount,
+        direction: command.direction,
+      });
       return null;
     }
 

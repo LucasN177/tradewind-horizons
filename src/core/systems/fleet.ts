@@ -1,6 +1,14 @@
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import type { ShipDef } from '../model/definitions.ts';
-import type { IslandState, RouteStop, ShipState, StopAction } from '../model/state.ts';
+import type { ShipTarget } from '../model/commands.ts';
+import type {
+  GameState,
+  IslandState,
+  Position,
+  RouteStop,
+  ShipState,
+  StopAction,
+} from '../model/state.ts';
 import { nextInt } from '../rng.ts';
 import { TICKS_PER_DAY } from '../time.ts';
 import { activeContractsFor, deliverToContract } from './contracts.ts';
@@ -16,6 +24,78 @@ export const MAX_WAIT_TICKS = TICKS_PER_DAY;
 export const WIND_DELAY_PERCENT = 25;
 /** Below this condition, breakdowns become possible; chance = threshold − condition (percent). */
 export const BREAKDOWN_THRESHOLD = 50;
+/** An anchored ship this close to an island (game units) can load and unload there. */
+export const NEAR_PORT_DISTANCE = 150;
+/** Manual courses may lead this far beyond the outermost islands (game units). */
+export const COURSE_MARGIN = 400;
+
+function distance(a: Position, b: Position): number {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+/** Current map position of a ship, interpolated while under way. */
+export function positionOf(state: Readonly<GameState>, ship: Readonly<ShipState>): Position {
+  const location = ship.location;
+  switch (location.kind) {
+    case 'docked':
+      return state.islands[location.islandId]?.position ?? { x: 0, y: 0 };
+    case 'anchored':
+      return location.position;
+    case 'voyage': {
+      const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
+      return {
+        x: location.from.x + (location.to.x - location.from.x) * t,
+        y: location.from.y + (location.to.y - location.from.y) * t,
+      };
+    }
+    case 'sailing': {
+      const from = state.islands[location.fromIslandId]?.position ?? { x: 0, y: 0 };
+      const to = state.islands[location.toIslandId]?.position ?? from;
+      const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
+      return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+    }
+  }
+}
+
+/** The island whose storage a ship can reach: where it is docked, or the nearest one it anchors by. */
+export function nearbyIsland(
+  state: Readonly<GameState>,
+  ship: Readonly<ShipState>,
+): IslandState | null {
+  const location = ship.location;
+  if (location.kind === 'docked') return state.islands[location.islandId] ?? null;
+  if (location.kind !== 'anchored') return null;
+  let best: IslandState | null = null;
+  let bestDistance = NEAR_PORT_DISTANCE;
+  for (const id of sortedKeys(state.islands)) {
+    const island = state.islands[id];
+    if (!island) continue;
+    const d = distance(island.position, location.position);
+    if (d <= bestDistance) {
+      best = island;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/** Whether a point lies within the sailing area: around the islands plus COURSE_MARGIN. */
+export function withinSea(state: Readonly<GameState>, p: Position): boolean {
+  const islands = Object.values(state.islands);
+  if (islands.length === 0) return false;
+  const xs = islands.map((i) => i.position.x);
+  const ys = islands.map((i) => i.position.y);
+  return (
+    Number.isFinite(p.x) &&
+    Number.isFinite(p.y) &&
+    p.x >= Math.min(...xs) - COURSE_MARGIN &&
+    p.x <= Math.max(...xs) + COURSE_MARGIN &&
+    p.y >= Math.min(...ys) - COURSE_MARGIN &&
+    p.y <= Math.max(...ys) + COURSE_MARGIN
+  );
+}
 
 export function distanceBetween(a: IslandState, b: IslandState): number {
   const dx = a.position.x - b.position.x;
@@ -134,16 +214,16 @@ function wantsToWait(ship: ShipState, shipDef: ShipDef, stop: RouteStop): boolea
   );
 }
 
-function depart(
+/** Wind, breakdown roll, fuel and wear for a leg of `calmTicks`; returns its real length. */
+function startLeg(
   ctx: SimContext,
   ship: ShipState,
   shipDef: ShipDef,
-  from: IslandState,
-  to: IslandState,
-): void {
+  calmTicks: number,
+  windy: boolean,
+): { ticks: number; fuelCost: number; brokeDown: boolean } {
   const { state } = ctx;
-  const windy = from.weather.current !== 'calm' || to.weather.current !== 'calm';
-  let ticks = travelTicks(from, to, shipDef);
+  let ticks = calmTicks;
   if (windy) ticks = Math.ceil((ticks * (100 + WIND_DELAY_PERCENT)) / 100);
 
   const [roll, next] = nextInt(state.rng, 0, 99);
@@ -157,6 +237,71 @@ function depart(
     const wear = Math.ceil((shipDef.wearPerDay * ticks) / TICKS_PER_DAY);
     ship.condition = Math.max(0, ship.condition - wear);
   }
+  return { ticks, fuelCost, brokeDown };
+}
+
+/**
+ * Sets a manual course from wherever the ship is. Callers check the target; the ship keeps its
+ * route only when `keepRoute` is set (an anchored ship heading back to its route).
+ */
+export function setCourse(
+  ctx: SimContext,
+  ship: ShipState,
+  shipDef: ShipDef,
+  target: ShipTarget,
+  keepRoute = false,
+): void {
+  const { state } = ctx;
+  const from = positionOf(state, ship);
+  const toIsland = target.kind === 'island' ? state.islands[target.islandId] : undefined;
+  const to = toIsland ? toIsland.position : target.kind === 'point' ? target.position : from;
+  const here = ship.location.kind === 'docked' ? state.islands[ship.location.islandId] : undefined;
+  const windy =
+    (here !== undefined && here.weather.current !== 'calm') ||
+    (toIsland !== undefined && toIsland.weather.current !== 'calm');
+  const calmTicks = Math.max(
+    1,
+    Math.ceil((distance(from, to) * TICKS_PER_DAY) / shipDef.speedPerDay),
+  );
+  const { ticks, fuelCost, brokeDown } = startLeg(ctx, ship, shipDef, calmTicks, windy);
+
+  if (!keepRoute) ship.routeId = null;
+  ship.waitedTicks = 0;
+  ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
+  ship.location = {
+    kind: 'voyage',
+    from,
+    to,
+    toIslandId: toIsland ? toIsland.id : null,
+    elapsedTicks: 0,
+    totalTicks: ticks,
+  };
+  emit(ctx, {
+    type: 'shipCourseSet',
+    shipId: ship.id,
+    toIslandId: toIsland ? toIsland.id : null,
+    fuelCost,
+    windy,
+  });
+  if (brokeDown) emit(ctx, { type: 'shipBrokeDown', shipId: ship.id });
+}
+
+function depart(
+  ctx: SimContext,
+  ship: ShipState,
+  shipDef: ShipDef,
+  from: IslandState,
+  to: IslandState,
+): void {
+  const { state } = ctx;
+  const windy = from.weather.current !== 'calm' || to.weather.current !== 'calm';
+  const { ticks, fuelCost, brokeDown } = startLeg(
+    ctx,
+    ship,
+    shipDef,
+    travelTicks(from, to, shipDef),
+    windy,
+  );
 
   ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
   ship.location = {
@@ -264,11 +409,28 @@ export function runFleet(ctx: SimContext): void {
       continue;
     }
 
+    if (location.kind === 'anchored') {
+      // Given a route while at anchor: sail to its next stop.
+      const route = ship.routeId === null ? undefined : state.routes[ship.routeId];
+      const stop = route?.stops[ship.nextStopIndex % route.stops.length];
+      if (stop && state.islands[stop.islandId])
+        setCourse(ctx, ship, shipDef, { kind: 'island', islandId: stop.islandId }, true);
+      continue;
+    }
+
     location.elapsedTicks += 1;
-    if (location.elapsedTicks >= location.totalTicks) {
-      ship.location = { kind: 'docked', islandId: location.toIslandId };
-      ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
-      emit(ctx, { type: 'shipArrived', shipId: ship.id, islandId: location.toIslandId });
+    if (location.elapsedTicks < location.totalTicks) continue;
+    const arrivedAt = location.toIslandId;
+    ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
+    if (arrivedAt === null) {
+      ship.location = {
+        kind: 'anchored',
+        position: location.kind === 'voyage' ? location.to : positionOf(state, ship),
+      };
+      emit(ctx, { type: 'shipAnchored', shipId: ship.id });
+    } else {
+      ship.location = { kind: 'docked', islandId: arrivedAt };
+      emit(ctx, { type: 'shipArrived', shipId: ship.id, islandId: arrivedAt });
     }
   }
 }

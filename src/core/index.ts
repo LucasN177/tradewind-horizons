@@ -11,7 +11,14 @@ export { buyPrice, sellPrice } from './systems/market.ts';
 export { distanceBetween, travelTicks } from './systems/fleet.ts';
 export { TICKS_PER_DAY, TICKS_PER_HOUR, dayOf } from './time.ts';
 export { MAX_WAIT_TICKS } from './systems/fleet.ts';
-export { freeBuildSlots, shipCapacity, shipCargoTotal, shipPosition } from './queries.ts';
+export {
+  freeBuildSlots,
+  shipCapacity,
+  shipCargoTotal,
+  shipNearbyIsland,
+  shipPosition,
+} from './queries.ts';
+export { NEAR_PORT_DISTANCE, withinSea } from './systems/fleet.ts';
 export type { SimOptions } from './context.ts';
 export { FINANCE_HISTORY_DAYS, isIncomeCategory } from './context.ts';
 export { breakdownChance, repairCost, WIND_DELAY_PERCENT } from './systems/fleet.ts';

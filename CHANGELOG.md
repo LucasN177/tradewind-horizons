@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.9.0 – 2026-12-16
+
+- Schiffe lassen sich jetzt von Hand steuern: Schiff auswählen und mit Rechtsklick auf die Karte schicken, auf eine Insel zum Anlegen oder aufs offene Meer zum Ankern
+- Das klappt in der 3D-Karte, auf der Seekarte und auf der 2D-Karte; auf Touch-Geräten über „📍 Ziel antippen“ im Schiffsmenü, außerdem über „Zu Insel fahren …“
+- Eine Boje mit Fähnchen und eine gestrichelte Linie zeigen das Ziel, auch auf der Seekarte; ein neuer Kurs unterwegs startet dort, wo das Schiff gerade ist
+- Ein Kurs von Hand beendet die Route; bekommt ein ankerndes Schiff wieder eine Route, fährt es von selbst zum nächsten Halt
+- Neue Karte „Laden & Entladen“ im Schiffsmenü: im Hafen oder vor Anker nah an einer Insel Waren zwischen Lager und Schiff bewegen, in Schritten von 10, 50 oder alles
+- Im Sturm läuft kein Schiff von Hand aus
+
 ## 0.8.1 – 2026-12-16
 
 - Der blaue Balken am unteren Bildrand auf iPhone und iPad ist weg: Die Karte reicht jetzt bis ganz nach unten, auch unter die Safari-Leiste und die Home-Leiste

@@ -1,5 +1,17 @@
 import type { BuildingTypeId, GoodId, ShipTypeId } from './definitions.ts';
-import type { BuildingId, ContractId, IslandId, RouteId, RouteStop, ShipId } from './state.ts';
+import type {
+  BuildingId,
+  ContractId,
+  IslandId,
+  Position,
+  RouteId,
+  RouteStop,
+  ShipId,
+} from './state.ts';
+
+/** Where a manual course leads: an island's harbour or a point in open water. */
+export type ShipTarget =
+  { kind: 'island'; islandId: IslandId } | { kind: 'point'; position: Position };
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -15,6 +27,16 @@ export type Command =
   /** Ships on the route finish their current leg and wait for new orders. */
   | { type: 'deleteRoute'; routeId: RouteId }
   | { type: 'assignRoute'; shipId: ShipId; routeId: RouteId | null }
+  /** Manual course: the ship leaves its route, docks at an island or anchors at a point. */
+  | { type: 'moveShip'; shipId: ShipId; target: ShipTarget }
+  /** Moves cargo between a ship and the storage of the island it lies at (docked or anchored near it). */
+  | {
+      type: 'transferCargo';
+      shipId: ShipId;
+      good: GoodId;
+      amount: number;
+      direction: 'load' | 'unload';
+    }
   | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'upgradePort'; islandId: IslandId }
@@ -68,4 +90,7 @@ export type RejectionReason =
   | 'game_over'
   | 'not_won'
   | 'invalid_name'
-  | 'name_taken';
+  | 'name_taken'
+  | 'invalid_target'
+  | 'storm'
+  | 'not_near_port';

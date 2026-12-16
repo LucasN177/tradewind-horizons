@@ -4,6 +4,7 @@ import { ISLAND_RADIUS, WORLD_SCALE } from '../render/layout.ts';
 import { islandOutline, minimapBounds, minimapBridge } from '../render/minimap.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
+import { courseFromSvg } from './course.ts';
 
 /** Sizes in hundredths of the map's larger side, so they read the same on every map. */
 const SIZE = { ship: 2.2, line: 0.45, marker: 5 } as const;
@@ -54,6 +55,9 @@ function squared(b: { x: number; y: number; width: number; height: number }) {
 /** Direction a ship points on the chart: towards its destination, otherwise up. */
 function shipHeading(game: GameState, ship: ShipState): number {
   const location = ship.location;
+  if (location.kind === 'voyage') {
+    return Math.atan2(location.to.y - location.from.y, location.to.x - location.from.x);
+  }
   if (location.kind === 'sailing') {
     const a = game.islands[location.fromIslandId]?.position;
     const b = game.islands[location.toIslandId]?.position;
@@ -160,6 +164,13 @@ function Chart({ game }: { game: GameState }) {
           role="img"
           aria-label="Seekarte: Klick zeigt diese Stelle der Karte"
           onClick={onClick}
+          onClickCapture={(e) => {
+            if (courseFromSvg(game, e, HIT_RADIUS, false)) e.stopPropagation();
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            courseFromSvg(game, e, HIT_RADIUS, true);
+          }}
         >
           <defs>
             <radialGradient id="minimap-sea" cx="50%" cy="45%" r="75%">
@@ -316,15 +327,45 @@ function Chart({ game }: { game: GameState }) {
             );
           })}
 
+          {(() => {
+            // Destination of the selected ship's manual course.
+            const ship = selection?.kind === 'ship' ? game.ships[selection.id] : undefined;
+            if (ship?.location.kind !== 'voyage') return null;
+            const from = shipPosition(game, ship);
+            const to = ship.location.to;
+            return (
+              <g pointerEvents="none">
+                <line
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  stroke={SUN}
+                  strokeOpacity="0.8"
+                  strokeWidth={line}
+                  strokeDasharray={`${2 * line} ${1.5 * line}`}
+                />
+                <circle
+                  cx={to.x}
+                  cy={to.y}
+                  r={marker * 0.45}
+                  fill="none"
+                  stroke={SUN}
+                  strokeWidth={line * 1.2}
+                />
+              </g>
+            );
+          })()}
           {Object.values(game.ships).map((ship) => {
             const p = shipPosition(game, ship);
             const selected = selection?.kind === 'ship' && selection.id === ship.id;
-            const sailing = ship.location.kind === 'sailing';
+            const sailing = ship.location.kind === 'sailing' || ship.location.kind === 'voyage';
+            const docked = ship.location.kind === 'docked';
             const size = (selected ? 1.5 : 1) * SIZE.ship * unit;
             const heading = (shipHeading(game, ship) * 180) / Math.PI;
             // Docked ships sit beside the island's marker instead of on top of it.
-            const x = p.x + (sailing ? 0 : marker * 1.1);
-            const y = p.y + (sailing ? 0 : -marker * 1.1);
+            const x = p.x + (docked ? marker * 1.1 : 0);
+            const y = p.y + (docked ? -marker * 1.1 : 0);
             return (
               <g
                 key={ship.id}

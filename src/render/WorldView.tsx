@@ -16,6 +16,7 @@ import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { BuildingModel } from './BuildingModels.tsx';
+import { CourseControl, CourseMarker } from './CourseControl.tsx';
 import { Terrain } from './IslandModel.tsx';
 import { Gulls, Wake } from './life.tsx';
 import { Sky } from './Sky.tsx';
@@ -597,6 +598,8 @@ export function WorldView({
           <Island key={id} id={id} quality={quality} />
         ))}
       <Routes />
+      {showcase ? null : <CourseMarker />}
+      {showcase ? null : <CourseControl />}
       {shipKey
         .split(',')
         .filter(Boolean)

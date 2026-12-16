@@ -37,9 +37,17 @@ function Whereabouts({ game, ship }: { game: GameState; ship: ShipState }) {
       </span>
     );
   }
+  if (location.kind === 'anchored') {
+    return (
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden>⚓</span>Vor Anker auf See
+      </span>
+    );
+  }
   return (
     <span className="flex items-center gap-1.5">
-      <span aria-hidden>🌊</span>→ {islandName(game, location.toIslandId)}
+      <span aria-hidden>🌊</span>→{' '}
+      {location.toIslandId ? islandName(game, location.toIslandId) : 'offene See'}
       <span className="text-sand-200/50">
         · ⏱ {formatDuration(location.totalTicks - location.elapsedTicks)}
       </span>
@@ -151,7 +159,7 @@ export function FleetDialog({
     (s) => s.location.kind === 'docked' && repairCost(definitions, s) > 0,
   );
   const repairAllCost = repairable.reduce((sum, s) => sum + repairCost(definitions, s), 0);
-  const atSea = ships.filter((s) => s.location.kind === 'sailing').length;
+  const atSea = ships.filter((s) => s.location.kind !== 'docked').length;
   const idle = ships.filter((s) => s.routeId === null).length;
   const risky = ships.filter((s) => breakdownChance(s.condition) > 0).length;
 

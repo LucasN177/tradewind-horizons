@@ -1,4 +1,5 @@
 import {
+  shipNearbyIsland,
   breakdownChance,
   repairCost,
   shipCapacity,
@@ -25,6 +26,7 @@ import {
   shipTypeName,
 } from '../format.ts';
 import { actionIcon, goodIcon, shipIcon } from '../icons.ts';
+import { Course, Handling } from './ShipControls.tsx';
 
 const PORT_ICONS: Record<PortStatus, string> = {
   idle: '⚓',
@@ -149,6 +151,22 @@ function Position({ game, ship }: { game: GameState; ship: ShipState }) {
       </Card>
     );
   }
+  if (location.kind === 'anchored') {
+    const near = shipNearbyIsland(game, ship);
+    return (
+      <Card>
+        <CardTitle icon="⚓">Vor Anker auf See</CardTitle>
+        <p className={muted}>
+          {near
+            ? `In der Nähe von ${islandName(game, near.id)} – hier kannst du laden und entladen.`
+            : 'Kein Hafen in der Nähe. Rechtsklick auf die Karte gibt einen neuen Kurs.'}
+        </p>
+      </Card>
+    );
+  }
+  const fromName =
+    location.kind === 'sailing' ? islandName(game, location.fromIslandId) : '🧭 Kurs von Hand';
+  const toName = location.toIslandId ? islandName(game, location.toIslandId) : 'Offene See';
   return (
     <Card>
       <CardTitle
@@ -162,11 +180,9 @@ function Position({ game, ship }: { game: GameState; ship: ShipState }) {
         Auf See
       </CardTitle>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="truncate">{islandName(game, location.fromIslandId)}</span>
+        <span className="truncate">{fromName}</span>
         <span aria-hidden>{shipIcon(ship.type)}</span>
-        <span className="truncate text-right font-semibold">
-          {islandName(game, location.toIslandId)}
-        </span>
+        <span className="truncate text-right font-semibold">{toName}</span>
       </div>
       <div className="mt-1.5">
         <ProgressBar value={location.elapsedTicks / location.totalTicks} />
@@ -382,6 +398,8 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Stats game={game} ship={ship} />
       <Position game={game} ship={ship} />
       <Cargo ship={ship} />
+      <Handling game={game} ship={ship} />
+      <Course game={game} ship={ship} />
       <Route game={game} ship={ship} />
       <Condition ship={ship} />
       <Sell game={game} ship={ship} />

@@ -36,6 +36,22 @@ export type GameEvent = { tick: number } & (
       windy: boolean;
     }
   | { type: 'shipArrived'; shipId: ShipId; islandId: IslandId }
+  | {
+      type: 'shipCourseSet';
+      shipId: ShipId;
+      toIslandId: IslandId | null;
+      fuelCost: number;
+      windy: boolean;
+    }
+  | { type: 'shipAnchored'; shipId: ShipId }
+  | {
+      type: 'cargoTransferred';
+      shipId: ShipId;
+      islandId: IslandId;
+      good: GoodId;
+      amount: number;
+      direction: 'load' | 'unload';
+    }
   | { type: 'goodsSold'; islandId: IslandId; good: GoodId; amount: number; revenue: number }
   | { type: 'goodsBought'; islandId: IslandId; good: GoodId; amount: number; cost: number }
   | { type: 'upkeepPaid'; amount: number }

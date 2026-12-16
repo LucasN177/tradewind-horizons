@@ -28,6 +28,8 @@ export interface GameStoreState {
   selection: Selection;
   /** Island the 3D camera is zoomed in on (port view); null = world view. */
   focusIslandId: string | null;
+  /** The next tap on the map sets the selected ship's course (for touch screens). */
+  plottingCourse: boolean;
   saves: SaveMeta[];
   lastSavedAt: number | null;
   /** Whether the browser promised not to evict our storage; null = unknown. */
@@ -51,6 +53,7 @@ export const useGameStore = create<GameStoreState>(() => ({
   log: [],
   selection: null,
   focusIslandId: null,
+  plottingCourse: false,
   saves: [],
   lastSavedAt: null,
   persistentStorage: null,
