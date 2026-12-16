@@ -103,7 +103,7 @@ export const archipelagoScenario: ScenarioDef = {
     {
       id: 'east-cape',
       name: 'Ostkap',
-      description: 'Kleine Hafenstadt, zahlt gut für Brot.',
+      description: 'Kleine Hafenstadt mit Kalkfelsen, zahlt gut für Brot.',
       position: { x: 180, y: 240 },
       buildSlots: 3,
       storageCapacity: 120,
@@ -113,7 +113,9 @@ export const archipelagoScenario: ScenarioDef = {
         market('grain', 3_00, 100, 5, 10, 60),
         market('flour', 9_00, 80, 5, 10, 40),
         market('bread', 20_00, 120, 10, 45, 60),
+        market('limestone', 3_00, 100, 10, 5, 40),
       ],
+      deposits: ['quarry'],
     },
     {
       id: 'fisher-holm',
@@ -167,6 +169,8 @@ export const archipelagoScenario: ScenarioDef = {
         market('steel', 40_00, 200, 5, 40, 60),
         market('electronics', 100_00, 120, 5, 20, 30),
         market('grain', 3_00, 150, 20, 20),
+        market('coal', 7_00, 120, 15, 10, 60),
+        market('cement', 26_00, 150, 5, 25, 30),
       ],
     },
     {
@@ -182,6 +186,7 @@ export const archipelagoScenario: ScenarioDef = {
       deposits: ['fishery'],
       market: [
         market('planks', 24_00, 100, 0, 25, 20),
+        market('cement', 32_00, 80, 0, 20, 10),
         market('bread', 26_00, 80, 0, 25, 20),
         market('fish', 5_00, 100, 20, 10),
       ],
@@ -202,6 +207,7 @@ export const archipelagoScenario: ScenarioDef = {
         market('coal', 4_00, 200, 20, 15),
         market('steel', 28_00, 100, 5, 10),
         market('bread', 18_00, 100, 5, 30, 40),
+        market('cement', 24_00, 100, 5, 15, 20),
       ],
     },
     {

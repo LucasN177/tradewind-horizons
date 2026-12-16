@@ -71,6 +71,7 @@ export const containerAgeScenario: ScenarioDef = {
         market('ore', 5_00, 200, 20, 15),
         market('coal', 4_00, 200, 20, 15),
         market('steel', 26_00, 100, 5, 10),
+        market('cement', 22_00, 150, 10, 10),
       ],
     },
     {

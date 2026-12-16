@@ -119,6 +119,39 @@ function v7ToV8(state: Json): Json {
   return { ...state, schemaVersion: 8, progress: { ...progress, bestReputation: reputation } };
 }
 
+/**
+ * v8 (0.11.0) → v9 (0.12.0): new deposits and market goods of the scenario (the cement chain)
+ * reach running games; what an island already has stays untouched.
+ */
+function v8ToV9(state: Json): Json {
+  const scenario = scenarios[String(state.scenarioId)];
+  const islands = asRecord(state.islands);
+  const next: Record<string, Json> = { ...islands };
+  for (const setup of scenario?.islands ?? []) {
+    const island = islands[setup.id];
+    if (!island) continue;
+    const deposits = Array.isArray(island.deposits) ? (island.deposits as string[]) : [];
+    const market = asRecord(island.market);
+    const added: Record<string, Json> = {};
+    for (const m of setup.market) {
+      if (market[m.good]) continue;
+      added[m.good] = {
+        basePrice: m.basePrice,
+        targetStock: m.targetStock,
+        stock: m.stock,
+        supplyPerDay: m.supplyPerDay,
+        demandPerDay: m.demandPerDay,
+      };
+    }
+    next[setup.id] = {
+      ...island,
+      deposits: [...deposits, ...(setup.deposits ?? []).filter((d) => !deposits.includes(d))],
+      market: { ...market, ...added },
+    };
+  }
+  return { ...state, schemaVersion: 9, islands: next };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
@@ -127,4 +160,5 @@ export const migrations: Readonly<Record<number, Migration>> = {
   5: v5ToV6,
   6: v6ToV7,
   7: v7ToV8,
+  8: v8ToV9,
 };

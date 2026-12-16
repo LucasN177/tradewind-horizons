@@ -4,13 +4,14 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 ## Produktionsketten
 
-| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                | Rezept je Zyklus                       |
-| ---------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)          | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot |
-| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                          | → 3 Frischfisch · 3 → 2 Konserven      |
-| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                  | → 3 Rundholz · 3 → 2 Bretter           |
-| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150) | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl   |
-| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2    |
+| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                | Rezept je Zyklus                                 |
+| ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)          | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot           |
+| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                          | → 3 Frischfisch · 3 → 2 Konserven                |
+| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                  | → 3 Rundholz · 3 → 2 Bretter                     |
+| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150) | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl             |
+| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2              |
+| Zement     | Steinbruch* (3.500 · 30) + Kohle → Zementwerk (7.000 · 60)                      | → 3 Kalkstein · 3 Kalkstein + 1 Kohle → 2 Zement |
 
 \* braucht ein passendes Vorkommen auf der Insel. Frischfisch ist Kühlware: nur das Kühlschiff transportiert ihn, sonst wird er vor Ort zu Konserven verarbeitet.
 
@@ -33,7 +34,7 @@ Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreicht
 | Stufe          | Ab Ansehen | Schaltet frei                                             |
 | -------------- | ---------- | --------------------------------------------------------- |
 | 🛶 Kleinreeder | 0          | Alles Übrige                                              |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal                      |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk          |
 | 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff                         |
 | 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal |
 
@@ -43,19 +44,21 @@ Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
 Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wird. Schiffe nehmen ihr Material aus dem Lager der Hauptinsel. Was fehlt, kauft das Spiel auf Wunsch am Markt dieser Insel, sofern der genug davon hat; sonst muss es per Schiff hin.
 
-| Was                                      | Material             |
-| ---------------------------------------- | -------------------- |
-| Konservenfabrik, Eisenerzmine, Kohlemine | 20 Bretter           |
-| Stahlwerk                                | 40 Stahl             |
-| Kupfermine                               | 10 Stahl             |
-| Elektronikwerk                           | 30 Stahl             |
-| Kaimauer mit Mobilkran                   | 30 Bretter           |
-| Stückgut-Terminal                        | 60 Bretter, 30 Stahl |
-| Containerterminal                        | 80 Stahl             |
-| Küstenmotorschiff                        | 30 Bretter           |
-| Mehrzweckfrachter                        | 30 Stahl             |
-| Kühlschiff                               | 50 Stahl             |
-| Feeder-Containerschiff                   | 80 Stahl             |
+| Was                                      | Material                        |
+| ---------------------------------------- | ------------------------------- |
+| Konservenfabrik, Eisenerzmine, Kohlemine | 20 Bretter                      |
+| Stahlwerk                                | 40 Stahl                        |
+| Kupfermine                               | 10 Stahl                        |
+| Elektronikwerk                           | 30 Stahl                        |
+| Kaimauer mit Mobilkran                   | 30 Bretter                      |
+| Stückgut-Terminal                        | 40 Bretter, 20 Stahl, 30 Zement |
+| Containerterminal                        | 60 Stahl, 60 Zement             |
+| Küstenmotorschiff                        | 30 Bretter                      |
+| Mehrzweckfrachter                        | 30 Stahl                        |
+| Kühlschiff                               | 50 Stahl                        |
+| Feeder-Containerschiff                   | 80 Stahl                        |
+
+Das Zementwerk braucht 20 Bretter. Kalkstein gibt es im Archipel am Steinbruch-Vorkommen auf Ostkap; Kohle auf Eisenfels und (seit 0.12.0) am Markt von Neuhaven. Zement kaufen Neuhaven, Eisenfels und Sturmriff; in Kapitel 3 verkauft Eisenfels Zement.
 
 Getreidefarm, Mühle, Bäckerei, Fischerei, Forsthof, Sägewerk, Holzkutter und Lagerausbau brauchen kein Material, damit der Einstieg ohne Lieferkette klappt. Beim Verkauf gibt es nur Geld zurück.
 

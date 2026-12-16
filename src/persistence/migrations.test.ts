@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gzipSync, strToU8 } from 'fflate';
 import { advance, createNewGame, SCHEMA_VERSION, TICKS_PER_DAY } from '../core/index.ts';
-import { definitions, starterScenario } from '../data/index.ts';
+import { archipelagoScenario, definitions, starterScenario } from '../data/index.ts';
 import { decodeSave, SAVE_FORMAT } from './saveFormat.ts';
 
 function encode(schemaVersion: number, state: unknown): Uint8Array {
@@ -82,6 +82,26 @@ describe('save migrations', () => {
     const v3 = { ...v4, schemaVersion: 3, finances: { income: 500, expenses: 200 } };
     const { state } = decodeSave(encode(3, v3));
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
+  });
+
+  it('brings the quarry and the new cement markets into 0.11 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 4);
+    const east = game.islands['east-cape']!;
+    const haven = game.islands['new-haven']!;
+    const { limestone: _l, ...eastMarket } = east.market;
+    const { cement: _c, coal: _k, ...havenMarket } = haven.market;
+    havenMarket.bread = { ...havenMarket.bread!, stock: 7 };
+    const islands = {
+      ...game.islands,
+      'east-cape': { ...east, deposits: [], market: eastMarket },
+      'new-haven': { ...haven, market: havenMarket },
+    };
+    const { state } = decodeSave(encode(8, { ...game, schemaVersion: 8, islands }));
+    expect(state.islands['east-cape']!.deposits).toEqual(['quarry']);
+    expect(state.islands['east-cape']!.market.limestone).toBeDefined();
+    expect(state.islands['new-haven']!.market.cement).toBeDefined();
+    // What an island already had stays as it was.
+    expect(state.islands['new-haven']!.market.bread!.stock).toBe(7);
   });
 
   it('takes the current reputation as the best so far for 0.10 games', () => {

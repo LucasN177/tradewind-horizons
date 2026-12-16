@@ -137,4 +137,28 @@ export const buildings = {
     ],
     outputs: [{ good: 'electronics', amount: 2 }],
   },
+  quarry: {
+    id: 'quarry',
+    name: 'Steinbruch',
+    cost: 3_500_00,
+    upkeepPerDay: 30_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [{ good: 'limestone', amount: 3 }],
+    requiresDeposit: true,
+  },
+  cementWorks: {
+    id: 'cementWorks',
+    requiresRank: 1,
+    materials: [{ good: 'planks', amount: 20 }],
+    name: 'Zementwerk',
+    cost: 7_000_00,
+    upkeepPerDay: 60_00,
+    cycleTicks: CYCLE,
+    inputs: [
+      { good: 'limestone', amount: 3 },
+      { good: 'coal', amount: 1 },
+    ],
+    outputs: [{ good: 'cement', amount: 2 }],
+  },
 } as const satisfies Record<string, BuildingDef>;

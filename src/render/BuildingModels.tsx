@@ -539,6 +539,92 @@ function electronics(): BufferGeometry {
   return b.build();
 }
 
+/** Limestone quarry: terraced cliff, cut blocks, a derrick, rubble and a dumper. */
+function quarry(): BufferGeometry {
+  const b = new Yard();
+  const lime = ['#ddd7c7', '#d0c9b7', '#c6bfac'] as const;
+  // Terraces cut into the cliff, highest at the back.
+  lime.forEach((color, i) =>
+    b.add(
+      'box',
+      color,
+      [0, 0.07 + i * 0.13, -0.18 - i * 0.07],
+      [0.96 - i * 0.12, 0.14, 0.38 - i * 0.08],
+    ),
+  );
+  for (const [x, s] of [
+    [-0.32, 0.22],
+    [0.05, 0.28],
+    [0.33, 0.2],
+  ] as const)
+    b.add('rock', '#cfc8b5', [x, 0.42, -0.36], [s, s * 0.6, s * 0.7]);
+  b.add('ball', '#6f9a48', [-0.2, 0.47, -0.38], [0.18, 0.06, 0.12]);
+  b.add('ball', '#6f9a48', [0.24, 0.46, -0.4], [0.14, 0.05, 0.1]);
+  // Cut blocks and a rubble heap on the floor of the pit.
+  for (const [x, z, r] of [
+    [0.18, 0.18, 0.2],
+    [0.3, 0.26, -0.3],
+    [0.24, 0.34, 0.6],
+  ] as const)
+    b.add('box', '#e6e1d3', [x, 0.05, z], [0.12, 0.1, 0.1], [0, r, 0]);
+  b.add('box', '#e6e1d3', [0.24, 0.13, 0.24], [0.1, 0.07, 0.09], [0, 0.4, 0]);
+  b.add('cone', '#d4cdbb', [-0.05, 0.08, 0.2], [0.3, 0.16, 0.26]);
+  // Derrick: mast, guy beam and boom with a hanging block.
+  b.add('cylinder', C.woodDark, [-0.38, 0.32, 0.1], [0.035, 0.64, 0.035]);
+  b.beam(C.woodDark, [-0.38, 0.6, 0.1], [-0.05, 0.5, 0.12], 0.025);
+  b.beam('#5c6268', [-0.05, 0.5, 0.12], [-0.05, 0.28, 0.12], 0.008);
+  b.add('box', '#e6e1d3', [-0.05, 0.24, 0.12], [0.09, 0.07, 0.08]);
+  // Small dumper truck.
+  b.add('box', '#e0a526', [0.36, 0.06, 0.02], [0.2, 0.07, 0.12]);
+  b.add('box', '#e0a526', [0.25, 0.1, 0.02], [0.07, 0.12, 0.11]);
+  b.add('box', C.glass, [0.215, 0.12, 0.02], [0.005, 0.05, 0.09]);
+  b.add('box', '#c9c2af', [0.39, 0.11, 0.02], [0.13, 0.04, 0.1]);
+  for (const x of [0.27, 0.42])
+    for (const z of [-0.045, 0.085])
+      b.add('cylinder', '#2b2b2b', [x, 0.03, z], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  // Site hut.
+  b.gable([-0.3, 0, 0.36], [0.24, 0.16, 0.16], { wall: C.plaster, roof: C.slate, windows: 1 });
+  return b.build();
+}
+
+/** Cement works: preheater tower, inclined rotary kiln, silos, chimney and bagged cement. */
+function cementWorks(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.03, 0], [1.06, 0.06, 0.82]);
+  // Preheater tower with platforms.
+  b.add('box', '#9aa1a6', [-0.32, 0.46, -0.18], [0.22, 0.86, 0.22]);
+  for (let i = 0; i < 4; i++)
+    b.add('box', '#6b7680', [-0.32, 0.2 + i * 0.2, -0.18], [0.26, 0.02, 0.26]);
+  b.add('cylinder', '#7d868d', [-0.32, 0.93, -0.18], [0.1, 0.08, 0.1]);
+  // Rotary kiln on piers, falling gently towards the cooler.
+  b.add('cylinder16', '#8a6a52', [0.05, 0.2, 0.1], [0.13, 0.78, 0.13], [0, 0, Math.PI / 2 - 0.08]);
+  for (const x of [-0.2, 0.05, 0.3])
+    b.add('box', C.concrete, [x, 0.1, 0.1], [0.05, 0.14 + (0.05 - x) * 0.08, 0.14]);
+  b.add('ring', '#5c6268', [-0.1, 0.21, 0.1], [0.16, 0.16, 0.16], [0, Math.PI / 2, 0]);
+  b.add('ring', '#5c6268', [0.2, 0.19, 0.1], [0.16, 0.16, 0.16], [0, Math.PI / 2, 0]);
+  b.add('box', '#7d868d', [0.42, 0.12, 0.1], [0.1, 0.18, 0.16]);
+  // Silos with a conveyor from the kiln end.
+  for (const [x, z] of [
+    [0.2, -0.24],
+    [0.4, -0.24],
+  ] as const) {
+    b.add('cylinder16', '#e3e1da', [x, 0.38, z], [0.18, 0.7, 0.18]);
+    b.add('cone', '#c9c6bd', [x, 0.78, z], [0.18, 0.1, 0.18]);
+  }
+  b.beam('#5c6268', [0.42, 0.2, 0.05], [0.3, 0.8, -0.24], 0.03);
+  // Chimney and pallets of cement bags.
+  b.chimney([-0.44, 0.02, 0.2], 1.25, 0.05, '#bdb8ad', '#c0392b');
+  for (const [x, z] of [
+    [-0.18, 0.34],
+    [0.06, 0.34],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.07, z], [0.16, 0.025, 0.12]);
+    for (let i = 0; i < 2; i++)
+      b.add('box', '#cfc6ae', [x, 0.1 + i * 0.04, z], [0.14, 0.035, 0.1], [0, i * 0.08, 0]);
+  }
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -552,6 +638,8 @@ const MODELS: Record<string, () => BufferGeometry> = {
   copperMine: () => mine(palette.copper),
   steelworks,
   electronicsFactory: electronics,
+  quarry,
+  cementWorks,
 };
 
 function fallback(): BufferGeometry {
@@ -593,6 +681,9 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       ) : null}
       {producing && type === 'bakery' ? <Smoke position={[0.18, 0.74, -0.1]} /> : null}
       {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}
+      {producing && type === 'cementWorks' ? (
+        <Smoke position={[-0.44, 1.32, 0.2]} seed={5} />
+      ) : null}
       {type === 'steelworks' ? (
         <>
           <mesh position={[0.15, 0.2, 0.305]}>

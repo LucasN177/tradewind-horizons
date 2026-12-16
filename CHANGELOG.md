@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.12.0 – 2026-12-16
+
+- Neue Bau-Kette: ⛰️ Steinbruch (braucht ein Kalkstein-Vorkommen) liefert ⚪ Kalkstein, das 🗜️ Zementwerk macht aus 3 Kalkstein und 1 Kohle 2 🧱 Zement
+- Ostkap hat jetzt Kalkfelsen mit Steinbruch-Vorkommen; Neuhaven verkauft etwas Kohle, Neuhaven, Eisenfels und Sturmriff kaufen Zement
+- Das Zementwerk gibt es ab Stufe Reederei, es braucht 20 Bretter
+- Zement wird für den großen Hafenausbau gebraucht: Stückgut-Terminal 40 Bretter, 20 Stahl und 30 Zement, Containerterminal 60 Stahl und 60 Zement
+- Eigene 3D-Modelle: Steinbruch mit Terrassen, Ladebaum und Kipplader, Zementwerk mit Vorwärmturm, Drehrohrofen, Silos und Schornstein (raucht im Betrieb)
+- Laufende Spielstände bekommen die neuen Vorkommen und Marktwaren automatisch (Schema 9)
+
 ## 0.11.0 – 2026-12-16
 
 - Neue Stufen der Reederei: 🛶 Kleinreeder, ⚓ Reederei (Ansehen 60), 🏛️ Handelshaus (75) und 👑 Konzern (85)

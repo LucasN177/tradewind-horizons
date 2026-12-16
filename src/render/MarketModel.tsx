@@ -28,6 +28,8 @@ const GOOD_COLORS: Record<string, string[]> = {
   steel: ['#9aa3ab', '#7f888f'],
   copper: ['#c07a45', '#a8653a'],
   electronics: ['#3d6f8f', '#2b2b2b'],
+  limestone: ['#e6e1d3', '#d4cdbb'],
+  cement: ['#a9aaa5', '#8e908b'],
 };
 
 const AWNINGS: [string, string][] = [
