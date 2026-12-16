@@ -29,11 +29,47 @@ export const worldOptions: WorldOption[] = [
     key: 'mapSize',
     icon: '📏',
     label: 'Kartengröße',
-    hint: 'Weitere Wege kosten mehr Zeit und Treibstoff.',
+    hint: 'Weitere Wege kosten mehr Zeit und Treibstoff, lassen den Inseln aber Platz zum Wachsen.',
     choices: [
       { value: 'compact', label: 'Kompakt' },
       { value: 'normal', label: 'Normal' },
       { value: 'wide', label: 'Weit' },
+      { value: 'huge', label: 'Riesig' },
+    ],
+  },
+  {
+    key: 'islandSize',
+    icon: '⛰️',
+    label: 'Inselgröße',
+    hint: 'Landfläche, Bauplätze und Lager je Insel. Große Inseln brauchen eine weite Karte, um sich auszubreiten.',
+    choices: [
+      { value: 'small', label: 'Klein' },
+      { value: 'normal', label: 'Normal' },
+      { value: 'large', label: 'Groß' },
+      { value: 'huge', label: 'Riesig' },
+    ],
+  },
+  {
+    key: 'extraIslands',
+    icon: '🧭',
+    label: 'Zusatzinseln',
+    hint: 'Neue Inseln am Rand der Karte mit zufälligen Vorkommen, Märkten und Verträgen.',
+    choices: [
+      { value: 'none', label: 'Keine' },
+      { value: 'few', label: '+3' },
+      { value: 'many', label: '+6' },
+      { value: 'lots', label: '+10' },
+    ],
+  },
+  {
+    key: 'variation',
+    icon: '🎨',
+    label: 'Vielfalt',
+    hint: 'Wie unterschiedlich die Inseln sind: Größe, Bauplätze, Preise, Angebot und Wetter.',
+    choices: [
+      { value: 'none', label: 'Keine' },
+      { value: 'low', label: 'Etwas' },
+      { value: 'high', label: 'Stark' },
     ],
   },
   {

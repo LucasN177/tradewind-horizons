@@ -87,6 +87,8 @@ export function validateScenario(defs: GameDefinitions, scenario: ScenarioDef): 
       errors.push(`${where}: storageCapacity must be positive`);
     if ((island.buildings?.length ?? 0) > island.buildSlots)
       errors.push(`${where}: too many buildings`);
+    if (island.size !== undefined && !(island.size > 0 && Number.isFinite(island.size)))
+      errors.push(`${where}: size must be a positive number`);
     const level = island.portLevel ?? 0;
     if (!Number.isInteger(level) || level < 0 || level >= defs.ports.length) {
       errors.push(`${where}: invalid portLevel`);

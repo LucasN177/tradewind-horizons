@@ -29,7 +29,7 @@ export function createNewGame(
   /** Endless games: world generation options; the scenario is the template. */
   worldSettings?: WorldSettings,
 ): GameState {
-  const scenario = worldSettings ? generateWorld(template, worldSettings) : template;
+  const scenario = worldSettings ? generateWorld(defs, template, worldSettings) : template;
   const errors = [...validateDefinitions(defs), ...validateScenario(defs, scenario)];
   if (errors.length > 0) throw new Error(`Invalid game data:\n${errors.join('\n')}`);
 
@@ -71,6 +71,7 @@ export function createNewGame(
     },
   };
 
+  const templateIds = Object.fromEntries(template.islands.map((i) => [i.id, true]));
   for (const setup of scenario.islands) {
     const market: Record<string, MarketGoodState> = {};
     for (const m of setup.market) {
@@ -98,6 +99,10 @@ export function createNewGame(
       storageCapacity: setup.storageCapacity,
       storage: {},
       market,
+      ...(setup.size === undefined ? {} : { size: setup.size }),
+      ...(setup.description === undefined || setup.id in templateIds
+        ? {}
+        : { description: setup.description }),
     };
     for (const item of setup.storage ?? []) changeStock(island.storage, item.good, item.amount);
     state.islands[setup.id] = island;

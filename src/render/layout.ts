@@ -76,7 +76,8 @@ export const MAX_ISLAND_SCALE = 1.6;
 
 /**
  * How much an island grows at its back and sides: islands close to a neighbour keep the
- * standard size, lonely ones grow up to MAX_ISLAND_SCALE. Decoration only.
+ * standard size, lonely ones grow up to MAX_ISLAND_SCALE (more for islands with a larger
+ * size from the world settings). Decoration only.
  */
 export function islandScale(game: GameState, id: string): number {
   const island = game.islands[id];
@@ -88,8 +89,12 @@ export function islandScale(game: GameState, id: string): number {
     const p = toWorld(other.position);
     nearest = Math.min(nearest, Math.hypot(p.x - here.x, p.z - here.z));
   }
-  if (!Number.isFinite(nearest)) return MAX_ISLAND_SCALE;
-  return 1 + Math.min(MAX_ISLAND_SCALE - 1, Math.max(0, (nearest - 28) / 30));
+  // Bigger islands (world settings) may grow further, smaller ones less.
+  const size = island.size ?? 1;
+  const limit = 1 + (MAX_ISLAND_SCALE - 1) * size;
+  if (!Number.isFinite(nearest)) return limit;
+  // Grown back and sides of both neighbours must still leave open water between them.
+  return 1 + Math.min(limit - 1, Math.max(0, (nearest - 24) / 22));
 }
 
 /** The harbour faces the centre of the archipelago (towards the other islands). */

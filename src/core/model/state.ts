@@ -73,6 +73,10 @@ export interface IslandState {
   prosperity?: number;
   /** Index into PROSPERITY_LEVELS; each level added a build slot. */
   prosperityLevel?: number;
+  /** Land area for drawing (1 or missing = standard). */
+  size?: number;
+  /** Short description (generated islands; scenario islands take theirs from the scenario). */
+  description?: string;
 }
 
 export type BuildingStatus = 'producing' | 'missing_input' | 'output_blocked' | 'paused';

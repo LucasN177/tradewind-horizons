@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.17.0 – 2026-12-16
+
+- Neues Endlosspiel mit eigener Welt: Unter „🌍 Welt anpassen“ stellst du die Welt vor dem Start ein; gleicher Weltkeim und gleiche Einstellungen ergeben dieselbe Welt
+- 🗺️ Inseln klassisch oder zufällig verteilt (neue Richtungen, ähnliche Entfernungen vom Heimathafen); 📏 Kartengröße von kompakt bis riesig
+- ⛰️ Inselgröße von klein bis riesig: mehr Landfläche, Bauplätze und Lager; Inseln wachsen jetzt weiter ins offene Meer, große noch mehr
+- 🧭 Bis zu 10 Zusatzinseln am Rand der Karte mit eigenem Namen, zufälligen Vorkommen, Markt und Lieferverträgen
+- 🎨 Vielfalt: Jede Insel bekommt eigene Größe, Bauplätze, Preise, Angebot und eigenes Wetter
+- Außerdem einstellbar: 🌦️ Wetter, ⛏️ Rohstoffe, 🎲 Ereignisse, 💰 Startkapital und 🏝️ Inselpreise
+
 ## 0.16.0 – 2026-12-16
 
 - Inseln leben: 🏘️ Wohnviertel (Brot und Fischkonserven) und 🏙️ Stadtviertel (Brot und Kleidung) nehmen Waren aus dem Lager, zahlen Miete und lassen die Insel wachsen

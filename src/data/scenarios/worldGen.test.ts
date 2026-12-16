@@ -24,7 +24,7 @@ function minDistance(world: ReturnType<typeof generateWorld>): number {
 
 describe('world generation', () => {
   it('keeps the template unchanged with default settings', () => {
-    expect(generateWorld(archipelagoScenario, base)).toEqual(archipelagoScenario);
+    expect(generateWorld(definitions, archipelagoScenario, base)).toEqual(archipelagoScenario);
   });
 
   it('produces valid scenarios for every option', () => {
@@ -33,10 +33,16 @@ describe('world generation', () => {
       { layout: 'random', mapSize: 'wide', weather: 'calm', resources: 'rich' },
       { events: 'frequent', startMoney: 'low', islandPrices: 'expensive' },
       { events: 'rare', startMoney: 'high', islandPrices: 'cheap' },
+      { mapSize: 'huge', islandSize: 'huge', extraIslands: 'lots', variation: 'high' },
+      { layout: 'random', islandSize: 'small', extraIslands: 'few', variation: 'low' },
     ];
     for (const variant of variants) {
       for (const seed of [1, 42, 999_999]) {
-        const world = generateWorld(archipelagoScenario, { ...base, ...variant, seed });
+        const world = generateWorld(definitions, archipelagoScenario, {
+          ...base,
+          ...variant,
+          seed,
+        });
         expect(validateScenario(definitions, world)).toEqual([]);
       }
     }
@@ -44,20 +50,20 @@ describe('world generation', () => {
 
   it('places random layouts deterministically and without overlaps', () => {
     const settings: WorldSettings = { ...base, layout: 'random' };
-    const a = generateWorld(archipelagoScenario, settings);
-    expect(generateWorld(archipelagoScenario, settings)).toEqual(a);
+    const a = generateWorld(definitions, archipelagoScenario, settings);
+    expect(generateWorld(definitions, archipelagoScenario, settings)).toEqual(a);
     expect(a.islands.map((i) => i.position)).not.toEqual(
       archipelagoScenario.islands.map((i) => i.position),
     );
     for (let seed = 0; seed < 50; seed++) {
-      const world = generateWorld(archipelagoScenario, { ...settings, seed });
+      const world = generateWorld(definitions, archipelagoScenario, { ...settings, seed });
       expect(minDistance(world)).toBeGreaterThanOrEqual(259);
       expect(world.islands.find((i) => i.id === 'west-bay')?.position).toEqual({ x: 0, y: 0 });
     }
   });
 
   it('scales distances, weather, supply and money', () => {
-    const wide = generateWorld(archipelagoScenario, {
+    const wide = generateWorld(definitions, archipelagoScenario, {
       ...base,
       mapSize: 'wide',
       weather: 'stormy',
@@ -79,6 +85,63 @@ describe('world generation', () => {
     const state = createNewGame(definitions, archipelagoScenario, settings.seed, settings);
     expect(state.world.generation).toEqual(settings);
     expect(() => advance(state, definitions, 3 * TICKS_PER_DAY, [])).not.toThrow();
+  });
+
+  it('adds generated islands on the outskirts, with markets and contracts', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const world = generateWorld(definitions, archipelagoScenario, {
+        ...base,
+        seed,
+        layout: 'random',
+        extraIslands: 'lots',
+      });
+      const extras = world.islands.filter((i) => i.id.startsWith('isle-'));
+      expect(extras).toHaveLength(10);
+      expect(new Set(world.islands.map((i) => i.name)).size).toBe(world.islands.length);
+      expect(minDistance(world)).toBeGreaterThanOrEqual(259);
+      for (const island of extras) {
+        expect(island.unlockCost).toBeGreaterThan(0);
+        expect(island.deposits?.length).toBeGreaterThan(0);
+        expect(island.market.length).toBeGreaterThanOrEqual(4);
+        expect(island.description).toBeTruthy();
+      }
+      expect(world.contractTemplates.length).toBeGreaterThan(
+        archipelagoScenario.contractTemplates.length,
+      );
+    }
+  });
+
+  it('makes islands bigger and more varied', () => {
+    const big = generateWorld(definitions, archipelagoScenario, {
+      ...base,
+      mapSize: 'huge',
+      islandSize: 'huge',
+    });
+    for (const [i, island] of big.islands.entries()) {
+      const template = archipelagoScenario.islands[i]!;
+      expect(island.size).toBe(2.1);
+      expect(island.buildSlots).toBe(Math.min(8, template.buildSlots + 2));
+      expect(island.storageCapacity).toBeGreaterThan(template.storageCapacity);
+    }
+    const varied = generateWorld(definitions, archipelagoScenario, { ...base, variation: 'high' });
+    const sizes = new Set(varied.islands.map((i) => i.size ?? 1));
+    const slots = new Set(varied.islands.map((i) => i.buildSlots));
+    expect(sizes.size).toBeGreaterThan(3);
+    expect(slots.size).toBeGreaterThan(2);
+    for (const island of varied.islands) {
+      expect(island.buildSlots).toBeLessThanOrEqual(8);
+      expect(island.size ?? 1).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it('keeps sizes and descriptions of generated islands in the game', () => {
+    const settings: WorldSettings = { ...base, islandSize: 'large', extraIslands: 'few' };
+    const state = createNewGame(definitions, archipelagoScenario, settings.seed, settings);
+    expect(Object.keys(state.islands)).toHaveLength(archipelagoScenario.islands.length + 3);
+    expect(state.islands['west-bay']?.size).toBe(1.5);
+    expect(state.islands['west-bay']?.description).toBeUndefined();
+    expect(state.islands['isle-1']?.description).toBeTruthy();
+    expect(() => advance(state, definitions, 5 * TICKS_PER_DAY, [])).not.toThrow();
   });
 
   it('parses seeds from numbers and words', () => {

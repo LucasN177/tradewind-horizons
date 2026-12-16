@@ -81,9 +81,9 @@ function dockedShips(game: GameState, island: IslandState) {
 /* Header: description and the island's character at a glance. */
 
 function Header({ game, island }: { game: GameState; island: IslandState }) {
-  const description = scenarios[game.scenarioId]?.islands.find(
-    (i) => i.id === island.id,
-  )?.description;
+  const description =
+    scenarios[game.scenarioId]?.islands.find((i) => i.id === island.id)?.description ??
+    island.description;
   const home = game.world.homeIslandId === island.id;
   return (
     <div className="space-y-2">

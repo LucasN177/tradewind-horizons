@@ -5,7 +5,7 @@ import {
   type ScenarioDef,
   type WorldSettings,
 } from '../../core/index.ts';
-import { archipelagoScenario, campaign } from '../../data/index.ts';
+import { archipelagoScenario, campaign, definitions } from '../../data/index.ts';
 import { randomWorldSeed, startNewGame } from '../../state/session.ts';
 import { worldSummary } from '../worldOptions.ts';
 import { WorldSettingsPanel } from './WorldSettingsPanel.tsx';
@@ -74,7 +74,7 @@ export function NewGameDialog({
     seed: randomWorldSeed(),
   }));
   const [showWorld, setShowWorld] = useState(false);
-  const endless = useMemo(() => generateWorld(archipelagoScenario, world), [world]);
+  const endless = useMemo(() => generateWorld(definitions, archipelagoScenario, world), [world]);
   const changes = worldSummary(world);
 
   const start = (scenario: ScenarioDef, worldSettings?: WorldSettings) => {

@@ -185,6 +185,8 @@ export interface IslandSetup {
   readonly windRisk?: number;
   /** Chance (percent) per weather period of a storm; default 0. */
   readonly stormRisk?: number;
+  /** Land area for drawing (1 = standard; larger islands spread out where there is room). */
+  readonly size?: number;
 }
 
 export interface ScenarioDef {
