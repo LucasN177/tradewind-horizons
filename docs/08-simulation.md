@@ -85,6 +85,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Treibstoffpreis schwankt täglich (±6 %) und kehrt langsam zum Basispreis zurück. Kosten beim Ablegen: `Verbrauch pro Tag × Fahrzeit × Preis`.
 - Jede Fahrt kostet Zustand (`wearPerDay` je Seetag). Unter 50 % drohen Pannen: Chance `50 − Zustand` % pro Fahrt, eine Panne verdoppelt die Fahrzeit.
 - Reparatur nur im Hafen (Command `repairShip`), Kosten je fehlendem Prozentpunkt.
+- Auto-Reparatur (seit 0.6.3, `setAutoRepair`, Feld `ship.autoRepair`): Ein angedocktes Schiff wird zu Beginn seines Flotten-Schritts repariert, bevor es abgefertigt wird oder ablegt, aber nur wenn der Kontostand die Kosten deckt. Das Ereignis `shipRepaired` trägt dann `auto: true`.
 
 ### Lieferverträge (seit M3)
 
@@ -115,7 +116,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 ### Verkaufsaufträge (seit M5)
 
 - `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).
-- `renameIsland` gibt einer Insel einen eigenen Namen (getrimmt, 1–24 Zeichen, keine zwei Inseln gleich, Groß-/Kleinschreibung egal). Geht auch nach Spielende, weil es die Simulation nicht berührt.
+- `renameIsland` gibt einer Insel einen eigenen Namen (getrimmt, 1–24 Zeichen, keine zwei Inseln gleich, Groß-/Kleinschreibung egal). Geht auch nach Spielende, weil es die Simulation nicht berührt. `renameShip` macht dasselbe für Schiffe (eindeutig unter den Schiffen).
 - Stündlich wird aus dem Insellager verkauft, solange der Markt mindestens den Mindestpreis zahlt. Jede Einheit senkt den Preis, der Auftrag stoppt also von selbst.
 - Was aktive Verträge an derselben Insel noch brauchen, bleibt im Lager.
 

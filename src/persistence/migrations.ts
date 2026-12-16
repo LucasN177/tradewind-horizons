@@ -89,8 +89,15 @@ function v3ToV4(state: Json): Json {
   };
 }
 
+/** v4 (0.6.2) → v5 (0.6.3): ships get the auto-repair switch, off by default. */
+function v4ToV5(state: Json): Json {
+  for (const ship of Object.values(asRecord(state.ships))) ship.autoRepair = false;
+  return { ...state, schemaVersion: 5 };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
   3: v3ToV4,
+  4: v4ToV5,
 };

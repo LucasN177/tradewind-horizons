@@ -22,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export interface Position {
   readonly x: number;
@@ -118,6 +118,8 @@ export interface ShipState {
   waitedTicks: number;
   /** 0–100; low condition makes breakdowns likely. */
   condition: number;
+  /** Repair automatically while docked, as long as the money suffices. */
+  autoRepair: boolean;
   port: ShipPortState;
 }
 

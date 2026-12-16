@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.3 – 2026-12-16
+
+- Flottenübersicht: Der Knopf „Flotte“ zeigt alle Schiffe mit Position, Zustand, Ladung und Ergebnis; eine Zahl daran warnt vor Schiffen mit Pannenrisiko
+- Auto-Reparatur je Schiff: Das Schiff wird in jedem Hafen repariert, sobald das Geld reicht; in der Übersicht für alle auf einmal an- und ausschaltbar
+- „Alle im Hafen reparieren“ in der Flottenübersicht
+- Schiffe umbenennen: Stift neben dem Schiffsnamen
+
 ## 0.6.2 – 2026-12-15
 
 - Kein dunkler Balken mehr am unteren Rand auf iPhone und iPad

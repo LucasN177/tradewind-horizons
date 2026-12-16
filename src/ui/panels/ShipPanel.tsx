@@ -1,5 +1,6 @@
 import {
   breakdownChance,
+  repairCost,
   shipCapacity,
   shipCargoTotal,
   type GameState,
@@ -57,10 +58,37 @@ function Location({ game, ship }: { game: GameState; ship: ShipState }) {
   );
 }
 
+/** Checkbox for the ship's auto-repair; shared by the ship panel and the fleet overview. */
+export function AutoRepairToggle({
+  ship,
+  compact = false,
+}: {
+  ship: ShipState;
+  compact?: boolean;
+}) {
+  return (
+    <label
+      className="flex items-center gap-2 text-sm"
+      title="Repariert das Schiff in jedem Hafen, sobald das Geld reicht"
+    >
+      <input
+        type="checkbox"
+        className="accent-sun-400"
+        checked={ship.autoRepair}
+        onChange={(e) =>
+          sendCommands([{ type: 'setAutoRepair', shipId: ship.id, enabled: e.target.checked }])
+        }
+        aria-label={compact ? `Auto-Reparatur für ${ship.name}` : undefined}
+      />
+      {compact ? 'Auto-Reparatur' : 'Automatisch im Hafen reparieren'}
+    </label>
+  );
+}
+
 function Condition({ ship }: { ship: ShipState }) {
   const def = definitions.ships[ship.type];
   const missing = 100 - ship.condition;
-  const cost = missing * (def?.repairCostPerPoint ?? 0);
+  const cost = repairCost(definitions, ship);
   const risk = breakdownChance(ship.condition);
   return (
     <Section
@@ -78,6 +106,7 @@ function Condition({ ship }: { ship: ShipState }) {
       >
         Reparieren{missing > 0 ? ` (${formatMoney(cost)})` : ''}
       </Button>
+      <AutoRepairToggle ship={ship} />
     </Section>
   );
 }

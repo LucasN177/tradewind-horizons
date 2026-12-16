@@ -33,6 +33,26 @@ export function breakdownChance(condition: number): number {
   return Math.max(0, BREAKDOWN_THRESHOLD - condition);
 }
 
+/** Cost in cents to bring the ship back to 100 % condition. */
+export function repairCost(defs: SimContext['defs'], ship: ShipState): number {
+  return (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
+}
+
+/** Repairs without checks; callers make sure the ship is docked and the money suffices. */
+export function repairShip(ctx: SimContext, ship: ShipState, auto: boolean): void {
+  const cost = repairCost(ctx.defs, ship);
+  spendMoney(ctx.state, cost, 'repairs', ship.id);
+  ship.condition = 100;
+  emit(ctx, { type: 'shipRepaired', shipId: ship.id, cost, ...(auto ? { auto } : {}) });
+}
+
+/** Auto-repair: a docked ship is repaired before it handles cargo or leaves, if the money suffices. */
+function autoRepair(ctx: SimContext, ship: ShipState): void {
+  if (!ship.autoRepair || ship.condition >= 100) return;
+  if (ctx.state.money < repairCost(ctx.defs, ship)) return;
+  repairShip(ctx, ship, true);
+}
+
 function limit(amount: number | 'all', available: number): number {
   return amount === 'all' ? available : Math.min(amount, available);
 }
@@ -238,7 +258,9 @@ export function runFleet(ctx: SimContext): void {
     const location = ship.location;
     if (location.kind === 'docked') {
       const here = state.islands[location.islandId];
-      if (here) handleDocked(ctx, ship, shipDef, here);
+      if (!here) continue;
+      autoRepair(ctx, ship);
+      handleDocked(ctx, ship, shipDef, here);
       continue;
     }
 

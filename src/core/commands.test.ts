@@ -29,6 +29,21 @@ describe('commands', () => {
     );
   });
 
+  it('renames ships with a trimmed, unique name', () => {
+    const game = newTestGame();
+    const shipId = Object.keys(game.ships)[0]!;
+    const { state } = step(game, testDefs, [
+      { type: 'renameShip', shipId, name: '  Möwe   Eins ' },
+    ]);
+    expect(state.ships[shipId]?.name).toBe('Möwe Eins');
+    const two = step(game, testDefs, [
+      { type: 'buyShip', shipType: 'boat', islandId: 'a', name: 'Zwei' },
+    ]).state;
+    expect(rejection(two, { type: 'renameShip', shipId, name: 'zwei' })).toBe('name_taken');
+    expect(rejection(two, { type: 'renameShip', shipId, name: ' ' })).toBe('invalid_name');
+    expect(rejection(two, { type: 'renameShip', shipId: 'nope', name: 'X' })).toBe('unknown_ship');
+  });
+
   it('builds a building and charges its cost', () => {
     const { state, events } = step(newTestGame(), testDefs, [
       { type: 'buildBuilding', islandId: 'a', buildingType: 'smelter' },

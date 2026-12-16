@@ -62,6 +62,30 @@ describe('fuel and condition', () => {
     expect(again.events[0]).toMatchObject({ reason: 'nothing_to_repair' });
   });
 
+  it('auto-repairs a docked ship when the money suffices', () => {
+    const game = newTestGame();
+    const id = firstShip(game).id;
+    game.ships[id]!.condition = 40;
+    const off = step(game, testDefs, []).state;
+    expect(firstShip(off).condition).toBe(40);
+
+    const { state, events } = step(game, testDefs, [
+      { type: 'setAutoRepair', shipId: id, enabled: true },
+    ]);
+    expect(firstShip(state).condition).toBe(100);
+    expect(firstShip(state).autoRepair).toBe(true);
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'shipRepaired', cost: 600, auto: true }),
+    );
+
+    const poor = structuredClone(game);
+    poor.money = 100;
+    poor.ships[id]!.autoRepair = true;
+    const stillBroken = step(poor, testDefs, []).state;
+    expect(firstShip(stillBroken).condition).toBe(40);
+    expect(stillBroken.money).toBe(100);
+  });
+
   it('lets the fuel price drift around its base price', () => {
     const state = advance(newTestGame(), testDefs, 30 * TICKS_PER_DAY).state;
     expect(state.world.fuelPrice).toBeGreaterThan(50);

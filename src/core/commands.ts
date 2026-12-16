@@ -4,12 +4,28 @@ import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
+import { repairCost, repairShip } from './systems/fleet.ts';
 import { canCarry } from './systems/progress.ts';
 import { changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
 
-export const MAX_ISLAND_NAME_LENGTH = 24;
+export const MAX_NAME_LENGTH = 24;
+
+/** Trims and collapses whitespace; null if the name is empty or too long. */
+function cleanName(raw: string): string | null {
+  const name = raw.trim().replace(/\s+/g, ' ');
+  return name.length === 0 || name.length > MAX_NAME_LENGTH ? null : name;
+}
+
+function nameTaken(
+  others: readonly { id: string; name: string }[],
+  id: string,
+  name: string,
+): boolean {
+  const lower = name.toLocaleLowerCase('de');
+  return others.some((o) => o.id !== id && o.name.toLocaleLowerCase('de') === lower);
+}
 
 function isPositiveInt(value: number): boolean {
   return Number.isInteger(value) && value > 0;
@@ -87,7 +103,9 @@ function apply(ctx: SimContext, command: Command): Result {
   if (
     state.progress.status !== 'running' &&
     command.type !== 'continueEndless' &&
-    command.type !== 'renameIsland'
+    command.type !== 'renameIsland' &&
+    command.type !== 'renameShip' &&
+    command.type !== 'setAutoRepair'
   )
     return 'game_over';
 
@@ -134,6 +152,7 @@ function apply(ctx: SimContext, command: Command): Result {
         nextStopIndex: 0,
         waitedTicks: 0,
         condition: 100,
+        autoRepair: false,
         port: { status: 'idle', since: state.tick, handlingTicks: 0 },
       };
       emit(ctx, { type: 'shipBought', shipId, cost: def.cost });
@@ -239,11 +258,25 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!ship) return 'unknown_ship';
       if (ship.location.kind !== 'docked') return 'not_docked';
       if (ship.condition >= 100) return 'nothing_to_repair';
-      const cost = (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
-      if (state.money < cost) return 'insufficient_funds';
-      spendMoney(state, cost, 'repairs', ship.id);
-      ship.condition = 100;
-      emit(ctx, { type: 'shipRepaired', shipId: ship.id, cost });
+      if (state.money < repairCost(defs, ship)) return 'insufficient_funds';
+      repairShip(ctx, ship, false);
+      return null;
+    }
+
+    case 'setAutoRepair': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      ship.autoRepair = command.enabled;
+      return null;
+    }
+
+    case 'renameShip': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      const name = cleanName(command.name);
+      if (!name) return 'invalid_name';
+      if (nameTaken(Object.values(state.ships), ship.id, name)) return 'name_taken';
+      ship.name = name;
       return null;
     }
 
@@ -284,13 +317,9 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'renameIsland': {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
-      const name = command.name.trim().replace(/\s+/g, ' ');
-      if (name.length === 0 || name.length > MAX_ISLAND_NAME_LENGTH) return 'invalid_name';
-      const lower = name.toLocaleLowerCase('de');
-      const taken = Object.values(state.islands).some(
-        (other) => other.id !== island.id && other.name.toLocaleLowerCase('de') === lower,
-      );
-      if (taken) return 'name_taken';
+      const name = cleanName(command.name);
+      if (!name) return 'invalid_name';
+      if (nameTaken(Object.values(state.islands), island.id, name)) return 'name_taken';
       island.name = name;
       return null;
     }

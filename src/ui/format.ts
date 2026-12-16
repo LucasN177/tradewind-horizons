@@ -78,7 +78,7 @@ export const reasonText: Record<RejectionReason, string> = {
   game_over: 'Spiel ist beendet',
   not_won: 'Nur nach gewonnener Kampagne möglich',
   invalid_name: 'Name muss 1 bis 24 Zeichen lang sein',
-  name_taken: 'Eine andere Insel heißt schon so',
+  name_taken: 'Der Name ist schon vergeben',
 };
 
 export const lossText: Record<LossReason, string> = {
@@ -165,7 +165,7 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
     case 'shipBrokeDown':
       return `Motorschaden: ${shipName(event.shipId)} kommt nur langsam voran`;
     case 'shipRepaired':
-      return `${shipName(event.shipId)} repariert (${formatMoney(event.cost)})`;
+      return `${shipName(event.shipId)} ${event.auto ? 'automatisch ' : ''}repariert (${formatMoney(event.cost)})`;
     case 'contractOffered':
       return `Neues Vertragsangebot: ${contractLabel(event.contractId)}`;
     case 'contractOfferExpired':

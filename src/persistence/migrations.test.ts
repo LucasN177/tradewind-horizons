@@ -83,4 +83,16 @@ describe('save migrations', () => {
     const { state } = decodeSave(encode(3, v3));
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
+
+  it('turns auto-repair off for ships from 0.6 games', () => {
+    const v5 = createNewGame(definitions, starterScenario, 3);
+    const ships = Object.fromEntries(
+      Object.entries(v5.ships).map(([id, ship]) => {
+        const { autoRepair: _a, ...rest } = ship;
+        return [id, rest];
+      }),
+    );
+    const { state } = decodeSave(encode(4, { ...v5, schemaVersion: 4, ships }));
+    expect(Object.values(state.ships).every((s) => s.autoRepair === false)).toBe(true);
+  });
 });

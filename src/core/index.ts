@@ -14,7 +14,7 @@ export { MAX_WAIT_TICKS } from './systems/fleet.ts';
 export { freeBuildSlots, shipCapacity, shipCargoTotal, shipPosition } from './queries.ts';
 export type { SimOptions } from './context.ts';
 export { FINANCE_HISTORY_DAYS, isIncomeCategory } from './context.ts';
-export { breakdownChance, WIND_DELAY_PERCENT } from './systems/fleet.ts';
+export { breakdownChance, repairCost, WIND_DELAY_PERCENT } from './systems/fleet.ts';
 export { fuelUnitsFor } from './systems/fuel.ts';
 export {
   availableBerths,
@@ -34,4 +34,4 @@ export {
   REPUTATION_PER_FAILURE,
   REPUTATION_START,
 } from './systems/progress.ts';
-export { MAX_ISLAND_NAME_LENGTH, routeFitsShip } from './commands.ts';
+export { MAX_NAME_LENGTH, routeFitsShip } from './commands.ts';

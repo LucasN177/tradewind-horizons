@@ -1,21 +1,29 @@
 import { useState } from 'react';
-import { MAX_ISLAND_NAME_LENGTH, type IslandState } from '../core/index.ts';
-import { sendCommands } from '../state/session.ts';
+import { MAX_NAME_LENGTH } from '../core/index.ts';
 import { Button } from './components/Button.tsx';
 
-/** Island name in the detail panel; ✎ turns it into a text field to rename the island. */
-export function IslandTitle({ island }: { island: IslandState }) {
+/** Name in the detail panel; ✎ turns it into a text field to rename the island or ship. */
+export function EditableTitle({
+  name,
+  inputLabel,
+  onRename,
+}: {
+  name: string;
+  /** Accessible label of the text field, e.g. "Neuer Inselname". */
+  inputLabel: string;
+  onRename: (name: string) => void;
+}) {
   const [draft, setDraft] = useState<string | null>(null);
 
   if (draft === null) {
     return (
       <div className="flex min-w-0 items-center gap-1">
-        <h2 className="truncate text-lg font-semibold">{island.name}</h2>
+        <h2 className="truncate text-lg font-semibold">{name}</h2>
         <Button
           variant="ghost"
           className="min-h-7 px-2 text-sm"
-          onClick={() => setDraft(island.name)}
-          aria-label={`${island.name} umbenennen`}
+          onClick={() => setDraft(name)}
+          aria-label={`${name} umbenennen`}
           title="Umbenennen"
         >
           ✎
@@ -25,10 +33,8 @@ export function IslandTitle({ island }: { island: IslandState }) {
   }
 
   const save = () => {
-    const name = draft.trim();
-    if (name && name !== island.name) {
-      sendCommands([{ type: 'renameIsland', islandId: island.id, name }]);
-    }
+    const next = draft.trim();
+    if (next && next !== name) onRename(next);
     setDraft(null);
   };
   return (
@@ -41,10 +47,10 @@ export function IslandTitle({ island }: { island: IslandState }) {
     >
       <input
         autoFocus
-        aria-label="Neuer Inselname"
+        aria-label={inputLabel}
         className="min-w-0 flex-1 rounded-lg bg-sea-950 px-2 py-1 text-base font-semibold"
         value={draft}
-        maxLength={MAX_ISLAND_NAME_LENGTH}
+        maxLength={MAX_NAME_LENGTH}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {

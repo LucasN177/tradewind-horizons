@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { applyUpdate, dismissNotice, initSession, select } from '../state/session.ts';
+import { applyUpdate, dismissNotice, initSession, select, sendCommands } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { Button } from './components/Button.tsx';
 import { ContractsDialog } from './dialogs/ContractsDialog.tsx';
@@ -9,6 +9,7 @@ import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
 import { FinanceDialog } from './dialogs/FinanceDialog.tsx';
+import { FleetDialog } from './dialogs/FleetDialog.tsx';
 import { GameOverDialog } from './dialogs/GameOverDialog.tsx';
 import { WhatsNewDialog } from './dialogs/WhatsNewDialog.tsx';
 import { GoalsDialog } from './dialogs/GoalsDialog.tsx';
@@ -18,7 +19,7 @@ import { TutorialCard } from './TutorialCard.tsx';
 import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
 import { ShipPanel } from './panels/ShipPanel.tsx';
-import { IslandTitle } from './IslandTitle.tsx';
+import { EditableTitle } from './EditableTitle.tsx';
 import { TopBar } from './TopBar.tsx';
 
 function DetailPanel() {
@@ -34,10 +35,20 @@ function DetailPanel() {
     <aside className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-white/10 bg-sea-900 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:max-h-none md:w-[26rem] md:border-t-0 md:border-l">
       <div className="mb-3 flex items-center justify-between gap-2">
         {island ? (
-          <IslandTitle key={island.id} island={island} />
-        ) : (
-          <h2 className="text-lg font-semibold">{ship?.name}</h2>
-        )}
+          <EditableTitle
+            key={island.id}
+            name={island.name}
+            inputLabel="Neuer Inselname"
+            onRename={(name) => sendCommands([{ type: 'renameIsland', islandId: island.id, name }])}
+          />
+        ) : ship ? (
+          <EditableTitle
+            key={ship.id}
+            name={ship.name}
+            inputLabel="Neuer Schiffsname"
+            onRename={(name) => sendCommands([{ type: 'renameShip', shipId: ship.id, name }])}
+          />
+        ) : null}
         <Button variant="ghost" onClick={() => select(null)} aria-label="Schließen">
           ×
         </Button>
@@ -86,6 +97,7 @@ export function App() {
   const inGame = screen === 'game';
   const error = useGameStore((s) => s.error);
   const [routesOpen, setRoutesOpen] = useState(false);
+  const [fleetOpen, setFleetOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [contractsOpen, setContractsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -118,6 +130,7 @@ export function App() {
       {inGame ? (
         <TopBar
           onOpenRoutes={() => setRoutesOpen(true)}
+          onOpenFleet={() => setFleetOpen(true)}
           onOpenSaves={() => setSavesOpen(true)}
           onOpenContracts={() => setContractsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -148,6 +161,7 @@ export function App() {
         {inGame ? <DetailPanel /> : null}
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
+      <FleetDialog open={fleetOpen} onOpenChange={setFleetOpen} />
       <SavesDialog
         open={savesOpen}
         onOpenChange={setSavesOpen}

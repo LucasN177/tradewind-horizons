@@ -100,6 +100,7 @@ export function createNewGame(
       nextStopIndex: 0,
       waitedTicks: 0,
       condition: 100,
+      autoRepair: false,
       port: { status: 'idle', since: 0, handlingTicks: 0 },
     };
   }

@@ -12,11 +12,14 @@ export type Command =
   | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'upgradePort'; islandId: IslandId }
   | { type: 'repairShip'; shipId: ShipId }
+  | { type: 'setAutoRepair'; shipId: ShipId; enabled: boolean }
+  /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among ships. */
+  | { type: 'renameShip'; shipId: ShipId; name: string }
   | { type: 'acceptContract'; contractId: ContractId }
   /** Delivers from the destination island's storage. */
   | { type: 'deliverContract'; contractId: ContractId }
   | { type: 'unlockIsland'; islandId: IslandId }
-  /** Name is trimmed; 1–MAX_ISLAND_NAME_LENGTH characters, unique among islands. */
+  /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among islands. */
   | { type: 'renameIsland'; islandId: IslandId; name: string }
   /** minPrice in cents per unit; null removes the order. */
   | { type: 'setSellOrder'; islandId: IslandId; good: GoodId; minPrice: number | null }
