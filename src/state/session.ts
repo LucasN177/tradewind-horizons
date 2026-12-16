@@ -212,6 +212,10 @@ export function select(selection: Selection): void {
   set({ selection, plottingCourse: false });
 }
 
+export function setBuildOpen(open: boolean): void {
+  set({ buildOpen: open });
+}
+
 /** Arms or cancels course plotting: the next tap on the map sends the selected ship there. */
 export function setPlottingCourse(on: boolean): void {
   set({ plottingCourse: on });

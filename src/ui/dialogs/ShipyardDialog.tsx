@@ -117,11 +117,12 @@ export function ShipyardDialog({
                     variant="primary"
                     className="shrink-0"
                     disabled={needsPort || game.money < def.cost}
-                    onClick={() =>
+                    onClick={() => {
                       sendCommands([
                         { type: 'buyShip', shipType: def.id, name: newShipName(game, def) },
-                      ])
-                    }
+                      ]);
+                      onOpenChange(false);
+                    }}
                   >
                     🛒 {formatMoney(def.cost)}
                   </Button>

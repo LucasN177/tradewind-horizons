@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.9.1 – 2026-12-16
+
+- Alle Schiffe fahren rund 30 % schneller (Holzkutter 440, Küstenmotorschiff 660, Mehrzweckfrachter 740, Kühlschiff 845, Feeder 910 sm/Tag); der Treibstoff pro Seemeile bleibt gleich
+- Im Insel-Menü öffnet ein Klick auf einen freien Bauplatz direkt die Auswahl der Gebäude, die auf dieser Insel gebaut werden können
+- Werft und Bau-Menü schließen sich nach einem Kauf bzw. Bau von selbst
+
 ## 0.9.0 – 2026-12-16
 
 - Schiffe lassen sich jetzt von Hand steuern: Schiff auswählen und mit Rechtsklick auf die Karte schicken, auf eine Insel zum Anlegen oder aufs offene Meer zum Ankern

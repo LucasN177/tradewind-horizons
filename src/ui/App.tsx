@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { applyUpdate, dismissNotice, initSession, select, sendCommands } from '../state/session.ts';
+import {
+  applyUpdate,
+  dismissNotice,
+  initSession,
+  select,
+  sendCommands,
+  setBuildOpen,
+} from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { Button } from './components/Button.tsx';
 import { ContractsDialog } from './dialogs/ContractsDialog.tsx';
@@ -104,7 +111,7 @@ export function App() {
   const show3d = useGameStore((s) => s.settings.graphics !== '2d');
   const [routesOpen, setRoutesOpen] = useState(false);
   const [fleetOpen, setFleetOpen] = useState(false);
-  const [buildOpen, setBuildOpen] = useState(false);
+  const buildOpen = useGameStore((s) => s.buildOpen);
   const [shipyardOpen, setShipyardOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [contractsOpen, setContractsOpen] = useState(false);

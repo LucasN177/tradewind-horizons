@@ -30,6 +30,8 @@ export interface GameStoreState {
   focusIslandId: string | null;
   /** The next tap on the map sets the selected ship's course (for touch screens). */
   plottingCourse: boolean;
+  /** Building picker for the selected island (HUD hammer or a free slot in the island panel). */
+  buildOpen: boolean;
   saves: SaveMeta[];
   lastSavedAt: number | null;
   /** Whether the browser promised not to evict our storage; null = unknown. */
@@ -54,6 +56,7 @@ export const useGameStore = create<GameStoreState>(() => ({
   selection: null,
   focusIslandId: null,
   plottingCourse: false,
+  buildOpen: false,
   saves: [],
   lastSavedAt: null,
   persistentStorage: null,

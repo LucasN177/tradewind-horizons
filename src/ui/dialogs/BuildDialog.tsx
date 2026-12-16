@@ -12,7 +12,15 @@ import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
 
-function BuildList({ game, island }: { game: GameState; island: IslandState }) {
+function BuildList({
+  game,
+  island,
+  onBuilt,
+}: {
+  game: GameState;
+  island: IslandState;
+  onBuilt: () => void;
+}) {
   const free = freeBuildSlots(game, island);
   const all = Object.values(definitions.buildings);
   const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
@@ -61,11 +69,12 @@ function BuildList({ game, island }: { game: GameState; island: IslandState }) {
                 variant="primary"
                 className="min-h-8 text-xs"
                 disabled={free === 0 || game.money < def.cost}
-                onClick={() =>
+                onClick={() => {
                   sendCommands([
                     { type: 'buildBuilding', islandId: island.id, buildingType: def.id },
-                  ])
-                }
+                  ]);
+                  onBuilt();
+                }}
               >
                 🔨 {formatMoney(def.cost)}
               </Button>
@@ -144,7 +153,7 @@ export function BuildDialog({
           bauen.
         </p>
       ) : (
-        <BuildList game={game} island={island} />
+        <BuildList game={game} island={island} onBuilt={() => onOpenChange(false)} />
       )}
     </Modal>
   );

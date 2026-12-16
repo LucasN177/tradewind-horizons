@@ -19,7 +19,7 @@ import {
 } from '../../core/index.ts';
 import { definitions, scenarios } from '../../data/index.ts';
 import { depositIcon, depositResource } from '../../render/deposits.ts';
-import { focusIsland, select, sendCommands } from '../../state/session.ts';
+import { focusIsland, select, sendCommands, setBuildOpen } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
 import { Card, CardTitle, Chip, IconButton, Tile } from '../components/Cards.tsx';
@@ -446,17 +446,29 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
           );
         })}
         {Array.from({ length: free }, (_, i) => (
-          <li
-            key={`free-${i}`}
-            className="flex items-center gap-3 rounded-xl border border-dashed border-white/15 p-3 text-xs text-sand-200/60"
-          >
-            <span
-              aria-hidden
-              className="flex size-11 items-center justify-center rounded-xl bg-white/5 text-2xl"
+          <li key={`free-${i}`}>
+            <button
+              type="button"
+              onClick={() => setBuildOpen(true)}
+              disabled={!island.unlocked}
+              className="flex w-full items-center gap-3 rounded-xl border border-dashed border-white/15 p-3 text-left text-xs text-sand-200/70 transition-colors hover:border-sun-400/60 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-sun-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              🔨
-            </span>
-            Freier Bauplatz – bauen mit dem Hammer unten rechts.
+              <span
+                aria-hidden
+                className="flex size-11 items-center justify-center rounded-xl bg-white/5 text-2xl"
+              >
+                🔨
+              </span>
+              <span className="flex-1">
+                <span className="block font-semibold text-sand-100">Freier Bauplatz</span>
+                {island.unlocked
+                  ? 'Antippen, um ein Gebäude zu wählen'
+                  : 'Erst die Insel erschließen'}
+              </span>
+              <span aria-hidden className="text-lg text-sun-400">
+                ➕
+              </span>
+            </button>
           </li>
         ))}
       </ul>
