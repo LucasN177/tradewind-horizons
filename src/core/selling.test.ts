@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildingResaleValue, shipResaleValue } from './commands.ts';
+import {
+  buildingResaleValue,
+  shipResaleValue,
+  STORAGE_MAX_CAPACITY,
+  storageUpgradeCost,
+} from './commands.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
 import type { GameState } from './model/state.ts';
 import { advance, step } from './simulation.ts';
@@ -70,5 +75,28 @@ describe('selling and deleting', () => {
     // Released ships stay put afterwards.
     const later = advance(state, testDefs, 200).state;
     expect(firstShip(later).routeId).toBeNull();
+  });
+
+  it('extends an island storage for a rising price', () => {
+    const game = newTestGame();
+    game.money = 1_000_000_00;
+    const capacity = game.islands.a!.storageCapacity;
+    const cost = storageUpgradeCost(capacity)!;
+    const { state, events } = step(game, testDefs, [{ type: 'upgradeStorage', islandId: 'a' }]);
+    expect(state.islands.a?.storageCapacity).toBe(capacity + 100);
+    expect(state.money).toBe(game.money - cost);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'storageUpgraded', cost }));
+    expect(storageUpgradeCost(capacity + 100)!).toBeGreaterThanOrEqual(cost);
+    expect(storageUpgradeCost(STORAGE_MAX_CAPACITY)).toBeNull();
+    const full = newTestGame();
+    full.money = 1_000_000_00;
+    full.islands.a!.storageCapacity = STORAGE_MAX_CAPACITY;
+    expect(rejection(full, { type: 'upgradeStorage', islandId: 'a' })).toBe('max_level');
+    const poor = newTestGame();
+    poor.money = 0;
+    expect(rejection(poor, { type: 'upgradeStorage', islandId: 'a' })).toBe('insufficient_funds');
+    expect(rejection(newTestGame(), { type: 'upgradeStorage', islandId: 'x' })).toBe(
+      'unknown_island',
+    );
   });
 });

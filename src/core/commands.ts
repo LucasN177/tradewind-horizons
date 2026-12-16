@@ -29,6 +29,19 @@ export function shipResaleValue(cost: number, condition: number): number {
   return Math.round(cost * share);
 }
 
+/** Units of capacity per good that one storage upgrade adds. */
+export const STORAGE_UPGRADE_STEP = 100;
+export const STORAGE_MAX_CAPACITY = 1000;
+
+/**
+ * Price of the next storage upgrade in cents: 25 € per unit of capacity the island already has,
+ * so each extension costs more. null when the store is at its maximum.
+ */
+export function storageUpgradeCost(capacity: number): number | null {
+  if (capacity >= STORAGE_MAX_CAPACITY) return null;
+  return Math.max(2000_00, capacity * 25_00);
+}
+
 export function buildingResaleValue(cost: number): number {
   return Math.round((cost * BUILDING_RESALE_PERCENT) / 100);
 }
@@ -330,6 +343,27 @@ function apply(ctx: SimContext, command: Command): Result {
       spendMoney(state, def.upgradeCost, 'investments');
       island.portLevel = level;
       emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost: def.upgradeCost });
+      return null;
+    }
+
+    case 'upgradeStorage': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
+      const cost = storageUpgradeCost(island.storageCapacity);
+      if (cost === null) return 'max_level';
+      if (state.money < cost) return 'insufficient_funds';
+      spendMoney(state, cost, 'investments');
+      island.storageCapacity = Math.min(
+        STORAGE_MAX_CAPACITY,
+        island.storageCapacity + STORAGE_UPGRADE_STEP,
+      );
+      emit(ctx, {
+        type: 'storageUpgraded',
+        islandId: island.id,
+        capacity: island.storageCapacity,
+        cost,
+      });
       return null;
     }
 

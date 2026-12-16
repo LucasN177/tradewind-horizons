@@ -120,6 +120,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - `sellShip` verkauft ein Schiff, das im Hafen liegt (sonst `not_docked`). Preis: `shipResaleValue` = 20–50 % des Neupreises je nach Zustand. Die Ladung kommt ins Lager der Insel, soweit Platz ist; der Rest geht verloren (`lostCargo` im Ereignis `shipSold`).
 - `sellBuilding` reißt ein Gebäude ab und zahlt `BUILDING_RESALE_PERCENT` (40 %) der Baukosten; der Bauplatz wird frei (Ereignis `buildingSold`).
 - `deleteRoute` löscht eine Route. Ihre Schiffe fahren die laufende Strecke zu Ende und warten dann ohne Route (Ereignis `routeDeleted`).
+- `upgradeStorage` (seit 0.7.4) baut das Lager einer erschlossenen Insel um `STORAGE_UPGRADE_STEP` (100) je Ware aus, bis `STORAGE_MAX_CAPACITY` (1.000). Preis: 25 € je Einheit vorhandener Kapazität, mindestens 2.000 € (`storageUpgradeCost`); voll ausgebaut gibt es `max_level`. Ereignis `storageUpgraded`.
 - Verkaufserlöse werden in der Finanzkategorie `assetSales` gebucht und in der Tagesbilanz mit den Investitionen verrechnet, nicht als Betriebseinnahme.
 
 ### Verkaufsaufträge (seit M5)

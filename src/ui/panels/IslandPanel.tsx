@@ -10,6 +10,9 @@ import {
   portLevelDef,
   portQueue,
   sellPrice,
+  STORAGE_MAX_CAPACITY,
+  STORAGE_UPGRADE_STEP,
+  storageUpgradeCost,
   WEATHER_PERIOD_TICKS,
   type GameState,
   type IslandState,
@@ -66,7 +69,33 @@ function Storage({ game, island }: { game: GameState; island: IslandState }) {
           </li>
         ))}
       </ul>
+      <StorageUpgrade game={game} island={island} />
     </Section>
+  );
+}
+
+function StorageUpgrade({ game, island }: { game: GameState; island: IslandState }) {
+  if (!island.unlocked) return null;
+  const cost = storageUpgradeCost(island.storageCapacity);
+  if (cost === null)
+    return (
+      <p className="text-xs text-sand-200/60">
+        Das Lager ist voll ausgebaut ({STORAGE_MAX_CAPACITY} je Ware).
+      </p>
+    );
+  const next = Math.min(STORAGE_MAX_CAPACITY, island.storageCapacity + STORAGE_UPGRADE_STEP);
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <p className="text-xs text-sand-200/60">
+        Ausbau auf {next} je Ware für {formatMoney(cost)}
+      </p>
+      <Button
+        disabled={game.money < cost}
+        onClick={() => sendCommands([{ type: 'upgradeStorage', islandId: island.id }])}
+      >
+        Lager ausbauen
+      </Button>
+    </div>
   );
 }
 

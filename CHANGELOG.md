@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.4 – 2026-12-16
+
+- Lager ausbauen: im Insel-Menü unter „Lager“. Jeder Ausbau bringt 100 Plätze je Ware mehr, bis 1.000. Der Preis steigt mit der Größe des Lagers (25 € je vorhandenem Platz, mindestens 2.000 €)
+- Die Häuser in den Dörfern sind neu und detaillierter: weiß gekalkte Häuschen mit Fensterläden, Blumenkästen und eingezäuntem Gemüsegarten; Fachwerkhäuser mit Gaube; schmale Stadthäuser mit Balkon; Fischerhütten mit Veranda, Netz, Fässern und Ruderboot; rote Scheunen mit Heuballen und Handkarren
+- Die Häuser sind etwas größer und zeigen ihre Front zum Hafen
+
 ## 0.7.3 – 2026-12-16
 
 - Schiffe verkaufen: im Schiffs-Panel unter „Verkaufen“, solange das Schiff im Hafen liegt. Ein Händler zahlt je nach Zustand 20–50 % des Neupreises; die Ladung kommt ins Lager der Insel

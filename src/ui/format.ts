@@ -180,6 +180,8 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Unterhalt bezahlt: −${formatMoney(event.amount)}`;
     case 'portUpgraded':
       return `Hafen ${islandName(state, event.islandId)} ausgebaut (${formatMoney(event.cost)})`;
+    case 'storageUpgraded':
+      return `Lager ${islandName(state, event.islandId)} ausgebaut: ${event.capacity} je Ware (${formatMoney(event.cost)})`;
     case 'demurragePaid':
       return `Liegegeld für ${shipName(event.shipId)}: −${formatMoney(event.amount)}`;
     case 'shipStormbound':

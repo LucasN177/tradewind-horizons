@@ -22,6 +22,7 @@ import type { WeatherKind } from '../core/index.ts';
 import { islandStyle, type IslandStyle } from './islandStyle.ts';
 import { decorationRandom, ISLAND_RADIUS } from './layout.ts';
 import { Surf } from './life.tsx';
+import { villageHouse, type HouseVariant } from './villageHouses.ts';
 import { palette } from './palette.ts';
 import {
   coastRadius,
@@ -79,6 +80,35 @@ function piece(
   }
   geometry.setAttribute('color', new BufferAttribute(colors, 3));
   geometry.setAttribute('aSway', new BufferAttribute(bend, 1));
+  return geometry;
+}
+
+/** A ready-made vertex-coloured model, moved into place for merging (it does not sway). */
+function placed(
+  source: BufferGeometry,
+  muted: boolean,
+  position: V3,
+  turn: number,
+  scale: number,
+): BufferGeometry {
+  const geometry = source.clone();
+  geometry.applyMatrix4(
+    new Matrix4().compose(
+      new Vector3(...position),
+      new Quaternion().setFromEuler(new Euler(0, turn, 0)),
+      new Vector3(scale, scale, scale),
+    ),
+  );
+  const count = geometry.getAttribute('position').count;
+  if (muted) {
+    const colors = geometry.getAttribute('color');
+    const c = new Color();
+    for (let i = 0; i < count; i++) {
+      c.fromBufferAttribute(colors, i).lerp(MUTED, 0.45);
+      colors.setXYZ(i, c.r, c.g, c.b);
+    }
+  }
+  geometry.setAttribute('aSway', new BufferAttribute(new Float32Array(count), 1));
   return geometry;
 }
 
@@ -306,7 +336,7 @@ function decorations(
   // Village on developed islands: houses on both sides of the harbour.
   if (village) {
     const houses = 3 + Math.floor(random() * 3);
-    const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a'];
+    const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a', '#cfe0e6', '#f0d9a8'];
     const roofs = ['#a6462f', '#8f3f2c', '#6f5a48', '#3f5f7a', '#b2573a'];
     for (let i = 0; i < houses; i++) {
       const side = i % 2 === 0 ? 1 : -1;
@@ -314,45 +344,36 @@ function decorations(
       const r = ISLAND_RADIUS * (0.45 + random() * 0.22);
       const x = Math.sin(angle) * r;
       const z = Math.cos(angle) * r;
-      if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.8)) continue;
+      if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.95)) continue;
       if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.6)
         continue;
       const y = terrainHeight(shape, x, z);
       if (terrainUp(shape, x, z) < 0.92) continue;
       taken.push({ x, z, y });
-      const w = 0.42 + random() * 0.18;
-      const d = 0.34 + random() * 0.1;
-      const hgt = 0.3 + random() * 0.12;
-      const turn = Math.atan2(x, z) + Math.PI / 2 + (random() - 0.5) * 0.4;
-      const wall = tint(walls[Math.floor(random() * walls.length)] ?? palette.wall, muted);
-      const roof = tint(roofs[Math.floor(random() * roofs.length)] ?? palette.roof, muted);
-      const at = (lx: number, lz: number): [number, number] => [
-        x + Math.cos(turn) * lx + Math.sin(turn) * lz,
-        z - Math.sin(turn) * lx + Math.cos(turn) * lz,
-      ];
-      parts.push(piece(SHAPES.box, wall, [x, y + hgt / 2 - 0.02, z], [0, turn, 0], [w, hgt, d]));
+      // Houses face mostly towards the harbour (and the camera); the fishers' huts and barns mix in by biome.
+      const turn = Math.atan2(x, z) * 0.35 + (random() - 0.5) * 0.5;
+      const pick = random();
+      const variant: HouseVariant =
+        pick < 0.3
+          ? 'cottage'
+          : pick < 0.5
+            ? 'timbered'
+            : pick < 0.68
+              ? 'townhouse'
+              : pick < 0.86
+                ? style.biome === 'atoll' || style.biome === 'rocky'
+                  ? 'fisher'
+                  : 'barn'
+                : 'fisher';
+      const wall = walls[Math.floor(random() * walls.length)] ?? palette.wall;
+      const roof = roofs[Math.floor(random() * roofs.length)] ?? palette.roof;
       parts.push(
-        piece(SHAPES.roof, roof, [x, y + hgt - 0.02, z], [0, turn, 0], [w + 0.1, 0.55, d + 0.12]),
-      );
-      const [cx, cz] = at(w * 0.25, d * 0.15);
-      parts.push(
-        piece(
-          SHAPES.box,
-          tint(palette.rock, muted),
-          [cx, y + hgt + 0.2, cz],
-          [0, turn, 0],
-          [0.07, 0.22, 0.07],
-        ),
-      );
-      // A little garden behind the house.
-      const [gx, gz] = at(0, -d - 0.12);
-      parts.push(
-        piece(
-          SHAPES.box,
-          tint('#6b8f3e', muted),
-          [gx, y + 0.01, gz],
-          [0, turn, 0],
-          [w * 0.9, 0.04, 0.25],
+        placed(
+          villageHouse(variant, wall, roof),
+          muted,
+          [x, y - 0.02, z],
+          turn,
+          1.15 + random() * 0.15,
         ),
       );
     }

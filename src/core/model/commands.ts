@@ -18,6 +18,8 @@ export type Command =
   | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'upgradePort'; islandId: IslandId }
+  /** Adds STORAGE_UPGRADE_STEP units of capacity per good, up to STORAGE_MAX_CAPACITY. */
+  | { type: 'upgradeStorage'; islandId: IslandId }
   | { type: 'repairShip'; shipId: ShipId }
   | { type: 'setAutoRepair'; shipId: ShipId; enabled: boolean }
   /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among ships. */

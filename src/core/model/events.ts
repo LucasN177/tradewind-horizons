@@ -40,6 +40,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'goodsBought'; islandId: IslandId; good: GoodId; amount: number; cost: number }
   | { type: 'upkeepPaid'; amount: number }
   | { type: 'portUpgraded'; islandId: IslandId; level: number; cost: number }
+  | { type: 'storageUpgraded'; islandId: IslandId; capacity: number; cost: number }
   | { type: 'demurragePaid'; shipId: ShipId; islandId: IslandId; amount: number }
   | { type: 'shipStormbound'; shipId: ShipId; islandId: IslandId }
   | { type: 'stormStarted'; islandId: IslandId }

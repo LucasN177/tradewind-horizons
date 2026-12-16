@@ -46,4 +46,7 @@ export {
   MAX_NAME_LENGTH,
   routeFitsShip,
   shipResaleValue,
+  STORAGE_MAX_CAPACITY,
+  STORAGE_UPGRADE_STEP,
+  storageUpgradeCost,
 } from './commands.ts';
