@@ -85,7 +85,7 @@ export const containerAgeScenario: ScenarioDef = {
       deposits: ['copperMine'],
       market: [
         market('copper', 9_00, 150, 10, 10),
-        market('steel', 30_00, 80, 0, 10, 30),
+        market('steel', 30_00, 80, 3, 10, 60),
         market('electronics', 70_00, 60, 0, 5),
       ],
     },

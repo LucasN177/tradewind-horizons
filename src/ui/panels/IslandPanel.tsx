@@ -25,6 +25,7 @@ import { Button } from '../components/Button.tsx';
 import { Card, CardTitle, Chip, IconButton, Tile } from '../components/Cards.tsx';
 import { card, muted } from '../components/cardStyles.ts';
 import { ProgressBar } from '../components/Section.tsx';
+import { Materials } from '../components/Materials.tsx';
 import {
   buildingName,
   buildingStatusText,
@@ -39,6 +40,7 @@ import {
   weatherText,
 } from '../format.ts';
 import { buildingIcon, goodIcon, portIcon } from '../icons.ts';
+import { planMaterials } from '../materials.ts';
 import { setIslandTab, useIslandTab, type IslandTab } from '../islandTab.ts';
 
 const TRADE_STEP = 10;
@@ -618,6 +620,7 @@ function SellOrder({
 function Port({ game, island }: { game: GameState; island: IslandState }) {
   const level = portLevelDef(definitions, island);
   const next = definitions.ports[island.portLevel + 1];
+  const portPlan = next ? planMaterials(island, next.upgradeMaterials, next.upgradeCost) : null;
   const queue = portQueue(game, island.id);
   const berthed = berthedShips(game, island.id);
   const strike = isStrikeActive(game, island.id);
@@ -671,7 +674,7 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
           </Button>
         ) : null}
       </Card>
-      {next ? (
+      {next && portPlan ? (
         <Card>
           <CardTitle icon="🏗️">Ausbau: {next.name}</CardTitle>
           <div className="flex items-center justify-between gap-2">
@@ -681,11 +684,16 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
             </p>
             <Button
               variant="primary"
-              disabled={game.money < next.upgradeCost}
-              onClick={() => sendCommands([{ type: 'upgradePort', islandId: island.id }])}
+              disabled={portPlan.blocked || game.money < portPlan.total}
+              onClick={() =>
+                sendCommands([...portPlan.prefix, { type: 'upgradePort', islandId: island.id }])
+              }
             >
-              🔨 {formatMoney(next.upgradeCost)}
+              🔨 {formatMoney(portPlan.total)}
             </Button>
+          </div>
+          <div className="mt-2">
+            <Materials island={island} materials={next.upgradeMaterials} plan={portPlan} />
           </div>
         </Card>
       ) : (

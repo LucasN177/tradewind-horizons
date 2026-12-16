@@ -48,6 +48,7 @@ export const buildings = {
   },
   cannery: {
     id: 'cannery',
+    materials: [{ good: 'planks', amount: 20 }],
     name: 'Konservenfabrik',
     cost: 4_500_00,
     upkeepPerDay: 50_00,
@@ -76,6 +77,7 @@ export const buildings = {
   },
   ironMine: {
     id: 'ironMine',
+    materials: [{ good: 'planks', amount: 20 }],
     name: 'Eisenerzmine',
     cost: 6_000_00,
     upkeepPerDay: 60_00,
@@ -86,6 +88,7 @@ export const buildings = {
   },
   coalMine: {
     id: 'coalMine',
+    materials: [{ good: 'planks', amount: 20 }],
     name: 'Kohlemine',
     cost: 5_500_00,
     upkeepPerDay: 55_00,
@@ -96,6 +99,7 @@ export const buildings = {
   },
   steelworks: {
     id: 'steelworks',
+    materials: [{ good: 'steel', amount: 40 }],
     name: 'Stahlwerk',
     cost: 15_000_00,
     upkeepPerDay: 150_00,
@@ -108,6 +112,7 @@ export const buildings = {
   },
   copperMine: {
     id: 'copperMine',
+    materials: [{ good: 'steel', amount: 10 }],
     name: 'Kupfermine',
     cost: 8_000_00,
     upkeepPerDay: 80_00,
@@ -118,6 +123,7 @@ export const buildings = {
   },
   electronicsFactory: {
     id: 'electronicsFactory',
+    materials: [{ good: 'steel', amount: 30 }],
     name: 'Elektronikwerk',
     cost: 30_000_00,
     upkeepPerDay: 250_00,

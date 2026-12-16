@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.10.0 – 2026-12-16
+
+- Bauen kostet jetzt auch Material: Konservenfabrik und Minen brauchen Bretter, Stahlwerk, Kupfermine und Elektronikwerk Stahl
+- Auch der Hafenausbau braucht Material (Kaimauer 30 Bretter, Stückgut-Terminal 60 Bretter und 30 Stahl, Containerterminal 80 Stahl), ebenso größere Schiffe (Küstenmotorschiff 30 Bretter, Mehrzweckfrachter 30, Kühlschiff 50, Feeder 80 Stahl)
+- Das Material muss im Lager der Insel liegen, Schiffe nehmen es aus dem Lager der Hauptinsel. Eigene Sägewerke und Stahlwerke werden so zum Schlüssel für den Ausbau
+- Bau-Menü, Werft und Hafen zeigen, wie viel schon da ist. Fehlt etwas und der Markt der Insel hat es, wird es beim Bauen gleich mitgekauft (der Aufpreis steht im Knopf); sonst heißt es: per Schiff hinbringen
+- Einstieg bleibt leicht: Farm, Mühle, Bäckerei, Fischerei, Forsthof, Sägewerk, Holzkutter und Lagerausbau kosten nur Geld
+- Kapitel 3: Kupferbucht hat zu Beginn mehr Stahl auf Lager
+
 ## 0.9.1 – 2026-12-16
 
 - Alle Schiffe fahren rund 30 % schneller (Holzkutter 440, Küstenmotorschiff 660, Mehrzweckfrachter 740, Kühlschiff 845, Feeder 910 sm/Tag); der Treibstoff pro Seemeile bleibt gleich

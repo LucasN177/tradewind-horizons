@@ -5,9 +5,11 @@ import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
 import { Chip } from '../components/Cards.tsx';
 import { card, muted } from '../components/cardStyles.ts';
+import { Materials } from '../components/Materials.tsx';
 import { Modal } from '../components/Modal.tsx';
 import { formatMoney, islandName } from '../format.ts';
 import { portIcon, shipIcon } from '../icons.ts';
+import { planMaterials } from '../materials.ts';
 
 /** "Küstenmotorschiff 2", counting up until no ship has that name yet. */
 function newShipName(game: GameState, def: ShipDef): string {
@@ -74,6 +76,7 @@ export function ShipyardDialog({
           {Object.values(definitions.ships).map((def) => {
             const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
             const count = owned(def.id);
+            const plan = home ? planMaterials(home, def.materials, def.cost) : null;
             return (
               <li key={def.id} className={`${card} ${needsPort ? 'opacity-70' : ''}`}>
                 <div className="flex items-start gap-3">
@@ -112,19 +115,23 @@ export function ShipyardDialog({
                         {definitions.ports[def.requiresPortLevel ?? 0]?.name}
                       </p>
                     ) : null}
+                    {home && plan ? (
+                      <Materials island={home} materials={def.materials} plan={plan} />
+                    ) : null}
                   </div>
                   <Button
                     variant="primary"
                     className="shrink-0"
-                    disabled={needsPort || game.money < def.cost}
+                    disabled={!plan || needsPort || plan.blocked || game.money < plan.total}
                     onClick={() => {
                       sendCommands([
+                        ...(plan?.prefix ?? []),
                         { type: 'buyShip', shipType: def.id, name: newShipName(game, def) },
                       ]);
                       onOpenChange(false);
                     }}
                   >
-                    🛒 {formatMoney(def.cost)}
+                    🛒 {formatMoney(plan?.total ?? def.cost)}
                   </Button>
                 </div>
               </li>

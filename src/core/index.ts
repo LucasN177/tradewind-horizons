@@ -51,6 +51,8 @@ export {
   BUILDING_RESALE_PERCENT,
   buildingResaleValue,
   MAX_NAME_LENGTH,
+  quoteMaterials,
+  type MaterialsQuote,
   routeFitsShip,
   shipResaleValue,
   STORAGE_MAX_CAPACITY,

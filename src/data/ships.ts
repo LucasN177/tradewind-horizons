@@ -17,6 +17,7 @@ export const ships = {
   },
   coaster: {
     id: 'coaster',
+    materials: [{ good: 'planks', amount: 30 }],
     name: 'Küstenmotorschiff',
     tier: 2,
     description: 'Stahlrumpf, zuverlässig, dreifache Ladung. Braucht mehr Treibstoff.',
@@ -30,6 +31,7 @@ export const ships = {
   },
   multipurpose: {
     id: 'multipurpose',
+    materials: [{ good: 'steel', amount: 30 }],
     name: 'Mehrzweckfrachter',
     tier: 3,
     description: 'Eigenes Ladegeschirr: schnelle Abfertigung auch an kleinen Häfen.',
@@ -44,6 +46,7 @@ export const ships = {
   },
   reefer: {
     id: 'reefer',
+    materials: [{ good: 'steel', amount: 50 }],
     name: 'Kühlschiff',
     tier: 4,
     description: 'Kühlräume für Frischfisch. Braucht mindestens eine Kaimauer.',
@@ -59,6 +62,7 @@ export const ships = {
   },
   feeder: {
     id: 'feeder',
+    materials: [{ good: 'steel', amount: 80 }],
     name: 'Feeder-Containerschiff',
     tier: 5,
     description: 'Riesige Ladung und schnelle Abfertigung, fährt aber nur Containerterminals an.',

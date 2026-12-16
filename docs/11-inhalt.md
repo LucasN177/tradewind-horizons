@@ -26,6 +26,26 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.000) → Containerterminal (60.000).
 
+## Baumaterial (seit 0.10.0)
+
+Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wird. Schiffe nehmen ihr Material aus dem Lager der Hauptinsel. Was fehlt, kauft das Spiel auf Wunsch am Markt dieser Insel, sofern der genug davon hat; sonst muss es per Schiff hin.
+
+| Was                                      | Material             |
+| ---------------------------------------- | -------------------- |
+| Konservenfabrik, Eisenerzmine, Kohlemine | 20 Bretter           |
+| Stahlwerk                                | 40 Stahl             |
+| Kupfermine                               | 10 Stahl             |
+| Elektronikwerk                           | 30 Stahl             |
+| Kaimauer mit Mobilkran                   | 30 Bretter           |
+| Stückgut-Terminal                        | 60 Bretter, 30 Stahl |
+| Containerterminal                        | 80 Stahl             |
+| Küstenmotorschiff                        | 30 Bretter           |
+| Mehrzweckfrachter                        | 30 Stahl             |
+| Kühlschiff                               | 50 Stahl             |
+| Feeder-Containerschiff                   | 80 Stahl             |
+
+Getreidefarm, Mühle, Bäckerei, Fischerei, Forsthof, Sägewerk, Holzkutter und Lagerausbau brauchen kein Material, damit der Einstieg ohne Lieferkette klappt. Beim Verkauf gibt es nur Geld zurück.
+
 ## Spielmodi und Szenarien
 
 | Szenario                       | Modus    | Start   | Frist    | Ziele                                                                    |
@@ -43,11 +63,11 @@ Im Archipel sind Westbucht, Ostkap und Neuhaven offen; die übrigen Inseln koste
 
 | Kapitel             | Bot gewinnt an Tag (Seeds 1/2/3) | Frist |
 | ------------------- | -------------------------------- | ----- |
-| Zwei Inseln         | 23 / 31 / 35                     | 55    |
-| Holz für den Norden | 49 / 59 / 58                     | 75    |
-| Containerzeitalter  | 101 / 134 / 111                  | 150   |
+| Zwei Inseln         | 25 / 33 / 30                     | 55    |
+| Holz für den Norden | 30 / 45 / 28                     | 75    |
+| Containerzeitalter  | 82 / 94 / 92                     | 150   |
 
-Stand 0.6.1 (längere Vertragsfristen). Bei 1× dauert ein Spieltag 72 s, Kapitel 1 also etwa eine halbe Stunde.
+Stand 0.10.0 (schnellere Schiffe, Baumaterial; die Bots kaufen fehlendes Material am Markt). Bei 1× dauert ein Spieltag 72 s, Kapitel 1 also etwa eine halbe Stunde.
 
 Im Archipel verdient der Brot-Bot in 60 Tagen rund 25.000 € und bleibt im Plus. Erkenntnisse aus dem Tuning:
 

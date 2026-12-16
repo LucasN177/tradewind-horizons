@@ -131,6 +131,11 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Im Sturm läuft kein Schiff von Hand aus (`storm`).
 - `transferCargo` lädt oder entlädt sofort zwischen Schiff und Insellager, wenn das Schiff dort liegt oder höchstens `NEAR_PORT_DISTANCE` = 150 Einheiten entfernt ankert. Es wird so viel bewegt, wie da ist und passt; Kühlware nur auf Kühlschiffe.
 
+### Baumaterial (seit 0.10.0)
+
+- `BuildingDef.materials`, `ShipDef.materials` und `PortLevelDef.upgradeMaterials` nennen Waren, die beim Bauen aus dem Lager genommen werden: bei Gebäuden und Hafenausbau aus dem Lager der Insel, bei Schiffen aus dem der Hauptinsel. Fehlt etwas, lehnt der Befehl mit `missing_materials` ab (geprüft nach dem Geld).
+- `quoteMaterials(island, materials)` sagt, was fehlt, und liefert `buyGoods`-Befehle, die es am Markt der Insel kaufen, samt Preis, oder `null`, wenn der Markt es nicht hergibt. Die Oberfläche schickt diese Käufe vor dem Bau-Befehl im selben Tick.
+
 ### Verkaufsaufträge (seit M5)
 
 - `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).

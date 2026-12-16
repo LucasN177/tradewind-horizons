@@ -9,14 +9,53 @@ import {
 } from './context.ts';
 import { CONTRACT_DEADLINE_OPTIONS, deliverToContract, remaining } from './systems/contracts.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
-import type { BuildingTypeId } from './model/definitions.ts';
-import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
+import type { BuildingTypeId, GoodAmount } from './model/definitions.ts';
+import type { BuildingId, GameState, IslandId, IslandState, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
 import { nearbyIsland, repairCost, repairShip, setCourse, withinSea } from './systems/fleet.ts';
 import { canCarry } from './systems/progress.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
+
+export interface MaterialsQuote {
+  /** Units still missing from the island's storage. */
+  readonly missing: readonly GoodAmount[];
+  /** buyGoods commands that fill the gap at the island's market; null if the market can't. */
+  readonly purchase: readonly Command[] | null;
+  /** Price of those purchases in cents (0 when nothing is missing). */
+  readonly purchaseCost: number;
+}
+
+/** What an island still lacks of some building materials, and whether its market can supply it. */
+export function quoteMaterials(
+  island: Readonly<IslandState>,
+  materials: readonly GoodAmount[] = [],
+): MaterialsQuote {
+  const missing: GoodAmount[] = [];
+  for (const m of materials) {
+    const have = stockOf(island.storage, m.good);
+    if (have < m.amount) missing.push({ good: m.good, amount: m.amount - have });
+  }
+  let purchaseCost = 0;
+  const purchase: Command[] = [];
+  for (const m of missing) {
+    const market = island.market[m.good];
+    if (!market || market.stock < m.amount || freeStorage(island as IslandState, m.good) < m.amount)
+      return { missing, purchase: null, purchaseCost: 0 };
+    purchaseCost += quoteBuy(market, m.amount);
+    purchase.push({ type: 'buyGoods', islandId: island.id, good: m.good, amount: m.amount });
+  }
+  return { missing, purchase, purchaseCost };
+}
+
+function hasMaterials(island: IslandState, materials: readonly GoodAmount[] = []): boolean {
+  return materials.every((m) => stockOf(island.storage, m.good) >= m.amount);
+}
+
+function consumeMaterials(island: IslandState, materials: readonly GoodAmount[] = []): void {
+  for (const m of materials) changeStock(island.storage, m.good, -m.amount);
+}
 
 export const MAX_NAME_LENGTH = 24;
 
@@ -153,7 +192,9 @@ function apply(ctx: SimContext, command: Command): Result {
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (buildingsOnIsland(state, island.id) >= island.buildSlots) return 'no_free_slot';
       if (state.money < def.cost) return 'insufficient_funds';
+      if (!hasMaterials(island, def.materials)) return 'missing_materials';
       spendMoney(state, def.cost, 'investments');
+      consumeMaterials(island, def.materials);
       const buildingId = placeBuilding(state, island.id, def.id, def.inputs.length > 0);
       emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost: def.cost });
       return null;
@@ -173,7 +214,9 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!def) return 'unknown_ship_type';
       if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
       if (state.money < def.cost) return 'insufficient_funds';
+      if (!hasMaterials(island, def.materials)) return 'missing_materials';
       spendMoney(state, def.cost, 'investments');
+      consumeMaterials(island, def.materials);
       const shipId = nextId(state, 'ship');
       state.ships[shipId] = {
         id: shipId,
@@ -403,7 +446,9 @@ function apply(ctx: SimContext, command: Command): Result {
       const def = defs.ports[level];
       if (!def) return 'max_level';
       if (state.money < def.upgradeCost) return 'insufficient_funds';
+      if (!hasMaterials(island, def.upgradeMaterials)) return 'missing_materials';
       spendMoney(state, def.upgradeCost, 'investments');
+      consumeMaterials(island, def.upgradeMaterials);
       island.portLevel = level;
       emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost: def.upgradeCost });
       return null;

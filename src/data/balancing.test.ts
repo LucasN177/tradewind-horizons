@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   advance,
   createNewGame,
+  quoteMaterials,
   TICKS_PER_DAY,
   type Command,
   type GameEvent,
   type GameState,
+  type GoodAmount,
   type RouteStop,
   type ScenarioDef,
 } from '../core/index.ts';
@@ -47,6 +49,19 @@ function play(scenario: ScenarioDef, policy: Policy, days: number, seed = 1): Pl
     if (state.progress.status === 'lost') break;
   }
   return { state, wonOnDay: null, rejected, trace };
+}
+
+/** Buys missing building materials at the island's market first; nothing if that isn't possible yet. */
+function withMaterials(
+  state: GameState,
+  islandId: string,
+  materials: readonly GoodAmount[] | undefined,
+  price: number,
+  command: Command,
+): Command[] {
+  const quote = quoteMaterials(state.islands[islandId]!, materials);
+  if (!quote.purchase || state.money < price + quote.purchaseCost) return [];
+  return [...quote.purchase, command];
 }
 
 function route(name: string, stops: RouteStop[]): Command {
@@ -124,11 +139,24 @@ const timberBot: Policy = (state, day) => {
   }
   const woodend = state.islands.woodend!;
   if (woodend.portLevel === 0 && state.money > 9_000_00) {
-    commands.push({ type: 'upgradePort', islandId: 'woodend' });
+    const quay = definitions.ports[1]!;
+    commands.push(
+      ...withMaterials(state, 'woodend', quay.upgradeMaterials, quay.upgradeCost, {
+        type: 'upgradePort',
+        islandId: 'woodend',
+      }),
+    );
   }
   const coasters = shipsOfType(state, 'coaster');
   if (coasters.length === 0 && woodend.portLevel > 0 && state.money > 18_500_00) {
-    commands.push({ type: 'buyShip', shipType: 'coaster', name: 'Stahlmöwe' });
+    const coaster = definitions.ships.coaster!;
+    commands.push(
+      ...withMaterials(state, 'woodend', coaster.materials, coaster.cost, {
+        type: 'buyShip',
+        shipType: 'coaster',
+        name: 'Stahlmöwe',
+      }),
+    );
   }
   const routeId = Object.keys(state.routes)[0];
   for (const id of coasters) {
@@ -149,7 +177,11 @@ const containerBot: Policy = (state, day) => {
     commands.push(
       route('Stahl', steelRoute),
       { type: 'assignRoute', shipId: coaster!, routeId: `route-${state.nextId}` },
-      { type: 'buildBuilding', islandId: 'ironrock', buildingType: 'steelworks' },
+      ...withMaterials(state, 'ironrock', definitions.buildings.steelworks!.materials, 0, {
+        type: 'buildBuilding',
+        islandId: 'ironrock',
+        buildingType: 'steelworks',
+      }),
       { type: 'setSellOrder', islandId: 'grand-port', good: 'steel', minPrice: 30_00 },
       { type: 'setSellOrder', islandId: 'grand-port', good: 'electronics', minPrice: 80_00 },
     );
@@ -159,9 +191,24 @@ const containerBot: Policy = (state, day) => {
   if (!cove.unlocked && state.money > 22_000_00)
     commands.push({ type: 'unlockIsland', islandId: 'copper-cove' });
   if (cove.unlocked && !has('copperMine') && state.money > 10_000_00) {
-    commands.push({ type: 'buildBuilding', islandId: 'copper-cove', buildingType: 'copperMine' });
+    commands.push(
+      ...withMaterials(state, 'copper-cove', definitions.buildings.copperMine!.materials, 0, {
+        type: 'buildBuilding',
+        islandId: 'copper-cove',
+        buildingType: 'copperMine',
+      }),
+    );
   }
-  if (has('copperMine') && !has('electronicsFactory') && state.money > 32_000_00) {
+  const factory = definitions.buildings.electronicsFactory!;
+  const buildFactory =
+    has('copperMine') && !has('electronicsFactory') && state.money > 32_000_00
+      ? withMaterials(state, 'copper-cove', factory.materials, factory.cost, {
+          type: 'buildBuilding',
+          islandId: 'copper-cove',
+          buildingType: 'electronicsFactory',
+        })
+      : [];
+  if (buildFactory.length > 0) {
     commands.push(
       route('Kupferbucht-Ring', [
         { islandId: 'ironrock', actions: [{ type: 'load', good: 'steel', amount: 40 }] },
@@ -182,18 +229,30 @@ const containerBot: Policy = (state, day) => {
         shipId: shipsOfType(state, 'wooden-cutter')[0]!,
         routeId: `route-${state.nextId}`,
       },
-      { type: 'buildBuilding', islandId: 'copper-cove', buildingType: 'electronicsFactory' },
+      ...buildFactory,
     );
   }
   const ironrock = state.islands.ironrock!;
   if (has('electronicsFactory') && ironrock.portLevel < 3) {
     const next = definitions.ports[ironrock.portLevel + 1]!;
     if (state.money > next.upgradeCost + 5_000_00)
-      commands.push({ type: 'upgradePort', islandId: 'ironrock' });
+      commands.push(
+        ...withMaterials(state, 'ironrock', next.upgradeMaterials, next.upgradeCost, {
+          type: 'upgradePort',
+          islandId: 'ironrock',
+        }),
+      );
   }
   const feeders = shipsOfType(state, 'feeder');
   if (ironrock.portLevel === 3 && feeders.length === 0 && state.money > 82_000_00) {
-    commands.push({ type: 'buyShip', shipType: 'feeder', name: 'Neue Zeit' });
+    const feeder = definitions.ships.feeder!;
+    commands.push(
+      ...withMaterials(state, 'ironrock', feeder.materials, feeder.cost, {
+        type: 'buyShip',
+        shipType: 'feeder',
+        name: 'Neue Zeit',
+      }),
+    );
   }
   for (const id of feeders) {
     if (state.ships[id]?.routeId === null)

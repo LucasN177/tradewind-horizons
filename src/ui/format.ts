@@ -78,6 +78,7 @@ export const reasonText: Record<RejectionReason, string> = {
   not_traded_here: 'Wird hier nicht gehandelt',
   invalid_amount: 'Ungültige Menge',
   insufficient_funds: 'Nicht genug Geld',
+  missing_materials: 'Baumaterial fehlt im Lager der Insel',
   insufficient_goods: 'Nicht genug Ware',
   insufficient_storage: 'Nicht genug Lagerplatz',
   no_free_slot: 'Kein freier Bauplatz',

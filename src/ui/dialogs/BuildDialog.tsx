@@ -8,9 +8,11 @@ import { Button } from '../components/Button.tsx';
 import { Card, CardTitle, Chip } from '../components/Cards.tsx';
 import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
+import { Materials } from '../components/Materials.tsx';
 import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
+import { planMaterials } from '../materials.ts';
 
 function BuildList({
   game,
@@ -41,46 +43,51 @@ function BuildList({
         </p>
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
-        {possible.map((def) => (
-          <li key={def.id} className={`${card} flex flex-col gap-2`}>
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
-              >
-                {buildingIcon(def.id)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-semibold">{def.name}</div>
-                {def.requiresDeposit ? (
-                  <div className="text-xs text-sun-400">
-                    {depositIcon(def.id)} nutzt das Vorkommen hier
-                  </div>
-                ) : null}
+        {possible.map((def) => {
+          const plan = planMaterials(island, def.materials, def.cost);
+          return (
+            <li key={def.id} className={`${card} flex flex-col gap-2`}>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
+                >
+                  {buildingIcon(def.id)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-semibold">{def.name}</div>
+                  {def.requiresDeposit ? (
+                    <div className="text-xs text-sun-400">
+                      {depositIcon(def.id)} nutzt das Vorkommen hier
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
-              <Recipe inputs={def.inputs} outputs={def.outputs} />
-              <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
-            </div>
-            <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-              <span className={muted}>🧾 {formatMoney(def.upkeepPerDay)}/Tag</span>
-              <Button
-                variant="primary"
-                className="min-h-8 text-xs"
-                disabled={free === 0 || game.money < def.cost}
-                onClick={() => {
-                  sendCommands([
-                    { type: 'buildBuilding', islandId: island.id, buildingType: def.id },
-                  ]);
-                  onBuilt();
-                }}
-              >
-                🔨 {formatMoney(def.cost)}
-              </Button>
-            </div>
-          </li>
-        ))}
+              <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
+                <Recipe inputs={def.inputs} outputs={def.outputs} />
+                <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
+              </div>
+              <Materials island={island} materials={def.materials} plan={plan} />
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-2">
+                <span className={muted}>🧾 {formatMoney(def.upkeepPerDay)}/Tag</span>
+                <Button
+                  variant="primary"
+                  className="min-h-8 text-xs"
+                  disabled={free === 0 || plan.blocked || game.money < plan.total}
+                  onClick={() => {
+                    sendCommands([
+                      ...plan.prefix,
+                      { type: 'buildBuilding', islandId: island.id, buildingType: def.id },
+                    ]);
+                    onBuilt();
+                  }}
+                >
+                  🔨 {formatMoney(plan.total)}
+                </Button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
       {elsewhere.length > 0 ? (
         <Card>

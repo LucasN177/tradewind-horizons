@@ -18,6 +18,7 @@ export const ports: readonly PortLevelDef[] = [
     baseHandlingTicks: 20,
     demurragePerHour: 15_00,
     upgradeCost: 6_000_00,
+    upgradeMaterials: [{ good: 'planks', amount: 30 }],
     upkeepPerDay: 30_00,
   },
   {
@@ -27,6 +28,10 @@ export const ports: readonly PortLevelDef[] = [
     baseHandlingTicks: 15,
     demurragePerHour: 25_00,
     upgradeCost: 20_000_00,
+    upgradeMaterials: [
+      { good: 'planks', amount: 60 },
+      { good: 'steel', amount: 30 },
+    ],
     upkeepPerDay: 80_00,
   },
   {
@@ -36,6 +41,7 @@ export const ports: readonly PortLevelDef[] = [
     baseHandlingTicks: 10,
     demurragePerHour: 40_00,
     upgradeCost: 60_000_00,
+    upgradeMaterials: [{ good: 'steel', amount: 80 }],
     upkeepPerDay: 200_00,
   },
 ];

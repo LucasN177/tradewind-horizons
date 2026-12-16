@@ -34,6 +34,8 @@ export interface BuildingDef {
   readonly outputs: readonly GoodAmount[];
   /** Needs a matching deposit on the island (mines, forests, fishing grounds). */
   readonly requiresDeposit?: boolean;
+  /** Building materials taken from the island's storage when it is built. */
+  readonly materials?: readonly GoodAmount[];
 }
 
 export interface ShipDef {
@@ -60,6 +62,8 @@ export interface ShipDef {
   readonly reefer?: boolean;
   /** Own cranes: handles at least this many units per hour, even at a simple jetty. */
   readonly ownGearUnitsPerHour?: number;
+  /** Materials taken from the home island's storage when the ship is bought. */
+  readonly materials?: readonly GoodAmount[];
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */
@@ -75,6 +79,8 @@ export interface PortLevelDef {
   readonly demurragePerHour: number;
   /** Cost to upgrade TO this level. */
   readonly upgradeCost: number;
+  /** Materials taken from the island's storage for the upgrade TO this level. */
+  readonly upgradeMaterials?: readonly GoodAmount[];
   readonly upkeepPerDay: number;
 }
 
