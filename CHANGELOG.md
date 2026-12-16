@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.13.0 – 2026-12-16
+
+- Neue Textil-Kette in vier Stufen: 🌱 Baumwollfeld → 🧶 Spinnerei (Garn) → 🪡 Weberei (Stoff) → 👕 Kleiderfabrik (Kleidung)
+- Baumwolle wächst auf Fischerholm (neues Vorkommen, dort auch am Markt zu kaufen)
+- Die Weberei gibt es ab Stufe Reederei, die Kleiderfabrik ab Handelshaus; gebaut werden sie mit Brettern, Stahl und Zement
+- Neue Abnehmer: Westbucht kauft Garn, Neuhaven Stoff und Kleidung, Ostkap und Eisenfels Kleidung; Neuhaven vergibt ab Ansehen 65 Lieferverträge für Kleidung
+- Eigene 3D-Modelle: Baumwollfeld mit Pflanzerhaus und Ballen, Spinnerei als Backstein-Fabrik mit Treppenturm und Schornstein, Weberei mit Sheddach und Stoffballen, Kleiderfabrik mit Schaufenster, Markise und Lieferwagen
+- Laufende Spielstände bekommen Vorkommen, Marktwaren und den neuen Vertrag automatisch (Schema 10)
+
 ## 0.12.0 – 2026-12-16
 
 - Neue Bau-Kette: ⛰️ Steinbruch (braucht ein Kalkstein-Vorkommen) liefert ⚪ Kalkstein, das 🗜️ Zementwerk macht aus 3 Kalkstein und 1 Kohle 2 🧱 Zement

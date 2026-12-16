@@ -625,6 +625,131 @@ function cementWorks(): BufferGeometry {
   return b.build();
 }
 
+/** Cotton field: rows of bushes with white bolls, a planter's house, bales and a cart. */
+function cottonFarm(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#8a6a44', [-0.2, 0.015, 0.02], [0.66, 0.03, 0.9]);
+  for (let row = 0; row < 5; row++) {
+    const z = -0.36 + row * 0.18;
+    for (let i = 0; i < 5; i++) {
+      const x = -0.46 + i * 0.13;
+      b.add('ball', '#4f7f3a', [x, 0.06, z], [0.1, 0.08, 0.1]);
+      b.add('ball', '#f6f4ee', [x + 0.02, 0.1, z - 0.01], [0.04, 0.035, 0.04]);
+      b.add('ball', '#f6f4ee', [x - 0.025, 0.09, z + 0.02], [0.035, 0.03, 0.035]);
+    }
+  }
+  // Planter's house with a veranda.
+  b.gable([0.32, 0, -0.22], [0.36, 0.24, 0.28], { wall: '#f2e9d6', roof: '#6b8a9a', windows: 2 });
+  b.add('box', C.woodLight, [0.32, 0.12, -0.05], [0.38, 0.01, 0.08]);
+  for (const x of [0.15, 0.32, 0.49]) b.add('box', C.wall, [x, 0.06, -0.015], [0.015, 0.12, 0.015]);
+  // Cotton bales wrapped in jute and a hand cart.
+  for (const [x, z] of [
+    [0.24, 0.22],
+    [0.36, 0.24],
+    [0.3, 0.34],
+  ] as const) {
+    b.add('box', '#efe9da', [x, 0.06, z], [0.1, 0.12, 0.09]);
+    b.add('box', '#b08a55', [x, 0.06, z], [0.105, 0.015, 0.095]);
+  }
+  b.add('box', C.wood, [0.47, 0.08, 0.32], [0.14, 0.04, 0.1]);
+  b.add('ball', '#f6f4ee', [0.47, 0.12, 0.32], [0.12, 0.06, 0.08]);
+  for (const z of [0.26, 0.38])
+    b.add('cylinder', C.woodDark, [0.47, 0.04, z], [0.07, 0.015, 0.07], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
+/** Spinning mill: tall brick mill with rows of windows, a stair tower, water tank and chimney. */
+function spinningMill(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.02, 0], [1.0, 0.04, 0.7]);
+  b.add('box', C.brick, [-0.05, 0.3, -0.06], [0.78, 0.56, 0.4]);
+  b.add('box', '#5a4a42', [-0.05, 0.6, -0.06], [0.82, 0.04, 0.44]);
+  for (let floor = 0; floor < 3; floor++)
+    for (let i = 0; i < 6; i++) b.window([-0.38 + i * 0.13, 0.12 + floor * 0.16, 0.14], 'z', 0.06);
+  b.add('box', C.brickDark, [-0.05, 0.2, 0.142], [0.8, 0.015, 0.01]);
+  b.add('box', C.brickDark, [-0.05, 0.36, 0.142], [0.8, 0.015, 0.01]);
+  // Stair tower with a pyramid roof and a clock.
+  b.add('box', C.brickDark, [0.38, 0.38, -0.06], [0.16, 0.76, 0.16]);
+  b.add('pyramid', C.slate, [0.38, 0.84, -0.06], [0.2, 0.16, 0.2]);
+  b.add('cylinder16', '#f4f1ea', [0.38, 0.62, 0.021], [0.08, 0.01, 0.08], [Math.PI / 2, 0, 0]);
+  // Water tank on the roof, chimney, bales by the door.
+  b.add('cylinder', C.wood, [-0.3, 0.7, -0.1], [0.12, 0.12, 0.12]);
+  b.add('cone', C.woodDark, [-0.3, 0.8, -0.1], [0.14, 0.08, 0.14]);
+  b.chimney([-0.44, 0.02, -0.28], 1.05, 0.05, C.brickDark);
+  b.add('box', '#5c4636', [0.12, 0.09, 0.145], [0.1, 0.16, 0.01]);
+  for (const x of [0.25, 0.35]) b.add('box', '#efe9da', [x, 0.07, 0.26], [0.08, 0.1, 0.08]);
+  b.add('box', '#d9c27a', [-0.3, 0.05, 0.26], [0.12, 0.06, 0.08]);
+  b.add('box', '#c75b5b', [-0.16, 0.05, 0.26], [0.12, 0.06, 0.08]);
+  return b.build();
+}
+
+/** Weaving mill: long single-storey shed with saw-tooth roof lights and bolts of cloth outside. */
+function weavingMill(): BufferGeometry {
+  const b = new Yard();
+  const w = 0.96;
+  const d = 0.56;
+  b.add('box', C.concrete, [0, 0.02, 0], [w + 0.06, 0.04, d + 0.2]);
+  b.add('box', '#c9b79a', [0, 0.17, -0.06], [w, 0.3, d]);
+  for (let i = 0; i < 4; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / 4);
+    b.add('box', '#7a8288', [x - 0.02, 0.36, -0.06], [w / 4, 0.02, d], [0, 0, -0.4]);
+    b.add('box', '#9fc6dc', [x + w / 8 - 0.03, 0.35, -0.06], [0.015, 0.1, d - 0.04]);
+  }
+  for (const x of [-0.36, -0.2, 0.2, 0.36]) b.window([x, 0.18, d / 2 - 0.06], 'z', 0.07);
+  b.add('box', '#3e454d', [0, 0.12, d / 2 - 0.055], [0.18, 0.2, 0.01]);
+  // Bolts of cloth on a rack and a delivery handcart.
+  const colors = ['#4a6fa5', '#c0392b', '#2e8b57', '#e0a526', '#8e44ad'];
+  b.add('box', C.woodLight, [-0.2, 0.03, 0.34], [0.5, 0.02, 0.12]);
+  colors.forEach((c, i) =>
+    b.add('cylinder', c, [-0.4 + i * 0.1, 0.08, 0.34], [0.07, 0.11, 0.07], [Math.PI / 2, 0, 0]),
+  );
+  colors
+    .slice(0, 3)
+    .forEach((c, i) =>
+      b.add('cylinder', c, [-0.35 + i * 0.1, 0.15, 0.34], [0.07, 0.11, 0.07], [Math.PI / 2, 0, 0]),
+    );
+  b.add('box', '#5c6268', [0.34, 0.06, 0.34], [0.16, 0.03, 0.1]);
+  b.add('box', '#d9c27a', [0.34, 0.1, 0.34], [0.12, 0.05, 0.08]);
+  return b.build();
+}
+
+/** Clothing factory: modern hall with a showroom, sign band, rooftop vents and a delivery van. */
+function clothingFactory(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.02, 0], [1.02, 0.04, 0.78]);
+  b.add('box', '#f2eee6', [-0.08, 0.22, -0.1], [0.78, 0.4, 0.48]);
+  b.add('box', '#d9d4ca', [-0.08, 0.43, -0.1], [0.8, 0.03, 0.5]);
+  // Showroom with big windows and a striped awning.
+  b.add('box', C.glass, [-0.24, 0.16, 0.145], [0.4, 0.22, 0.01]);
+  for (const x of [-0.37, -0.24, -0.11])
+    b.add('box', '#e3e7ea', [x, 0.16, 0.152], [0.012, 0.22, 0.01]);
+  for (let i = 0; i < 5; i++)
+    b.add(
+      'box',
+      i % 2 ? '#f4efe4' : '#8e44ad',
+      [-0.4 + i * 0.08, 0.31, 0.2],
+      [0.08, 0.015, 0.11],
+      [0.35, 0, 0],
+    );
+  b.add('box', '#2e8b57', [0.15, 0.36, 0.143], [0.3, 0.06, 0.01]);
+  b.add('box', '#3e454d', [0.18, 0.13, 0.146], [0.16, 0.2, 0.01]);
+  // Clothes rack in the window.
+  b.add('box', '#9aa3aa', [-0.24, 0.2, 0.12], [0.3, 0.008, 0.008]);
+  ['#c0392b', '#4a6fa5', '#e0a526', '#2e8b57'].forEach((c, i) =>
+    b.add('box', c, [-0.34 + i * 0.07, 0.14, 0.12], [0.05, 0.11, 0.02]),
+  );
+  // Rooftop vents and a delivery van in front.
+  for (const x of [-0.3, 0.05, 0.25]) b.add('box', '#aab2b8', [x, 0.48, -0.2], [0.09, 0.06, 0.09]);
+  b.add('box', '#f4f1ea', [0.32, 0.09, 0.3], [0.26, 0.13, 0.13]);
+  b.add('box', '#8e44ad', [0.32, 0.09, 0.367], [0.24, 0.03, 0.005]);
+  b.add('box', '#f4f1ea', [0.16, 0.07, 0.3], [0.08, 0.1, 0.12]);
+  b.add('box', C.glass, [0.12, 0.09, 0.3], [0.005, 0.05, 0.1]);
+  for (const x of [0.17, 0.4])
+    for (const z of [0.235, 0.365])
+      b.add('cylinder', '#2b2b2b', [x, 0.03, z], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -640,6 +765,10 @@ const MODELS: Record<string, () => BufferGeometry> = {
   electronicsFactory: electronics,
   quarry,
   cementWorks,
+  cottonFarm,
+  spinningMill,
+  weavingMill,
+  clothingFactory,
 };
 
 function fallback(): BufferGeometry {
@@ -681,6 +810,9 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       ) : null}
       {producing && type === 'bakery' ? <Smoke position={[0.18, 0.74, -0.1]} /> : null}
       {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}
+      {producing && type === 'spinningMill' ? (
+        <Smoke position={[-0.44, 1.12, -0.28]} seed={7} />
+      ) : null}
       {producing && type === 'cementWorks' ? (
         <Smoke position={[-0.44, 1.32, 0.2]} seed={5} />
       ) : null}

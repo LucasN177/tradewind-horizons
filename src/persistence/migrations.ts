@@ -120,10 +120,10 @@ function v7ToV8(state: Json): Json {
 }
 
 /**
- * v8 (0.11.0) → v9 (0.12.0): new deposits and market goods of the scenario (the cement chain)
- * reach running games; what an island already has stays untouched.
+ * New deposits and market goods of the scenario reach running games; what an island already has
+ * stays untouched. Used by v8 → v9 (0.12.0, cement) and v9 → v10 (0.13.0, textiles).
  */
-function v8ToV9(state: Json): Json {
+function addScenarioContent(state: Json, schemaVersion: number): Json {
   const scenario = scenarios[String(state.scenarioId)];
   const islands = asRecord(state.islands);
   const next: Record<string, Json> = { ...islands };
@@ -149,8 +149,24 @@ function v8ToV9(state: Json): Json {
       market: { ...market, ...added },
     };
   }
-  return { ...state, schemaVersion: 9, islands: next };
+  // Contract templates the game does not know yet (same good and island), e.g. clothing.
+  const world = asRecord({ world: state.world }).world ?? {};
+  const known = Array.isArray(world.contractTemplates)
+    ? (world.contractTemplates as { good: string; islandId: string }[])
+    : null;
+  const contractTemplates = known
+    ? [
+        ...known,
+        ...(scenario?.contractTemplates ?? [])
+          .filter((t) => !known.some((k) => k.good === t.good && k.islandId === t.islandId))
+          .map((t) => ({ ...t })),
+      ]
+    : world.contractTemplates;
+  return { ...state, schemaVersion, islands: next, world: { ...world, contractTemplates } };
 }
+
+const v8ToV9 = (state: Json): Json => addScenarioContent(state, 9);
+const v9ToV10 = (state: Json): Json => addScenarioContent(state, 10);
 
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
@@ -161,4 +177,5 @@ export const migrations: Readonly<Record<number, Migration>> = {
   6: v6ToV7,
   7: v7ToV8,
   8: v8ToV9,
+  9: v9ToV10,
 };

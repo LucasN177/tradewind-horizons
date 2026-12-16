@@ -74,6 +74,15 @@ export const archipelagoScenario: ScenarioDef = {
       minReputation: 60,
     },
     {
+      good: 'clothing',
+      islandId: 'new-haven',
+      minAmount: 20,
+      maxAmount: 50,
+      premiumPercent: 40,
+      durationDays: 11,
+      minReputation: 65,
+    },
+    {
       good: 'electronics',
       islandId: 'new-haven',
       minAmount: 20,
@@ -98,6 +107,7 @@ export const archipelagoScenario: ScenarioDef = {
         market('grain', 2_00, 200, 40, 30),
         market('flour', 7_00, 100, 10, 10, 80),
         market('bread', 12_00, 100, 20, 20),
+        market('yarn', 14_00, 80, 5, 10, 20),
       ],
     },
     {
@@ -114,6 +124,7 @@ export const archipelagoScenario: ScenarioDef = {
         market('flour', 9_00, 80, 5, 10, 40),
         market('bread', 20_00, 120, 10, 45, 60),
         market('limestone', 3_00, 100, 10, 5, 40),
+        market('clothing', 46_00, 80, 0, 12, 10),
       ],
       deposits: ['quarry'],
     },
@@ -121,16 +132,17 @@ export const archipelagoScenario: ScenarioDef = {
       id: 'fisher-holm',
       name: 'Fischerholm',
       description:
-        'Reiche Fischgründe. Frischfisch braucht ein Kühlschiff – oder eine Konservenfabrik vor Ort.',
+        'Reiche Fischgründe und Baumwollfelder. Frischfisch braucht ein Kühlschiff – oder eine Konservenfabrik vor Ort.',
       position: { x: -260, y: 200 },
       buildSlots: 4,
       storageCapacity: 150,
       windRisk: 25,
       stormRisk: 8,
       unlockCost: 6_000_00,
-      deposits: ['fishery'],
+      deposits: ['fishery', 'cottonFarm'],
       market: [
         market('fish', 6_00, 150, 20, 15),
+        market('cotton', 4_00, 120, 15, 10, 40),
         market('cannedFish', 16_00, 80, 5, 10),
         market('bread', 16_00, 80, 5, 20, 40),
       ],
@@ -171,6 +183,8 @@ export const archipelagoScenario: ScenarioDef = {
         market('grain', 3_00, 150, 20, 20),
         market('coal', 7_00, 120, 15, 10, 60),
         market('cement', 26_00, 150, 5, 25, 30),
+        market('cloth', 30_00, 120, 5, 20, 20),
+        market('clothing', 52_00, 150, 5, 30, 20),
       ],
     },
     {
@@ -208,6 +222,7 @@ export const archipelagoScenario: ScenarioDef = {
         market('steel', 28_00, 100, 5, 10),
         market('bread', 18_00, 100, 5, 30, 40),
         market('cement', 24_00, 100, 5, 15, 20),
+        market('clothing', 50_00, 80, 0, 15, 10),
       ],
     },
     {

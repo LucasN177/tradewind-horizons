@@ -8,6 +8,7 @@ const icons: Record<string, string> = {
   coalMine: '🪨',
   copperMine: '🟠',
   quarry: '⛰️',
+  cottonFarm: '☁️',
 };
 
 export function depositIcon(deposit: string): string {

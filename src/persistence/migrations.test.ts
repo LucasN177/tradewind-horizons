@@ -84,6 +84,25 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('brings cotton, textile markets and the clothing contract into 0.12 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 5);
+    const holm = game.islands['fisher-holm']!;
+    const { cotton: _c, ...holmMarket } = holm.market;
+    const islands = {
+      ...game.islands,
+      'fisher-holm': { ...holm, deposits: ['fishery'], market: holmMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter((t) => t.good !== 'clothing');
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(9, { ...game, schemaVersion: 9, islands, world }));
+    expect(state.islands['fisher-holm']!.deposits).toEqual(['fishery', 'cottonFarm']);
+    expect(state.islands['fisher-holm']!.market.cotton).toBeDefined();
+    expect(state.world.contractTemplates.filter((t) => t.good === 'clothing')).toHaveLength(1);
+    expect(state.world.contractTemplates).toHaveLength(
+      archipelagoScenario.contractTemplates.length,
+    );
+  });
+
   it('brings the quarry and the new cement markets into 0.11 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 4);
     const east = game.islands['east-cape']!;

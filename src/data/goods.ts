@@ -16,6 +16,10 @@ export const goods = {
   electronics: { id: 'electronics', name: 'Elektronik' },
   limestone: { id: 'limestone', name: 'Kalkstein' },
   cement: { id: 'cement', name: 'Zement' },
+  cotton: { id: 'cotton', name: 'Baumwolle' },
+  yarn: { id: 'yarn', name: 'Garn' },
+  cloth: { id: 'cloth', name: 'Stoff' },
+  clothing: { id: 'clothing', name: 'Kleidung' },
 } as const satisfies Record<string, GoodDef>;
 
 export type KnownGoodId = keyof typeof goods;
