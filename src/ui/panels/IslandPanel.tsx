@@ -52,6 +52,7 @@ function Storage({ game, island }: { game: GameState; island: IslandState }) {
   return (
     <Section
       title="Lager"
+      collapse="island.storage"
       aside={
         <span className="text-xs text-sand-200/60">je Ware max. {island.storageCapacity}</span>
       }
@@ -70,7 +71,18 @@ function Storage({ game, island }: { game: GameState; island: IslandState }) {
 
 function Market({ game, island }: { game: GameState; island: IslandState }) {
   return (
-    <Section title="Markt">
+    <Section
+      title="Markt"
+      collapse="island.market"
+      aside={
+        <span className="text-xs text-sand-200/60">
+          {Object.keys(island.market).length} Waren
+          {Object.keys(island.sellOrders).length > 0
+            ? ` · ${Object.keys(island.sellOrders).length} Auto-Verkauf`
+            : ''}
+        </span>
+      }
+    >
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-sand-200/60">
           <tr>
@@ -216,6 +228,7 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
   return (
     <Section
       title="Gebäude"
+      collapse="island.buildings"
       aside={
         <span className="text-xs text-sand-200/60">
           {freeBuildSlots(game, island)} von {island.buildSlots} Plätzen frei
@@ -272,7 +285,16 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
     (s) => s.location.kind === 'docked' && s.location.islandId === island.id,
   );
   return (
-    <Section title="Schiffe">
+    <Section
+      title="Schiffe"
+      collapse="island.ships"
+      aside={
+        <span className="text-xs text-sand-200/60">
+          {game.world.homeIslandId === island.id ? '⚓ Hauptinsel · ' : ''}
+          {docked.length} im Hafen
+        </span>
+      }
+    >
       {docked.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {docked.map((ship) => (
@@ -312,7 +334,18 @@ function Weather({ game, island }: { game: GameState; island: IslandState }) {
   const untilNext = WEATHER_PERIOD_TICKS - (game.tick % WEATHER_PERIOD_TICKS);
   const effects = Object.values(game.effects).filter((e) => e.islandId === island.id);
   return (
-    <Section title="Wetter & Lage">
+    <Section
+      title="Wetter & Lage"
+      collapse="island.weather"
+      aside={
+        <span className="text-xs text-sand-200/60">
+          {weatherIcon[island.weather.current]} {weatherText[island.weather.current].split(' (')[0]}
+          {effects.length > 0
+            ? ` · ${effects.length} Ereignis${effects.length === 1 ? '' : 'se'}`
+            : ''}
+        </span>
+      }
+    >
       <div className="flex items-center gap-3 text-sm">
         <span className="text-2xl" aria-hidden>
           {weatherIcon[island.weather.current]}
@@ -347,7 +380,11 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
   const show3d = useGameStore((s) => s.settings.graphics !== '2d');
   const focused = useGameStore((s) => s.focusIslandId === island.id);
   return (
-    <Section title="Hafen" aside={<span className="text-xs text-sand-200/60">{level.name}</span>}>
+    <Section
+      title="Hafen"
+      collapse="island.port"
+      aside={<span className="text-xs text-sand-200/60">{level.name}</span>}
+    >
       {show3d ? (
         <Button onClick={() => focusIsland(focused ? null : island.id)}>
           {focused ? '← Zurück zur Weltkarte' : 'Hafen ansehen'}
@@ -404,7 +441,11 @@ function Contracts({ game, island }: { game: GameState; island: IslandState }) {
   );
   if (active.length === 0) return null;
   return (
-    <Section title="Aktive Verträge hierher">
+    <Section
+      title="Aktive Verträge hierher"
+      collapse="island.contracts"
+      aside={<span className="text-xs text-sand-200/60">{active.length}</span>}
+    >
       <ul className="space-y-2">
         {active.map((c) => (
           <li
@@ -439,7 +480,19 @@ function Intro({ island }: { island: IslandState }) {
   return (
     <>
       {description ? <p className="text-sm text-sand-200/80">{description}</p> : null}
-      <Section title="Vorkommen">
+      <Section
+        title="Vorkommen"
+        collapse="island.deposits"
+        aside={
+          <span className="text-base leading-none">
+            {island.deposits.length > 0 ? (
+              island.deposits.map(depositIcon).join('')
+            ) : (
+              <span className="text-xs text-sand-200/60">keine</span>
+            )}
+          </span>
+        }
+      >
         {island.deposits.length === 0 ? (
           <p className="text-sm text-sand-200/60">
             Keine Rohstoffe. Hier lohnen sich Farmen und Weiterverarbeitung.
@@ -486,7 +539,7 @@ function Locked({ game, island }: { game: GameState; island: IslandState }) {
           Erschließen für {formatMoney(island.unlockCost)}
         </Button>
       </Section>
-      <Section title="Markt (Vorschau)">
+      <Section title="Markt (Vorschau)" collapse="island.marketPreview">
         <ul className="grid grid-cols-2 gap-2 text-sm">
           {Object.entries(island.market).map(([good, market]) => (
             <li key={good} className="rounded-lg bg-sea-950/60 px-2 py-1.5">
