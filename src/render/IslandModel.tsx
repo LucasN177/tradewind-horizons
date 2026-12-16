@@ -1,23 +1,41 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BoxGeometry,
   BufferAttribute,
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DodecahedronGeometry,
   Euler,
+  ExtrudeGeometry,
   IcosahedronGeometry,
   Matrix4,
+  MeshStandardMaterial,
   Quaternion,
+  Shape,
   Vector3,
   type BufferGeometry,
   type Group,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { BuildingStatus } from '../core/index.ts';
+import type { BuildingStatus, WeatherKind } from '../core/index.ts';
 import { islandStyle, type IslandStyle } from './islandStyle.ts';
-import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
+import { decorationRandom, ISLAND_RADIUS } from './layout.ts';
+import { Smoke, Surf } from './life.tsx';
 import { palette } from './palette.ts';
+import {
+  coastRadius,
+  groundPalette,
+  islandAngle,
+  POND_LEVEL,
+  surfGeometry,
+  terrainGeometry,
+  terrainHeight,
+  terrainShape,
+  terrainUp,
+  type TerrainShape,
+} from './terrain.ts';
 
 /** Not yet developed islands: colours washed towards grey. */
 const MUTED = new Color('#9a9c94');
@@ -27,45 +45,23 @@ function tint(hex: string, muted: boolean): Color {
   return muted ? color.lerp(MUTED, 0.45) : color;
 }
 
-/** Cylinder with the island's own coastline. */
-function coastCylinder(
-  style: IslandStyle,
-  shift: number,
-  top: number,
-  bottom: number,
-  height: number,
-  segments: number,
-): BufferGeometry {
-  const geometry = new CylinderGeometry(top, bottom, height, segments, 1);
-  const position = geometry.getAttribute('position');
-  const phase = style.phase + shift;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const z = position.getZ(i);
-    const angle = Math.atan2(z, x);
-    const wobble =
-      1 +
-      style.amplitudes[0] * Math.sin(angle * style.lobes[0] + phase) +
-      style.amplitudes[1] * Math.sin(angle * style.lobes[1] + phase * 2);
-    position.setX(i, x * wobble);
-    position.setZ(i, z * wobble);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 type V3 = [number, number, number];
 
-/** One decoration part, moved into place and coloured, ready to be merged. */
+/**
+ * One decoration part, moved into place and coloured, ready to be merged. `sway` makes the
+ * part bend in the wind, the more the higher it reaches above `base`.
+ */
 function piece(
   source: BufferGeometry,
   color: Color,
   position: V3,
   rotation: V3 = [0, 0, 0],
   scale: V3 = [1, 1, 1],
+  sway?: { base: number; amount: number },
 ): BufferGeometry {
   const geometry = source.index ? source.toNonIndexed() : source.clone();
   geometry.deleteAttribute('uv');
+  geometry.clearGroups();
   geometry.applyMatrix4(
     new Matrix4().compose(
       new Vector3(...position),
@@ -73,233 +69,475 @@ function piece(
       new Vector3(...scale),
     ),
   );
-  const count = geometry.getAttribute('position').count;
+  const pos = geometry.getAttribute('position');
+  const count = pos.count;
   const colors = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) color.toArray(colors, i * 3);
+  const bend = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    color.toArray(colors, i * 3);
+    if (sway) bend[i] = Math.max(0, pos.getY(i) - sway.base) * sway.amount;
+  }
   geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  geometry.setAttribute('aSway', new BufferAttribute(bend, 1));
+  return geometry;
+}
+
+function gableRoof(): BufferGeometry {
+  const shape = new Shape();
+  shape.moveTo(-0.5, 0);
+  shape.lineTo(0.5, 0);
+  shape.lineTo(0, 0.55);
+  shape.closePath();
+  const geometry = new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
+  geometry.translate(0, 0, -0.5);
   return geometry;
 }
 
 const SHAPES = {
   trunk: new CylinderGeometry(0.05, 0.07, 1, 5),
-  cone: new ConeGeometry(0.32, 1, 6),
-  crown: new IcosahedronGeometry(0.34, 0),
+  cone: new ConeGeometry(0.32, 1, 7),
+  crown: new IcosahedronGeometry(0.34, 1),
+  blob: new IcosahedronGeometry(1, 0),
   frond: new ConeGeometry(0.1, 0.75, 3),
-  rock: new IcosahedronGeometry(1, 0),
-  hill: new IcosahedronGeometry(1, 1),
-  peak: new ConeGeometry(1, 1, 7),
+  rock: new DodecahedronGeometry(1, 0),
+  box: new BoxGeometry(1, 1, 1),
+  roof: gableRoof(),
+  log: new CylinderGeometry(0.05, 0.05, 1, 6),
 };
 
-/**
- * Spots for trees and rocks on the island's sides and back: away from the harbour (+z)
- * and outside the building ring.
- */
-function spot(random: () => number, inner = 0.6, outer = 0.8): [number, number] {
-  const angle = (random() - 0.5) * Math.PI * 1.5 + Math.PI; // back and sides
-  const radius = ISLAND_RADIUS * (inner + random() * (outer - inner));
-  return [Math.sin(angle) * radius, Math.cos(angle) * radius];
+interface Spot {
+  x: number;
+  z: number;
+  y: number;
+}
+
+/** Ground spots for decoration, kept off the harbour, the building ring, houses and the pond. */
+function spots(shape: TerrainShape, random: () => number, taken: Spot[]) {
+  const style = shape.style;
+  return (
+    count: number,
+    accept: (s: { t: number; h: number; up: number; r: number }) => boolean,
+    gap = 0.35,
+  ): Spot[] => {
+    const found: Spot[] = [];
+    for (let tries = 0; tries < count * 12 && found.length < count; tries++) {
+      const angle = random() * Math.PI * 2 - Math.PI;
+      const r = ISLAND_RADIUS * 1.1 * Math.sqrt(random());
+      const x = Math.sin(angle) * r;
+      const z = Math.cos(angle) * r;
+      // Harbour, quay and the way up to it.
+      if (z > ISLAND_RADIUS * 0.2 && Math.abs(x) < 3.4) continue;
+      // Building ring on the back half.
+      if (Math.abs(angle) > 1.25 && r > ISLAND_RADIUS * 0.25 && r < ISLAND_RADIUS * 0.62) continue;
+      if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.25)
+        continue;
+      const t = r / coastRadius(style, islandAngle(x, z));
+      const h = terrainHeight(shape, x, z);
+      const up = terrainUp(shape, x, z);
+      if (!accept({ t, h, up, r })) continue;
+      if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < gap)) continue;
+      const spot = { x, z, y: h };
+      taken.push(spot);
+      found.push(spot);
+    }
+    return found;
+  };
 }
 
 function decorations(
-  style: IslandStyle,
+  shape: TerrainShape,
   seed: number,
   trees: number,
   muted: boolean,
+  village: boolean,
 ): BufferGeometry | null {
+  const style = shape.style;
   const random = decorationRandom(seed);
   const parts: BufferGeometry[] = [];
-  const y = GROUND_Y;
+  const taken: Spot[] = [];
+  const find = spots(shape, random, taken);
   const wood = tint(palette.trunk, muted);
-  const count = Math.max(1, Math.round(trees * style.treeFactor));
-
-  const conifer = (x: number, z: number, h: number, green: Color) => {
-    parts.push(piece(SHAPES.trunk, wood, [x, y + 0.15, z], [0, 0, 0], [1, 0.3, 1]));
-    parts.push(piece(SHAPES.cone, green, [x, y + 0.3 + h / 2, z], [0, random() * 3, 0], [1, h, 1]));
+  // The bigger islands carry more: the quality preset counts for the old, smaller ones.
+  const amount = trees / 9;
+  const count = Math.max(2, Math.round(trees * style.treeFactor * 1.8));
+  const grassy = (s: { t: number; up: number }) => s.t < style.grassRatio - 0.02 && s.up > 0.8;
+  const shade = (hex: string, spread = 0.12) => {
+    const c = tint(hex, muted);
+    return c.multiplyScalar(1 - spread / 2 + random() * spread);
   };
-  const leafy = (x: number, z: number, h: number, green: Color) => {
-    parts.push(piece(SHAPES.trunk, wood, [x, y + h * 0.3, z], [0, 0, 0], [1.2, h * 0.6, 1.2]));
-    const s = 0.8 + random() * 0.5;
+
+  const conifer = ({ x, y, z }: Spot, h: number, green: Color) => {
+    const base = y - 0.05;
+    parts.push(piece(SHAPES.trunk, wood, [x, base + 0.15, z], [0, 0, 0], [1, 0.3, 1]));
+    // Two stacked cones read as a fir, not as a pylon.
+    const sway = { base, amount: 0.7 };
+    const spin = random() * 3;
+    parts.push(
+      piece(
+        SHAPES.cone,
+        green,
+        [x, base + 0.25 + h * 0.4, z],
+        [0, spin, 0],
+        [1.15, h * 0.8, 1.15],
+        sway,
+      ),
+    );
+    parts.push(
+      piece(
+        SHAPES.cone,
+        green.clone().multiplyScalar(1.08),
+        [x, base + 0.3 + h * 0.75, z],
+        [0, spin + 1, 0],
+        [0.8, h * 0.6, 0.8],
+        sway,
+      ),
+    );
+  };
+  const leafy = ({ x, y, z }: Spot, h: number, green: Color) => {
+    const base = y - 0.05;
+    parts.push(piece(SHAPES.trunk, wood, [x, base + h * 0.3, z], [0, 0, 0], [1.2, h * 0.6, 1.2]));
+    const s = 0.8 + random() * 0.6;
+    const sway = { base, amount: 0.6 };
     parts.push(
       piece(
         SHAPES.crown,
         green,
-        [x, y + h * 0.6 + 0.25, z],
+        [x, base + h * 0.6 + 0.25, z],
         [random(), random(), 0],
         [s, s * 0.85, s],
+        sway,
+      ),
+    );
+    // A second, smaller clump makes the crown irregular.
+    const ox = (random() - 0.5) * 0.3;
+    const oz = (random() - 0.5) * 0.3;
+    parts.push(
+      piece(
+        SHAPES.crown,
+        green.clone().multiplyScalar(1.1),
+        [x + ox, base + h * 0.6 + 0.45, z + oz],
+        [random(), random(), 0],
+        [s * 0.6, s * 0.55, s * 0.6],
+        sway,
       ),
     );
   };
-  const palm = (x: number, z: number, h: number) => {
-    const lean = (random() - 0.5) * 0.5;
+  const palm = ({ x, y, z }: Spot, h: number) => {
+    const base = y - 0.05;
+    const lean = 0.15 + random() * 0.3;
     const dir = random() * Math.PI * 2;
     const topX = x + Math.cos(dir) * Math.sin(lean) * h;
     const topZ = z + Math.sin(dir) * Math.sin(lean) * h;
+    const sway = { base, amount: 0.8 };
     parts.push(
       piece(
         SHAPES.trunk,
         tint('#8a6a45', muted),
-        [(x + topX) / 2, y + h / 2, (z + topZ) / 2],
+        [(x + topX) / 2, base + h / 2, (z + topZ) / 2],
         [Math.sin(dir) * lean, 0, -Math.cos(dir) * lean],
         [0.8, h, 0.8],
+        sway,
       ),
     );
-    const leaf = tint('#4f9a3c', muted);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + random() * 0.4;
+    const leaf = shade('#4f9a3c', 0.2);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + random() * 0.4;
       parts.push(
         piece(
           SHAPES.frond,
           leaf,
-          [topX + Math.cos(a) * 0.3, y + h + 0.02, topZ + Math.sin(a) * 0.3],
-          [0, -a, Math.PI / 2 - 0.35],
+          [topX + Math.cos(a) * 0.3, base + h + 0.02, topZ + Math.sin(a) * 0.3],
+          [0, -a, Math.PI / 2 - 0.25 - random() * 0.25],
           [2, 1.1, 0.5],
+          sway,
         ),
       );
     }
   };
-  const rock = (x: number, z: number, size: number, height: number, shade: string) => {
+  const bush = ({ x, y, z }: Spot, size: number, green: Color) => {
+    parts.push(
+      piece(
+        SHAPES.blob,
+        green,
+        [x, y + size * 0.3, z],
+        [random(), random() * 3, 0],
+        [size, size * 0.7, size],
+        { base: y, amount: 0.4 },
+      ),
+    );
+  };
+  const rock = ({ x, y, z }: Spot, size: number, height: number, hex: string) => {
     parts.push(
       piece(
         SHAPES.rock,
-        tint(shade, muted),
-        [x, y + height * 0.35, z],
+        shade(hex, 0.2),
+        [x, y + height * 0.2, z],
         [random(), random() * 3, random()],
         [size, height, size * (0.8 + random() * 0.4)],
       ),
     );
   };
-
-  // Low, rounded mound half sunk into the plateau.
-  const hill = (x: number, z: number, size: number, height: number, shade: string) => {
+  const flower = ({ x, y, z }: Spot) => {
+    const colors = ['#e8d34a', '#f2f0e6', '#d65a5a', '#b07ad6', '#f29a3c'];
+    const color = tint(colors[Math.floor(random() * colors.length)] ?? '#ffffff', muted);
+    for (let i = 0; i < 3; i++) {
+      const fx = x + (random() - 0.5) * 0.35;
+      const fz = z + (random() - 0.5) * 0.35;
+      parts.push(
+        piece(SHAPES.blob, color, [fx, y + 0.06, fz], [0, 0, 0], [0.05, 0.05, 0.05], {
+          base: y,
+          amount: 0.5,
+        }),
+      );
+    }
+  };
+  const log = ({ x, y, z }: Spot, length: number, hex: string) => {
     parts.push(
       piece(
-        SHAPES.hill,
-        tint(shade, muted),
-        [x, y - height * 0.25, z],
-        [0, random() * 3, 0],
-        [size, height, size * (0.8 + random() * 0.3)],
+        SHAPES.log,
+        tint(hex, muted),
+        [x, y + 0.04, z],
+        [Math.PI / 2, random() * 3, 0.1],
+        [1.2, length, 1.2],
       ),
     );
   };
 
+  // Village on developed islands: houses on both sides of the harbour.
+  if (village) {
+    const houses = 3 + Math.floor(random() * 3);
+    const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a'];
+    const roofs = ['#a6462f', '#8f3f2c', '#6f5a48', '#3f5f7a', '#b2573a'];
+    for (let i = 0; i < houses; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const angle = side * (0.8 + random() * 0.6);
+      const r = ISLAND_RADIUS * (0.45 + random() * 0.22);
+      const x = Math.sin(angle) * r;
+      const z = Math.cos(angle) * r;
+      if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.8)) continue;
+      if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.6)
+        continue;
+      const y = terrainHeight(shape, x, z);
+      if (terrainUp(shape, x, z) < 0.92) continue;
+      taken.push({ x, z, y });
+      const w = 0.42 + random() * 0.18;
+      const d = 0.34 + random() * 0.1;
+      const hgt = 0.3 + random() * 0.12;
+      const turn = Math.atan2(x, z) + Math.PI / 2 + (random() - 0.5) * 0.4;
+      const wall = tint(walls[Math.floor(random() * walls.length)] ?? palette.wall, muted);
+      const roof = tint(roofs[Math.floor(random() * roofs.length)] ?? palette.roof, muted);
+      const at = (lx: number, lz: number): [number, number] => [
+        x + Math.cos(turn) * lx + Math.sin(turn) * lz,
+        z - Math.sin(turn) * lx + Math.cos(turn) * lz,
+      ];
+      parts.push(piece(SHAPES.box, wall, [x, y + hgt / 2 - 0.02, z], [0, turn, 0], [w, hgt, d]));
+      parts.push(
+        piece(SHAPES.roof, roof, [x, y + hgt - 0.02, z], [0, turn, 0], [w + 0.1, 0.55, d + 0.12]),
+      );
+      const [cx, cz] = at(w * 0.25, d * 0.15);
+      parts.push(
+        piece(
+          SHAPES.box,
+          tint(palette.rock, muted),
+          [cx, y + hgt + 0.2, cz],
+          [0, turn, 0],
+          [0.07, 0.22, 0.07],
+        ),
+      );
+      // A little garden behind the house.
+      const [gx, gz] = at(0, -d - 0.12);
+      parts.push(
+        piece(
+          SHAPES.box,
+          tint('#6b8f3e', muted),
+          [gx, y + 0.01, gz],
+          [0, turn, 0],
+          [w * 0.9, 0.04, 0.25],
+        ),
+      );
+    }
+  }
+
   switch (style.biome) {
     case 'forest': {
-      const greens = ['#2f6b34', '#3f7a3c', '#356f3a'].map((c) => tint(c, muted));
-      // Wooded hill at the back.
-      hill(0, -ISLAND_RADIUS * 0.55, 1.6, 0.9, '#3d7339');
-      for (let i = 0; i < count; i++) {
-        const [x, z] = spot(random, 0.55, 0.85);
-        conifer(x, z, 0.8 + random() * 0.8, greens[i % greens.length] ?? wood);
+      const greens = ['#2f6b34', '#3f7a3c', '#356f3a', '#2b5f36'];
+      for (const s of find(count, (p) => grassy(p) && p.r > ISLAND_RADIUS * 0.3, 0.32)) {
+        if (random() < 0.7)
+          conifer(s, 0.8 + random() * 0.9, shade(greens[Math.floor(random() * 4)] ?? '#2f6b34'));
+        else leafy(s, 0.6 + random() * 0.4, shade('#4b8a3d'));
       }
+      for (const s of find(Math.round(6 * amount), grassy)) log(s, 0.5 + random() * 0.4, '#5a3a1c');
       break;
     }
     case 'rocky': {
-      // A mountain ridge at the back with a lighter peak, plus loose rocks.
-      const peaks = 2 + Math.floor(random() * 2);
-      for (let i = 0; i < peaks; i++) {
-        const a = Math.PI + (i - (peaks - 1) / 2) * 0.7 + (random() - 0.5) * 0.3;
-        const r = ISLAND_RADIUS * (0.6 + random() * 0.15);
-        const h = 1.6 + random() * 1.4;
-        const px = Math.sin(a) * r;
-        const pz = Math.cos(a) * r;
-        const width = 1.1 + random() * 0.4;
-        const tilt: V3 = [(random() - 0.5) * 0.15, random() * 3, (random() - 0.5) * 0.15];
-        const stone = tint(i % 2 ? '#a39a8a' : '#b3aa98', muted);
-        parts.push(piece(SHAPES.peak, stone, [px, y + h / 2 - 0.1, pz], tilt, [width, h, width]));
-        // Light rock at the summit.
-        const top = tint('#e4e0d6', muted);
-        const capScale: V3 = [width * 0.32, h * 0.32, width * 0.32];
-        parts.push(piece(SHAPES.peak, top, [px, y + h * 0.84 - 0.1, pz], tilt, capScale));
-      }
-      for (let i = 0; i < 5; i++) {
-        const [x, z] = spot(random, 0.7, 0.9);
-        rock(x, z, 0.2 + random() * 0.25, 0.25 + random() * 0.2, '#8a8172');
-      }
-      const green = tint('#4a6e3a', muted);
-      for (let i = 0; i < count; i++) {
-        const [x, z] = spot(random, 0.6, 0.8);
-        conifer(x, z, 0.6 + random() * 0.5, green);
-      }
+      for (const s of find(Math.round(10 * amount), (p) => p.t < 1 && p.h > 0.2, 0.5))
+        rock(s, 0.18 + random() * 0.3, 0.2 + random() * 0.25, '#8a8172');
+      for (const s of find(count, (p) => grassy(p) && p.h < 2.2, 0.32))
+        conifer(s, 0.6 + random() * 0.6, shade('#46693a'));
       break;
     }
     case 'atoll': {
-      for (let i = 0; i < count; i++) {
-        const [x, z] = spot(random, 0.55, 0.78);
-        palm(x, z, 0.9 + random() * 0.6);
-      }
+      // Palms line the beach, a few stand inland.
+      for (const s of find(
+        count,
+        (p) => p.t > style.grassRatio - 0.12 && p.t < 0.93 && p.h > 0.15,
+        0.45,
+      ))
+        palm(s, 0.9 + random() * 0.7);
+      for (const s of find(Math.round(5 * amount), (p) => p.t > 0.88 && p.t < 0.98, 0.5))
+        rock(s, 0.12 + random() * 0.12, 0.1 + random() * 0.1, '#9c9282');
+      for (const s of find(Math.round(2 * amount), (p) => p.t > 0.85 && p.t < 0.95))
+        log(s, 0.6, '#b9a587');
       break;
     }
     case 'meadow': {
-      // Soft rolling hills and round broadleaf trees in a few shades.
-      const hills = 1 + Math.floor(random() * 2);
-      for (let i = 0; i < hills; i++) {
-        const [x, z] = spot(random, 0.5, 0.65);
-        hill(x, z, 1.3 + random() * 0.5, 0.5 + random() * 0.3, '#689f4c');
+      // Trees in small groves, flowers in the grass.
+      const greens = ['#5d9b44', '#4b8a3d', '#7aa83f', '#6a9a3a'];
+      const groves = find(
+        Math.max(2, Math.round(count / 3)),
+        (p) => grassy(p) && p.r > ISLAND_RADIUS * 0.35,
+        1.2,
+      );
+      for (const g of groves) {
+        leafy(g, 0.6 + random() * 0.5, shade(greens[Math.floor(random() * 4)] ?? '#5d9b44'));
+        for (let i = 0; i < 2; i++) {
+          const x = g.x + (random() - 0.5) * 1.2;
+          const z = g.z + (random() - 0.5) * 1.2;
+          const t = Math.hypot(x, z) / coastRadius(style, islandAngle(x, z));
+          if (t > style.grassRatio - 0.04 || terrainUp(shape, x, z) < 0.8) continue;
+          if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.3)) continue;
+          const spot = { x, z, y: terrainHeight(shape, x, z) };
+          taken.push(spot);
+          leafy(spot, 0.5 + random() * 0.4, shade(greens[Math.floor(random() * 4)] ?? '#5d9b44'));
+        }
       }
-      const greens = ['#5d9b44', '#4b8a3d', '#7aa83f'].map((c) => tint(c, muted));
-      for (let i = 0; i < count; i++) {
-        const [x, z] = spot(random, 0.6, 0.85);
-        leafy(x, z, 0.6 + random() * 0.4, greens[i % greens.length] ?? wood);
-      }
+      for (const s of find(Math.round(18 * amount), grassy, 0.3)) flower(s);
       break;
     }
   }
+  // Everywhere: bushes in the grass and a few stones on the beach.
+  for (const s of find(Math.round(10 * amount * (style.biome === 'atoll' ? 1.4 : 1)), grassy, 0.3))
+    bush(s, 0.14 + random() * 0.14, shade(style.biome === 'atoll' ? '#4f8f3a' : '#3f6f34', 0.25));
+  for (const s of find(Math.round(4 * amount), (p) => p.t > 0.9 && p.t < 1.02, 0.6))
+    rock(s, 0.1 + random() * 0.14, 0.08 + random() * 0.1, '#958b7c');
+
   return parts.length ? mergeGeometries(parts) : null;
 }
+
+/** Shared clock for every swaying island: one uniform, set from the frame time. */
+const swayTime = { value: 0 };
+
+function tickSway(time: number): void {
+  swayTime.value = time;
+}
+
+function easeWind(wind: { value: number }, target: number, dt: number): void {
+  wind.value += (target - wind.value) * Math.min(1, dt * 0.5);
+}
+
+/** Decoration material: trees and bushes bend in the wind (vertex shader). */
+function swayMaterial(wind: { value: number }): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 0.9,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = swayTime;
+    shader.uniforms.uWind = wind;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute float aSway;\nuniform float uTime;\nuniform float uWind;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec4 swayWorld = modelMatrix * vec4(position, 1.0);
+        float swayPhase = uTime * (1.1 + uWind * 0.5) + swayWorld.x * 0.45 + swayWorld.z * 0.3;
+        float gust = 0.6 + 0.4 * sin(uTime * 0.37 + swayWorld.x * 0.05);
+        transformed.x += sin(swayPhase) * aSway * uWind * gust * 0.07;
+        transformed.z += cos(swayPhase * 0.8) * aSway * uWind * gust * 0.05;`,
+      );
+  };
+  material.customProgramCacheKey = () => 'island-sway';
+  return material;
+}
+
+/** Height of the sea surface (the water plane sits a little below zero). */
+const WATER_LEVEL = -0.05;
+
+const WIND: Record<WeatherKind, number> = { calm: 0.6, windy: 1.6, storm: 3 };
 
 export function Terrain({
   seed,
   trees,
   deposits,
   muted = false,
+  weather = 'calm',
+  segments = 72,
 }: {
   seed: number;
   trees: number;
   /** Decide the landscape: mines → mountains, forestry → forest, fishery → palm atoll. */
   deposits: readonly string[];
-  /** Not yet developed: washed-out colours. */
+  /** Not yet developed: washed-out colours and no village. */
   muted?: boolean;
+  weather?: WeatherKind;
+  /** Terrain detail around the island. */
+  segments?: number;
 }) {
   const depositKey = deposits.join(',');
-  const { sand, grass, decor, colors } = useMemo(() => {
-    const style = islandStyle(depositKey ? depositKey.split(',') : [], seed);
+  // Eased towards the weather's wind in the frame loop (a uniform, not React state).
+  const [wind] = useState(() => ({ value: WIND[weather] }));
+  const material = useMemo(() => swayMaterial(wind), [wind]);
+  const { ground, surf, decor, pond } = useMemo(() => {
+    const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed);
+    const shape = terrainShape(style, seed);
     return {
-      sand: coastCylinder(style, 0, ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 1.1, 0.9, 28),
-      grass: coastCylinder(
-        style,
-        0.4,
-        ISLAND_RADIUS * style.grassRatio * 0.92,
-        ISLAND_RADIUS * style.grassRatio,
-        0.35,
-        24,
+      ground: terrainGeometry(
+        shape,
+        groundPalette(style, (hex) => tint(hex, muted)),
+        segments,
       ),
-      decor: decorations(style, seed, trees, muted),
-      colors: { sand: tint(style.sand, muted), grass: tint(style.grass, muted) },
+      surf: surfGeometry(shape, segments, WATER_LEVEL),
+      decor: decorations(shape, seed, trees, muted, !muted),
+      pond: shape.pond,
     };
-  }, [seed, trees, depositKey, muted]);
+  }, [seed, trees, depositKey, muted, segments]);
+
+  useFrame(({ clock }, dt) => {
+    tickSway(clock.elapsedTime);
+    easeWind(wind, WIND[weather], dt);
+  });
 
   useEffect(
     () => () => {
-      sand.dispose();
-      grass.dispose();
+      ground.dispose();
+      surf.dispose();
       decor?.dispose();
     },
-    [sand, grass, decor],
+    [ground, surf, decor],
   );
+  useEffect(() => () => material.dispose(), [material]);
 
   return (
     <group>
-      <mesh geometry={sand} position={[0, 0, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={colors.sand} flatShading />
+      <mesh geometry={ground} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.95} />
       </mesh>
-      <mesh geometry={grass} position={[0, 0.58, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color={colors.grass} flatShading />
-      </mesh>
-      {decor ? (
-        <mesh geometry={decor} castShadow receiveShadow>
-          <meshStandardMaterial vertexColors flatShading />
+      <Surf geometry={surf} strength={WIND[weather] > 2 ? 1.25 : 1} />
+      {pond ? (
+        <mesh position={[pond.x, POND_LEVEL, pond.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[pond.radius * 1.15, 24]} />
+          <meshStandardMaterial
+            color={muted ? '#7c9aa0' : '#3c8ea6'}
+            roughness={0.15}
+            metalness={0.1}
+          />
         </mesh>
       ) : null}
+      {decor ? <mesh geometry={decor} material={material} castShadow receiveShadow /> : null}
     </group>
   );
 }
@@ -352,9 +590,10 @@ function Mill({ turning }: { turning: boolean }) {
   );
 }
 
-function Bakery() {
+function Bakery({ smoking }: { smoking: boolean }) {
   return (
     <group>
+      {smoking ? <Smoke position={[0.2, 0.95, -0.12]} /> : null}
       <mesh position={[0, 0.25, 0]} castShadow>
         <boxGeometry args={[0.7, 0.5, 0.6]} />
         <meshStandardMaterial color={palette.wall} flatShading />
@@ -419,9 +658,18 @@ function Fishery() {
 }
 
 /** Factory hall with saw-tooth roof and chimney. */
-function Hall({ color, chimney = true }: { color: string; chimney?: boolean }) {
+function Hall({
+  color,
+  chimney = true,
+  smoking = false,
+}: {
+  color: string;
+  chimney?: boolean;
+  smoking?: boolean;
+}) {
   return (
     <group>
+      {chimney && smoking ? <Smoke position={[0.35, 1.02, -0.2]} seed={3} /> : null}
       <Box size={[0.9, 0.42, 0.6]} position={[0, 0.21, 0]} color={color} />
       {[-0.3, 0, 0.3].map((x) => (
         <mesh key={x} position={[x, 0.5, 0]} rotation={[0, 0, Math.PI / 4]} castShadow>
@@ -470,6 +718,12 @@ function Mine({ heap }: { heap: string }) {
 function Steelworks({ glowing }: { glowing: boolean }) {
   return (
     <group>
+      {glowing ? (
+        <>
+          <Smoke position={[-0.3, 1.52, -0.2]} color="#8d8a86" seed={5} />
+          <Smoke position={[0.05, 1.52, -0.2]} color="#9a9792" seed={7} />
+        </>
+      ) : null}
       <Box size={[1, 0.6, 0.7]} position={[0, 0.3, 0]} color={palette.hullSteel} />
       <Chimney x={-0.3} z={-0.2} height={1.5} />
       <Chimney x={0.05} z={-0.2} height={1.5} />
@@ -498,11 +752,11 @@ export function BuildingModel({ type, status }: { type: string; status: Building
     case 'mill':
       return <Mill turning={status === 'producing'} />;
     case 'bakery':
-      return <Bakery />;
+      return <Bakery smoking={status === 'producing'} />;
     case 'fishery':
       return <Fishery />;
     case 'cannery':
-      return <Hall color={palette.wall} />;
+      return <Hall color={palette.wall} smoking={status === 'producing'} />;
     case 'forestry':
       return <Forestry />;
     case 'sawmill':

@@ -16,7 +16,7 @@ describe('island style', () => {
     for (let seed = 0; seed < 50; seed++) {
       const s = islandStyle([], seed);
       // Narrowest coast point stays outside the building ring (0.45 × radius).
-      expect(1 - s.amplitudes[0] - s.amplitudes[1]).toBeGreaterThan(0.75);
+      expect(1 - s.amplitudes[0] - s.amplitudes[1] - s.amplitudes[2]).toBeGreaterThan(0.75);
     }
   });
 });

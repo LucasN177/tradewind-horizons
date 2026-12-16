@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.0 – 2026-12-16
+
+- Größere Inseln mit echtem Gelände: Berge mit hellen Gipfeln auf Erzinseln, bewaldete Hügel, sanfte Wiesenhügel mit Teichen, breite Palmenstrände; jede Insel hat ihre eigene Küstenlinie
+- Mehr Leben: kleine Dörfer neben dem Hafen erschlossener Inseln, Möwen über den Inseln, Rauch aus den Schornsteinen arbeitender Bäckereien, Konservenfabriken und Stahlwerke, Bäume und Palmen wiegen sich im Wind (bei Sturm stärker)
+- Natürlichere Grafik: Himmel mit Verlauf, Sonnenschein und ziehenden Wolken, wärmeres Sonnenlicht, Brandung entlang der echten Küste und klares Wasser, durch das der Sandboden schimmert
+- Mehr Abwechslung im Bewuchs: Tannen, Laubbäume in Hainen, Büsche, Blumen, Felsen und Treibholz am Strand
+
 ## 0.6.12 – 2026-12-16
 
 - Die Routen sind von der oberen Leiste nach unten rechts gezogen: 🧭 über ⛵ Flotte, mit einer Zahl für Schiffe ohne Route

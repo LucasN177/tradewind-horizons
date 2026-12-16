@@ -1,12 +1,23 @@
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Plane, Raycaster, TOUCH, Vector2, Vector3, type Camera, type Group } from 'three';
+import {
+  ACESFilmicToneMapping,
+  Plane,
+  Raycaster,
+  TOUCH,
+  Vector2,
+  Vector3,
+  type Camera,
+  type Group,
+} from 'three';
 import type { GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { BuildingModel, Terrain } from './IslandModel.tsx';
+import { Gulls } from './life.tsx';
+import { Sky } from './Sky.tsx';
 import {
   buildingSlot,
   centroid,
@@ -34,7 +45,9 @@ import { ShipModel } from './ShipModel.tsx';
 import { Water } from './Water.tsx';
 import { WeatherEffects } from './WeatherEffects.tsx';
 
-const LABEL_HEIGHT = 3.2;
+const LABEL_HEIGHT = 4;
+/** Direction towards the sun (light, water glints and the sky agree on it). */
+const SUN = new Vector3(0.55, 0.75, 0.37).normalize();
 
 function LabelProjector() {
   const camera = useThree((s) => s.camera);
@@ -129,6 +142,8 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           trees={preset.trees}
           deposits={island.deposits}
           muted={!island.unlocked}
+          weather={island.weather.current}
+          segments={preset.terrainSegments}
         />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
@@ -143,12 +158,15 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
         })}
         {selected ? (
           <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[4.9, 5.2, 48]} />
+            <ringGeometry args={[ISLAND_RADIUS * 1.3, ISLAND_RADIUS * 1.36, 64]} />
             <meshBasicMaterial color={palette.selected} />
           </mesh>
         ) : null}
       </group>
       <WeatherEffects kind={island.weather.current} seed={seed} rainDrops={preset.rainDrops} />
+      {preset.gulls > 0 ? (
+        <Gulls count={island.unlocked ? preset.gulls : Math.ceil(preset.gulls / 2)} seed={seed} />
+      ) : null}
     </group>
   );
 }
@@ -491,7 +509,12 @@ export function WorldView({
       key={preset.antialias ? 'aa' : 'no-aa'}
       shadows={preset.shadows}
       dpr={[1, preset.maxDpr]}
-      gl={{ antialias: preset.antialias, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: preset.antialias,
+        powerPreference: 'high-performance',
+        toneMapping: ACESFilmicToneMapping,
+        toneMappingExposure: 1.05,
+      }}
       camera={{ fov: 40, near: 0.5, far: 2000, position: [0, 60, 50] }}
       onPointerMissed={(e) => {
         if (e.type === 'click') select(null);
@@ -500,11 +523,15 @@ export function WorldView({
       aria-label="3D-Weltkarte"
     >
       <color attach="background" args={[palette.sky]} />
-      <fog attach="fog" args={[palette.sky, extent * 2 + 60, extent * 4 + 160]} />
-      <hemisphereLight args={['#dfefff', '#3a5a40', 0.9]} />
+      <Sky sunDirection={SUN} />
+      <fog attach="fog" args={[palette.sky, extent * 1.6 + 60, extent * 4 + 180]} />
+      <hemisphereLight args={['#d6e8f7', '#6b6a4a', 1.05]} />
       <directionalLight
-        position={[center.x + 30, 50, center.z + 20]}
-        intensity={1.6}
+        position={[center.x + SUN.x * 70, SUN.y * 70, center.z + SUN.z * 70]}
+        color={palette.sun}
+        intensity={2.1}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
         castShadow={preset.shadows}
         shadow-mapSize={[4096, 4096]}
         shadow-camera-left={-extent}

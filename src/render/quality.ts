@@ -16,6 +16,10 @@ export interface QualityPreset {
   waterDetail: boolean;
   rainDrops: number;
   trees: number;
+  /** Segments around an island's terrain mesh. */
+  terrainSegments: number;
+  /** Gulls circling each island. */
+  gulls: number;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
@@ -27,6 +31,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     waterDetail: true,
     rainDrops: 900,
     trees: 9,
+    terrainSegments: 96,
+    gulls: 4,
   },
   medium: {
     maxDpr: 2,
@@ -36,6 +42,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     waterDetail: true,
     rainDrops: 400,
     trees: 6,
+    terrainSegments: 72,
+    gulls: 3,
   },
   low: {
     maxDpr: 1.5,
@@ -45,6 +53,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     waterDetail: false,
     rainDrops: 120,
     trees: 3,
+    terrainSegments: 44,
+    gulls: 0,
   },
 };
 

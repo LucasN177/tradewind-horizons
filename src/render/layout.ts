@@ -2,7 +2,7 @@ import type { GameState, IslandState, Position, ShipState } from '../core/index.
 
 /** Simulation units → scene units (1 sim unit = 0.1 m in the scene, roughly). */
 export const WORLD_SCALE = 0.1;
-export const ISLAND_RADIUS = 4;
+export const ISLAND_RADIUS = 5.5;
 /** Distance from the island centre to the harbour front. */
 export const PORT_DISTANCE = ISLAND_RADIUS + 0.6;
 /** Spacing between berths along the quay. */

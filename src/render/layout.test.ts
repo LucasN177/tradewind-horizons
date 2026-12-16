@@ -3,6 +3,7 @@ import { advance } from '../core/index.ts';
 import { newTestGame, testDefs } from '../core/testing/fixtures.ts';
 import { oreAtoB, withRoute } from '../core/testing/helpers.ts';
 import {
+  PORT_DISTANCE,
   berthOffset,
   centroid,
   damp,
@@ -28,7 +29,7 @@ describe('scene layout', () => {
     const angle = portAngle(a, center);
     expect(angle).toBeCloseTo(Math.atan2(1.5, 2));
     const p = portPoint(a, center);
-    expect(Math.hypot(p.x - 0, p.z - 0)).toBeCloseTo(4.6);
+    expect(Math.hypot(p.x - 0, p.z - 0)).toBeCloseTo(PORT_DISTANCE);
   });
 
   it('centres berths on the harbour', () => {

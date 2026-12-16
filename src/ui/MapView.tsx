@@ -5,7 +5,7 @@ import { depositIcons } from '../render/deposits.ts';
 import { weatherIcon } from './format.ts';
 
 const PADDING = 120;
-const ISLAND_RADIUS = 42;
+const ISLAND_RADIUS = 56;
 
 function viewBox(game: GameState): string {
   const islands = Object.values(game.islands);

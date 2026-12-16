@@ -116,7 +116,7 @@ const fragmentShader = /* glsl */ `
     vec3 sun = normalize(uSunDir);
 
     // Deep blue on the open sea, turquoise lagoons around the islands.
-    float shallow = 1.0 - smoothstep(${R} * 1.0, ${R} * 2.6, nearest);
+    float shallow = 1.0 - smoothstep(${R} * 1.0, ${R} * 2.4, nearest);
     vec3 color = mix(uDeep, uMid, 0.25 + smoothstep(-0.12, 0.14, vHeight) * 0.6);
     color = mix(color, uShallow, shallow * 0.65);
     color *= 0.85 + 0.25 * max(dot(n, sun), 0.0);
@@ -128,17 +128,15 @@ const fragmentShader = /* glsl */ `
     color += uSunColor * (pow(facing, 220.0) * 1.2 * detail + pow(facing, 24.0) * 0.06);
 
   #if WATER_DETAIL
-    // Surf along the coast and foam on wave crests.
-    float band = 1.0 - smoothstep(${R} * 1.02, ${R} * 1.5, nearest);
-    float surf = band * smoothstep(0.55, 0.75,
-      noise(p * 2.2 + vec2(uTime * 0.4, -uTime * 0.3)) * 0.6 + band * 0.45
-      + 0.15 * sin(nearest * 5.0 - uTime * 1.8));
+    // Foam on wave crests (the surf along the coast is drawn with each island).
     float crest = smoothstep(0.13, 0.2, vHeight)
       * smoothstep(0.55, 0.9, noise(p * 0.8 + uTime * 0.15)) * detail;
-    color = mix(color, uFoam, clamp(surf * 0.85 + crest * 0.3, 0.0, 1.0));
+    color = mix(color, uFoam, clamp(crest * 0.3, 0.0, 1.0));
   #endif
 
-    gl_FragColor = vec4(color, 1.0);
+    // Clear water near the coast: the sand shelf shimmers through.
+    float clear = 1.0 - smoothstep(${R} * 0.95, ${R} * 1.75, nearest);
+    gl_FragColor = vec4(color, 1.0 - clear * 0.42);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
@@ -169,8 +167,8 @@ export function Water({
       uShallow: { value: new Color(palette.shallow) },
       uFoam: { value: new Color(palette.foam) },
       uSky: { value: new Color(palette.sky) },
-      uSunDir: { value: new Vector3(0.6, 1, 0.4) },
-      uSunColor: { value: new Color('#fff3d6') },
+      uSunDir: { value: new Vector3(0.55, 0.75, 0.37) },
+      uSunColor: { value: new Color(palette.sun) },
       uCalm: {
         value: Array.from({ length: MAX_CALM_SPOTS }, (_, i) => {
           const spot = calmSpots[i];
@@ -197,6 +195,7 @@ export function Water({
         fragmentShader={fragmentShader}
         uniforms={uniforms}
         fog
+        transparent
       />
     </mesh>
   );

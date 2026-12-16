@@ -5,16 +5,18 @@ export type IslandBiome = 'forest' | 'rocky' | 'atoll' | 'meadow';
 
 export interface IslandStyle {
   biome: IslandBiome;
-  /** Coast outline: two harmonics (lobes) with their strength and phase. */
-  lobes: [number, number];
-  amplitudes: [number, number];
+  /** Coast outline: three harmonics (lobes) with their strength and a shared phase. */
+  lobes: [number, number, number];
+  amplitudes: [number, number, number];
   phase: number;
-  /** Grass plateau radius relative to the sand (smaller = wider beach). */
+  /** Where the beach starts, relative to the coast (smaller = wider beach). */
   grassRatio: number;
   grass: string;
   sand: string;
   /** Trees relative to the quality preset's tree count. */
   treeFactor: number;
+  /** Meadows sometimes have a small pond behind the buildings. */
+  pond: boolean;
 }
 
 const MINES = new Set(['ironMine', 'coalMine', 'copperMine']);
@@ -30,10 +32,10 @@ const LOOKS: Record<
   IslandBiome,
   Pick<IslandStyle, 'grassRatio' | 'grass' | 'sand' | 'treeFactor'>
 > = {
-  forest: { grassRatio: 0.84, grass: '#4f8a43', sand: '#d9c58e', treeFactor: 3 },
-  rocky: { grassRatio: 0.82, grass: '#869358', sand: '#bfb39a', treeFactor: 0.6 },
-  atoll: { grassRatio: 0.7, grass: '#8cc461', sand: '#f0dfad', treeFactor: 1.4 },
-  meadow: { grassRatio: 0.8, grass: '#74ad55', sand: '#e3cf98', treeFactor: 1.5 },
+  forest: { grassRatio: 0.86, grass: '#5b8f45', sand: '#d8c690', treeFactor: 3 },
+  rocky: { grassRatio: 0.86, grass: '#7f9255', sand: '#c4b79c', treeFactor: 0.9 },
+  atoll: { grassRatio: 0.72, grass: '#86b95a', sand: '#efe0b2', treeFactor: 1.5 },
+  meadow: { grassRatio: 0.82, grass: '#79aa52', sand: '#e4d29e', treeFactor: 1.6 },
 };
 
 export function islandStyle(deposits: readonly string[], seed: number): IslandStyle {
@@ -41,9 +43,14 @@ export function islandStyle(deposits: readonly string[], seed: number): IslandSt
   const biome = islandBiome(deposits, seed);
   return {
     biome,
-    lobes: [2 + Math.floor(random() * 3), 5 + Math.floor(random() * 3)],
-    amplitudes: [0.06 + random() * 0.08, 0.03 + random() * 0.04],
+    lobes: [
+      2 + Math.floor(random() * 3),
+      5 + Math.floor(random() * 3),
+      9 + Math.floor(random() * 4),
+    ],
+    amplitudes: [0.06 + random() * 0.08, 0.03 + random() * 0.04, 0.015 + random() * 0.015],
     phase: random() * Math.PI * 2,
+    pond: biome === 'meadow' && random() < 0.6,
     ...LOOKS[biome],
   };
 }

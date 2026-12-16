@@ -5,8 +5,8 @@ import type { WeatherKind } from '../core/index.ts';
 import { decorationRandom } from './layout.ts';
 import { palette } from './palette.ts';
 
-const RAIN_HEIGHT = 7;
-const RAIN_RADIUS = 7;
+const RAIN_HEIGHT = 8.5;
+const RAIN_RADIUS = 9;
 
 const rainVertex = /* glsl */ `
   uniform float uTime;
@@ -76,9 +76,9 @@ function Cloud({ dark, seed }: { dark: boolean; seed: number }) {
   const puffs = useMemo(() => {
     const random = decorationRandom(seed);
     return Array.from({ length: dark ? 6 : 3 }, () => ({
-      x: (random() - 0.5) * 6,
-      z: (random() - 0.5) * 4,
-      s: 1 + random() * 1.2,
+      x: (random() - 0.5) * 8,
+      z: (random() - 0.5) * 5.5,
+      s: 1.3 + random() * 1.5,
     }));
   }, [dark, seed]);
   return (

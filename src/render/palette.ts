@@ -1,10 +1,13 @@
 /** Scene colours, matched to the Tailwind theme (sea/sand/sun). */
 export const palette = {
-  sky: '#9cc9e4',
-  deepWater: '#0f3a5c',
-  lightWater: '#2f86a8',
-  foam: '#cfeef2',
-  shallow: '#5fc2c4',
+  /** Horizon haze; the fog has the same colour so the sea melts into the sky. */
+  sky: '#c4dceb',
+  zenith: '#5d97cf',
+  sun: '#fff0d4',
+  deepWater: '#0c3d5e',
+  lightWater: '#1f7598',
+  foam: '#eef8f6',
+  shallow: '#56c3bd',
   sand: '#e3cf98',
   rock: '#8a8172',
   grass: '#6fa457',
