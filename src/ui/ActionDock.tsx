@@ -2,6 +2,10 @@ import { breakdownChance } from '../core/index.ts';
 import { useGameStore } from '../state/store.ts';
 import { Button } from './components/Button.tsx';
 
+const iconButton =
+  'relative size-14 rounded-2xl! p-0! shadow-lg disabled:opacity-70! disabled:grayscale disabled:bg-sea-900!';
+const icon = 'text-3xl leading-none';
+
 /** Bottom-right corner of the map: building on the selected island and the fleet overview. */
 export function ActionDock({
   onOpenBuild,
@@ -18,30 +22,40 @@ export function ActionDock({
   const needsRepair = Object.values(game.ships).filter(
     (s) => breakdownChance(s.condition) > 0,
   ).length;
+  const buildLabel = canBuild
+    ? `Bauen auf ${island.name}`
+    : island
+      ? 'Bauen: Die Insel ist noch nicht erschlossen'
+      : 'Bauen: Wähle zuerst eine Insel aus';
+  const fleetLabel =
+    needsRepair > 0 ? `Flotte (${needsRepair} Schiffe mit erhöhtem Pannenrisiko)` : 'Flotte';
 
   return (
     <div className="pointer-events-auto flex flex-col items-end gap-2">
       <Button
-        className="max-w-[11rem] shadow-lg"
+        className={iconButton}
         disabled={!canBuild}
         onClick={onOpenBuild}
-        title={
-          canBuild
-            ? undefined
-            : island
-              ? 'Die Insel ist noch nicht erschlossen'
-              : 'Wähle zuerst eine Insel aus'
-        }
+        aria-label={buildLabel}
+        title={buildLabel}
       >
-        <span aria-hidden>🔨</span>
-        <span className="truncate">{canBuild ? `Bauen auf ${island.name}` : 'Bauen'}</span>
+        <span className={icon} aria-hidden>
+          🔨
+        </span>
       </Button>
-      <Button className="shadow-lg" onClick={onOpenFleet}>
-        <span aria-hidden>⛵</span> Flotte
+      <Button
+        className={iconButton}
+        onClick={onOpenFleet}
+        aria-label={fleetLabel}
+        title={fleetLabel}
+      >
+        <span className={icon} aria-hidden>
+          ⛵
+        </span>
         {needsRepair > 0 ? (
           <span
-            className="ml-1 rounded-full bg-red-700 px-1.5 text-xs text-white"
-            title={`${needsRepair} Schiffe mit erhöhtem Pannenrisiko`}
+            className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-red-700 px-1.5 text-xs leading-5 font-semibold text-white"
+            aria-hidden
           >
             {needsRepair}
           </span>

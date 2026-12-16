@@ -237,7 +237,7 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
     >
       {buildings.length === 0 ? (
         <p className="text-sm text-sand-200/60">
-          Noch keine Gebäude. Neue baust du mit „Bauen“ unten rechts.
+          Noch keine Gebäude. Neue baust du mit dem Hammer 🔨 unten rechts.
         </p>
       ) : null}
       <ul className="space-y-2">

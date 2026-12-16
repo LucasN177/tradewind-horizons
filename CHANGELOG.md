@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.10 – 2026-12-16
+
+- Die Knöpfe unten rechts sind jetzt große Symbole ohne Text: 🔨 Bauen und ⛵ Flotte. Ohne ausgewählte Insel ist der Hammer grau
+
 ## 0.6.9 – 2026-12-16
 
 - Insel-Menü aufgeräumt: Vorkommen, Wetter, Lager, Gebäude, Markt, Hafen, Schiffe und Verträge sind eingeklappt und öffnen sich per Klick auf die Überschrift. Im Kopf steht jeweils eine Kurzinfo, und was du aufklappst, bleibt beim Wechsel zu einer anderen Insel offen

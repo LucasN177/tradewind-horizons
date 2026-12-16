@@ -15,7 +15,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   {
     id: 'mill',
     title: 'Mühle bauen',
-    hint: 'Wähle Westbucht und baue über „Bauen“ unten rechts eine Mühle. Sie macht aus dem Getreide der Farm Mehl.',
+    hint: 'Wähle Westbucht und baue über den Hammer 🔨 unten rechts eine Mühle. Sie macht aus dem Getreide der Farm Mehl.',
     done: (s) => hasBuilding(s, 'mill'),
   },
   {
@@ -33,7 +33,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   {
     id: 'bakery',
     title: 'Bäckerei bauen',
-    hint: 'Wähle Ostkap und baue über „Bauen“ unten rechts eine Bäckerei. Brot bringt dort deutlich mehr als Mehl.',
+    hint: 'Wähle Ostkap und baue über den Hammer 🔨 unten rechts eine Bäckerei. Brot bringt dort deutlich mehr als Mehl.',
     done: (s) => hasBuilding(s, 'bakery'),
   },
   {
