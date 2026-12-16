@@ -15,8 +15,9 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 | Textil     | Baumwollfeld* (2.500 · 25) → Spinnerei (4.500 · 45) → Weberei (6.000 · 60) → Kleiderfabrik (9.000 · 80)                            | → 3 Baumwolle · 3 → 2 Garn · 2 → 2 Stoff · 2 → 2 Kleidung                        |
 | Rum        | Zuckerrohrfeld* (2.500 · 25) → Zuckermühle (4.000 · 40); Böttcherei (3.000 · 30) aus Brettern; → Rumbrennerei (8.000 · 70)         | → 3 Zuckerrohr · 3 → 2 Zucker · 2 Bretter → 2 Fässer · 2 Zucker + 1 Fass → 2 Rum |
 | Kaffee     | Kaffeeplantage* (3.000 · 30) → Kaffeerösterei (5.000 · 45); Kakaoplantage* (3.000 · 30) + Zucker → Schokoladenfabrik (10.000 · 85) | → 3 Rohkaffee · 3 → 2 Kaffee · → 3 Kakao · 2 Kakao + 1 Zucker → 2 Schokolade     |
+| Obst       | Obstplantage* (2.500 · 25) → Saftpresse (4.000 · 40); + Zucker → Konfitürenküche (5.500 · 50)                                      | → 3 Früchte · 3 → 2 Saft · 2 Früchte + 1 Zucker → 2 Konfitüre                    |
 
-\* braucht ein passendes Vorkommen auf der Insel. Frischfisch ist Kühlware: nur das Kühlschiff transportiert ihn, sonst wird er vor Ort zu Konserven verarbeitet.
+\* braucht ein passendes Vorkommen auf der Insel. Frischfisch und Früchte sind Kühlware: nur das Kühlschiff transportiert sie, sonst werden sie vor Ort verarbeitet (Fisch zu Konserven, Früchte zu Saft oder Konfitüre).
 
 ## Schiffe
 
@@ -34,12 +35,12 @@ Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.0
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                                                                               |
-| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Markthalle, Reedereikontor         |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal                                                   |
+| Stufe          | Ab Ansehen | Schaltet frei                                                                                                        |
+| -------------- | ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                         |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro          |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal                                                            |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
@@ -81,6 +82,8 @@ Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wir
 | Feeder-Containerschiff                   | 80 Stahl                        |
 
 Das Zementwerk braucht 20 Bretter. Kalkstein gibt es im Archipel am Steinbruch-Vorkommen auf Ostkap; Kohle auf Eisenfels und (seit 0.12.0) am Markt von Neuhaven. Zement kaufen Neuhaven, Eisenfels und Sturmriff; in Kapitel 3 verkauft Eisenfels Zement.
+
+Obst (seit 0.18.0): Obstgärten gibt es im Archipel auf Ostkap (Vorkommen, auch am Markt). Früchte sind Kühlware und fahren nur auf dem Kühlschiff. Die Saftpresse braucht 15 Bretter, die Konfitürenküche 20 Bretter und 5 Stahl. Saft kaufen Westbucht und Neuhaven, Konfitüre Neuhaven, Waldeck und Eisenfels; Neuhaven kauft auch frische Früchte. Neuhaven bietet ab Ansehen 55 Saftverträge an, Waldeck ab 60 Konfitüreverträge.
 
 Kaffee und Kakao (seit 0.15.0): Kaffee wächst im Archipel auf Kupferbucht, Kakao auf Sturmriff (Vorkommen, beide auch am Markt). Die Rösterei braucht 20 Bretter, die Schokoladenfabrik 20 Bretter, 10 Stahl und 10 Zement. Kaffee kaufen Neuhaven und Eisenfels, Schokolade Neuhaven und Ostkap; Kupferbucht kauft Zucker. Eisenfels bietet ab Ansehen 60 Kaffeeverträge an, Neuhaven ab 75 Schokoladenverträge.
 

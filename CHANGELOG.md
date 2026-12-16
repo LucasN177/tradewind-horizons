@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.18.0 – 2026-12-16
+
+- Neue Kette Obst: 🍑 Obstplantage → 🧃 Saftpresse (3 Früchte → 2 Saft); 🍯 Konfitürenküche macht aus 2 Früchten und 1 Zucker 2 Gläser Konfitüre
+- Früchte sind Kühlware wie Frischfisch: nur das Kühlschiff fährt sie, sonst werden sie vor Ort zu Saft oder Konfitüre verarbeitet
+- Obstgärten wachsen am Sonnenhang von Ostkap (neues Vorkommen, dort auch am Markt); Neuhaven zahlt gut für frische Früchte
+- Saft kaufen Westbucht und Neuhaven, Konfitüre Neuhaven, Waldeck und Eisenfels; Neuhaven vergibt ab Ansehen 55 Saftverträge, Waldeck ab 60 Konfitüreverträge
+- Die Konfitürenküche gibt es ab Stufe Reederei, gebaut mit Brettern und Stahl; die Saftpresse braucht Bretter
+- Eigene 3D-Modelle: Obstplantage mit Obstbäumen, Leiter, Kühlhaus, Kisten und Traktor; Saftpresse mit Obsttrichter, Edelstahltanks und Gabelstapler; Konfitürenküche als Fachwerkhaus mit Kupferkesseln, Glasregal und Beerengarten
+- Laufende Spielstände bekommen Vorkommen, Marktwaren und die neuen Verträge automatisch (Schema 13)
+
 ## 0.17.0 – 2026-12-16
 
 - Neues Endlosspiel mit eigener Welt: Unter „🌍 Welt anpassen“ stellst du die Welt vor dem Start ein; gleicher Weltkeim und gleiche Einstellungen ergeben dieselbe Welt

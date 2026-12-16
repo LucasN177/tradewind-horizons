@@ -84,6 +84,25 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('brings the orchard, fruit markets and their contracts into 0.15 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 8);
+    const east = game.islands['east-cape']!;
+    const { fruit: _f, ...eastMarket } = east.market;
+    const islands = {
+      ...game.islands,
+      'east-cape': { ...east, deposits: ['quarry'], market: eastMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter(
+      (t) => t.good !== 'juice' && t.good !== 'jam',
+    );
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(12, { ...game, schemaVersion: 12, islands, world }));
+    expect(state.islands['east-cape']!.deposits).toEqual(['quarry', 'orchard']);
+    expect(state.islands['east-cape']!.market.fruit).toBeDefined();
+    const goods = state.world.contractTemplates.map((t) => t.good);
+    expect(goods.filter((g) => g === 'juice' || g === 'jam')).toHaveLength(2);
+  });
+
   it('brings coffee, cocoa and their contracts into 0.14 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 7);
     const reef = game.islands['storm-reef']!;
@@ -165,7 +184,7 @@ describe('save migrations', () => {
       'new-haven': { ...haven, market: havenMarket },
     };
     const { state } = decodeSave(encode(8, { ...game, schemaVersion: 8, islands }));
-    expect(state.islands['east-cape']!.deposits).toEqual(['quarry']);
+    expect(state.islands['east-cape']!.deposits).toEqual(['quarry', 'orchard']);
     expect(state.islands['east-cape']!.market.limestone).toBeDefined();
     expect(state.islands['new-haven']!.market.cement).toBeDefined();
     // What an island already had stays as it was.

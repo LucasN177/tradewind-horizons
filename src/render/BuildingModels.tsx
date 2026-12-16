@@ -1651,6 +1651,190 @@ function anemometer(): BufferGeometry {
   return b.build();
 }
 
+/** Orchard: rows of fruit trees on grass, a ladder, fruit crates, a cool store and a small tractor. */
+function orchard(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#6f9a48', [-0.16, 0.012, 0.0], [0.74, 0.024, 0.92]);
+  const fruit = ['#e8873a', '#d64545', '#f0b23a'] as const;
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 3; i++) {
+      const x = -0.42 + i * 0.2 + (row % 2) * 0.06;
+      const z = -0.32 + row * 0.27;
+      const color = fruit[(row + i) % 3] ?? '#e8873a';
+      b.add('cylinder', C.timber, [x, 0.08, z], [0.035, 0.16, 0.035]);
+      b.add('ball', '#4f8a3e', [x, 0.22, z], [0.22, 0.17, 0.2]);
+      b.add('ball', '#5f9a48', [x + 0.03, 0.28, z - 0.02], [0.13, 0.1, 0.12]);
+      for (let p = 0; p < 6; p++) {
+        const a = p * 1.05 + row;
+        b.add(
+          'ball',
+          color,
+          [x + Math.cos(a) * 0.1, 0.18 + (p % 3) * 0.035, z + Math.sin(a) * 0.09],
+          [0.03, 0.03, 0.03],
+        );
+      }
+    }
+  // Ladder leaning on a tree and a picking basket below it.
+  b.beam(C.woodLight, [-0.12, 0.0, 0.32], [-0.16, 0.24, 0.22], 0.012);
+  b.beam(C.woodLight, [-0.06, 0.0, 0.32], [-0.1, 0.24, 0.22], 0.012);
+  for (let i = 1; i < 4; i++)
+    b.add('box', C.woodLight, [-0.11 - i * 0.01, i * 0.06, 0.32 - i * 0.025], [0.06, 0.008, 0.01]);
+  b.add('cylinder', '#b48a5a', [-0.02, 0.035, 0.38], [0.08, 0.07, 0.08]);
+  b.add('ball', '#e8873a', [-0.02, 0.075, 0.38], [0.065, 0.03, 0.065]);
+  // Cool store: white shed with a blue door and a cooling unit on the side.
+  b.gable([0.38, 0, -0.26], [0.3, 0.24, 0.26], {
+    wall: '#f4f2ee',
+    roof: '#8a9aa6',
+    door: false,
+    windows: 0,
+  });
+  b.add('box', '#4a7fb0', [0.38, 0.1, -0.128], [0.12, 0.18, 0.01]);
+  b.add('box', '#c9ced2', [0.545, 0.1, -0.26], [0.03, 0.1, 0.12]);
+  b.add('cylinder16', '#5c6268', [0.562, 0.1, -0.26], [0.08, 0.005, 0.08], [0, 0, Math.PI / 2]);
+  // Fruit crates stacked by the store.
+  for (const [x, y, z] of [
+    [0.24, 0, 0.0],
+    [0.34, 0, 0.0],
+    [0.29, 0.07, 0.0],
+    [0.46, 0, 0.04],
+  ] as const) {
+    b.add('box', C.woodLight, [x, y + 0.035, z], [0.09, 0.07, 0.07]);
+    b.add(
+      'box',
+      fruit[Math.round(x * 10) % 3] ?? '#e8873a',
+      [x, y + 0.072, z],
+      [0.075, 0.008, 0.055],
+    );
+  }
+  // Small tractor with a trailer of crates.
+  b.add('box', '#c0392b', [0.26, 0.07, 0.3], [0.12, 0.07, 0.09]);
+  b.add('box', '#c0392b', [0.21, 0.12, 0.3], [0.04, 0.07, 0.08]);
+  b.add('box', '#3e454d', [0.3, 0.13, 0.3], [0.01, 0.06, 0.01]);
+  b.add('cylinder', '#2b2b2b', [0.22, 0.05, 0.245], [0.1, 0.02, 0.1], [Math.PI / 2, 0, 0]);
+  b.add('cylinder', '#2b2b2b', [0.22, 0.05, 0.355], [0.1, 0.02, 0.1], [Math.PI / 2, 0, 0]);
+  b.add('cylinder', '#2b2b2b', [0.3, 0.03, 0.25], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  b.add('cylinder', '#2b2b2b', [0.3, 0.03, 0.35], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  b.add('box', C.wood, [0.44, 0.06, 0.3], [0.16, 0.03, 0.12]);
+  for (const x of [0.4, 0.48]) {
+    b.add('box', C.woodLight, [x, 0.105, 0.3], [0.07, 0.06, 0.08]);
+    b.add('box', '#d64545', [x, 0.137, 0.3], [0.06, 0.008, 0.065]);
+  }
+  for (const z of [0.24, 0.36])
+    b.add('cylinder', '#2b2b2b', [0.44, 0.03, z], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
+/** Juice press: tiled press house with a fruit hopper, steel tanks, a pipe bridge and bottle crates. */
+function juicePress(): BufferGeometry {
+  const b = new Yard();
+  const steel = '#c9ced2';
+  b.add('box', C.concrete, [0, 0.02, 0], [1.0, 0.04, 0.74]);
+  b.gable([-0.2, 0.04, -0.12], [0.54, 0.3, 0.38], { wall: '#f4f2ee', roof: '#c2552f', windows: 3 });
+  b.add('box', '#f0a830', [-0.2, 0.3, 0.075], [0.3, 0.05, 0.01]);
+  b.add('box', '#f4f1ea', [-0.2, 0.3, 0.081], [0.22, 0.02, 0.004]);
+  // Hopper of fruit on the side, feeding the press through a chute.
+  b.add('box', '#5c6268', [-0.54, 0.12, 0.0], [0.08, 0.16, 0.14]);
+  b.add('cone', '#8a9aa6', [-0.54, 0.27, 0.0], [0.18, 0.14, 0.18], [0, 0, Math.PI]);
+  b.add('ball', '#e8873a', [-0.54, 0.34, 0.0], [0.14, 0.04, 0.14]);
+  b.add('ball', '#d64545', [-0.52, 0.355, 0.02], [0.06, 0.03, 0.06]);
+  // Row of stainless tanks with domed tops, joined by a pipe.
+  for (const [x, z, h] of [
+    [0.2, -0.26, 0.5],
+    [0.36, -0.26, 0.5],
+    [0.2, -0.06, 0.4],
+    [0.36, -0.06, 0.4],
+  ] as const) {
+    b.add('cylinder16', steel, [x, 0.04 + h / 2, z], [0.13, h, 0.13]);
+    b.add('ball', '#dfe3e6', [x, 0.04 + h, z], [0.13, 0.06, 0.13]);
+    b.add('ring', '#8a9aa6', [x, 0.04 + h * 0.3, z], [0.135, 0.135, 0.135], [Math.PI / 2, 0, 0]);
+  }
+  b.beam('#8a9aa6', [0.07, 0.4, -0.12], [0.44, 0.4, -0.12], 0.02);
+  for (const x of [0.2, 0.36]) b.beam('#8a9aa6', [x, 0.4, -0.12], [x, 0.4, -0.2], 0.015);
+  // Ladder up the tanks.
+  b.add('box', '#5c6268', [0.47, 0.26, -0.26], [0.01, 0.44, 0.06]);
+  // Crates of bottled juice on pallets and a forklift.
+  for (const [x, z] of [
+    [-0.36, 0.28],
+    [-0.16, 0.28],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.05, z], [0.16, 0.02, 0.12]);
+    for (let i = 0; i < 2; i++) {
+      b.add('box', '#2e8b57', [x, 0.09 + i * 0.06, z], [0.14, 0.055, 0.1]);
+      for (let k = 0; k < 3; k++)
+        b.add(
+          'cylinder',
+          '#f0a830',
+          [x - 0.04 + k * 0.04, 0.125 + i * 0.06, z],
+          [0.022, 0.02, 0.022],
+        );
+    }
+  }
+  b.add('box', '#e0a526', [0.2, 0.08, 0.28], [0.12, 0.08, 0.1]);
+  b.add('box', '#3e454d', [0.2, 0.16, 0.28], [0.1, 0.01, 0.08]);
+  for (const x of [0.15, 0.25]) b.add('box', '#3e454d', [x, 0.13, 0.25], [0.01, 0.06, 0.01]);
+  b.add('box', '#3e454d', [0.12, 0.13, 0.28], [0.015, 0.2, 0.08]);
+  b.add('box', '#5c6268', [0.08, 0.04, 0.28], [0.08, 0.01, 0.06]);
+  return b.build();
+}
+
+/** Jam kitchen: half-timbered cottage with copper kettles, a chimney, jars and a berry garden. */
+function jamKitchen(): BufferGeometry {
+  const b = new Yard();
+  const copper = '#c07a45';
+  b.add('box', '#c9bfa8', [0, 0.015, 0.0], [1.0, 0.03, 0.74]);
+  b.gable([-0.16, 0.03, -0.14], [0.56, 0.3, 0.36], { wall: C.plaster, roof: C.roof, windows: 3 });
+  // Half-timbering on the front.
+  const front = 0.042;
+  for (const x of [-0.43, -0.27, -0.05, 0.11])
+    b.add('box', C.timber, [x, 0.18, front], [0.02, 0.3, 0.008]);
+  b.add('box', C.timber, [-0.16, 0.2, front], [0.56, 0.018, 0.008]);
+  b.beam(C.timber, [-0.43, 0.04, front], [-0.27, 0.2, front], 0.016);
+  b.beam(C.timber, [-0.05, 0.2, front], [0.11, 0.04, front], 0.016);
+  b.chimney([-0.36, 0.03, -0.24], 0.72, 0.045, C.brick);
+  // Open kitchen lean-to with copper kettles over a stove.
+  b.add('box', C.brickDark, [0.34, 0.07, -0.14], [0.3, 0.08, 0.2]);
+  for (const x of [0.27, 0.41]) {
+    b.add('cylinder16', copper, [x, 0.16, -0.14], [0.11, 0.1, 0.11]);
+    b.add('cylinder16', '#8a1f2e', [x, 0.21, -0.14], [0.09, 0.005, 0.09]);
+  }
+  for (const [x, z] of [
+    [0.2, -0.28],
+    [0.48, -0.28],
+    [0.2, 0.0],
+    [0.48, 0.0],
+  ] as const)
+    b.add('box', C.woodDark, [x, 0.17, z], [0.02, 0.3, 0.02]);
+  b.add('box', C.roofDark, [0.34, 0.33, -0.14], [0.34, 0.02, 0.34], [-0.15, 0, 0]);
+  // Shelf of jam jars with white lids by the door, a sugar sack and a sign.
+  b.add('box', C.woodLight, [-0.34, 0.06, 0.1], [0.2, 0.012, 0.06]);
+  b.add('box', C.woodLight, [-0.34, 0.12, 0.1], [0.2, 0.012, 0.06]);
+  for (const x of [-0.44, -0.24]) b.add('box', C.woodDark, [x, 0.07, 0.1], [0.012, 0.14, 0.06]);
+  for (let shelf = 0; shelf < 2; shelf++)
+    for (let i = 0; i < 4; i++) {
+      const x = -0.41 + i * 0.048;
+      const y = 0.066 + shelf * 0.06;
+      b.add(
+        'cylinder',
+        i % 3 === 1 ? '#e8873a' : '#a8283a',
+        [x, y + 0.02, 0.1],
+        [0.032, 0.04, 0.032],
+      );
+      b.add('cylinder', '#f4f1ea', [x, y + 0.045, 0.1], [0.034, 0.01, 0.034]);
+    }
+  b.add('ball', '#f2ede1', [0.1, 0.07, 0.12], [0.08, 0.09, 0.08]);
+  b.add('box', C.woodDark, [0.05, 0.26, 0.08], [0.015, 0.2, 0.015]);
+  b.add('box', '#a8283a', [0.05, 0.34, 0.12], [0.012, 0.06, 0.08]);
+  // Berry garden with a low fence.
+  for (let i = 0; i < 4; i++)
+    for (const z of [0.26, 0.34]) {
+      const x = 0.2 + i * 0.08;
+      b.add('ball', '#3f7a3c', [x, 0.05, z], [0.07, 0.06, 0.06]);
+      b.add('ball', '#a8283a', [x + 0.015, 0.07, z + 0.02], [0.018, 0.018, 0.018]);
+    }
+  b.fence([0.14, 0.42], [0.5, 0.42]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -1684,6 +1868,9 @@ const MODELS: Record<string, () => BufferGeometry> = {
   hotel,
   shippingOffice,
   designOffice,
+  orchard,
+  juicePress,
+  jamKitchen,
 };
 
 function fallback(): BufferGeometry {
@@ -1765,6 +1952,9 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       ) : null}
       {producing && type === 'chocolateFactory' ? (
         <Smoke position={[-0.42, 1.08, -0.26]} seed={15} />
+      ) : null}
+      {producing && type === 'jamKitchen' ? (
+        <Smoke position={[-0.36, 0.8, -0.24]} seed={17} />
       ) : null}
       {producing && type === 'cementWorks' ? (
         <Smoke position={[-0.44, 1.32, 0.2]} seed={5} />

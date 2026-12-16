@@ -27,6 +27,9 @@ const GOOD_ICONS: Record<string, string> = {
   coffee: '☕',
   cocoa: '🌰',
   chocolate: '🍫',
+  fruit: '🍑',
+  juice: '🧃',
+  jam: '🍯',
 };
 
 const BUILDING_ICONS: Record<string, string> = {
@@ -62,6 +65,9 @@ const BUILDING_ICONS: Record<string, string> = {
   hotel: '🏨',
   shippingOffice: '🏢',
   designOffice: '📐',
+  orchard: '🍑',
+  juicePress: '🧃',
+  jamKitchen: '🍯',
 };
 
 /** Jetty, quay wall, break-bulk terminal, container terminal. */
