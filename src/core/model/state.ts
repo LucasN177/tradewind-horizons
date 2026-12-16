@@ -22,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export interface Position {
   readonly x: number;
@@ -161,7 +161,7 @@ export interface ContractState {
   offerExpiresTick: number;
   /** Time to deliver once accepted. */
   durationTicks: number;
-  /** Set when accepted. */
+  /** Set when accepted, at 100 % duration; see contractDeadline() for the effective deadline. */
   deadlineTick: number;
 }
 
@@ -180,6 +180,11 @@ export interface WorldState {
   fuelBasePrice: number;
   eventChancePercent: number;
   contractTemplates: ContractTemplate[];
+  /**
+   * Player option: delivery deadlines in percent of the contract's duration (100 = normal);
+   * null = no deadlines, contracts never fail. Also applies to contracts already running.
+   */
+  contractDeadlinePercent: number | null;
 }
 
 /** What money was earned or spent on. sales and contracts are income, the rest expenses. */

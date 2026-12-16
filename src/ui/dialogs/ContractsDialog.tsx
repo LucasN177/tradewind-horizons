@@ -1,4 +1,10 @@
-import { contractRemaining, MAX_OPEN_OFFERS, type ContractState } from '../../core/index.ts';
+import {
+  contractDeadline,
+  contractDuration,
+  contractRemaining,
+  MAX_OPEN_OFFERS,
+  type ContractState,
+} from '../../core/index.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
@@ -22,6 +28,15 @@ export function ContractsDialog({
   const active = all
     .filter((c) => c.status === 'active')
     .sort((a, b) => a.deadlineTick - b.deadlineTick);
+  const noDeadlines = game.world.contractDeadlinePercent === null;
+  const offerDuration = (c: ContractState) => {
+    const ticks = contractDuration(game, c.durationTicks);
+    return ticks === null ? 'ohne Frist' : `Frist ${formatDuration(ticks)} ab Annahme`;
+  };
+  const timeLeft = (c: ContractState) => {
+    const deadline = contractDeadline(game, c);
+    return deadline === null ? null : deadline - game.tick;
+  };
 
   const target = (c: ContractState) => (
     <button
@@ -41,7 +56,11 @@ export function ContractsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Lieferverträge"
-      description="Feste Prämie für eine Lieferung bis zur Frist. Wer zu spät kommt, zahlt eine Vertragsstrafe."
+      description={
+        noDeadlines
+          ? 'Feste Prämie für eine Lieferung. Fristen sind in den Einstellungen abgeschaltet.'
+          : 'Feste Prämie für eine Lieferung bis zur Frist. Wer zu spät kommt, zahlt eine Vertragsstrafe.'
+      }
     >
       <div className="space-y-5">
         <Section title={`Angebote (${offers.length}/${MAX_OPEN_OFFERS})`}>
@@ -59,8 +78,9 @@ export function ContractsDialog({
                       {formatNumber(c.amount)} {goodName(c.good)} nach {target(c)}
                     </div>
                     <div className="text-xs text-sand-200/60">
-                      Prämie {formatMoney(c.reward)} · Strafe {formatMoney(c.penalty)} · Frist{' '}
-                      {formatDuration(c.durationTicks)} ab Annahme · Angebot gilt noch{' '}
+                      Prämie {formatMoney(c.reward)}
+                      {noDeadlines ? '' : ` · Strafe ${formatMoney(c.penalty)}`} ·{' '}
+                      {offerDuration(c)} · Angebot gilt noch{' '}
                       {formatDuration(c.offerExpiresTick - game.tick)}
                     </div>
                   </div>
@@ -79,20 +99,24 @@ export function ContractsDialog({
             <p className="text-sm text-sand-200/60">Keine laufenden Verträge.</p>
           ) : (
             <ul className="space-y-2">
-              {active.map((c) => (
-                <li key={c.id} className="rounded-lg bg-sea-950/60 p-3 text-sm">
-                  <div className="font-medium">
-                    {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)} nach{' '}
-                    {target(c)}
-                  </div>
-                  <div
-                    className={`text-xs ${c.deadlineTick - game.tick < 720 ? 'text-red-400' : 'text-sand-200/60'}`}
-                  >
-                    Noch {formatNumber(contractRemaining(c))} offen · Frist in{' '}
-                    {formatDuration(c.deadlineTick - game.tick)} · {formatMoney(c.reward)}
-                  </div>
-                </li>
-              ))}
+              {active.map((c) => {
+                const left = timeLeft(c);
+                return (
+                  <li key={c.id} className="rounded-lg bg-sea-950/60 p-3 text-sm">
+                    <div className="font-medium">
+                      {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)} nach{' '}
+                      {target(c)}
+                    </div>
+                    <div
+                      className={`text-xs ${left !== null && left < 720 ? 'text-red-400' : 'text-sand-200/60'}`}
+                    >
+                      Noch {formatNumber(contractRemaining(c))} offen ·{' '}
+                      {left === null ? 'ohne Frist' : `Frist in ${formatDuration(left)}`} ·{' '}
+                      {formatMoney(c.reward)}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <p className="text-xs text-sand-200/60">

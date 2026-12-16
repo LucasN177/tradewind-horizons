@@ -7,7 +7,7 @@ import {
   spendMoney,
   type SimContext,
 } from '../context.ts';
-import type { ContractState } from '../model/state.ts';
+import type { ContractState, GameState } from '../model/state.ts';
 import { changeReputation, REPUTATION_PER_CONTRACT, REPUTATION_PER_FAILURE } from './progress.ts';
 import { nextInt } from '../rng.ts';
 import { TICKS_PER_DAY } from '../time.ts';
@@ -18,6 +18,27 @@ export const OFFER_LIFETIME_TICKS = 3 * TICKS_PER_DAY;
 export const OFFER_CHANCE_PERCENT = 70;
 /** Penalty for a missed deadline, relative to the reward (percent). */
 export const PENALTY_PERCENT = 25;
+
+/** Choices for world.contractDeadlinePercent; null = no deadlines. */
+export const CONTRACT_DEADLINE_OPTIONS: readonly (number | null)[] = [100, 150, 200, null];
+
+/** Delivery time under the current deadline option; null without deadlines. */
+export function contractDuration(
+  state: Pick<GameState, 'world'>,
+  durationTicks: number,
+): number | null {
+  const percent = state.world.contractDeadlinePercent;
+  return percent === null ? null : Math.ceil((durationTicks * percent) / 100);
+}
+
+/** Tick at which an active contract fails under the current option; null without deadlines. */
+export function contractDeadline(
+  state: Pick<GameState, 'world'>,
+  contract: Readonly<ContractState>,
+): number | null {
+  const duration = contractDuration(state, contract.durationTicks);
+  return duration === null ? null : contract.deadlineTick - contract.durationTicks + duration;
+}
 
 export function remaining(contract: Readonly<ContractState>): number {
   return Math.max(0, contract.amount - contract.delivered);
@@ -69,7 +90,10 @@ export function checkContractDeadlines(ctx: SimContext): void {
     if (contract.status === 'offered' && state.tick >= contract.offerExpiresTick) {
       removeKey(state.contracts, id);
       emit(ctx, { type: 'contractOfferExpired', contractId: id });
-    } else if (contract.status === 'active' && state.tick >= contract.deadlineTick) {
+    } else if (
+      contract.status === 'active' &&
+      state.tick >= (contractDeadline(state, contract) ?? Infinity)
+    ) {
       spendMoney(state, contract.penalty, 'penalties');
       removeKey(state.contracts, id);
       state.progress.contractsFailed += 1;

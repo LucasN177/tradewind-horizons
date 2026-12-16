@@ -35,6 +35,7 @@ export function createNewGame(
       fuelBasePrice: scenario.fuelBasePrice,
       eventChancePercent: scenario.eventChancePercent,
       contractTemplates: structuredClone([...scenario.contractTemplates]),
+      contractDeadlinePercent: 100,
     },
     progress: {
       mode: scenario.mode,

@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.4 – 2026-12-16
+
+- Vertragsfristen einstellbar: Unter Einstellungen → „Lieferverträge“ lassen sich die Fristen anderthalbfach oder doppelt so lang machen oder ganz abschalten (dann gibt es auch keine Strafen). Gilt je Spielstand und sofort auch für laufende Verträge
+
 ## 0.6.3 – 2026-12-16
 
 - Flottenübersicht: Der Knopf „Flotte“ zeigt alle Schiffe mit Position, Zustand, Ladung und Ergebnis; eine Zahl daran warnt vor Schiffen mit Pannenrisiko

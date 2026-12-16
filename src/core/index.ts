@@ -24,7 +24,13 @@ export {
   portQueue,
 } from './systems/ports.ts';
 export { FORECAST_PERIODS, WEATHER_PERIOD_TICKS } from './systems/weather.ts';
-export { remaining as contractRemaining, MAX_OPEN_OFFERS } from './systems/contracts.ts';
+export {
+  CONTRACT_DEADLINE_OPTIONS,
+  contractDeadline,
+  contractDuration,
+  remaining as contractRemaining,
+  MAX_OPEN_OFFERS,
+} from './systems/contracts.ts';
 export {
   BANKRUPTCY_DAYS,
   canCarry,

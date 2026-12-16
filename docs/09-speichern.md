@@ -76,6 +76,7 @@ Was passiert, solange das Spiel geschlossen oder im Hintergrund ist, legt der Sp
 - **v1 → v2 (M3):** ergänzt Hafenstufe, Wetter, Schiffszustand, Verträge, Ereignisse und Treibstoffpreis; Werte kommen aus dem Szenario. Getestet in `migrations.test.ts`.
 - **v3 → v4 (M6):** ergänzt den Finanzverlauf (`finances.days`, `ships`, `routes`); er beginnt nach dem Laden leer.
 - **v4 → v5 (0.6.3):** jedes Schiff bekommt `autoRepair: false`.
+- **v5 → v6 (0.6.4):** `world.contractDeadlinePercent = 100` (normale Fristen).
 - **v2 → v3 (M5):** ergänzt `progress` (Modus, Ansehen, Ziele, Status) und je Insel `unlocked`, `unlockCost`, `deposits` und `sellOrders`. Alte Spielstände laufen als Endlosspiel ohne Ziele und Frist weiter, alle Inseln bleiben erschlossen; Vorkommen kommen aus dem Szenario.
 - Die Datenbank selbst hat ebenfalls Versionen (Dexie `version(2)` fügt die Tabelle `settings` hinzu).
 

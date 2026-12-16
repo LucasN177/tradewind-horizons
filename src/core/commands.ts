@@ -1,5 +1,5 @@
 import { addMoney, emit, nextId, removeKey, spendMoney, type SimContext } from './context.ts';
-import { remaining, deliverToContract } from './systems/contracts.ts';
+import { CONTRACT_DEADLINE_OPTIONS, deliverToContract, remaining } from './systems/contracts.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, RouteStop } from './model/state.ts';
@@ -335,6 +335,12 @@ function apply(ctx: SimContext, command: Command): Result {
       }
       if (!isPositiveInt(command.minPrice)) return 'invalid_amount';
       island.sellOrders[command.good] = command.minPrice;
+      return null;
+    }
+
+    case 'setContractDeadlines': {
+      if (!CONTRACT_DEADLINE_OPTIONS.includes(command.percent)) return 'invalid_amount';
+      state.world.contractDeadlinePercent = command.percent;
       return null;
     }
 

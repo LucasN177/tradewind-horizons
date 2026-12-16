@@ -92,6 +92,7 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Täglich können aus den Vorlagen des Szenarios Angebote entstehen (höchstens 3 offen, 2 Tage gültig).
 - Prämie = Menge × Basispreis am Ziel × (100 + Aufschlag) %. Nach Annahme läuft die Frist; Teillieferungen sind möglich (per Route oder aus dem Insellager).
 - Frist verpasst: Vertrag fällt weg, 25 % der Prämie als Strafe.
+- Fristen-Option (seit 0.6.4, Command `setContractDeadlines`, Feld `world.contractDeadlinePercent`): 100, 150 oder 200 % der Vertragsdauer, `null` = keine Fristen (Verträge scheitern nie). `deadlineTick` bleibt die Frist bei 100 %; `contractDeadline()` rechnet die gültige Frist aus, deshalb wirkt eine Änderung sofort auch auf laufende Verträge.
 
 ### Weltereignisse (seit M3)
 

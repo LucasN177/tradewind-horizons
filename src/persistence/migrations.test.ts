@@ -84,6 +84,13 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('gives 0.6.3 games normal contract deadlines', () => {
+    const v6 = createNewGame(definitions, starterScenario, 3);
+    const { contractDeadlinePercent: _d, ...world } = v6.world;
+    const { state } = decodeSave(encode(5, { ...v6, schemaVersion: 5, world }));
+    expect(state.world.contractDeadlinePercent).toBe(100);
+  });
+
   it('turns auto-repair off for ships from 0.6 games', () => {
     const v5 = createNewGame(definitions, starterScenario, 3);
     const ships = Object.fromEntries(

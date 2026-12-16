@@ -1,8 +1,10 @@
 import {
+  contractDeadline,
   dayOf,
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
   type BuildingStatus,
+  type ContractState,
   type EffectKind,
   type PortStatus,
   type WeatherKind,
@@ -13,6 +15,12 @@ import {
   type RejectionReason,
 } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
+
+/** "Frist in …" for an active contract, or "ohne Frist" when deadlines are off. */
+export function deadlineText(game: GameState, contract: ContractState): string {
+  const deadline = contractDeadline(game, contract);
+  return deadline === null ? 'ohne Frist' : `Frist in ${formatDuration(deadline - game.tick)}`;
+}
 
 const moneyFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const numberFormat = new Intl.NumberFormat('de-DE');

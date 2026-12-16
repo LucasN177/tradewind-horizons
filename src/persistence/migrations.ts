@@ -95,9 +95,16 @@ function v4ToV5(state: Json): Json {
   return { ...state, schemaVersion: 5 };
 }
 
+/** v5 (0.6.3) → v6 (0.6.4): contract deadline option, normal deadlines. */
+function v5ToV6(state: Json): Json {
+  const world = asRecord({ world: state.world }).world ?? {};
+  return { ...state, schemaVersion: 6, world: { ...world, contractDeadlinePercent: 100 } };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
   3: v3ToV4,
   4: v4ToV5,
+  5: v5ToV6,
 };

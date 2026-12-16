@@ -1,4 +1,5 @@
-import { updateSettings } from '../../state/session.ts';
+import { CONTRACT_DEADLINE_OPTIONS } from '../../core/index.ts';
+import { sendCommands, updateSettings } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Modal } from '../components/Modal.tsx';
 import { Section } from '../components/Section.tsx';
@@ -37,6 +38,13 @@ const modes: { value: OfflineMode; label: string; text: string }[] = [
     text: 'Die Zeit steht still, solange das Spiel geschlossen ist.',
   },
 ];
+
+const deadlineLabels: Record<string, { label: string; text: string }> = {
+  '100': { label: 'Normal', text: 'Fristen wie vorgesehen.' },
+  '150': { label: 'Länger (×1,5)', text: 'Anderthalbmal so viel Zeit zum Liefern.' },
+  '200': { label: 'Doppelt (×2)', text: 'Doppelt so viel Zeit zum Liefern.' },
+  off: { label: 'Keine Fristen', text: 'Verträge laufen, bis sie erfüllt sind. Keine Strafen.' },
+};
 
 function Choice({
   name,
@@ -104,6 +112,8 @@ export function SettingsDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const settings = useGameStore((s) => s.settings);
+  const deadlinePercent = useGameStore((s) => s.game?.world.contractDeadlinePercent);
+  const inGame = useGameStore((s) => s.screen === 'game' && s.game !== null);
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="Einstellungen">
       <div className="space-y-5">
@@ -153,6 +163,29 @@ export function SettingsDialog({
             ))}
           </div>
         </Section>
+        {inGame && deadlinePercent !== undefined ? (
+          <Section title="Lieferverträge (dieses Spiel)">
+            <div className="grid gap-2 sm:grid-cols-2">
+              {CONTRACT_DEADLINE_OPTIONS.map((percent) => {
+                const option = deadlineLabels[percent === null ? 'off' : String(percent)];
+                if (!option) return null;
+                return (
+                  <Choice
+                    key={String(percent)}
+                    name="contract-deadlines"
+                    checked={deadlinePercent === percent}
+                    onChange={() => sendCommands([{ type: 'setContractDeadlines', percent }])}
+                    label={option.label}
+                    text={option.text}
+                  />
+                );
+              })}
+            </div>
+            <p className="text-xs text-sand-200/60">
+              Gilt sofort, auch für laufende Verträge, und wird mit dem Spielstand gespeichert.
+            </p>
+          </Section>
+        ) : null}
         <Section title="Steuerung">
           <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-950/60 p-3 text-sm">
             <input

@@ -21,6 +21,7 @@ import { ProgressBar, Section } from '../components/Section.tsx';
 import {
   buildingName,
   buildingStatusText,
+  deadlineText,
   effectText,
   formatDuration,
   formatMoney,
@@ -479,7 +480,7 @@ function Contracts({ game, island }: { game: GameState; island: IslandState }) {
                 {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)}
               </div>
               <div className="text-xs text-sand-200/60">
-                Frist in {formatDuration(c.deadlineTick - game.tick)} · {formatMoney(c.reward)}
+                {deadlineText(game, c)} · {formatMoney(c.reward)}
               </div>
             </div>
             <Button

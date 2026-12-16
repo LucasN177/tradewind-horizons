@@ -64,6 +64,33 @@ describe('contracts', () => {
     });
   });
 
+  it('stretches deadlines of running contracts with the deadline option', () => {
+    const game = withContract('active');
+    const longer = advance(game, testDefs, TICKS_PER_DAY, [
+      { type: 'setContractDeadlines', percent: 200 },
+    ]);
+    expect(longer.state.contracts['contract-x']?.status).toBe('active');
+    const failed = advance(longer.state, testDefs, TICKS_PER_DAY);
+    expect(failed.state.contracts).toEqual({});
+    expect(failed.events.some((e) => e.type === 'contractFailed')).toBe(true);
+  });
+
+  it('never fails contracts without deadlines', () => {
+    const { state, events } = advance(withContract('active'), testDefs, 10 * TICKS_PER_DAY, [
+      { type: 'setContractDeadlines', percent: null },
+    ]);
+    expect(state.contracts['contract-x']?.status).toBe('active');
+    expect(state.world.contractDeadlinePercent).toBeNull();
+    expect(events.some((e) => e.type === 'contractFailed')).toBe(false);
+  });
+
+  it('only accepts the offered deadline options', () => {
+    const { events } = step(withContract('active'), testDefs, [
+      { type: 'setContractDeadlines', percent: 120 },
+    ]);
+    expect(events[0]).toMatchObject({ type: 'commandRejected', reason: 'invalid_amount' });
+  });
+
   it('pays the reward when delivered from storage', () => {
     const game = withContract('active');
     game.islands.b!.storage.ore = 20;
