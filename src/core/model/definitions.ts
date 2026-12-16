@@ -19,6 +19,8 @@ export interface GoodDef {
   readonly name: string;
   /** Can only be loaded onto ships with refrigeration (reefer). */
   readonly refrigerated?: boolean;
+  /** Loose bulk cargo (grain, ore, coal …): the only cargo bulk carriers take. */
+  readonly bulk?: boolean;
 }
 
 export interface BuildingDef {
@@ -84,6 +86,14 @@ export interface ShipDef {
   readonly materials?: readonly GoodAmount[];
   /** Company rank (index into GameDefinitions.ranks) needed to buy it. */
   readonly requiresRank?: number;
+  /** Holds only take bulk goods (see GoodDef.bulk). */
+  readonly bulkOnly?: boolean;
+  /** Carries no cargo at all (tugs); capacity is 0. */
+  readonly noCargo?: boolean;
+  /** Tug: while docked at an island, ships there are handled faster. */
+  readonly tug?: boolean;
+  /** Ferry: passenger places; each arrival between two inhabited islands pays fares. */
+  readonly passengers?: number;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */

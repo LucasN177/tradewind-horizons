@@ -97,18 +97,18 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Neue Schiffsklassen
 
-| Schiff                     | Rolle                                                                        | Freischalten über           | Aufwand |
-| -------------------------- | ---------------------------------------------------------------------------- | --------------------------- | ------- |
-| **Massengutfrachter**      | Riesige Ladung nur für Schüttgut (Getreide, Erz, Kohle), langsam             | Ansehen „Reederei“          | S       |
-| **Tanker**                 | Diesel und Chemikalien; braucht Tanklager                                    | Tanker-Lizenz               | S       |
-| **Ro-Ro-Schiff**           | Fahrzeuge und Maschinen, sehr schnelle Abfertigung                           | Autowerk gebaut             | S       |
-| **Großes Containerschiff** | Nur zwischen Umschlaghubs, enorme Ladung                                     | Forschung + zwei Hubs       | S       |
-| **Schlepper**              | Kein Frachter: hilft anderen Schiffen beim Anlegen, schleppt Havaristen heim | Bauplan                     | M       |
-| **Bergungsschiff**         | Hebt Wracks und Treibgut, findet seltene Teile                               | Entdeckung eines Wracks     | M       |
-| **Fähre**                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen             | Wohnviertel auf zwei Inseln | M       |
-| **Forschungsschiff**       | Erkundet den Nebel, findet Vorkommen und Fischgründe                         | Startfreischaltung          | M       |
-| **Patrouillenboot**        | Schutz vor Piraten (siehe Verteidigung)                                      | Ansehen + Küstenwachposten  | M       |
-| **Eisbrecher**             | Hält im Winter Routen im Norden offen                                        | Jahreszeiten aktiv          | S       |
+| Schiff                               | Rolle                                                                                            | Freischalten über           | Aufwand |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------- | ------- |
+| **Massengutfrachter** ✅ 0.19.0      | Riesige Ladung nur für Schüttgut (Getreide, Erz, Kohle), langsam                                 | Ansehen „Reederei“          | S       |
+| **Tanker**                           | Diesel und Chemikalien; braucht Tanklager                                                        | Tanker-Lizenz               | S       |
+| **Ro-Ro-Schiff**                     | Fahrzeuge und Maschinen, sehr schnelle Abfertigung                                               | Autowerk gebaut             | S       |
+| **Großes Containerschiff** ✅ 0.19.0 | Nur zwischen Umschlaghubs, enorme Ladung                                                         | Forschung + zwei Hubs       | S       |
+| **Schlepper** ✅ 0.19.0              | Kein Frachter: hilft anderen Schiffen beim Anlegen, schleppt Havaristen heim (Abschleppen folgt) | Bauplan                     | M       |
+| **Bergungsschiff**                   | Hebt Wracks und Treibgut, findet seltene Teile                                                   | Entdeckung eines Wracks     | M       |
+| **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                                 | Wohnviertel auf zwei Inseln | M       |
+| **Forschungsschiff**                 | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
+| **Patrouillenboot**                  | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
+| **Eisbrecher**                       | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
 
 ### Schiffs-Ausbau
 

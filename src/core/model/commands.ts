@@ -92,6 +92,8 @@ export type RejectionReason =
   | 'no_deposit'
   | 'port_too_small'
   | 'needs_reefer'
+  | 'bulk_only'
+  | 'no_cargo'
   | 'game_over'
   | 'not_won'
   | 'invalid_name'

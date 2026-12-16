@@ -20,7 +20,7 @@ import {
   countOnIsland,
   shipyardIslands,
 } from './systems/islandLife.ts';
-import { canCarry, hasRank } from './systems/progress.ts';
+import { cargoRefusal, hasRank } from './systems/progress.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
 type Result = RejectionReason | null;
@@ -170,8 +170,9 @@ export function routeFitsShip(
     if (!island) return 'unknown_island';
     if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
     for (const action of stop.actions) {
-      if (action.type === 'load' && !canCarry(ctx.defs, shipType, action.good))
-        return 'needs_reefer';
+      if (action.type !== 'load') continue;
+      const refusal = cargoRefusal(ctx.defs, shipType, action.good);
+      if (refusal) return refusal;
     }
   }
   return null;
@@ -385,7 +386,8 @@ function apply(ctx: SimContext, command: Command): Result {
       const good = command.good;
       let amount: number;
       if (command.direction === 'load') {
-        if (!canCarry(defs, ship.type, good)) return 'needs_reefer';
+        const refusal = cargoRefusal(defs, ship.type, good);
+        if (refusal) return refusal;
         const available = stockOf(island.storage, good);
         if (available <= 0) return 'insufficient_goods';
         const space = def.capacity - cargoTotal(ship);

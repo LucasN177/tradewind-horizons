@@ -359,6 +359,148 @@ function crane(b: ShipBuilder, deck: number, x: number, z: number, turn: number,
   );
 }
 
+/** Harbour tug: short, beamy, bridge well forward, tall funnel, fenders all round, towing hook aft. */
+function tugGeometry(worn: boolean): BufferGeometry {
+  const hull = worn ? '#8a4a3a' : '#c0392b';
+  const spec: HullSpec = {
+    length: 1.05,
+    beam: 0.46,
+    freeboard: 0.18,
+    draft: 0.16,
+    sheer: 0.08,
+    fineness: 0.1,
+    bottom: '#2b2f33',
+    boot: '#f0f0ec',
+    side: hull,
+    rail: worn ? '#6b4436' : '#1d1d1d',
+    deck: '#6c6f63',
+  };
+  const b = new ShipBuilder();
+  const deck = 0.16;
+  // Two-tier wheelhouse forward of midships with all-round windows.
+  b.house(palette.hullWhite, [0, deck + 0.08, 0.08], [0.3, 0.16, 0.28]);
+  b.house(palette.hullWhite, [0, deck + 0.22, 0.12], [0.26, 0.12, 0.18]);
+  b.add('box', '#1d2b38', [0, deck + 0.24, 0.212], [0.22, 0.05, 0.006]);
+  b.add('box', '#d8dcde', [0, deck + 0.29, 0.12], [0.3, 0.02, 0.22]);
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.4, 0.1], [0.012, 0.2, 0.012]);
+  b.add('box', '#e6e6e6', [0, deck + 0.44, 0.1], [0.1, 0.01, 0.01]);
+  b.add('ball', '#f2c94c', [0, deck + 0.51, 0.1], [0.025, 0.025, 0.025]);
+  // Tall funnel behind the wheelhouse.
+  b.funnel(-0.1, deck + 0.02, '#f2c94c', 0.34);
+  // Towing hook, winch drum and a rope coil on the after deck.
+  b.add('box', '#3a3f45', [0, deck + 0.06, -0.3], [0.2, 0.1, 0.08]);
+  b.add('cylinder', '#c9b98a', [0, deck + 0.07, -0.3], [0.09, 0.22, 0.09], [0, 0, Math.PI / 2]);
+  b.add('box', '#3a3f45', [0, deck + 0.14, -0.38], [0.24, 0.025, 0.025]);
+  b.add('cylinder', '#c9b98a', [0.1, deck + 0.015, -0.44], [0.09, 0.03, 0.09]);
+  // Heavy fenders: tyres along the sides and a big rubber bow fender.
+  for (const z of [-0.36, -0.18, 0, 0.18])
+    for (const side of [-1, 1])
+      b.add('cylinder', '#1c1c1c', [side * 0.235, 0.1, z], [0.07, 0.04, 0.07], [0, 0, Math.PI / 2]);
+  b.add('cylinder16', '#1c1c1c', [0, 0.16, 0.56], [0.1, 0.22, 0.1], [0, 0, Math.PI / 2]);
+  b.add('box', '#1c1c1c', [0, 0.08, -0.53], [0.36, 0.08, 0.05]);
+  return b.build(hullGeometry(spec));
+}
+
+/** Passenger ferry: white hull, long superstructure with window rows, sun deck, two funnels, lifeboats. */
+function ferryGeometry(worn: boolean): BufferGeometry {
+  const b = new ShipBuilder();
+  const deck = 0.18;
+  const blue = '#1f5f99';
+  const white = worn ? '#d9d4c8' : palette.hullWhite;
+  // Three passenger decks, stepped back towards the bow.
+  const decks: [number, number, number][] = [
+    [0.5, 1.2, -0.22],
+    [0.46, 0.98, -0.27],
+    [0.4, 0.7, -0.32],
+  ];
+  decks.forEach(([w, l, z], i) => {
+    const y = deck + 0.065 + i * 0.12;
+    b.add('box', white, [0, y, z], [w, 0.12, l]);
+    // Window band and a coloured stripe on each deck.
+    b.add('box', '#1d2b38', [0, y + 0.015, z], [w + 0.006, 0.04, l * 0.92]);
+    if (i === 0) b.add('box', blue, [0, y - 0.045, z], [w + 0.008, 0.02, l]);
+  });
+  // Bridge at the front of the top deck with a wide window.
+  b.house(white, [0, deck + 0.41, 0.0], [0.36, 0.1, 0.14]);
+  b.add('box', '#1d2b38', [0, deck + 0.42, 0.072], [0.3, 0.05, 0.006]);
+  b.add('box', white, [0, deck + 0.46, 0.03], [0.56, 0.018, 0.08]);
+  // Sun deck railing, benches and a mast.
+  b.railing(-0.66, -0.1, 0.2, deck + 0.31);
+  for (const z of [-0.58, -0.44])
+    for (const x of [-0.1, 0.1]) b.add('box', '#b48a5a', [x, deck + 0.33, z], [0.08, 0.02, 0.03]);
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.6, -0.04], [0.012, 0.3, 0.012]);
+  b.add('box', '#e6e6e6', [0, deck + 0.68, -0.04], [0.12, 0.01, 0.01]);
+  // Two funnels side by side, in company colours.
+  for (const x of [-0.1, 0.1]) {
+    b.add('cylinder', white, [x, deck + 0.42, -0.3], [0.08, 0.22, 0.1]);
+    b.add('cylinder', blue, [x, deck + 0.5, -0.3], [0.085, 0.05, 0.105]);
+    b.add('cylinder', '#1c1c1c', [x, deck + 0.535, -0.3], [0.086, 0.02, 0.106]);
+  }
+  // Orange lifeboats in davits along both sides.
+  for (const z of [-0.6, -0.36, -0.12])
+    for (const side of [-1, 1]) {
+      b.add('box', '#e67e22', [side * 0.27, deck + 0.22, z], [0.06, 0.05, 0.16]);
+      b.add('box', white, [side * 0.27, deck + 0.25, z], [0.055, 0.012, 0.14]);
+    }
+  // Cars and a van on the open foredeck.
+  [
+    [-0.1, 0.42, '#c0392b'],
+    [0.1, 0.46, '#2471a3'],
+    [-0.1, 0.6, '#f2c94c'],
+    [0.1, 0.64, '#e6e6e6'],
+  ].forEach(([x, z, color]) => {
+    b.add('box', color as string, [x as number, deck + 0.02, z as number], [0.08, 0.035, 0.13]);
+    b.add('box', '#1d2b38', [x as number, deck + 0.045, (z as number) - 0.01], [0.07, 0.025, 0.07]);
+  });
+  // Bow loading door and stern ramp.
+  b.add('box', blue, [0, deck + 0.03, -0.88], [0.34, 0.06, 0.04]);
+  return b.build(
+    hullGeometry({
+      length: 1.95,
+      beam: 0.56,
+      freeboard: 0.2,
+      draft: 0.14,
+      sheer: 0.05,
+      fineness: 0.8,
+      bottom: blue,
+      boot: '#f0f0ec',
+      side: white,
+      rail: blue,
+      deck: '#9aa3a8',
+    }),
+  );
+}
+
+/** Container stacks: `across` rows wide, heights varying by bay. */
+function containerBays(
+  b: ShipBuilder,
+  deck: number,
+  z0: number,
+  bays: number,
+  across: number,
+  maxTiers: number,
+) {
+  for (let bay = 0; bay < bays; bay++) {
+    const z = z0 + bay * 0.2;
+    for (let col = 0; col < across; col++) {
+      const height = 1 + ((bay * 3 + col * 5) % maxTiers);
+      for (let tier = 0; tier < height; tier++) {
+        const color =
+          palette.containers[(bay * 7 + col * 3 + tier * 2) % palette.containers.length] ?? '#888';
+        b.add(
+          'box',
+          color,
+          [(col - (across - 1) / 2) * 0.14, deck + 0.05 + tier * 0.075, z],
+          [0.13, 0.07, 0.18],
+        );
+      }
+    }
+    // Lashing bridge between the bays.
+    if (bay > 0)
+      b.add('box', '#d0d4d6', [0, deck + 0.08, z - 0.1], [across * 0.14 + 0.04, 0.12, 0.012]);
+  }
+}
+
 /** Ship model by class (see src/data/ships.ts); worn ships look rusty and shabby. */
 export function ShipModel({ type, condition }: { type: string; condition: number }) {
   const worn = condition < 50;
@@ -434,11 +576,70 @@ export function ShipModel({ type, condition }: { type: string; condition: number
             }
           },
         );
+      case 'bulker':
+        return steelShip(
+          {
+            length: 2.3,
+            beam: 0.64,
+            hull: '#2f4a3a',
+            band: '#e0a526',
+            bottom: '#8e2c23',
+            deck: '#7a6a55',
+          },
+          worn,
+          (b, deck) => {
+            // Five big hatches with raised coamings and four deck cranes between them.
+            const z0 = -0.55;
+            const step = 0.27;
+            for (let i = 0; i < 5; i++) {
+              const z = z0 + i * step;
+              b.add('box', '#3d4b5c', [0, deck + 0.03, z], [0.44, 0.06, 0.2]);
+              b.add('box', '#8a3a2c', [0, deck + 0.07, z], [0.4, 0.03, 0.18]);
+              b.add('box', '#5e2a20', [0, deck + 0.088, z], [0.4, 0.006, 0.012]);
+            }
+            for (let i = 0; i < 4; i++)
+              crane(
+                b,
+                deck,
+                i % 2 ? 0.2 : -0.2,
+                z0 + step * (i + 0.5),
+                i % 2 ? -0.7 : 0.7,
+                '#e0a526',
+              );
+            // A heap of ore showing in the first, open hatch.
+            b.add('pyramid', '#6b4a3a', [0, deck + 0.1, z0 + 4 * step], [0.3, 0.06, 0.14]);
+          },
+        );
+      case 'megaBox':
+        return steelShip(
+          {
+            length: 3.1,
+            beam: 0.82,
+            hull: '#1b2a3a',
+            band: '#e0a526',
+            bottom: '#8e2c23',
+            deck: '#4f5a63',
+          },
+          worn,
+          (b, deck) => {
+            containerBays(b, deck, -0.95, 10, 5, 4);
+            // Second, taller bridge forward on big boxships is rare; add a breakwater instead.
+            b.add('box', '#d0d4d6', [0, deck + 0.07, 1.1], [0.66, 0.12, 0.025]);
+          },
+        );
+      case 'tug':
+        return tugGeometry(worn);
+      case 'ferry':
+        return ferryGeometry(worn);
       default:
         return new BufferGeometry();
     }
   }, `${type}-${worn}`);
-  if (!['coaster', 'multipurpose', 'reefer', 'feeder'].includes(type))
+  if (
+    !['coaster', 'multipurpose', 'reefer', 'feeder', 'bulker', 'megaBox', 'tug', 'ferry'].includes(
+      type,
+    )
+  )
     return <Cutter worn={worn} />;
   return <ShipMesh geometry={geometry} />;
 }

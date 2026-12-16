@@ -16,7 +16,15 @@ export {
 } from './worldGen.ts';
 export { validateDefinitions, validateScenario } from './validation.ts';
 export { buyPrice, sellPrice } from './systems/market.ts';
-export { distanceBetween, travelTicks } from './systems/fleet.ts';
+export {
+  assistedPort,
+  distanceBetween,
+  ferryTrip,
+  hasTug,
+  travelTicks,
+  travellers,
+  TUG_HANDLING_PERCENT,
+} from './systems/fleet.ts';
 export { TICKS_PER_DAY, TICKS_PER_HOUR, dayOf } from './time.ts';
 export { MAX_WAIT_TICKS } from './systems/fleet.ts';
 export {
@@ -49,6 +57,7 @@ export {
 export {
   BANKRUPTCY_DAYS,
   canCarry,
+  cargoRefusal,
   goalProgress,
   isGoalReached,
   REPUTATION_PER_CONTRACT,

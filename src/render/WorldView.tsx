@@ -191,6 +191,10 @@ const SHIP_LENGTH: Record<string, number> = {
   multipurpose: 1.85,
   reefer: 1.8,
   feeder: 2.2,
+  bulker: 2.3,
+  megaBox: 3.1,
+  tug: 1.05,
+  ferry: 1.95,
 };
 
 /** Wake strength follows the ship's speed (scene units per second), eased. */

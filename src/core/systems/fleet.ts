@@ -1,5 +1,5 @@
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
-import type { ShipDef } from '../model/definitions.ts';
+import type { GameDefinitions, PortLevelDef, ShipDef } from '../model/definitions.ts';
 import type { ShipTarget } from '../model/commands.ts';
 import type {
   GameState,
@@ -357,7 +357,7 @@ function handleDocked(ctx: SimContext, ship: ShipState, shipDef: ShipDef, here: 
     return;
   }
 
-  const port = portLevelDef(ctx.defs, here);
+  const port = assistedPort(ctx, here);
   if (ship.port.status === 'idle' || ship.port.status === 'stormbound') {
     ship.port = { status: 'queued', since: state.tick, handlingTicks: 0 };
   }
@@ -390,6 +390,88 @@ function handleDocked(ctx: SimContext, ship: ShipState, shipDef: ShipDef, here: 
   ship.nextStopIndex = (ship.nextStopIndex + 1) % route.stops.length;
   const nextStop = route.stops[ship.nextStopIndex];
   if (nextStop) tryDepart(ctx, ship, shipDef, here, nextStop.islandId);
+}
+
+/** Tugs make mooring quicker: half the fixed time, half again as many units per hour. */
+export const TUG_HANDLING_PERCENT = 150;
+
+export function hasTug(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  islandId: string,
+): boolean {
+  return Object.values(state.ships).some(
+    (s) =>
+      defs.ships[s.type]?.tug === true &&
+      s.location.kind === 'docked' &&
+      s.location.islandId === islandId,
+  );
+}
+
+/** The island's port level, improved while a tug lies there. */
+export function assistedPort(
+  ctx: Pick<SimContext, 'state' | 'defs'>,
+  island: IslandState,
+): PortLevelDef {
+  const port = portLevelDef(ctx.defs, island);
+  if (!hasTug(ctx.state, ctx.defs, island.id)) return port;
+  return {
+    ...port,
+    baseHandlingTicks: Math.floor(port.baseHandlingTicks / 2),
+    unitsPerHour: Math.round((port.unitsPerHour * TUG_HANDLING_PERCENT) / 100),
+  };
+}
+
+/** Travellers per weight point of housing and hotels (growthPerCycle) on an island. */
+export const RESIDENTS_PER_HOME = 60;
+/** Fare per passenger: a base price plus a share per distance unit (cents). */
+export const FARE_BASE = 2_00;
+export const FARE_PER_DISTANCE = 0.5;
+
+/** People who might take the ferry from or to this island. */
+export function travellers(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  island: IslandState,
+): number {
+  let weight = 0;
+  for (const building of Object.values(state.buildings)) {
+    if (building.islandId !== island.id) continue;
+    weight += defs.buildings[building.type]?.growthPerCycle ?? 0;
+  }
+  if (weight === 0) return 0;
+  return weight * RESIDENTS_PER_HOME + (island.prosperityLevel ?? 0) * 30;
+}
+
+/** Fares a ferry earns between two islands (both need residents or hotel guests). */
+export function ferryTrip(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  shipDef: ShipDef,
+  a: IslandState,
+  b: IslandState,
+): { passengers: number; amount: number } {
+  const seats = shipDef.passengers ?? 0;
+  const passengers = Math.min(seats, travellers(state, defs, a), travellers(state, defs, b));
+  const fare = Math.round(FARE_BASE + distanceBetween(a, b) * FARE_PER_DISTANCE);
+  return { passengers, amount: passengers * fare };
+}
+
+function collectFares(
+  ctx: SimContext,
+  ship: ShipState,
+  shipDef: ShipDef,
+  fromId: string,
+  toId: string,
+): void {
+  if (!shipDef.passengers || fromId === toId) return;
+  const from = ctx.state.islands[fromId];
+  const to = ctx.state.islands[toId];
+  if (!from || !to) return;
+  const { passengers, amount } = ferryTrip(ctx.state, ctx.defs, shipDef, from, to);
+  if (amount <= 0) return;
+  addMoney(ctx.state, amount, 'fares', ship.id);
+  emit(ctx, { type: 'faresCollected', shipId: ship.id, islandId: toId, passengers, amount });
 }
 
 export function runFleet(ctx: SimContext): void {
@@ -429,8 +511,10 @@ export function runFleet(ctx: SimContext): void {
       };
       emit(ctx, { type: 'shipAnchored', shipId: ship.id });
     } else {
+      const from = location.kind === 'sailing' ? location.fromIslandId : null;
       ship.location = { kind: 'docked', islandId: arrivedAt };
       emit(ctx, { type: 'shipArrived', shipId: ship.id, islandId: arrivedAt });
+      if (from) collectFares(ctx, ship, shipDef, from, arrivedAt);
     }
   }
 }

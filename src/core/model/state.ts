@@ -229,7 +229,9 @@ export type FinanceCategory =
   /** Proceeds from selling ships and buildings (counted against investments). */
   | 'assetSales'
   /** Rent from housing and money from hotel guests. */
-  | 'rent';
+  | 'rent'
+  /** Fares paid by ferry passengers. */
+  | 'fares';
 
 export interface FinanceTotals {
   income: number;

@@ -97,6 +97,8 @@ export const reasonText: Record<RejectionReason, string> = {
   no_deposit: 'Kein passendes Vorkommen auf dieser Insel',
   port_too_small: 'Hafen zu klein für dieses Schiff',
   needs_reefer: 'Kühlware braucht ein Kühlschiff',
+  bulk_only: 'Der Massengutfrachter nimmt nur Schüttgut',
+  no_cargo: 'Dieses Schiff transportiert keine Waren',
   invalid_target: 'Dorthin kann das Schiff nicht fahren',
   storm: 'Im Sturm läuft kein Schiff aus',
   not_near_port: 'Kein Hafen in der Nähe',
@@ -185,6 +187,8 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${shipName(event.shipId)}: ${event.amount} ${goodName(event.good)} ${event.direction === 'load' ? 'geladen' : 'ins Lager entladen'} (${islandName(state, event.islandId)})`;
     case 'shipArrived':
       return `${shipName(event.shipId)} erreicht ${islandName(state, event.islandId)}`;
+    case 'faresCollected':
+      return `🎟️ ${shipName(event.shipId)}: ${formatNumber(event.passengers)} Fahrgäste nach ${islandName(state, event.islandId)}, +${formatMoney(event.amount)}`;
     case 'goodsSold':
       return `${formatNumber(event.amount)} ${goodName(event.good)} verkauft: +${formatMoney(event.revenue)}`;
     case 'goodsBought':

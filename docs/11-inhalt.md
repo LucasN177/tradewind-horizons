@@ -21,26 +21,37 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 ## Schiffe
 
-| Stufe | Schiff                 | Preis  | Unterhalt/Tag | Ladung | Tempo (Einheiten/Tag) | Treibstoff/Tag | Besonderheit                          |
-| ----- | ---------------------- | ------ | ------------- | ------ | --------------------- | -------------- | ------------------------------------- |
-| 1     | Alter Holzkutter       | 4.000  | 50            | 40     | 440                   | 21             | Verschleißt schneller                 |
-| 2     | Küstenmotorschiff      | 16.000 | 130           | 120    | 660                   | 70             | Stahlrumpf                            |
-| 3     | Mehrzweckfrachter      | 45.000 | 300           | 300    | 740                   | 166            | Eigene Kräne: 120 Einheiten/h         |
-| 4     | Kühlschiff             | 55.000 | 360           | 200    | 845                   | 194            | Kühlware, braucht Kaimauer            |
-| 5     | Feeder-Containerschiff | 80.000 | 500           | 900    | 910                   | 386            | Nur Containerterminals (Hafenstufe 3) |
+| Stufe | Schiff                 | Preis   | Unterhalt/Tag | Ladung | Tempo (Einheiten/Tag) | Treibstoff/Tag | Besonderheit                          |
+| ----- | ---------------------- | ------- | ------------- | ------ | --------------------- | -------------- | ------------------------------------- |
+| 1     | Alter Holzkutter       | 4.000   | 50            | 40     | 440                   | 21             | Verschleißt schneller                 |
+| 2     | Küstenmotorschiff      | 16.000  | 130           | 120    | 660                   | 70             | Stahlrumpf                            |
+| 3     | Mehrzweckfrachter      | 45.000  | 300           | 300    | 740                   | 166            | Eigene Kräne: 120 Einheiten/h         |
+| 4     | Kühlschiff             | 55.000  | 360           | 200    | 845                   | 194            | Kühlware, braucht Kaimauer            |
+| 5     | Feeder-Containerschiff | 80.000  | 500           | 900    | 910                   | 386            | Nur Containerterminals (Hafenstufe 3) |
+| 3     | Schlepper              | 12.000  | 80            | –      | 700                   | 40             | Anlegehilfe (siehe unten)             |
+| 3     | Fähre                  | 25.000  | 160           | 20     | 820                   | 90             | 150 Fahrgäste, Fahrgeld               |
+| 3     | Massengutfrachter      | 32.000  | 220           | 600    | 560                   | 150            | Nur Schüttgut                         |
+| 5     | Großes Containerschiff | 180.000 | 1.100         | 2.400  | 860                   | 820            | Nur Containerterminals (Hafenstufe 3) |
 
 Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.000) → Containerterminal (60.000).
+
+Neue Schiffsklassen (seit 0.19.0):
+
+- **Massengutfrachter** (ab Reederei, 40 Stahl): lädt nur Schüttgut, also Getreide, Rundholz, Eisenerz, Kohle, Kalkstein, Baumwolle, Zuckerrohr, Rohkaffee und Kakaobohnen.
+- **Schlepper** (ab Reederei, 10 Stahl): transportiert nichts. Liegt er an einer Insel, halbiert sich dort die feste Anlegezeit und der Umschlag steigt um 50 %. Mehrere Schlepper an einer Insel zählen nicht doppelt.
+- **Fähre** (ab Reederei, 30 Bretter und 10 Stahl): kassiert bei jeder Ankunft Fahrgeld. Fahrgäste kommen nur von Inseln mit Wohnvierteln, Stadtvierteln oder Hotels: 60 je Wohlstandspunkt der Gebäude pro Takt, plus 30 je Wohlstand-Stufe. Es zählt die kleinere der beiden Inseln, höchstens 150 Fahrgäste. Ein Fahrschein kostet 2 € plus 0,5 Cent je Entfernungseinheit.
+- **Großes Containerschiff** (ab Konzern, 150 Stahl und 20 Elektronik): fährt wie der Feeder nur Containerterminals an, hat aber die 2,7-fache Ladung.
 
 ## Stufen der Reederei (seit 0.11.0)
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                                                                                        |
-| -------------- | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                         |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro          |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal                                                            |
+| Stufe          | Ab Ansehen | Schaltet frei                                                                                                                                             |
+| -------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                                                              |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Massengutfrachter, Schlepper, Fähre, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro                                               |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                         |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 

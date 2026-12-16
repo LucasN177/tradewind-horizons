@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.19.0 – 2026-12-16
+
+- Vier neue Schiffsklassen in der Werft, nach Stufe sortiert
+- ⛏️ Massengutfrachter (ab Reederei): 600 Ladung, aber nur Schüttgut wie Getreide, Erz, Kohle, Kalkstein, Rundholz, Baumwolle oder Zuckerrohr; langsam
+- ⚓ Schlepper (ab Reederei): fährt keine Waren. Liegt er an einer Insel, legen dort alle Schiffe doppelt so schnell an und werden 50 % schneller abgefertigt; der Hafen-Tab zeigt das an
+- ⛴️ Fähre (ab Reederei): 150 Fahrgäste zwischen Inseln mit Wohnvierteln, Stadtvierteln oder Hotels; bei jeder Ankunft gibt es Fahrgeld (neuer Finanzposten „Fahrgeld“), je weiter, desto mehr
+- 🏗️ Großes Containerschiff (ab Konzern): 2.400 Ladung zwischen Containerterminals, teuer im Unterhalt
+- Eigene 3D-Modelle: roter Schlepper mit Steuerhaus vorn, hohem Schornstein, Reifenfendern und Schleppwinde; weiße Fähre mit drei Passagierdecks, Sonnendeck, zwei Schornsteinen, Rettungsbooten und Autos auf dem Vordeck; Massengutfrachter mit fünf Luken und gelben Bordkränen; großes Containerschiff mit zehn Containerreihen und Laschbrücken
+- Die Werft zeigt Fahrgäste, Schüttgut und Anlegehilfe an; das Laden falscher Waren wird mit einem klaren Grund abgelehnt
+
 ## 0.18.0 – 2026-12-16
 
 - Neue Kette Obst: 🍑 Obstplantage → 🧃 Saftpresse (3 Früchte → 2 Saft); 🍯 Konfitürenküche macht aus 2 Früchten und 1 Zucker 2 Gläser Konfitüre

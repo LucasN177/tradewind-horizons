@@ -9,6 +9,7 @@ import {
 export const categoryText: Record<FinanceCategory, string> = {
   sales: 'Warenverkauf',
   rent: 'Mieten und Gäste',
+  fares: 'Fahrgeld',
   contracts: 'Verträge',
   purchases: 'Wareneinkauf',
   investments: 'Investitionen',
@@ -23,6 +24,7 @@ export const categoryText: Record<FinanceCategory, string> = {
 export const categoryIcon: Record<FinanceCategory, string> = {
   sales: '💰',
   rent: '🏘️',
+  fares: '🎟️',
   contracts: '📜',
   purchases: '🛒',
   investments: '🏗️',
@@ -39,6 +41,7 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'sales',
   'contracts',
   'rent',
+  'fares',
   'upkeep',
   'fuel',
   'port',

@@ -100,79 +100,96 @@ export function ShipyardDialog({
           </div>
         ) : null}
         <ul className="space-y-2">
-          {Object.values(definitions.ships).map((def) => {
-            const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
-            const lock = rankLock(game, def.requiresRank);
-            const count = owned(def.id);
-            const plan = home ? planMaterials(home, def.materials, def.cost) : null;
-            return (
-              <li key={def.id} className={`${card} ${needsPort || lock ? 'opacity-70' : ''}`}>
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden
-                    className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sea-700/50 text-3xl"
-                  >
-                    {shipIcon(def.id)}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{def.name}</span>
-                      {count > 0 ? <Chip>🚢 {count} in der Flotte</Chip> : null}
-                    </div>
-                    {def.description ? <p className={muted}>{def.description}</p> : null}
-                    <div className="flex flex-wrap gap-1.5 text-xs">
-                      <Stat icon="📦" label="Ladung" value={`${def.capacity}`} />
-                      <Stat icon="💨" label="Tempo" value={`${def.speedPerDay} sm/Tag`} />
-                      <Stat
-                        icon="🧾"
-                        label="Unterhalt"
-                        value={`${formatMoney(def.upkeepPerDay)}/Tag`}
-                      />
-                      {def.reefer ? <Stat icon="🧊" label="Kühlräume" value="Kühlung" /> : null}
-                      {def.ownGearUnitsPerHour ? (
+          {Object.values(definitions.ships)
+            .sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0))
+            .map((def) => {
+              const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
+              const lock = rankLock(game, def.requiresRank);
+              const count = owned(def.id);
+              const plan = home ? planMaterials(home, def.materials, def.cost) : null;
+              return (
+                <li key={def.id} className={`${card} ${needsPort || lock ? 'opacity-70' : ''}`}>
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden
+                      className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sea-700/50 text-3xl"
+                    >
+                      {shipIcon(def.id)}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{def.name}</span>
+                        {count > 0 ? <Chip>🚢 {count} in der Flotte</Chip> : null}
+                      </div>
+                      {def.description ? <p className={muted}>{def.description}</p> : null}
+                      <div className="flex flex-wrap gap-1.5 text-xs">
+                        {def.noCargo ? null : (
+                          <Stat icon="📦" label="Ladung" value={`${def.capacity}`} />
+                        )}
+                        {def.passengers ? (
+                          <Stat icon="🧑‍🤝‍🧑" label="Fahrgäste" value={`${def.passengers}`} />
+                        ) : null}
+                        {def.bulkOnly ? (
+                          <Stat icon="⛏️" label="Nur Schüttgut" value="Schüttgut" />
+                        ) : null}
+                        {def.tug ? (
+                          <Stat icon="🪢" label="Hilft beim Anlegen" value="Anlegehilfe" />
+                        ) : null}
+                        <Stat icon="💨" label="Tempo" value={`${def.speedPerDay} sm/Tag`} />
                         <Stat
-                          icon="🏗️"
-                          label="Eigene Kräne"
-                          value={`${def.ownGearUnitsPerHour}/h`}
+                          icon="🧾"
+                          label="Unterhalt"
+                          value={`${formatMoney(def.upkeepPerDay)}/Tag`}
                         />
+                        {def.reefer ? <Stat icon="🧊" label="Kühlräume" value="Kühlung" /> : null}
+                        {def.ownGearUnitsPerHour ? (
+                          <Stat
+                            icon="🏗️"
+                            label="Eigene Kräne"
+                            value={`${def.ownGearUnitsPerHour}/h`}
+                          />
+                        ) : null}
+                      </div>
+                      {needsPort ? (
+                        <p className="text-xs text-sun-400">
+                          🔒 Braucht an dieser Werft:{' '}
+                          {definitions.ports[def.requiresPortLevel ?? 0]?.name}
+                        </p>
+                      ) : null}
+                      {lock ? <p className="text-xs text-sun-400">{lock}</p> : null}
+                      {home && plan && !lock ? (
+                        <Materials island={home} materials={def.materials} plan={plan} />
                       ) : null}
                     </div>
-                    {needsPort ? (
-                      <p className="text-xs text-sun-400">
-                        🔒 Braucht an dieser Werft:{' '}
-                        {definitions.ports[def.requiresPortLevel ?? 0]?.name}
-                      </p>
-                    ) : null}
-                    {lock ? <p className="text-xs text-sun-400">{lock}</p> : null}
-                    {home && plan && !lock ? (
-                      <Materials island={home} materials={def.materials} plan={plan} />
-                    ) : null}
+                    <Button
+                      variant="primary"
+                      className="shrink-0"
+                      disabled={
+                        !plan ||
+                        needsPort ||
+                        lock !== null ||
+                        plan.blocked ||
+                        game.money < plan.total
+                      }
+                      onClick={() => {
+                        sendCommands([
+                          ...(plan?.prefix ?? []),
+                          {
+                            type: 'buyShip',
+                            shipType: def.id,
+                            name: newShipName(game, def),
+                            islandId: yardId,
+                          },
+                        ]);
+                        onOpenChange(false);
+                      }}
+                    >
+                      🛒 {formatMoney(plan?.total ?? def.cost)}
+                    </Button>
                   </div>
-                  <Button
-                    variant="primary"
-                    className="shrink-0"
-                    disabled={
-                      !plan || needsPort || lock !== null || plan.blocked || game.money < plan.total
-                    }
-                    onClick={() => {
-                      sendCommands([
-                        ...(plan?.prefix ?? []),
-                        {
-                          type: 'buyShip',
-                          shipType: def.id,
-                          name: newShipName(game, def),
-                          islandId: yardId,
-                        },
-                      ]);
-                      onOpenChange(false);
-                    }}
-                  >
-                    🛒 {formatMoney(plan?.total ?? def.cost)}
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
+                </li>
+              );
+            })}
         </ul>
         <p className={muted}>
           ✏️ Umbenennen kannst du ein Schiff mit dem Stift neben seinem Namen.

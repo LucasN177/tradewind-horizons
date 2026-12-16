@@ -141,7 +141,20 @@ export function timeLimitTick(timeLimitDays: number | undefined): number | null 
   return timeLimitDays === undefined ? null : timeLimitDays * TICKS_PER_DAY;
 }
 
-/** Units of a good the ship type may load (refrigerated goods need a reefer). */
+/** Why a ship type may not load a good, or null if it may. */
+export function cargoRefusal(
+  defs: GameDefinitions,
+  shipType: string,
+  good: string,
+): 'needs_reefer' | 'bulk_only' | 'no_cargo' | null {
+  const ship = defs.ships[shipType];
+  if (ship?.noCargo) return 'no_cargo';
+  if (ship?.bulkOnly && defs.goods[good]?.bulk !== true) return 'bulk_only';
+  if (defs.goods[good]?.refrigerated === true && ship?.reefer !== true) return 'needs_reefer';
+  return null;
+}
+
+/** Whether the ship type may load the good (reefer cargo, bulk-only holds, tugs). */
 export function canCarry(defs: GameDefinitions, shipType: string, good: string): boolean {
-  return defs.goods[good]?.refrigerated !== true || defs.ships[shipType]?.reefer === true;
+  return cargoRefusal(defs, shipType, good) === null;
 }

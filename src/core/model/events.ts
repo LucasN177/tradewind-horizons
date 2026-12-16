@@ -37,6 +37,13 @@ export type GameEvent = { tick: number } & (
     }
   | { type: 'shipArrived'; shipId: ShipId; islandId: IslandId }
   | {
+      type: 'faresCollected';
+      shipId: ShipId;
+      islandId: IslandId;
+      passengers: number;
+      amount: number;
+    }
+  | {
       type: 'shipCourseSet';
       shipId: ShipId;
       toIslandId: IslandId | null;

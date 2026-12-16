@@ -41,7 +41,13 @@ export function nextId(state: GameState, prefix: string): string {
 /** Game days kept in the finance history. */
 export const FINANCE_HISTORY_DAYS = 14;
 
-const INCOME_CATEGORIES: readonly FinanceCategory[] = ['sales', 'contracts', 'assetSales', 'rent'];
+const INCOME_CATEGORIES: readonly FinanceCategory[] = [
+  'sales',
+  'contracts',
+  'assetSales',
+  'rent',
+  'fares',
+];
 
 export function isIncomeCategory(category: FinanceCategory): boolean {
   return INCOME_CATEGORIES.includes(category);

@@ -8,6 +8,7 @@ export type SoundName =
 export function soundForEvent(event: GameEvent): SoundName | null {
   switch (event.type) {
     case 'goodsSold':
+    case 'faresCollected':
     case 'contractCompleted':
       return 'coin';
     case 'shipDeparted':

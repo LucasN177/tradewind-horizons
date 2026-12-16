@@ -91,6 +91,10 @@ const SHIP_ICONS: Record<string, string> = {
   multipurpose: '🚢',
   reefer: '🧊',
   feeder: '🚢',
+  tug: '⚓',
+  ferry: '⛴️',
+  bulker: '⛏️',
+  megaBox: '🏗️',
 };
 
 export function shipIcon(type: string): string {

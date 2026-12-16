@@ -43,7 +43,8 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
     if (!isNonNegInt(s.cost) || !isNonNegInt(s.upkeepPerDay)) {
       errors.push(`ship ${key}: cost/upkeep must be non-negative integers`);
     }
-    if (!isPosInt(s.capacity) || !isPosInt(s.speedPerDay)) {
+    const capacityOk = s.noCargo ? s.capacity === 0 : isPosInt(s.capacity);
+    if (!capacityOk || !isPosInt(s.speedPerDay)) {
       errors.push(`ship ${key}: capacity/speed must be positive integers`);
     }
     if (![s.fuelPerDay, s.wearPerDay, s.repairCostPerPoint].every(isNonNegInt)) {

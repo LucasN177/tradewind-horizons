@@ -1,4 +1,7 @@
 import {
+  assistedPort,
+  hasTug,
+  TUG_HANDLING_PERCENT,
   constructionCost,
   hasHeadquarters,
   islandBonus,
@@ -726,12 +729,22 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
             value={queue.length}
             tone={queue.length ? 'warn' : undefined}
           />
-          <Tile icon="⚙️" label="Umschlag" value={`${level.unitsPerHour}/h`} />
+          <Tile
+            icon="⚙️"
+            label="Umschlag"
+            value={`${assistedPort({ state: game, defs: definitions }, island).unitsPerHour}/h`}
+          />
         </div>
         <p className={`mt-2 ${muted}`}>
           💸 Liegegeld beim Warten: {formatMoney(level.demurragePerHour)}/h
           {strike ? ' · ✊ Streik: keine Abfertigung' : ''}
         </p>
+        {hasTug(game, definitions, island.id) ? (
+          <p className="mt-1 text-xs text-sun-400">
+            🪢 Ein Schlepper liegt hier: Anlegen geht doppelt so schnell, Umschlag +
+            {TUG_HANDLING_PERCENT - 100} %
+          </p>
+        ) : null}
         {show3d ? (
           <Button className="mt-2 w-full" onClick={() => focusIsland(focused ? null : island.id)}>
             {focused ? '🗺️ Zurück zur Weltkarte' : '🔍 Hafen ansehen'}
