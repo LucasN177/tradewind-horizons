@@ -154,9 +154,7 @@ export function FleetDialog({
           </div>
         ) : null}
         {ships.length === 0 ? (
-          <p className="text-sm text-sand-200/60">
-            Noch keine Schiffe. Kaufe eins im Hafen einer Insel.
-          </p>
+          <p className="text-sm text-sand-200/60">Noch keine Schiffe. Kaufe eins in der Werft.</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {ships.map((ship) => (

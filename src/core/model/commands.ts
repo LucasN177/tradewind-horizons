@@ -5,7 +5,8 @@ import type { BuildingId, ContractId, IslandId, RouteId, RouteStop, ShipId } fro
 export type Command =
   | { type: 'buildBuilding'; islandId: IslandId; buildingType: BuildingTypeId }
   | { type: 'setBuildingActive'; buildingId: BuildingId; active: boolean }
-  | { type: 'buyShip'; shipType: ShipTypeId; islandId: IslandId; name: string }
+  /** The ship is launched at the main island (world.homeIslandId). */
+  | { type: 'buyShip'; shipType: ShipTypeId; name: string }
   | { type: 'createRoute'; name: string; stops: RouteStop[] }
   | { type: 'assignRoute'; shipId: ShipId; routeId: RouteId | null }
   | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }

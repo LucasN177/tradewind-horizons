@@ -29,7 +29,7 @@ describe('ports', () => {
     const game = atKai(newTestGame());
     game.islands.a!.storage.ore = 20;
     let state = advance(game, testDefs, 0, [
-      { type: 'buyShip', shipType: 'boat', islandId: 'a', name: 'Zwei' },
+      { type: 'buyShip', shipType: 'boat', name: 'Zwei' },
     ]).state;
     const [one, two] = Object.keys(state.ships).sort();
     state = withRoute(state, oreAtoB, [one!, two!]);
@@ -50,7 +50,7 @@ describe('ports', () => {
     const game = atKai(newTestGame());
     game.islands.a!.storage.ore = 20;
     let state = advance(game, testDefs, 0, [
-      { type: 'buyShip', shipType: 'boat', islandId: 'a', name: 'Zwei' },
+      { type: 'buyShip', shipType: 'boat', name: 'Zwei' },
     ]).state;
     const [one, two] = Object.keys(state.ships).sort();
     state = withRoute(state, oreAtoB, [two!]);

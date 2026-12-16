@@ -84,6 +84,13 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('makes the first ship island of the scenario the main island of 0.6.4 games', () => {
+    const v7 = createNewGame(definitions, starterScenario, 3);
+    const { homeIslandId: _h, ...world } = v7.world;
+    const { state } = decodeSave(encode(6, { ...v7, schemaVersion: 6, world }));
+    expect(state.world.homeIslandId).toBe(starterScenario.ships[0]!.islandId);
+  });
+
   it('gives 0.6.3 games normal contract deadlines', () => {
     const v6 = createNewGame(definitions, starterScenario, 3);
     const { contractDeadlinePercent: _d, ...world } = v6.world;

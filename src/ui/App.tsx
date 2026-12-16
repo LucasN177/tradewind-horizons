@@ -10,6 +10,7 @@ import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
 import { FinanceDialog } from './dialogs/FinanceDialog.tsx';
 import { FleetDialog } from './dialogs/FleetDialog.tsx';
+import { ShipyardDialog } from './dialogs/ShipyardDialog.tsx';
 import { GameOverDialog } from './dialogs/GameOverDialog.tsx';
 import { WhatsNewDialog } from './dialogs/WhatsNewDialog.tsx';
 import { GoalsDialog } from './dialogs/GoalsDialog.tsx';
@@ -98,6 +99,7 @@ export function App() {
   const error = useGameStore((s) => s.error);
   const [routesOpen, setRoutesOpen] = useState(false);
   const [fleetOpen, setFleetOpen] = useState(false);
+  const [shipyardOpen, setShipyardOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [contractsOpen, setContractsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -131,6 +133,7 @@ export function App() {
         <TopBar
           onOpenRoutes={() => setRoutesOpen(true)}
           onOpenFleet={() => setFleetOpen(true)}
+          onOpenShipyard={() => setShipyardOpen(true)}
           onOpenSaves={() => setSavesOpen(true)}
           onOpenContracts={() => setContractsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -162,6 +165,7 @@ export function App() {
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
       <FleetDialog open={fleetOpen} onOpenChange={setFleetOpen} />
+      <ShipyardDialog open={shipyardOpen} onOpenChange={setShipyardOpen} />
       <SavesDialog
         open={savesOpen}
         onOpenChange={setSavesOpen}

@@ -59,7 +59,7 @@ describe('scene layout', () => {
     game.islands.a!.portLevel = 1; // one berth
     game.islands.a!.storage.ore = 20;
     let state = advance(game, testDefs, 0, [
-      { type: 'buyShip', shipType: 'boat', islandId: 'a', name: 'Zwei' },
+      { type: 'buyShip', shipType: 'boat', name: 'Zwei' },
     ]).state;
     const ids = Object.keys(state.ships).sort();
     state = withRoute(state, oreAtoB, ids);

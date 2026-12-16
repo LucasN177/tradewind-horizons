@@ -190,14 +190,12 @@ describe('islands and prerequisites', () => {
   it('needs big enough ports for big ships', () => {
     const game = createNewGame(extendedDefs, testScenario, 1);
     game.money = 100_000;
-    const refused = step(game, extendedDefs, [
-      { type: 'buyShip', shipType: 'big', islandId: 'a', name: 'x' },
-    ]);
+    const refused = step(game, extendedDefs, [{ type: 'buyShip', shipType: 'big', name: 'x' }]);
     expect(refused.events[0]).toMatchObject({ reason: 'port_too_small' });
 
     game.islands.a!.portLevel = 1;
     const state = advance(game, extendedDefs, 0, [
-      { type: 'buyShip', shipType: 'big', islandId: 'a', name: 'Groß' },
+      { type: 'buyShip', shipType: 'big', name: 'Groß' },
       { type: 'createRoute', name: 'r', stops: oreAtoB },
     ]).state;
     const big = Object.values(state.ships).find((s) => s.type === 'big')!;

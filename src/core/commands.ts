@@ -133,9 +133,8 @@ function apply(ctx: SimContext, command: Command): Result {
     }
 
     case 'buyShip': {
-      const island = state.islands[command.islandId];
+      const island = state.islands[state.world.homeIslandId];
       if (!island) return 'unknown_island';
-      if (!island.unlocked) return 'island_locked';
       const def = defs.ships[command.shipType];
       if (!def) return 'unknown_ship_type';
       if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
@@ -146,7 +145,7 @@ function apply(ctx: SimContext, command: Command): Result {
         id: shipId,
         type: def.id,
         name: command.name,
-        location: { kind: 'docked', islandId: command.islandId },
+        location: { kind: 'docked', islandId: island.id },
         cargo: {},
         routeId: null,
         nextStopIndex: 0,

@@ -139,6 +139,9 @@ export function validateScenario(defs: GameDefinitions, scenario: ScenarioDef): 
     else if ((home.unlockCost ?? 0) > 0)
       errors.push(`ship ${ship.name}: starts on a locked island`);
   }
+  if (scenario.ships.length === 0) {
+    errors.push('scenario: needs a starting ship (its island becomes the main island)');
+  }
   if (!scenario.islands.some((i) => (i.unlockCost ?? 0) === 0)) {
     errors.push('scenario: at least one island must be available from the start');
   }

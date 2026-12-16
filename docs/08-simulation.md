@@ -108,9 +108,10 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 
 ### Inseln, Vorkommen und Voraussetzungen (seit M5)
 
-- Inseln mit `unlockCost > 0` sind gesperrt, bis der Spieler sie mit `unlockIsland` erschließt. Auf gesperrten Inseln kann man nicht bauen, handeln, Schiffe kaufen oder Routen anlegen; dorthin gehen auch keine Vertragsangebote.
+- Inseln mit `unlockCost > 0` sind gesperrt, bis der Spieler sie mit `unlockIsland` erschließt. Auf gesperrten Inseln kann man nicht bauen, handeln oder Routen anlegen; dorthin gehen auch keine Vertragsangebote.
 - Gebäude mit `requiresDeposit` (Fischerei, Forsthof, Minen) gehen nur auf Inseln, deren `deposits` sie enthalten (`no_deposit`).
-- Schiffe mit `requiresPortLevel` können nur an Häfen dieser Stufe gekauft werden und nur Routen fahren, deren Häfen alle groß genug sind (`port_too_small`).
+- Gekaufte Schiffe (`buyShip`, seit 0.6.5 ohne Insel) laufen an der Hauptinsel `world.homeIslandId` vom Stapel: der Insel des ersten Startschiffs im Szenario.
+- Schiffe mit `requiresPortLevel` können nur gekauft werden, wenn der Hafen der Hauptinsel diese Stufe hat, und nur Routen fahren, deren Häfen alle groß genug sind (`port_too_small`).
 - Kühlware (`refrigerated`) lädt nur ein Schiff mit `reefer`; eine Route, die Kühlware lädt, wird anderen Schiffen verweigert (`needs_reefer`).
 - Schiffe mit eigenem Ladegeschirr (`ownGearUnitsPerHour`) werden mit dem schnelleren Wert aus Hafen und Schiff abgefertigt.
 

@@ -101,10 +101,22 @@ function v5ToV6(state: Json): Json {
   return { ...state, schemaVersion: 6, world: { ...world, contractDeadlinePercent: 100 } };
 }
 
+/** v6 (0.6.4) → v7 (0.6.5): main island for the shipyard, from the scenario's first ship. */
+function v6ToV7(state: Json): Json {
+  const scenario = scenarios[String(state.scenarioId)];
+  const islands = asRecord(state.islands);
+  const fromScenario = scenario?.ships[0]?.islandId;
+  const homeIslandId =
+    fromScenario && islands[fromScenario] ? fromScenario : (Object.keys(islands).sort()[0] ?? '');
+  const world = asRecord({ world: state.world }).world ?? {};
+  return { ...state, schemaVersion: 7, world: { ...world, homeIslandId } };
+}
+
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
   2: v2ToV3,
   3: v3ToV4,
   4: v4ToV5,
   5: v5ToV6,
+  6: v6ToV7,
 };

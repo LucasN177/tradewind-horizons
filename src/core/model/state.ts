@@ -22,7 +22,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export interface Position {
   readonly x: number;
@@ -185,6 +185,8 @@ export interface WorldState {
    * null = no deadlines, contracts never fail. Also applies to contracts already running.
    */
   contractDeadlinePercent: number | null;
+  /** Main island: the shipyard, where every bought ship is launched. */
+  homeIslandId: IslandId;
 }
 
 /** What money was earned or spent on. sales and contracts are income, the rest expenses. */

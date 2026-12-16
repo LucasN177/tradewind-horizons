@@ -128,7 +128,7 @@ const timberBot: Policy = (state, day) => {
   }
   const coasters = shipsOfType(state, 'coaster');
   if (coasters.length === 0 && woodend.portLevel > 0 && state.money > 18_500_00) {
-    commands.push({ type: 'buyShip', shipType: 'coaster', islandId: 'woodend', name: 'Stahlmöwe' });
+    commands.push({ type: 'buyShip', shipType: 'coaster', name: 'Stahlmöwe' });
   }
   const routeId = Object.keys(state.routes)[0];
   for (const id of coasters) {
@@ -193,7 +193,7 @@ const containerBot: Policy = (state, day) => {
   }
   const feeders = shipsOfType(state, 'feeder');
   if (ironrock.portLevel === 3 && feeders.length === 0 && state.money > 82_000_00) {
-    commands.push({ type: 'buyShip', shipType: 'feeder', islandId: 'ironrock', name: 'Neue Zeit' });
+    commands.push({ type: 'buyShip', shipType: 'feeder', name: 'Neue Zeit' });
   }
   for (const id of feeders) {
     if (state.ships[id]?.routeId === null)

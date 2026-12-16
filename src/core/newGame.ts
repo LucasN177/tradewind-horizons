@@ -1,12 +1,25 @@
 import { placeBuilding } from './commands.ts';
 import { nextId } from './context.ts';
 import type { GameDefinitions, ScenarioDef } from './model/definitions.ts';
-import { SCHEMA_VERSION, type GameState, type MarketGoodState } from './model/state.ts';
+import {
+  SCHEMA_VERSION,
+  type GameState,
+  type IslandId,
+  type MarketGoodState,
+} from './model/state.ts';
 import { createRng } from './rng.ts';
 import { changeStock } from './systems/storage.ts';
 import { createWeather } from './systems/weather.ts';
 import { REPUTATION_START, timeLimitTick } from './systems/progress.ts';
 import { validateDefinitions, validateScenario } from './validation.ts';
+
+/** The island of the scenario's first ship; new ships are launched there. */
+export function homeIslandOf(scenario: ScenarioDef): IslandId {
+  const id =
+    scenario.ships[0]?.islandId ?? scenario.islands.find((i) => (i.unlockCost ?? 0) === 0)?.id;
+  if (!id) throw new Error(`Scenario ${scenario.id} has no starting island`);
+  return id;
+}
 
 export function createNewGame(
   defs: GameDefinitions,
@@ -36,6 +49,7 @@ export function createNewGame(
       eventChancePercent: scenario.eventChancePercent,
       contractTemplates: structuredClone([...scenario.contractTemplates]),
       contractDeadlinePercent: 100,
+      homeIslandId: homeIslandOf(scenario),
     },
     progress: {
       mode: scenario.mode,

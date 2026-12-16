@@ -36,9 +36,7 @@ describe('commands', () => {
       { type: 'renameShip', shipId, name: '  Möwe   Eins ' },
     ]);
     expect(state.ships[shipId]?.name).toBe('Möwe Eins');
-    const two = step(game, testDefs, [
-      { type: 'buyShip', shipType: 'boat', islandId: 'a', name: 'Zwei' },
-    ]).state;
+    const two = step(game, testDefs, [{ type: 'buyShip', shipType: 'boat', name: 'Zwei' }]).state;
     expect(rejection(two, { type: 'renameShip', shipId, name: 'zwei' })).toBe('name_taken');
     expect(rejection(two, { type: 'renameShip', shipId, name: ' ' })).toBe('invalid_name');
     expect(rejection(two, { type: 'renameShip', shipId: 'nope', name: 'X' })).toBe('unknown_ship');
@@ -77,10 +75,19 @@ describe('commands', () => {
 
   it('buys a ship', () => {
     const { state } = step(newTestGame(), testDefs, [
-      { type: 'buyShip', shipType: 'boat', islandId: 'b', name: 'Zwei' },
+      { type: 'buyShip', shipType: 'boat', name: 'Zwei' },
     ]);
     expect(state.money).toBe(5000);
     expect(Object.values(state.ships).map((s) => s.name)).toEqual(['Testboot', 'Zwei']);
+  });
+
+  it('launches bought ships at the main island', () => {
+    const game = newTestGame();
+    expect(game.world.homeIslandId).toBe('a'); // island of the scenario's first ship
+    game.world.homeIslandId = 'b';
+    const { state } = step(game, testDefs, [{ type: 'buyShip', shipType: 'boat', name: 'Zwei' }]);
+    const bought = Object.values(state.ships).find((s) => s.name === 'Zwei');
+    expect(bought?.location).toEqual({ kind: 'docked', islandId: 'b' });
   });
 
   it('validates routes', () => {

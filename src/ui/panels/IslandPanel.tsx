@@ -327,47 +327,11 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
       ) : (
         <p className="text-sm text-sand-200/60">Kein Schiff im Hafen.</p>
       )}
-      <ul className="space-y-2">
-        {Object.values(definitions.ships).map((def) => {
-          const needsPort = (def.requiresPortLevel ?? 0) > island.portLevel;
-          return (
-            <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
-              <div>
-                <div className="font-medium">{def.name} kaufen</div>
-                <div className="text-xs text-sand-200/60">
-                  {def.capacity} Einheiten · {def.speedPerDay} sm/Tag · Unterhalt{' '}
-                  {formatMoney(def.upkeepPerDay)}/Tag
-                  {def.reefer ? ' · Kühlräume' : ''}
-                  {def.ownGearUnitsPerHour ? ` · eigene Kräne (${def.ownGearUnitsPerHour}/h)` : ''}
-                </div>
-                {def.description ? (
-                  <div className="text-xs text-sand-200/50">{def.description}</div>
-                ) : null}
-                {needsPort ? (
-                  <div className="text-xs text-sun-400">
-                    Braucht Hafen: {definitions.ports[def.requiresPortLevel ?? 0]?.name}
-                  </div>
-                ) : null}
-              </div>
-              <Button
-                disabled={needsPort || game.money < def.cost}
-                onClick={() =>
-                  sendCommands([
-                    {
-                      type: 'buyShip',
-                      shipType: def.id,
-                      islandId: island.id,
-                      name: `${def.name} ${Object.keys(game.ships).length + 1}`,
-                    },
-                  ])
-                }
-              >
-                {formatMoney(def.cost)}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+      {game.world.homeIslandId === island.id ? (
+        <p className="text-xs text-sand-200/60">
+          Hauptinsel: Hier laufen neue Schiffe aus der Werft vom Stapel.
+        </p>
+      ) : null}
     </Section>
   );
 }

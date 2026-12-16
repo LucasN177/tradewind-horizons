@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.5 – 2026-12-16
+
+- Werft: Schiffe kauft man jetzt über den neuen Knopf „Werft“ oben statt im Insel-Menü
+- Neue Schiffe laufen immer an der Hauptinsel vom Stapel (der Insel, auf der dein erstes Schiff lag). Große Schiffe brauchen deshalb dort den passenden Hafen
+
 ## 0.6.4 – 2026-12-16
 
 - Vertragsfristen einstellbar: Unter Einstellungen → „Lieferverträge“ lassen sich die Fristen anderthalbfach oder doppelt so lang machen oder ganz abschalten (dann gibt es auch keine Strafen). Gilt je Spielstand und sofort auch für laufende Verträge
