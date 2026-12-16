@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advance,
   createNewGame,
+  CLASSIC_WORLD_SETTINGS,
   DEFAULT_WORLD_SETTINGS,
   generateWorld,
   parseWorldSeed,
@@ -11,7 +12,7 @@ import {
 } from '../../core/index.ts';
 import { archipelagoScenario, definitions } from '../index.ts';
 
-const base: WorldSettings = { ...DEFAULT_WORLD_SETTINGS, seed: 1234 };
+const base: WorldSettings = { ...CLASSIC_WORLD_SETTINGS, seed: 1234 };
 
 function minDistance(world: ReturnType<typeof generateWorld>): number {
   let min = Infinity;
@@ -23,8 +24,21 @@ function minDistance(world: ReturnType<typeof generateWorld>): number {
 }
 
 describe('world generation', () => {
-  it('keeps the template unchanged with default settings', () => {
+  it('keeps the template unchanged with classic settings', () => {
     expect(generateWorld(definitions, archipelagoScenario, base)).toEqual(archipelagoScenario);
+  });
+
+  it('preselects a big world with more and larger islands', () => {
+    for (const seed of [1, 42, 999_999]) {
+      const world = generateWorld(definitions, archipelagoScenario, {
+        ...DEFAULT_WORLD_SETTINGS,
+        seed,
+      });
+      expect(validateScenario(definitions, world)).toEqual([]);
+      expect(world.islands).toHaveLength(archipelagoScenario.islands.length + 6);
+      expect(minDistance(world)).toBeGreaterThan(300);
+      expect(world.islands.every((i) => (i.size ?? 1) > 1)).toBe(true);
+    }
   });
 
   it('produces valid scenarios for every option', () => {

@@ -7,6 +7,7 @@ export { SCHEMA_VERSION } from './model/state.ts';
 export { advance, step, type StepResult } from './simulation.ts';
 export { createNewGame } from './newGame.ts';
 export {
+  CLASSIC_WORLD_SETTINGS,
   DEFAULT_WORLD_SETTINGS,
   generateWorld,
   parseWorldSeed,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  CLASSIC_WORLD_SETTINGS,
   DEFAULT_WORLD_SETTINGS,
   parseWorldSeed,
   type WorldOptionKey,
@@ -25,7 +26,8 @@ export function WorldSettingsPanel({
     setSeedText(text);
     onChange({ ...settings, seed: parseWorldSeed(text) });
   };
-  const isDefault = worldOptions.every((o) => settings[o.key] === DEFAULT_WORLD_SETTINGS[o.key]);
+  const matches = (preset: Omit<WorldSettings, 'seed'>) =>
+    worldOptions.every((o) => settings[o.key] === preset[o.key]);
 
   return (
     <div className="space-y-3 rounded-xl bg-sea-900/60 p-3">
@@ -45,10 +47,19 @@ export function WorldSettingsPanel({
         </Button>
         <Button
           variant="ghost"
-          disabled={isDefault}
+          title="Große Welt mit mehr und größeren Inseln"
+          disabled={matches(DEFAULT_WORLD_SETTINGS)}
           onClick={() => onChange({ ...DEFAULT_WORLD_SETTINGS, seed: settings.seed })}
         >
           ↺ Standard
+        </Button>
+        <Button
+          variant="ghost"
+          title="Der Smaragd-Archipel genau wie entworfen"
+          disabled={matches(CLASSIC_WORLD_SETTINGS)}
+          onClick={() => onChange({ ...CLASSIC_WORLD_SETTINGS, seed: settings.seed })}
+        >
+          🏝️ Klassisch
         </Button>
       </div>
       <p className={muted}>

@@ -39,12 +39,27 @@ export interface WorldSettings {
 
 export type WorldOptionKey = Exclude<keyof WorldSettings, 'seed'>;
 
-export const DEFAULT_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
+/** The scenario exactly as designed: the hand-made archipelago. */
+export const CLASSIC_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
   layout: 'classic',
   mapSize: 'normal',
   islandSize: 'normal',
   extraIslands: 'none',
   variation: 'none',
+  weather: 'normal',
+  resources: 'normal',
+  events: 'normal',
+  startMoney: 'normal',
+  islandPrices: 'normal',
+};
+
+/** Preselected for new games: the archipelago as a big world with more and larger islands. */
+export const DEFAULT_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
+  layout: 'classic',
+  mapSize: 'wide',
+  islandSize: 'large',
+  extraIslands: 'many',
+  variation: 'low',
   weather: 'normal',
   resources: 'normal',
   events: 'normal',

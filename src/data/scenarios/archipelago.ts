@@ -7,7 +7,7 @@ export const archipelagoScenario: ScenarioDef = {
   name: 'Smaragd-Archipel',
   mode: 'endless',
   description:
-    'Freies Spiel ohne Zeitlimit. Erschließe acht Inseln, baue Produktionsketten auf und arbeite dich vom Holzkutter zum Containerschiff hoch. Etappenziele zeigen den Weg; bei sieben Tagen im Minus ist die Reederei pleite.',
+    'Freies Spiel ohne Zeitlimit. Erschließe die Inseln des Archipels, baue Produktionsketten auf und arbeite dich vom Holzkutter zum Containerschiff hoch. Etappenziele zeigen den Weg; bei sieben Tagen im Minus ist die Reederei pleite.',
   goals: [
     { id: 'first-money', kind: 'money', amount: 25_000_00 },
     { id: 'general-cargo', kind: 'portLevel', level: 2 },

@@ -11,6 +11,7 @@ Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilenstei
 - Die Konfitürenküche gibt es ab Stufe Reederei, gebaut mit Brettern und Stahl; die Saftpresse braucht Bretter
 - Eigene 3D-Modelle: Obstplantage mit Obstbäumen, Leiter, Kühlhaus, Kisten und Traktor; Saftpresse mit Obsttrichter, Edelstahltanks und Gabelstapler; Konfitürenküche als Fachwerkhaus mit Kupferkesseln, Glasregal und Beerengarten
 - Laufende Spielstände bekommen Vorkommen, Marktwaren und die neuen Verträge automatisch (Schema 13)
+- Neue Endlosspiele starten standardmäßig als große Welt: weite Karte, große Inseln, 6 Zusatzinseln und etwas Vielfalt; „🏝️ Klassisch“ stellt den Smaragd-Archipel wie entworfen ein
 
 ## 0.17.0 – 2026-12-16
 
