@@ -36,6 +36,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'stormStarted'; islandId: IslandId }
   | { type: 'shipBrokeDown'; shipId: ShipId }
   | { type: 'shipRepaired'; shipId: ShipId; cost: number; auto?: boolean }
+  | { type: 'homeIslandChanged'; islandId: IslandId }
   | { type: 'contractOffered'; contractId: ContractId }
   | { type: 'contractOfferExpired'; contractId: ContractId }
   | { type: 'contractAccepted'; contractId: ContractId }

@@ -1,27 +1,41 @@
 import { useGameStore } from '../state/store.ts';
+import { depositIcons } from './deposits.ts';
 import { labelElements } from './labels.ts';
 
 const weatherIcon = { calm: '☀️', windy: '💨', storm: '⛈️' } as const;
 
 function Label({ id }: { id: string }) {
-  const text = useGameStore((s) => {
-    const island = s.game?.islands[id];
-    return island
-      ? `${island.unlocked ? '' : '🔒 '}${island.name} ${weatherIcon[island.weather.current]}`
-      : '';
-  });
+  const island = useGameStore((s) => s.game?.islands[id]);
+  const home = useGameStore((s) => s.game?.world.homeIslandId === id);
   const selected = useGameStore((s) => s.selection?.kind === 'island' && s.selection.id === id);
+  const deposits = island ? depositIcons(island.deposits) : '';
   return (
     <div
       ref={(element) => {
         if (element) labelElements.set(id, element);
         else labelElements.delete(id);
       }}
-      className={`pointer-events-none absolute top-0 left-0 rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap shadow ${
+      className={`pointer-events-none absolute top-0 left-0 flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap shadow ${
         selected ? 'bg-sun-400 text-sea-950' : 'bg-sea-950/75 text-sand-200'
       }`}
     >
-      {text}
+      {island ? (
+        <>
+          <span>
+            {home ? '⚓ ' : ''}
+            {island.unlocked ? '' : '🔒 '}
+            {island.name}
+          </span>
+          {deposits ? (
+            <span
+              className={`rounded px-1 text-base leading-tight tracking-wide ${selected ? 'bg-sea-950/20' : 'bg-sun-400/25'}`}
+            >
+              {deposits}
+            </span>
+          ) : null}
+          <span>{weatherIcon[island.weather.current]}</span>
+        </>
+      ) : null}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   type IslandState,
 } from '../../core/index.ts';
 import { definitions, scenarios } from '../../data/index.ts';
+import { depositIcon, depositResource } from '../../render/deposits.ts';
 import { focusIsland, select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
@@ -27,6 +28,7 @@ import {
   formatMoney,
   formatNumber,
   goodName,
+  islandName,
   weatherIcon,
   weatherText,
 } from '../format.ts';
@@ -283,7 +285,14 @@ function Build({ game, island }: { game: GameState; island: IslandState }) {
         {possible.map((def) => (
           <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
             <div>
-              <div className="font-medium">{def.name}</div>
+              <div className="font-medium">
+                {def.requiresDeposit ? (
+                  <span className="mr-1" title="Nutzt das Vorkommen dieser Insel">
+                    {depositIcon(def.id)}
+                  </span>
+                ) : null}
+                {def.name}
+              </div>
               <div className="text-xs text-sand-200/60">
                 {recipe(def.inputs, def.outputs)} · Unterhalt {formatMoney(def.upkeepPerDay)}/Tag
               </div>
@@ -300,9 +309,38 @@ function Build({ game, island }: { game: GameState; island: IslandState }) {
         ))}
       </ul>
       {elsewhere.length > 0 ? (
-        <p className="text-xs text-sand-200/50">
-          Nur auf Inseln mit Vorkommen: {elsewhere.map((d) => d.name).join(', ')}
-        </p>
+        <div className="space-y-1 text-xs text-sand-200/60">
+          <div>Braucht ein Vorkommen, das es hier nicht gibt:</div>
+          <ul className="space-y-0.5">
+            {elsewhere.map((d) => {
+              const where = Object.values(game.islands).filter((i) => i.deposits.includes(d.id));
+              return (
+                <li key={d.id}>
+                  <span aria-hidden>{depositIcon(d.id)}</span> {d.name} ·{' '}
+                  {where.length === 0 ? (
+                    'auf keiner Insel'
+                  ) : (
+                    <>
+                      auf{' '}
+                      {where.map((i, n) => (
+                        <Fragment key={i.id}>
+                          {n > 0 ? ', ' : ''}
+                          <button
+                            type="button"
+                            className="underline decoration-white/20 underline-offset-2 hover:decoration-white/60"
+                            onClick={() => focusIsland(i.id)}
+                          >
+                            {i.name}
+                          </button>
+                        </Fragment>
+                      ))}
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ) : null}
     </Section>
   );
@@ -329,9 +367,22 @@ function Harbor({ game, island }: { game: GameState; island: IslandState }) {
       )}
       {game.world.homeIslandId === island.id ? (
         <p className="text-xs text-sand-200/60">
-          Hauptinsel: Hier laufen neue Schiffe aus der Werft vom Stapel.
+          ⚓ Hauptinsel: Hier laufen neue Schiffe aus der Werft vom Stapel.
         </p>
-      ) : null}
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sea-950/60 p-2">
+          <p className="text-xs text-sand-200/60">
+            Hauptinsel ist {islandName(game, game.world.homeIslandId)}. Neue Schiffe laufen dort vom
+            Stapel; große Schiffe brauchen dort den passenden Hafen.
+          </p>
+          <Button
+            className="min-h-8 text-xs"
+            onClick={() => sendCommands([{ type: 'setHomeIsland', islandId: island.id }])}
+          >
+            ⚓ Zur Hauptinsel machen
+          </Button>
+        </div>
+      )}
     </Section>
   );
 }
@@ -464,16 +515,36 @@ function Intro({ island }: { island: IslandState }) {
   const description = scenarios[useGameStore.getState().game?.scenarioId ?? '']?.islands.find(
     (i) => i.id === island.id,
   )?.description;
-  if (!description && island.deposits.length === 0) return null;
   return (
-    <div className="space-y-1 text-sm text-sand-200/80">
-      {description ? <p>{description}</p> : null}
-      {island.deposits.length > 0 ? (
-        <p className="text-xs text-sand-200/60">
-          Vorkommen: {island.deposits.map(buildingName).join(', ')}
-        </p>
-      ) : null}
-    </div>
+    <>
+      {description ? <p className="text-sm text-sand-200/80">{description}</p> : null}
+      <Section title="Vorkommen">
+        {island.deposits.length === 0 ? (
+          <p className="text-sm text-sand-200/60">
+            Keine Rohstoffe. Hier lohnen sich Farmen und Weiterverarbeitung.
+          </p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {island.deposits.map((deposit) => (
+              <li
+                key={deposit}
+                className="flex items-center gap-2 rounded-lg border border-sun-400/40 bg-sun-400/10 px-3 py-1.5"
+              >
+                <span className="text-xl" aria-hidden>
+                  {depositIcon(deposit)}
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold">{depositResource(deposit)}</span>
+                  <span className="block text-xs text-sand-200/60">
+                    für {buildingName(deposit)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </>
   );
 }
 

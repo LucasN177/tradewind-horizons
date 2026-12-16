@@ -24,6 +24,8 @@ export type Command =
   | { type: 'renameIsland'; islandId: IslandId; name: string }
   /** minPrice in cents per unit; null removes the order. */
   | { type: 'setSellOrder'; islandId: IslandId; good: GoodId; minPrice: number | null }
+  /** Moves the shipyard: new ships are launched at this (developed) island from now on. */
+  | { type: 'setHomeIsland'; islandId: IslandId }
   /** Deadline option for delivery contracts; one of CONTRACT_DEADLINE_OPTIONS. */
   | { type: 'setContractDeadlines'; percent: number | null }
   /** After winning a campaign: keep playing without goals or time limit. */

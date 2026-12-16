@@ -337,6 +337,16 @@ function apply(ctx: SimContext, command: Command): Result {
       return null;
     }
 
+    case 'setHomeIsland': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
+      if (state.world.homeIslandId === island.id) return null;
+      state.world.homeIslandId = island.id;
+      emit(ctx, { type: 'homeIslandChanged', islandId: island.id });
+      return null;
+    }
+
     case 'setContractDeadlines': {
       if (!CONTRACT_DEADLINE_OPTIONS.includes(command.percent)) return 'invalid_amount';
       state.world.contractDeadlinePercent = command.percent;

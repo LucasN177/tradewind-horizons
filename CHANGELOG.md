@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.6 – 2026-12-16
+
+- Hauptinsel umlegen: Im Insel-Menü unter „Schiffe“ macht „Zur Hauptinsel machen“ jede erschlossene Insel zur Werft-Insel. Ein Anker ⚓ am Inselnamen zeigt, welche es gerade ist
+- Vorkommen deutlicher: Symbole an den Inselnamen auf der Karte (🐟 Fisch, 🌲 Holz, ⛏️ Eisenerz, 🪨 Kohle, 🟠 Kupfer), ein eigener Abschnitt „Vorkommen“ oben im Insel-Menü, und beim Bauen steht, auf welchen Inseln es ein fehlendes Vorkommen gibt
+
 ## 0.6.5 – 2026-12-16
 
 - Werft: Schiffe kauft man jetzt über den neuen Knopf „Werft“ oben statt im Insel-Menü

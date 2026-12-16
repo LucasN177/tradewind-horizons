@@ -172,6 +172,8 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'shipBrokeDown':
       return `Motorschaden: ${shipName(event.shipId)} kommt nur langsam voran`;
+    case 'homeIslandChanged':
+      return `Neue Hauptinsel: ${islandName(state, event.islandId)}. Neue Schiffe laufen dort vom Stapel`;
     case 'shipRepaired':
       return `${shipName(event.shipId)} ${event.auto ? 'automatisch ' : ''}repariert (${formatMoney(event.cost)})`;
     case 'contractOffered':

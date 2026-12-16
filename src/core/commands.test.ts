@@ -90,6 +90,19 @@ describe('commands', () => {
     expect(bought?.location).toEqual({ kind: 'docked', islandId: 'b' });
   });
 
+  it('moves the main island to a developed island', () => {
+    const { state, events } = step(newTestGame(), testDefs, [
+      { type: 'setHomeIsland', islandId: 'b' },
+    ]);
+    expect(state.world.homeIslandId).toBe('b');
+    expect(events[0]).toMatchObject({ type: 'homeIslandChanged', islandId: 'b' });
+
+    const locked = newTestGame();
+    locked.islands.b!.unlocked = false;
+    expect(rejection(locked, { type: 'setHomeIsland', islandId: 'b' })).toBe('island_locked');
+    expect(rejection(locked, { type: 'setHomeIsland', islandId: 'x' })).toBe('unknown_island');
+  });
+
   it('validates routes', () => {
     const game = newTestGame();
     expect(

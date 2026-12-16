@@ -1,6 +1,7 @@
 import { shipPosition, type GameState } from '../core/index.ts';
 import { select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
+import { depositIcons } from '../render/deposits.ts';
 import { weatherIcon } from './format.ts';
 
 const PADDING = 120;
@@ -101,8 +102,19 @@ export function MapView() {
               fontWeight="600"
               fill="#f1e3c2"
             >
+              {game.world.homeIslandId === island.id ? '⚓ ' : ''}
               {island.unlocked ? island.name : `🔒 ${island.name}`}
             </text>
+            {island.deposits.length > 0 ? (
+              <text
+                x={island.position.x}
+                y={island.position.y + ISLAND_RADIUS + 58}
+                textAnchor="middle"
+                fontSize="22"
+              >
+                {depositIcons(island.deposits)}
+              </text>
+            ) : null}
             <text
               x={island.position.x + ISLAND_RADIUS}
               y={island.position.y - ISLAND_RADIUS}
