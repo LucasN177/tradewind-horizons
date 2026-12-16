@@ -34,6 +34,10 @@ const GOOD_COLORS: Record<string, string[]> = {
   yarn: ['#d9c27a', '#c75b5b'],
   cloth: ['#4a6fa5', '#c0392b'],
   clothing: ['#2e8b57', '#e0a526'],
+  sugarcane: ['#9cc45a', '#7fa84a'],
+  sugar: ['#f7f4ee', '#ece6d8'],
+  barrels: ['#8b5a2b', '#6b4a2b'],
+  rum: ['#8a4a1f', '#5e2f12'],
 };
 
 const AWNINGS: [string, string][] = [

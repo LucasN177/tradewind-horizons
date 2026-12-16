@@ -84,6 +84,23 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('brings sugar cane, rum markets and the rum contract into 0.13 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 6);
+    const reef = game.islands['storm-reef']!;
+    const { sugarcane: _s, rum: _r, ...reefMarket } = reef.market;
+    const islands = {
+      ...game.islands,
+      'storm-reef': { ...reef, deposits: ['fishery'], market: reefMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter((t) => t.good !== 'rum');
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(10, { ...game, schemaVersion: 10, islands, world }));
+    expect(state.islands['storm-reef']!.deposits).toEqual(['fishery', 'sugarPlantation']);
+    expect(state.islands['storm-reef']!.market.sugarcane).toBeDefined();
+    expect(state.islands['storm-reef']!.market.rum).toBeDefined();
+    expect(state.world.contractTemplates.filter((t) => t.good === 'rum')).toHaveLength(1);
+  });
+
   it('brings cotton, textile markets and the clothing contract into 0.12 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 5);
     const holm = game.islands['fisher-holm']!;

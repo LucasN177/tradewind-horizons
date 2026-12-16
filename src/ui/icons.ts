@@ -19,6 +19,10 @@ const GOOD_ICONS: Record<string, string> = {
   yarn: '🧶',
   cloth: '🧵',
   clothing: '👕',
+  sugarcane: '🎋',
+  sugar: '🍬',
+  barrels: '🛢️',
+  rum: '🍾',
 };
 
 const BUILDING_ICONS: Record<string, string> = {
@@ -40,6 +44,10 @@ const BUILDING_ICONS: Record<string, string> = {
   spinningMill: '🧶',
   weavingMill: '🪡',
   clothingFactory: '👕',
+  sugarPlantation: '🎋',
+  sugarMill: '🍬',
+  cooperage: '🛢️',
+  distillery: '🍾',
 };
 
 /** Jetty, quay wall, break-bulk terminal, container terminal. */

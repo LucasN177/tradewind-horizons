@@ -750,6 +750,138 @@ function clothingFactory(): BufferGeometry {
   return b.build();
 }
 
+/** Sugar cane field: tall green stalks in rows, a field shelter, cut bundles and an ox cart. */
+function sugarPlantation(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#7a5a38', [-0.18, 0.015, 0.02], [0.7, 0.03, 0.9]);
+  for (let row = 0; row < 5; row++)
+    for (let i = 0; i < 6; i++) {
+      const x = -0.48 + i * 0.12 + (row % 2) * 0.04;
+      const z = -0.36 + row * 0.18;
+      const h = 0.24 + ((i * 7 + row * 3) % 5) * 0.025;
+      b.add('cylinder', '#8fbf4f', [x, h / 2, z], [0.025, h, 0.025]);
+      b.add('cone', '#5f9a3a', [x, h + 0.02, z], [0.09, 0.1, 0.09]);
+    }
+  // Open shelter with a thatched roof.
+  for (const [x, z] of [
+    [0.24, -0.34],
+    [0.48, -0.34],
+    [0.24, -0.1],
+    [0.48, -0.1],
+  ] as const)
+    b.add('box', C.woodDark, [x, 0.11, z], [0.025, 0.22, 0.025]);
+  b.add('roof', '#c9a85a', [0.36, 0.22, -0.22], [0.34, 0.12, 0.34]);
+  // Bundles of cut cane and a cart.
+  for (const z of [0.18, 0.26])
+    b.add('cylinder', '#a6c867', [0.3, 0.04, z], [0.07, 0.3, 0.07], [0, 0, Math.PI / 2]);
+  b.add('box', C.wood, [0.42, 0.09, 0.36], [0.2, 0.04, 0.12]);
+  b.add('cylinder', '#a6c867', [0.42, 0.14, 0.36], [0.08, 0.2, 0.08], [0, 0, Math.PI / 2]);
+  for (const z of [0.29, 0.43])
+    b.add('cylinder', C.woodDark, [0.42, 0.05, z], [0.09, 0.015, 0.09], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
+/** Sugar mill: stone boiling house with a tall chimney, crushing rollers and sacks of sugar. */
+function sugarMill(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.02, 0], [1.0, 0.04, 0.72]);
+  b.gable([-0.1, 0.04, -0.12], [0.62, 0.3, 0.36], { wall: C.stoneLight, roof: C.roof, windows: 3 });
+  b.chimney([0.32, 0.04, -0.24], 1.15, 0.06, C.brick);
+  // Crushing mill: three rollers under a small roof, a cane heap beside it.
+  for (let i = 0; i < 3; i++)
+    b.add(
+      'cylinder16',
+      '#5c6268',
+      [0.32 + (i - 1) * 0.06, 0.12 + (i === 1 ? 0.05 : 0), 0.16],
+      [0.07, 0.18, 0.07],
+      [Math.PI / 2, 0, 0],
+    );
+  b.add('box', C.woodDark, [0.32, 0.27, 0.16], [0.24, 0.02, 0.24]);
+  for (const x of [0.21, 0.43]) b.add('box', C.woodDark, [x, 0.14, 0.16], [0.02, 0.26, 0.02]);
+  b.add('cone', '#a6c867', [0.42, 0.07, 0.36], [0.22, 0.12, 0.16]);
+  // Sacks of sugar on pallets.
+  for (const [x, z] of [
+    [-0.3, 0.28],
+    [-0.1, 0.3],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.05, z], [0.16, 0.02, 0.12]);
+    for (let i = 0; i < 3; i++)
+      b.add(
+        'ball',
+        '#f2ede1',
+        [x - 0.04 + (i % 2) * 0.08, 0.09 + Math.floor(i / 2) * 0.05, z],
+        [0.08, 0.06, 0.1],
+      );
+  }
+  return b.build();
+}
+
+/** Cooperage: timber workshop with a barrel stack, staves and a hoop fire. */
+function cooperage(): BufferGeometry {
+  const b = new Yard();
+  b.gable([-0.18, 0, -0.14], [0.5, 0.26, 0.34], { wall: '#a87a4a', roof: C.roofDark, windows: 2 });
+  b.add('box', C.woodDark, [-0.18, 0.03, -0.14], [0.52, 0.06, 0.36]);
+  // Pyramid of barrels and a few standing ones.
+  for (let i = 0; i < 3; i++) b.barrel([0.22 + i * 0.1, 0, -0.2], i % 2 ? '#7a5532' : '#6b4a2b');
+  for (let i = 0; i < 2; i++)
+    b.add(
+      'cylinder',
+      '#7a5532',
+      [0.27 + i * 0.1, 0.13, -0.2],
+      [0.09, 0.12, 0.09],
+      [Math.PI / 2, 0, 0],
+    );
+  for (const [x, z] of [
+    [0.4, 0.2],
+    [0.3, 0.3],
+    [-0.36, 0.3],
+  ] as const)
+    b.barrel([x, 0, z], '#7a5532');
+  // Staves leaning on a rack, hoops, workbench and a small fire.
+  b.add('box', C.woodDark, [0.05, 0.1, 0.12], [0.3, 0.02, 0.02]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', C.woodLight, [-0.07 + i * 0.05, 0.08, 0.14], [0.03, 0.16, 0.008], [-0.2, 0, 0]);
+  b.add('ring', '#3e454d', [-0.12, 0.1, 0.3], [0.12, 0.12, 0.12], [Math.PI / 2, 0, 0]);
+  b.add('ring', '#3e454d', [-0.12, 0.12, 0.3], [0.1, 0.1, 0.1], [Math.PI / 2, 0, 0]);
+  b.add('cone', '#e07a2a', [0.14, 0.05, 0.36], [0.07, 0.08, 0.07]);
+  b.add('cylinder', C.stone, [0.14, 0.015, 0.36], [0.12, 0.03, 0.12]);
+  return b.build();
+}
+
+/** Rum distillery: brick still house with copper pot stills, a cask warehouse and a sign. */
+function distillery(): BufferGeometry {
+  const b = new Yard();
+  const copper = '#c07a45';
+  b.add('box', C.concrete, [0, 0.02, 0], [1.02, 0.04, 0.76]);
+  // Still house with tall windows and an open front showing the stills.
+  b.add('box', C.brick, [-0.18, 0.22, -0.12], [0.56, 0.4, 0.4]);
+  b.add('roof', C.slate, [-0.18, 0.42, -0.12], [0.62, 0.2, 0.46]);
+  b.add('box', '#3a2a22', [-0.18, 0.18, 0.082], [0.42, 0.28, 0.01]);
+  for (const x of [-0.32, -0.04]) {
+    b.add('ball', copper, [x, 0.14, 0.16], [0.16, 0.18, 0.16]);
+    b.add('cone', copper, [x, 0.27, 0.16], [0.07, 0.12, 0.07]);
+    b.beam(copper, [x, 0.33, 0.16], [x + 0.12, 0.24, 0.24], 0.015);
+  }
+  b.chimney([-0.4, 0.04, -0.26], 0.95, 0.045, C.brickDark);
+  // Cask warehouse with barrels in racks.
+  b.gable([0.32, 0.04, -0.14], [0.3, 0.26, 0.36], { wall: C.wall, roof: C.roofDark, windows: 1 });
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < 3; i++)
+      b.add(
+        'cylinder',
+        '#7a5532',
+        [0.22 + i * 0.1, 0.07 + row * 0.08, 0.16],
+        [0.08, 0.11, 0.08],
+        [Math.PI / 2, 0, 0],
+      );
+  b.add('box', C.woodDark, [0.32, 0.03, 0.16], [0.32, 0.02, 0.12]);
+  // Hanging sign with a bottle.
+  b.add('box', C.woodDark, [0.08, 0.3, 0.3], [0.015, 0.3, 0.015]);
+  b.add('box', '#2b1d14', [0.13, 0.4, 0.3], [0.1, 0.07, 0.01]);
+  b.add('cylinder', '#8a4a1f', [0.13, 0.4, 0.307], [0.025, 0.05, 0.01]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -769,6 +901,10 @@ const MODELS: Record<string, () => BufferGeometry> = {
   spinningMill,
   weavingMill,
   clothingFactory,
+  sugarPlantation,
+  sugarMill,
+  cooperage,
+  distillery,
 };
 
 function fallback(): BufferGeometry {
@@ -812,6 +948,10 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}
       {producing && type === 'spinningMill' ? (
         <Smoke position={[-0.44, 1.12, -0.28]} seed={7} />
+      ) : null}
+      {producing && type === 'sugarMill' ? <Smoke position={[0.32, 1.22, -0.24]} seed={9} /> : null}
+      {producing && type === 'distillery' ? (
+        <Smoke position={[-0.4, 1.02, -0.26]} seed={11} />
       ) : null}
       {producing && type === 'cementWorks' ? (
         <Smoke position={[-0.44, 1.32, 0.2]} seed={5} />

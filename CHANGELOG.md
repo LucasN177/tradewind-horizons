@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.14.0 – 2026-12-16
+
+- Neue Kette Zucker und Rum: 🎋 Zuckerrohrfeld → 🍬 Zuckermühle (Zucker); 🛢️ Böttcherei macht aus Brettern Fässer; 🍾 Rumbrennerei braucht 2 Zucker und 1 Fass für 2 Rum
+- Zuckerrohr wächst auf Sturmriff (neues Vorkommen, dort auch am Markt); Waldeck verkauft Fässer, Fischerholm kauft welche
+- Zucker kauft Neuhaven, Rum bringt viel Geld in Neuhaven, Ostkap und Sturmriff; Ostkap vergibt ab Ansehen 60 Rumverträge
+- Die Rumbrennerei gibt es ab Stufe Reederei, gebaut mit Brettern und Stahl; Zuckermühle mit Brettern
+- Eigene 3D-Modelle: Zuckerrohrfeld mit Strohdach-Unterstand und Ochsenkarren, Zuckermühle mit Walzen und Schornstein, Böttcherei mit Fassstapeln und Reifen, Rumbrennerei mit kupfernen Brennblasen und Fasslager
+- Laufende Spielstände bekommen Vorkommen, Marktwaren und den Rumvertrag automatisch (Schema 11)
+
 ## 0.13.0 – 2026-12-16
 
 - Neue Textil-Kette in vier Stufen: 🌱 Baumwollfeld → 🧶 Spinnerei (Garn) → 🪡 Weberei (Stoff) → 👕 Kleiderfabrik (Kleidung)

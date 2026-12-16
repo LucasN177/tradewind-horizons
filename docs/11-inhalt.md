@@ -4,15 +4,16 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 ## Produktionsketten
 
-| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                                        | Rezept je Zyklus                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)                                  | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot                    |
-| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                                                  | → 3 Frischfisch · 3 → 2 Konserven                         |
-| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                                          | → 3 Rundholz · 3 → 2 Bretter                              |
-| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150)                         | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl                      |
-| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                                        | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2                       |
-| Zement     | Steinbruch* (3.500 · 30) + Kohle → Zementwerk (7.000 · 60)                                              | → 3 Kalkstein · 3 Kalkstein + 1 Kohle → 2 Zement          |
-| Textil     | Baumwollfeld* (2.500 · 25) → Spinnerei (4.500 · 45) → Weberei (6.000 · 60) → Kleiderfabrik (9.000 · 80) | → 3 Baumwolle · 3 → 2 Garn · 2 → 2 Stoff · 2 → 2 Kleidung |
+| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                                                           | Rezept je Zyklus                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)                                                     | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot                                           |
+| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                                                                     | → 3 Frischfisch · 3 → 2 Konserven                                                |
+| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                                                             | → 3 Rundholz · 3 → 2 Bretter                                                     |
+| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150)                                            | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl                                             |
+| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                                                           | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2                                              |
+| Zement     | Steinbruch* (3.500 · 30) + Kohle → Zementwerk (7.000 · 60)                                                                 | → 3 Kalkstein · 3 Kalkstein + 1 Kohle → 2 Zement                                 |
+| Textil     | Baumwollfeld* (2.500 · 25) → Spinnerei (4.500 · 45) → Weberei (6.000 · 60) → Kleiderfabrik (9.000 · 80)                    | → 3 Baumwolle · 3 → 2 Garn · 2 → 2 Stoff · 2 → 2 Kleidung                        |
+| Rum        | Zuckerrohrfeld* (2.500 · 25) → Zuckermühle (4.000 · 40); Böttcherei (3.000 · 30) aus Brettern; → Rumbrennerei (8.000 · 70) | → 3 Zuckerrohr · 3 → 2 Zucker · 2 Bretter → 2 Fässer · 2 Zucker + 1 Fass → 2 Rum |
 
 \* braucht ein passendes Vorkommen auf der Insel. Frischfisch ist Kühlware: nur das Kühlschiff transportiert ihn, sonst wird er vor Ort zu Konserven verarbeitet.
 
@@ -32,12 +33,12 @@ Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.0
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                             |
-| -------------- | ---------- | --------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                              |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik          |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal |
+| Stufe          | Ab Ansehen | Schaltet frei                                                           |
+| -------------- | ---------- | ----------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                            |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik                        |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal               |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
@@ -60,6 +61,8 @@ Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wir
 | Feeder-Containerschiff                   | 80 Stahl                        |
 
 Das Zementwerk braucht 20 Bretter. Kalkstein gibt es im Archipel am Steinbruch-Vorkommen auf Ostkap; Kohle auf Eisenfels und (seit 0.12.0) am Markt von Neuhaven. Zement kaufen Neuhaven, Eisenfels und Sturmriff; in Kapitel 3 verkauft Eisenfels Zement.
+
+Zucker und Rum (seit 0.14.0): Zuckerrohr wächst im Archipel auf Sturmriff (Vorkommen, auch am Markt). Die Zuckermühle braucht 20 Bretter, die Rumbrennerei 20 Bretter und 10 Stahl. Fässer macht die Böttcherei aus Brettern (Waldeck verkauft auch welche). Zucker kauft Neuhaven, Rum Neuhaven, Ostkap und Sturmriff; Ostkap bietet ab Ansehen 60 Rumverträge an.
 
 Textil (seit 0.13.0): Baumwolle wächst im Archipel auf Fischerholm (Vorkommen, auch am Markt). Die Spinnerei braucht 20 Bretter, die Weberei 20 Bretter und 10 Stahl, die Kleiderfabrik 10 Stahl und 15 Zement. Garn kauft Westbucht, Stoff und Kleidung Neuhaven, Kleidung auch Ostkap und Eisenfels; Neuhaven bietet ab Ansehen 65 Kleidungsverträge an.
 
