@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { Color, UniformsLib, UniformsUtils, Vector2, Vector3, type ShaderMaterial } from 'three';
+import { Color, UniformsLib, UniformsUtils, Vector3, type ShaderMaterial } from 'three';
 import { ISLAND_RADIUS, type Vec2 } from './layout.ts';
 import { palette } from './palette.ts';
 
@@ -11,13 +11,14 @@ const R = ISLAND_RADIUS.toFixed(1);
 
 /** Shared GLSL: distance to the nearest island centre. */
 const nearestIsland = /* glsl */ `
-  uniform vec2 uCalm[${MAX_CALM_SPOTS}];
+  uniform vec3 uCalm[${MAX_CALM_SPOTS}];
   uniform int uCalmCount;
+  // Distance to the nearest island centre, shrunk by that island's growth (xy centre, z scale).
   float nearestIsland(vec2 p) {
     float nearest = 1e6;
     for (int i = 0; i < ${MAX_CALM_SPOTS}; i++) {
       if (i >= uCalmCount) break;
-      nearest = min(nearest, distance(p, uCalm[i]));
+      nearest = min(nearest, distance(p, uCalm[i].xy) / uCalm[i].z);
     }
     return nearest;
   }
@@ -155,7 +156,7 @@ export function Water({
   /** Per-pixel ripples, glints and foam (off on the low quality level). */
   detail: boolean;
   /** Island centres in world coordinates (the shader works with world positions). */
-  calmSpots: readonly Vec2[];
+  calmSpots: readonly (Vec2 & { scale: number })[];
 }) {
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
@@ -172,7 +173,7 @@ export function Water({
       uCalm: {
         value: Array.from({ length: MAX_CALM_SPOTS }, (_, i) => {
           const spot = calmSpots[i];
-          return new Vector2(spot?.x ?? 0, spot?.z ?? 0);
+          return new Vector3(spot?.x ?? 0, spot?.z ?? 0, spot?.scale ?? 1);
         }),
       },
       uCalmCount: { value: Math.min(calmSpots.length, MAX_CALM_SPOTS) },

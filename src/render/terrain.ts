@@ -52,7 +52,24 @@ export function islandAngle(x: number, z: number): number {
   return Math.atan2(x, z);
 }
 
-/** Coast distance from the centre in direction `angle`; calm and round around the harbour. */
+/** Shortest difference between two angles. */
+function angleDelta(a: number, b: number): number {
+  let d = (a - b) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+/** Smooth maximum: keeps the coast clear of the building ring without a visible kink. */
+function softMax(a: number, b: number, k: number): number {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.max(a, b) + (h * h * k) / 4;
+}
+
+/**
+ * Coast distance from the centre in direction `angle`: lobes, peninsulas, bays and an
+ * elongation; calm and round around the harbour, grown by the island's scale at the back.
+ */
 export function coastRadius(style: IslandStyle, angle: number): number {
   const [l0, l1, l2] = style.lobes;
   const [a0, a1, a2] = style.amplitudes;
@@ -60,9 +77,19 @@ export function coastRadius(style: IslandStyle, angle: number): number {
   const wobble =
     a0 * Math.sin(angle * l0 + p) +
     a1 * Math.sin(angle * l1 + p * 2) +
-    a2 * Math.sin(angle * l2 + p * 3);
-  const front = 0.25 + 0.75 * smooth(0.35, 1.1, Math.abs(angle));
-  return ISLAND_RADIUS * (1 + wobble * front);
+    a2 * Math.sin(angle * l2 + p * 3) +
+    0.018 * Math.sin(angle * 17 + p * 5) +
+    0.012 * Math.sin(angle * 23 - p * 3);
+  let shape = style.stretch * Math.cos(angle - style.stretchAxis) ** 2 - style.stretch * 0.35;
+  for (const cape of style.capes) {
+    const d = angleDelta(angle, cape.angle) / cape.width;
+    shape += cape.amount * Math.exp(-d * d);
+  }
+  const front = smooth(0.35, 1.1, Math.abs(angle));
+  const back = smooth(0.5, 1.7, Math.abs(angle));
+  const factor = 1 + wobble * (0.25 + 0.75 * front) + shape * front;
+  const grown = factor * (1 + (style.scale - 1) * back);
+  return ISLAND_RADIUS * softMax(grown, 0.8, 0.12);
 }
 
 function hash(x: number, z: number): number {
@@ -91,10 +118,16 @@ function fbm(x: number, z: number): number {
   );
 }
 
-/** Back-and-sides spot at `radius` (relative to ISLAND_RADIUS), away from the harbour. */
-function backSpot(random: () => number, inner: number, outer: number, spread = 1.3) {
+/** Back-and-sides spot at `inner`–`outer` of the way to the coast, away from the harbour. */
+function backSpot(
+  style: IslandStyle,
+  random: () => number,
+  inner: number,
+  outer: number,
+  spread = 1.5,
+) {
   const angle = Math.PI + (random() - 0.5) * 2 * spread;
-  const r = ISLAND_RADIUS * (inner + random() * (outer - inner));
+  const r = coastRadius(style, angle) * (inner + random() * (outer - inner));
   return { x: Math.sin(angle) * r, z: Math.cos(angle) * r };
 }
 
@@ -110,29 +143,50 @@ export function terrainShape(style: IslandStyle, seed: number): TerrainShape {
     sharp: boolean,
   ) => {
     for (let i = 0; i < count; i++) {
-      const spot = backSpot(random, inner, outer);
+      const spot = backSpot(style, random, inner, outer);
       bumps.push({
         ...spot,
-        radius: size[0] + random() * (size[1] - size[0]),
-        height: height[0] + random() * (height[1] - height[0]),
+        radius: (size[0] + random() * (size[1] - size[0])) * Math.sqrt(style.scale),
+        height: (height[0] + random() * (height[1] - height[0])) * (0.85 + 0.25 * style.scale),
         sharp,
       });
     }
   };
   switch (style.biome) {
     case 'rocky':
-      add(2 + Math.floor(random() * 2), 0.72, 0.92, [2.0, 2.8], [2.6, 4.2], true);
-      add(2, 0.6, 0.85, [1.6, 2.2], [0.6, 1.1], false);
+      add(
+        2 + Math.floor(random() * 2) + (style.scale > 1.3 ? 1 : 0),
+        0.62,
+        0.82,
+        [2.0, 2.8],
+        [2.6, 4.2],
+        true,
+      );
+      add(2, 0.5, 0.78, [1.6, 2.2], [0.6, 1.1], false);
       break;
     case 'forest':
-      add(1 + Math.floor(random() * 2), 0.7, 0.88, [2.4, 3.2], [1.2, 2.0], false);
-      add(1, 0.62, 0.8, [1.6, 2.2], [0.5, 0.9], false);
+      add(
+        1 + Math.floor(random() * 2) + (style.scale > 1.3 ? 1 : 0),
+        0.6,
+        0.8,
+        [2.4, 3.2],
+        [1.2, 2.0],
+        false,
+      );
+      add(1, 0.5, 0.72, [1.6, 2.2], [0.5, 0.9], false);
       break;
     case 'meadow':
-      add(2 + Math.floor(random() * 2), 0.64, 0.86, [1.8, 2.6], [0.45, 1.0], false);
+      add(
+        2 + Math.floor(random() * 2) + (style.scale > 1.3 ? 1 : 0),
+        0.55,
+        0.8,
+        [1.8, 2.6],
+        [0.45, 1.0],
+        false,
+      );
       break;
     case 'atoll':
-      add(1 + Math.floor(random() * 2), 0.6, 0.75, [1.4, 2.0], [0.25, 0.5], false);
+      add(1 + Math.floor(random() * 2), 0.5, 0.7, [1.4, 2.0], [0.25, 0.5], false);
       break;
   }
   let pond: Pond | null = null;
@@ -295,6 +349,20 @@ export function terrainGeometry(
       positions.push(x, terrainHeight(shape, x, z), z);
     }
   }
+  // Floor ring well beyond the shallow water of even the biggest island.
+  rings.push(0);
+  const floor =
+    Math.max(
+      ...Array.from({ length: segments }, (_, s) =>
+        coastRadius(shape.style, (s / segments) * Math.PI * 2 - Math.PI),
+      ),
+    ) *
+      SKIRT +
+    2;
+  for (let s = 0; s < segments; s++) {
+    const angle = (s / segments) * Math.PI * 2 - Math.PI;
+    positions.push(Math.sin(angle) * floor, SKIRT_DEPTH - 0.3, Math.cos(angle) * floor);
+  }
   const index: number[] = [];
   for (let s = 0; s < segments; s++) index.push(0, 1 + s, 1 + ((s + 1) % segments));
   for (let k = 0; k < rings.length - 1; k++) {
@@ -375,6 +443,32 @@ export function surfGeometry(
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
   geometry.setAttribute('aEdge', new BufferAttribute(new Float32Array(edge), 1));
   geometry.setAttribute('aAngle', new BufferAttribute(new Float32Array(angles), 1));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+/** Flat band following the coast between `inner` and `outer` (relative to the coast). */
+export function outlineGeometry(
+  shape: TerrainShape,
+  segments: number,
+  inner: number,
+  outer: number,
+  y: number,
+): BufferGeometry {
+  const positions: number[] = [];
+  for (let s = 0; s <= segments; s++) {
+    const angle = (s / segments) * Math.PI * 2 - Math.PI;
+    const coast = coastRadius(shape.style, angle);
+    for (const t of [inner, outer])
+      positions.push(Math.sin(angle) * coast * t, y, Math.cos(angle) * coast * t);
+  }
+  const index: number[] = [];
+  for (let s = 0; s < segments; s++) {
+    const a = s * 2;
+    index.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
   geometry.setIndex(index);
   return geometry;
 }

@@ -118,18 +118,18 @@ interface Gull {
 }
 
 /** Gulls circling above an island. */
-export function Gulls({ count, seed }: { count: number; seed: number }) {
+export function Gulls({ count, seed, scale = 1 }: { count: number; seed: number; scale?: number }) {
   const group = useRef<Group>(null);
   const gulls = useMemo<Gull[]>(() => {
     const random = decorationRandom(seed ^ 0x9e3779b9);
     return Array.from({ length: count }, () => ({
-      radius: ISLAND_RADIUS * (0.6 + random() * 0.9),
+      radius: ISLAND_RADIUS * scale * (0.6 + random() * 0.9),
       height: 3.2 + random() * 2.5,
       speed: (0.25 + random() * 0.2) * (random() < 0.5 ? -1 : 1),
       phase: random() * Math.PI * 2,
       flap: 5 + random() * 3,
     }));
-  }, [count, seed]);
+  }, [count, seed, scale]);
 
   useFrame(({ clock }) => {
     const g = group.current;
@@ -228,6 +228,79 @@ export function Surf({ geometry, strength = 1 }: { geometry: BufferGeometry; str
         ref={material}
         vertexShader={surfVertex}
         fragmentShader={surfFragment}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        fog
+      />
+    </mesh>
+  );
+}
+
+const wakeVertex = /* glsl */ `
+  varying vec2 vUv;
+  #include <fog_pars_vertex>
+  void main() {
+    vUv = uv;
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }
+`;
+
+const wakeFragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uStrength;
+  varying vec2 vUv;
+  #include <fog_pars_fragment>
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  }
+  void main() {
+    // The plane lies behind the stern: uv.y runs away from the ship, so along = 1 at the stern.
+    float along = 1.0 - vUv.y;
+    float x = vUv.x - 0.5;
+    float spread = mix(0.48, 0.1, along);
+    // Two diverging arms (the Kelvin wedge) and churned water right behind the stern.
+    float arms = 1.0 - smoothstep(0.0, 0.05 + 0.04 * (1.0 - along), abs(abs(x) - spread * 0.9));
+    float churn = (1.0 - smoothstep(0.0, 0.12 + 0.1 * (1.0 - along), abs(x))) * smoothstep(0.2, 1.0, along);
+    float n = noise(vec2(x * 18.0, along * 14.0 + uTime * 1.5));
+    float alpha = (arms * 0.6 + churn * 0.75) * (0.45 + 0.55 * n) * smoothstep(0.0, 0.6, along) * uStrength;
+    gl_FragColor = vec4(vec3(0.96, 0.99, 0.98), alpha);
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }
+`;
+
+/** Foam wake behind a ship; `strength` follows the ship's speed (0 = at rest). */
+export function Wake({ strength, length }: { strength: { value: number }; length: number }) {
+  const material = useRef<ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      ...UniformsUtils.clone(UniformsLib.fog),
+      uTime: { value: 0 },
+      uStrength: strength,
+    }),
+    [strength],
+  );
+  useFrame(({ clock }) => {
+    const u = material.current?.uniforms;
+    if (u?.uTime) u.uTime.value = clock.elapsedTime;
+  });
+  const wakeLength = length * 3.2;
+  return (
+    <mesh
+      position={[0, -0.02, -length * 0.45 - wakeLength / 2]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      renderOrder={1}
+    >
+      <planeGeometry args={[length * 1.4, wakeLength]} />
+      <shaderMaterial
+        ref={material}
+        vertexShader={wakeVertex}
+        fragmentShader={wakeFragment}
         uniforms={uniforms}
         transparent
         depthWrite={false}

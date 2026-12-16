@@ -4,6 +4,8 @@ import { newTestGame, testDefs } from '../core/testing/fixtures.ts';
 import { oreAtoB, withRoute } from '../core/testing/helpers.ts';
 import {
   PORT_DISTANCE,
+  islandScale,
+  MAX_ISLAND_SCALE,
   berthOffset,
   centroid,
   damp,
@@ -92,5 +94,19 @@ describe('scene layout', () => {
     const a = decorationRandom(42);
     const b = decorationRandom(42);
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+
+  it('lets islands with open sea around them grow', () => {
+    const game = newTestGame();
+    const ids = Object.keys(game.islands);
+    for (const id of ids) {
+      const scale = islandScale(game, id);
+      expect(scale).toBeGreaterThanOrEqual(1);
+      expect(scale).toBeLessThanOrEqual(MAX_ISLAND_SCALE);
+    }
+    const [first] = ids;
+    if (!first) throw new Error('no island');
+    const alone = { ...game, islands: { [first]: game.islands[first]! } };
+    expect(islandScale(alone, first)).toBe(MAX_ISLAND_SCALE);
   });
 });

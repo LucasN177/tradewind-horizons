@@ -71,6 +71,27 @@ export function worldExtent(game: GameState): number {
   );
 }
 
+/** Largest growth of an island with plenty of open sea around it. */
+export const MAX_ISLAND_SCALE = 1.6;
+
+/**
+ * How much an island grows at its back and sides: islands close to a neighbour keep the
+ * standard size, lonely ones grow up to MAX_ISLAND_SCALE. Decoration only.
+ */
+export function islandScale(game: GameState, id: string): number {
+  const island = game.islands[id];
+  if (!island) return 1;
+  const here = toWorld(island.position);
+  let nearest = Infinity;
+  for (const other of Object.values(game.islands)) {
+    if (other.id === id) continue;
+    const p = toWorld(other.position);
+    nearest = Math.min(nearest, Math.hypot(p.x - here.x, p.z - here.z));
+  }
+  if (!Number.isFinite(nearest)) return MAX_ISLAND_SCALE;
+  return 1 + Math.min(MAX_ISLAND_SCALE - 1, Math.max(0, (nearest - 28) / 30));
+}
+
 /** The harbour faces the centre of the archipelago (towards the other islands). */
 export function portAngle(island: IslandState, center: Vec2): number {
   const p = toWorld(island.position);

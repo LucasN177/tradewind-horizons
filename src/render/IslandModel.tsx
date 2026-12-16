@@ -29,6 +29,7 @@ import {
   groundPalette,
   islandAngle,
   POND_LEVEL,
+  outlineGeometry,
   surfGeometry,
   terrainGeometry,
   terrainHeight,
@@ -122,7 +123,7 @@ function spots(shape: TerrainShape, random: () => number, taken: Spot[]) {
     const found: Spot[] = [];
     for (let tries = 0; tries < count * 12 && found.length < count; tries++) {
       const angle = random() * Math.PI * 2 - Math.PI;
-      const r = ISLAND_RADIUS * 1.1 * Math.sqrt(random());
+      const r = coastRadius(style, angle) * 1.02 * Math.sqrt(random());
       const x = Math.sin(angle) * r;
       const z = Math.cos(angle) * r;
       // Harbour, quay and the way up to it.
@@ -158,8 +159,8 @@ function decorations(
   const find = spots(shape, random, taken);
   const wood = tint(palette.trunk, muted);
   // The bigger islands carry more: the quality preset counts for the old, smaller ones.
-  const amount = trees / 9;
-  const count = Math.max(2, Math.round(trees * style.treeFactor * 1.8));
+  const amount = (trees / 9) * style.scale ** 1.5;
+  const count = Math.max(2, Math.round(trees * style.treeFactor * 1.8 * style.scale ** 2));
   const grassy = (s: { t: number; up: number }) => s.t < style.grassRatio - 0.02 && s.up > 0.8;
   const shade = (hex: string, spread = 0.12) => {
     const c = tint(hex, muted);
@@ -476,6 +477,8 @@ export function Terrain({
   muted = false,
   weather = 'calm',
   segments = 72,
+  scale = 1,
+  selected = false,
 }: {
   seed: number;
   trees: number;
@@ -486,13 +489,17 @@ export function Terrain({
   weather?: WeatherKind;
   /** Terrain detail around the island. */
   segments?: number;
+  /** Growth of back and sides (see islandScale). */
+  scale?: number;
+  /** Draw the selection outline along the coast. */
+  selected?: boolean;
 }) {
   const depositKey = deposits.join(',');
   // Eased towards the weather's wind in the frame loop (a uniform, not React state).
   const [wind] = useState(() => ({ value: WIND[weather] }));
   const material = useMemo(() => swayMaterial(wind), [wind]);
-  const { ground, surf, decor, pond } = useMemo(() => {
-    const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed);
+  const { ground, surf, outline, decor, pond } = useMemo(() => {
+    const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed, scale);
     const shape = terrainShape(style, seed);
     return {
       ground: terrainGeometry(
@@ -501,10 +508,11 @@ export function Terrain({
         segments,
       ),
       surf: surfGeometry(shape, segments, WATER_LEVEL),
+      outline: outlineGeometry(shape, segments, 1.22, 1.27, WATER_LEVEL + 0.03),
       decor: decorations(shape, seed, trees, muted, !muted),
       pond: shape.pond,
     };
-  }, [seed, trees, depositKey, muted, segments]);
+  }, [seed, trees, depositKey, muted, segments, scale]);
 
   useFrame(({ clock }, dt) => {
     tickSway(clock.elapsedTime);
@@ -515,9 +523,10 @@ export function Terrain({
     () => () => {
       ground.dispose();
       surf.dispose();
+      outline.dispose();
       decor?.dispose();
     },
-    [ground, surf, decor],
+    [ground, surf, outline, decor],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -526,6 +535,11 @@ export function Terrain({
       <mesh geometry={ground} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.95} />
       </mesh>
+      {selected ? (
+        <mesh geometry={outline} renderOrder={2}>
+          <meshBasicMaterial color={palette.selected} depthWrite={false} />
+        </mesh>
+      ) : null}
       <Surf geometry={surf} strength={WIND[weather] > 2 ? 1.25 : 1} />
       {pond ? (
         <mesh position={[pond.x, POND_LEVEL, pond.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>

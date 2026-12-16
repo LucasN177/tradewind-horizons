@@ -1,184 +1,521 @@
 import { useMemo, type ReactNode } from 'react';
-import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, Shape } from 'three';
+import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  CylinderGeometry,
+  DoubleSide,
+  Euler,
+  Matrix4,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette } from './palette.ts';
 
-/**
- * Hull outline seen from above (bow towards -z after rotation), extruded upwards.
- * length/width scale the cutter's proportions; bluntness widens the bow for cargo ships.
+/*
+ * Ship models, bow towards +z (heading 0), waterline at y = 0. Every ship is one merged,
+ * vertex-coloured mesh plus its sails, so a fleet stays cheap to draw.
  */
-function hullGeometry(
-  length: number,
-  width: number,
-  depth: number,
-  bluntness: number,
-): ExtrudeGeometry {
-  const shape = new Shape();
-  const w = 0.25 * width;
-  // Shape y becomes -z after the rotation below, so the bow is drawn at negative y.
-  shape.moveTo(-w, 0.65 * length);
-  shape.lineTo(w, 0.65 * length);
-  shape.lineTo(w * 1.08, -0.3 * length);
-  shape.lineTo(w * bluntness, -0.78 * length);
-  shape.lineTo(-w * bluntness, -0.78 * length);
-  shape.lineTo(-w * 1.08, -0.3 * length);
-  shape.closePath();
-  const geometry = new ExtrudeGeometry(shape, { depth, bevelEnabled: false });
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, -0.08, 0);
-  return geometry;
+
+interface HullSpec {
+  length: number;
+  beam: number;
+  /** Deck height amidships above the waterline. */
+  freeboard: number;
+  draft: number;
+  /** Extra deck height at the bow. */
+  sheer: number;
+  /** 0 = round, full bow (cutter); higher = sharper. */
+  fineness: number;
+  bottom: string;
+  boot: string;
+  side: string;
+  /** Band along the deck edge. */
+  rail: string;
+  deck: string;
 }
 
-function sailGeometry(): BufferGeometry {
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Half beam at `t` (0 = stern, 1 = bow). */
+function halfBeam(spec: HullSpec, t: number): number {
+  const stern = 0.78 + 0.22 * smooth(0, 0.22, t);
+  const bow = t <= 0.55 ? 1 : 1 - Math.pow((t - 0.55) / 0.45, 1.4 + spec.fineness);
+  return (spec.beam / 2) * stern * Math.max(0, bow);
+}
+
+/**
+ * Hull from cross sections: stern transom, flat sides, a raked, rising bow; coloured in bands
+ * (antifouling below the water, a boot stripe at the waterline, the hull colour, a rail band).
+ */
+function hullGeometry(spec: HullSpec): BufferGeometry {
+  const stations = 16;
+  const colors = {
+    bottom: new Color(spec.bottom),
+    boot: new Color(spec.boot),
+    side: new Color(spec.side),
+    rail: new Color(spec.rail),
+    deck: new Color(spec.deck),
+  };
+  // Section points from the deck edge down to the keel, with their colours.
+  const section = (t: number) => {
+    const w = halfBeam(spec, t);
+    const top = spec.freeboard + spec.sheer * smooth(0.55, 1, t) ** 2 + 0.02 * smooth(0.15, 0, t);
+    const keel = -spec.draft * (1 - 0.75 * smooth(0.7, 1, t)) * (1 - 0.25 * smooth(0.15, 0, t));
+    const z = (t - 0.5) * spec.length + 0.06 * spec.length * smooth(0.8, 1, t) ** 2;
+    return {
+      z,
+      top,
+      points: [
+        { x: w, y: top, c: colors.rail },
+        { x: w, y: top - 0.045, c: colors.rail },
+        { x: w, y: top - 0.045, c: colors.side },
+        { x: w * 0.995, y: 0.035, c: colors.side },
+        { x: w * 0.995, y: 0.035, c: colors.boot },
+        { x: w * 0.985, y: -0.01, c: colors.boot },
+        { x: w * 0.985, y: -0.01, c: colors.bottom },
+        { x: w * 0.88, y: keel * 0.6, c: colors.bottom },
+        { x: w * 0.45, y: keel * 0.95, c: colors.bottom },
+        { x: 0, y: keel, c: colors.bottom },
+      ],
+    };
+  };
+  const sections = Array.from({ length: stations + 1 }, (_, i) => section(i / stations));
+  const positions: number[] = [];
+  const vertexColors: number[] = [];
+  const tri = (a: number[], b: number[], c: number[], color: Color[]) => {
+    positions.push(...a, ...b, ...c);
+    for (const col of color) vertexColors.push(col.r, col.g, col.b);
+  };
+  for (const sign of [1, -1]) {
+    for (let i = 0; i < stations; i++) {
+      const a = sections[i];
+      const b = sections[i + 1];
+      if (!a || !b) continue;
+      for (let k = 0; k < a.points.length - 1; k++) {
+        const p0 = a.points[k];
+        const p1 = a.points[k + 1];
+        const q0 = b.points[k];
+        const q1 = b.points[k + 1];
+        if (!p0 || !p1 || !q0 || !q1) continue;
+        // Zero-height steps only switch colour.
+        if (p0.y === p1.y && p0.x === p1.x) continue;
+        const A = [sign * p0.x, p0.y, a.z];
+        const B = [sign * p1.x, p1.y, a.z];
+        const C = [sign * q1.x, q1.y, b.z];
+        const D = [sign * q0.x, q0.y, b.z];
+        const col = [p0.c, p1.c, q1.c];
+        // Outward-facing triangles on both sides.
+        if (sign < 0) {
+          tri(A, B, C, col);
+          tri(A, C, D, [p0.c, q1.c, q0.c]);
+        } else {
+          tri(A, C, B, [p0.c, q1.c, p1.c]);
+          tri(A, D, C, [p0.c, q0.c, q1.c]);
+        }
+      }
+    }
+  }
+  // Transom at the stern.
+  const stern = sections[0];
+  if (stern) {
+    const pts = stern.points.filter((p, k, all) => k === 0 || p.y !== all[k - 1]?.y);
+    for (let k = 0; k < pts.length - 1; k++) {
+      const p0 = pts[k];
+      const p1 = pts[k + 1];
+      if (!p0 || !p1) continue;
+      const c = p0.y > 0.03 ? colors.side : colors.bottom;
+      tri([-p0.x, p0.y, stern.z], [p0.x, p0.y, stern.z], [p1.x, p1.y, stern.z], [c, c, c]);
+      tri([-p0.x, p0.y, stern.z], [p1.x, p1.y, stern.z], [-p1.x, p1.y, stern.z], [c, c, c]);
+    }
+  }
+  // Deck, a little below the rail so the bulwark shows.
+  for (let i = 0; i < stations; i++) {
+    const a = sections[i];
+    const b = sections[i + 1];
+    if (!a || !b) continue;
+    const wa = (a.points[0]?.x ?? 0) * 0.97;
+    const wb = (b.points[0]?.x ?? 0) * 0.97;
+    const ya = a.top - 0.035;
+    const yb = b.top - 0.035;
+    const d = colors.deck;
+    tri([-wa, ya, a.z], [wb, yb, b.z], [wa, ya, a.z], [d, d, d]);
+    tri([-wa, ya, a.z], [-wb, yb, b.z], [wb, yb, b.z], [d, d, d]);
+  }
   const geometry = new BufferGeometry();
-  geometry.setAttribute(
-    'position',
-    new Float32BufferAttribute([0, 0.3, 0, 0, 1.25, 0, 0, 0.35, -0.75], 3),
-  );
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(vertexColors), 3));
   geometry.computeVertexNormals();
   return geometry;
 }
 
-function Part({
-  size,
-  position,
-  color,
-}: {
-  size: [number, number, number];
-  position: [number, number, number];
-  color: string;
-}) {
-  return (
-    <mesh position={position} castShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} flatShading />
-    </mesh>
-  );
+type V3 = [number, number, number];
+
+const PRIMITIVES = {
+  box: new BoxGeometry(1, 1, 1),
+  cylinder: new CylinderGeometry(0.5, 0.5, 1, 8),
+  ball: new SphereGeometry(0.5, 8, 6),
+};
+
+/** Collects coloured parts and merges them with the hull into one geometry. */
+class Builder {
+  parts: BufferGeometry[] = [];
+
+  add(
+    shape: keyof typeof PRIMITIVES,
+    color: string,
+    position: V3,
+    size: V3,
+    rotation: V3 = [0, 0, 0],
+    order: 'XYZ' | 'YXZ' = 'XYZ',
+  ): this {
+    const source = PRIMITIVES[shape];
+    const geometry = source.toNonIndexed();
+    geometry.deleteAttribute('uv');
+    geometry.applyMatrix4(
+      new Matrix4().compose(
+        new Vector3(...position),
+        new Quaternion().setFromEuler(new Euler(...rotation, order)),
+        new Vector3(...size),
+      ),
+    );
+    const c = new Color(color);
+    const count = geometry.getAttribute('position').count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) c.toArray(colors, i * 3);
+    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    this.parts.push(geometry);
+    return this;
+  }
+
+  /** A deckhouse with a row of dark windows on all four sides. */
+  house(color: string, position: V3, size: V3, windows = true): this {
+    this.add('box', color, position, size);
+    if (windows) {
+      const [x, y, z] = position;
+      const [w, h, d] = size;
+      const wy = y + h * 0.18;
+      this.add('box', '#1d2b38', [x, wy, z], [w + 0.006, h * 0.18, d * 0.86]);
+      this.add('box', '#1d2b38', [x, wy, z], [w * 0.86, h * 0.18, d + 0.006]);
+    }
+    return this;
+  }
+
+  /** Bridge: deckhouse tiers, wings and a roof. */
+  bridge(z: number, deck: number, width: number, tiers: number, color = palette.hullWhite): this {
+    for (let i = 0; i < tiers; i++) {
+      const w = width * (1 - i * 0.08);
+      this.house(color, [0, deck + 0.075 + i * 0.13, z - i * 0.02], [w, 0.13, 0.26 - i * 0.02]);
+    }
+    const top = deck + tiers * 0.13;
+    this.add('box', color, [0, top - 0.02, z + 0.06], [width * 1.25, 0.025, 0.09]); // wings
+    this.add('box', '#d8dcde', [0, top + 0.012, z], [width * 0.9, 0.02, 0.24]); // roof
+    this.add('cylinder', '#e6e6e6', [0, top + 0.12, z - 0.04], [0.012, 0.22, 0.012]); // mast
+    this.add('box', '#e6e6e6', [0, top + 0.18, z - 0.04], [0.12, 0.01, 0.01]); // radar
+    return this;
+  }
+
+  funnel(z: number, deck: number, band: string, height = 0.2): this {
+    this.add('cylinder', '#3a3f45', [0, deck + height / 2, z], [0.09, height, 0.12]);
+    this.add('cylinder', band, [0, deck + height * 0.68, z], [0.095, height * 0.22, 0.125]);
+    this.add('cylinder', '#1c1c1c', [0, deck + height + 0.01, z], [0.096, 0.03, 0.126]);
+    return this;
+  }
+
+  /** Railing posts along both sides between z0 and z1. */
+  railing(z0: number, z1: number, x: number, y: number): this {
+    const n = Math.max(2, Math.round((z1 - z0) / 0.12));
+    for (const side of [-1, 1]) {
+      this.add('box', '#e6e6e6', [side * x, y + 0.05, (z0 + z1) / 2], [0.008, 0.008, z1 - z0]);
+      for (let i = 0; i <= n; i++)
+        this.add(
+          'box',
+          '#e6e6e6',
+          [side * x, y + 0.025, z0 + ((z1 - z0) * i) / n],
+          [0.006, 0.05, 0.006],
+        );
+    }
+    return this;
+  }
+
+  build(hull: BufferGeometry): BufferGeometry {
+    const merged = mergeGeometries([hull, ...this.parts]);
+    for (const part of this.parts) part.dispose();
+    hull.dispose();
+    return merged;
+  }
 }
 
-/** The old wooden cutter: worn hull, small wheelhouse, one mast. */
-function Cutter({ worn }: { worn: boolean }) {
-  const hull = useMemo(() => hullGeometry(1, 1, 0.28, 0), []);
-  const sail = useMemo(() => sailGeometry(), []);
-  return (
-    <group>
-      <mesh geometry={hull} castShadow>
-        <meshStandardMaterial color={worn ? palette.woodDark : palette.wood} flatShading />
-      </mesh>
-      <Part size={[0.44, 0.02, 1.15]} position={[0, 0.21, 0]} color={palette.plank} />
-      <Part size={[0.32, 0.3, 0.3]} position={[0, 0.38, -0.38]} color={palette.wall} />
-      <mesh position={[0, 0.75, 0.15]} castShadow>
-        <cylinderGeometry args={[0.025, 0.03, 1.1, 5]} />
-        <meshStandardMaterial color={palette.woodDark} flatShading />
-      </mesh>
-      <mesh geometry={sail} position={[0, 0, 0.15]} castShadow>
-        <meshStandardMaterial color={palette.sail} side={2} flatShading />
-      </mesh>
-    </group>
-  );
+/** Ship geometries are shared by every ship of the same class and look. */
+const geometries = new Map<string, BufferGeometry>();
+
+function useGeometry(make: () => BufferGeometry, key: string): BufferGeometry {
+  let geometry = geometries.get(key);
+  if (!geometry) {
+    geometry = make();
+    geometries.set(key, geometry);
+  }
+  return geometry;
 }
 
-/** Steel ships share a hull and an aft superstructure; cargo varies by class. */
-function SteelShip({
-  length,
-  width,
-  hullColor,
-  worn,
-  children,
-}: {
-  length: number;
-  width: number;
-  hullColor: string;
-  worn: boolean;
-  children?: ReactNode;
-}) {
-  const hull = useMemo(() => hullGeometry(length, width, 0.3, 0.35), [length, width]);
-  const stern = 0.65 * length;
+function ShipMesh({ geometry, children }: { geometry: BufferGeometry; children?: ReactNode }) {
   return (
     <group>
-      <mesh geometry={hull} castShadow>
-        <meshStandardMaterial color={worn ? palette.rock : hullColor} flatShading />
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors flatShading roughness={0.75} metalness={0.05} />
       </mesh>
-      <Part
-        size={[0.5 * width - 0.04, 0.02, 1.35 * length]}
-        position={[0, 0.23, -0.05 * length]}
-        color={palette.concrete}
-      />
-      {/* Superstructure and funnel at the stern. */}
-      <Part
-        size={[0.42 * width, 0.36, 0.28]}
-        position={[0, 0.42, stern - 0.2]}
-        color={palette.hullWhite}
-      />
-      <Part size={[0.08, 0.2, 0.1]} position={[0, 0.7, stern - 0.15]} color={palette.hullRed} />
       {children}
     </group>
   );
 }
 
-function Containers({ length, width, rows }: { length: number; width: number; rows: number }) {
-  const stacks: [number, number, number, string][] = [];
-  const columns = 2;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < columns; c++) {
-      const color = palette.containers[(r * 3 + c * 2) % palette.containers.length] ?? '#888';
-      const z = -0.75 * length + 0.35 + r * 0.26;
-      const x = (c - 0.5) * 0.2 * width;
-      stacks.push([x, z, (r + c) % 2 ? 2 : 1, color]);
-    }
-  }
+/** Triangle sail between three points, both sides visible. */
+function Sail({ points, color }: { points: [V3, V3, V3]; color: string }) {
+  const key = points.flat().join(',');
+  const geometry = useMemo(() => {
+    const g = new BufferGeometry();
+    g.setAttribute(
+      'position',
+      new BufferAttribute(new Float32Array(key.split(',').map(Number)), 3),
+    );
+    g.computeVertexNormals();
+    return g;
+  }, [key]);
   return (
-    <group>
-      {stacks.map(([x, z, height, color], i) => (
-        <Part
-          key={i}
-          size={[0.18 * width, 0.12 * height, 0.24]}
-          position={[x, 0.24 + 0.06 * height, z]}
-          color={color}
-        />
-      ))}
-    </group>
+    <mesh geometry={geometry} castShadow>
+      <meshStandardMaterial color={color} side={DoubleSide} flatShading roughness={0.9} />
+    </mesh>
   );
 }
 
-/** Ship model by class (see src/data/ships.ts); worn ships look shabby. */
+/** The old wooden cutter: planked hull, wheelhouse aft, gaff mainsail and jib, deck cargo. */
+function Cutter({ worn }: { worn: boolean }) {
+  const geometry = useGeometry(() => {
+    const spec: HullSpec = {
+      length: 1.5,
+      beam: 0.5,
+      freeboard: 0.17,
+      draft: 0.12,
+      sheer: 0.07,
+      fineness: 0,
+      bottom: worn ? '#3d2a1a' : '#5a3a1c',
+      boot: worn ? '#6f6a60' : '#e8e2d0',
+      side: worn ? '#5c4630' : '#8b5a2b',
+      rail: worn ? '#4a3521' : '#2f5d7a',
+      deck: worn ? '#8a7558' : '#c49a64',
+    };
+    const b = new Builder();
+    const deck = 0.14;
+    b.house(worn ? '#cfc4ad' : '#efe4cc', [0, deck + 0.11, -0.42], [0.26, 0.22, 0.24]);
+    b.add('box', worn ? '#6b4a2b' : '#a6462f', [0, deck + 0.235, -0.42], [0.3, 0.03, 0.29]);
+    b.add('cylinder', '#5a5650', [0.07, deck + 0.3, -0.48], [0.025, 0.1, 0.025]); // stove pipe
+    // Crates, barrels and a coil of rope on the foredeck.
+    b.add('box', '#9b7445', [0.08, deck + 0.05, 0.25], [0.12, 0.1, 0.12]);
+    b.add('box', '#86633a', [-0.07, deck + 0.04, 0.32], [0.1, 0.08, 0.1], [0, 0.4, 0]);
+    b.add('cylinder', '#6b4a2b', [-0.08, deck + 0.05, 0.13], [0.08, 0.1, 0.08]);
+    b.add('cylinder', '#c9b98a', [0.08, deck + 0.015, 0.45], [0.08, 0.03, 0.08]);
+    // Mast and boom.
+    b.add('cylinder', '#4a3521', [0, deck + 0.6, 0.02], [0.03, 1.2, 0.03]);
+    b.add('cylinder', '#4a3521', [0, deck + 0.18, -0.25], [0.02, 0.55, 0.02], [Math.PI / 2, 0, 0]);
+    // Fender tyres along the side.
+    for (const z of [-0.2, 0.15]) {
+      for (const side of [-1, 1])
+        b.add('ball', '#222222', [side * 0.25, 0.1, z], [0.05, 0.06, 0.05]);
+    }
+    return b.build(hullGeometry(spec));
+  }, `cutter-${worn}`);
+  const sail = worn ? '#d9cfb4' : palette.sail;
+  const deck = 0.14;
+  return (
+    <ShipMesh geometry={geometry}>
+      <Sail
+        color={sail}
+        points={[
+          [0, deck + 0.22, -0.02],
+          [0, deck + 1.12, -0.02],
+          [0, deck + 0.2, -0.5],
+        ]}
+      />
+      <Sail
+        color={sail}
+        points={[
+          [0, deck + 0.95, 0.04],
+          [0, deck + 0.12, 0.08],
+          [0, deck + 0.15, 0.72],
+        ]}
+      />
+    </ShipMesh>
+  );
+}
+
+interface SteelLook {
+  length: number;
+  beam: number;
+  hull: string;
+  bottom?: string;
+  boot?: string;
+  rail?: string;
+  deck?: string;
+  band: string;
+}
+
+function steelSpec(look: SteelLook, worn: boolean): HullSpec {
+  const rust = '#7a5a48';
+  return {
+    length: look.length,
+    beam: look.beam,
+    freeboard: 0.2,
+    draft: 0.16,
+    sheer: 0.06,
+    fineness: 0.6,
+    bottom: look.bottom ?? '#8e2c23',
+    boot: look.boot ?? '#f0f0ec',
+    side: worn ? new Color(look.hull).lerp(new Color(rust), 0.45).getStyle() : look.hull,
+    rail: worn ? rust : (look.rail ?? look.hull),
+    deck: look.deck ?? '#7d8a6a',
+  };
+}
+
+/** Steel ships share the hull, an aft bridge with funnel and a foremast; cargo varies. */
+function steelShip(look: SteelLook, worn: boolean, cargo: (b: Builder, deck: number) => void) {
+  const b = new Builder();
+  const deck = 0.18;
+  const stern = -look.length / 2;
+  const bridgeZ = stern + 0.24;
+  b.bridge(bridgeZ, deck, look.beam * 0.72, look.length > 1.8 ? 3 : 2);
+  b.funnel(bridgeZ - 0.13, deck + 0.05, look.band, look.length > 1.8 ? 0.42 : 0.34);
+  b.railing(stern + 0.04, stern + 0.42, look.beam * 0.42, deck);
+  // Forecastle and foremast.
+  const bow = look.length / 2;
+  b.add('box', look.deck ?? '#7d8a6a', [0, deck + 0.05, bow - 0.2], [look.beam * 0.5, 0.06, 0.2]);
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.22, bow - 0.24], [0.018, 0.36, 0.018]);
+  b.add('box', look.band, [0, deck + 0.4, bow - 0.24], [0.04, 0.025, 0.04]);
+  cargo(b, deck);
+  return b.build(hullGeometry(steelSpec(look, worn)));
+}
+
+/** Hatch covers between `z0` and `z1`. */
+function hatches(
+  b: Builder,
+  deck: number,
+  z0: number,
+  z1: number,
+  count: number,
+  width: number,
+  color: string,
+) {
+  const step = (z1 - z0) / count;
+  for (let i = 0; i < count; i++) {
+    const z = z0 + step * (i + 0.5);
+    b.add('box', color, [0, deck + 0.04, z], [width, 0.05, step * 0.86]);
+    b.add('box', '#3a3f45', [0, deck + 0.067, z], [width * 0.04, 0.006, step * 0.86]);
+  }
+}
+
+/** Deck crane: pedestal, cab and a raised jib. */
+function crane(b: Builder, deck: number, x: number, z: number, turn: number, color: string) {
+  b.add('cylinder', color, [x, deck + 0.13, z], [0.07, 0.26, 0.07]);
+  b.add('box', color, [x, deck + 0.29, z], [0.1, 0.08, 0.1], [0, turn, 0]);
+  const length = 0.5;
+  const lift = 0.75;
+  const dx = Math.sin(turn) * Math.cos(lift) * length * 0.5;
+  const dz = Math.cos(turn) * Math.cos(lift) * length * 0.5;
+  b.add(
+    'box',
+    color,
+    [x + dx, deck + 0.3 + Math.sin(lift) * length * 0.5, z + dz],
+    [0.03, 0.03, length],
+    [-lift, turn, 0],
+    'YXZ',
+  );
+}
+
+/** Ship model by class (see src/data/ships.ts); worn ships look rusty and shabby. */
 export function ShipModel({ type, condition }: { type: string; condition: number }) {
   const worn = condition < 50;
-  switch (type) {
-    case 'coaster':
-      return (
-        <SteelShip length={1.15} width={1.1} hullColor={palette.hullSteel} worn={worn}>
-          <Part size={[0.3, 0.12, 0.6]} position={[0, 0.3, -0.2]} color={palette.hullRed} />
-        </SteelShip>
-      );
-    case 'multipurpose':
-      return (
-        <SteelShip length={1.3} width={1.2} hullColor={palette.hullRed} worn={worn}>
-          <Part size={[0.34, 0.1, 0.9]} position={[0, 0.29, -0.25]} color={palette.hullSteel} />
-          {[-0.55, 0.05].map((z) => (
-            <group key={z} position={[0.12, 0.24, z]}>
-              <Part size={[0.05, 0.6, 0.05]} position={[0, 0.3, 0]} color={palette.steel} />
-              <mesh position={[-0.12, 0.55, 0]} rotation={[0, 0, -0.9]} castShadow>
-                <boxGeometry args={[0.03, 0.45, 0.03]} />
-                <meshStandardMaterial color={palette.steel} flatShading />
-              </mesh>
-            </group>
-          ))}
-        </SteelShip>
-      );
-    case 'reefer':
-      return (
-        <SteelShip length={1.25} width={1.1} hullColor={palette.hullWhite} worn={worn}>
-          <Part size={[0.4, 0.22, 0.95]} position={[0, 0.35, -0.25]} color={palette.hullWhite} />
-          <Part size={[0.41, 0.04, 0.96]} position={[0, 0.3, -0.25]} color={palette.glass} />
-        </SteelShip>
-      );
-    case 'feeder':
-      return (
-        <SteelShip length={1.5} width={1.3} hullColor={palette.gantry} worn={worn}>
-          <Containers length={1.5} width={1.3} rows={5} />
-        </SteelShip>
-      );
-    default:
-      return <Cutter worn={worn} />;
-  }
+  const geometry = useGeometry(() => {
+    switch (type) {
+      case 'coaster':
+        return steelShip(
+          { length: 1.6, beam: 0.5, hull: '#2f4d66', band: '#e0a526', deck: '#6f7d5e' },
+          worn,
+          (b, deck) => hatches(b, deck, -0.3, 0.52, 2, 0.32, '#8a3a2c'),
+        );
+      case 'multipurpose':
+        return steelShip(
+          { length: 1.85, beam: 0.56, hull: '#9e2f25', band: '#f2f4f5', bottom: '#2f3438' },
+          worn,
+          (b, deck) => {
+            hatches(b, deck, -0.38, 0.62, 3, 0.36, '#3d4b5c');
+            crane(b, deck, 0.2, -0.2, -0.9, palette.steel);
+            crane(b, deck, -0.2, 0.25, 0.9 + Math.PI, palette.steel);
+          },
+        );
+      case 'reefer':
+        return steelShip(
+          {
+            length: 1.8,
+            beam: 0.52,
+            hull: '#f2f4f5',
+            band: '#2f6fb3',
+            bottom: '#2f6fb3',
+            boot: '#1d3550',
+            rail: '#2f6fb3',
+          },
+          worn,
+          (b, deck) => {
+            hatches(b, deck, -0.34, 0.6, 4, 0.3, '#e4e8ea');
+            for (const z of [-0.12, 0.36]) {
+              b.add('cylinder', '#e6e6e6', [0, deck + 0.22, z], [0.04, 0.44, 0.04]);
+              b.add('box', '#e6e6e6', [0, deck + 0.34, z], [0.42, 0.025, 0.025]);
+            }
+          },
+        );
+      case 'feeder':
+        return steelShip(
+          {
+            length: 2.2,
+            beam: 0.62,
+            hull: '#2f6fb3',
+            band: '#c0392b',
+            bottom: '#8e2c23',
+            deck: '#5b6670',
+          },
+          worn,
+          (b, deck) => {
+            // Container bays: three across, stacks of varying height.
+            const bays = 6;
+            for (let bay = 0; bay < bays; bay++) {
+              const z = -0.5 + bay * 0.2;
+              for (let col = 0; col < 3; col++) {
+                const height = 1 + ((bay * 3 + col * 5) % 3);
+                for (let tier = 0; tier < height; tier++) {
+                  const color =
+                    palette.containers[
+                      (bay * 7 + col * 3 + tier * 2) % palette.containers.length
+                    ] ?? '#888';
+                  b.add(
+                    'box',
+                    color,
+                    [(col - 1) * 0.15, deck + 0.05 + tier * 0.075, z],
+                    [0.14, 0.07, 0.18],
+                  );
+                }
+              }
+            }
+          },
+        );
+      default:
+        return new BufferGeometry();
+    }
+  }, `${type}-${worn}`);
+  if (!['coaster', 'multipurpose', 'reefer', 'feeder'].includes(type))
+    return <Cutter worn={worn} />;
+  return <ShipMesh geometry={geometry} />;
 }

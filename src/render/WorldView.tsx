@@ -1,6 +1,6 @@
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ACESFilmicToneMapping,
   Plane,
@@ -16,7 +16,7 @@ import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { BuildingModel, Terrain } from './IslandModel.tsx';
-import { Gulls } from './life.tsx';
+import { Gulls, Wake } from './life.tsx';
 import { Sky } from './Sky.tsx';
 import {
   buildingSlot,
@@ -26,6 +26,7 @@ import {
   fitDistance,
   ISLAND_RADIUS,
   hashString,
+  islandScale,
   lerpAngle,
   portAngle,
   portPoint,
@@ -113,6 +114,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
   const game = useGameStore.getState().game;
   const island = game?.islands[id];
   const seed = useMemo(() => hashString(id), [id]);
+  const scale = useGameStore((s) => (s.game ? islandScale(s.game, id) : 1));
   if (!game || !island || !key) return null;
 
   const position = toWorld(island.position);
@@ -144,6 +146,8 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           muted={!island.unlocked}
           weather={island.weather.current}
           segments={preset.terrainSegments}
+          scale={scale}
+          selected={selected}
         />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
@@ -156,19 +160,31 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
             </group>
           );
         })}
-        {selected ? (
-          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[ISLAND_RADIUS * 1.3, ISLAND_RADIUS * 1.36, 64]} />
-            <meshBasicMaterial color={palette.selected} />
-          </mesh>
-        ) : null}
       </group>
       <WeatherEffects kind={island.weather.current} seed={seed} rainDrops={preset.rainDrops} />
       {preset.gulls > 0 ? (
-        <Gulls count={island.unlocked ? preset.gulls : Math.ceil(preset.gulls / 2)} seed={seed} />
+        <Gulls
+          count={island.unlocked ? preset.gulls : Math.ceil(preset.gulls / 2)}
+          seed={seed}
+          scale={scale}
+        />
       ) : null}
     </group>
   );
+}
+
+/** Ship length per class, for the wake (matches ShipModel). */
+const SHIP_LENGTH: Record<string, number> = {
+  coaster: 1.6,
+  multipurpose: 1.85,
+  reefer: 1.8,
+  feeder: 2.2,
+};
+
+/** Wake strength follows the ship's speed (scene units per second), eased. */
+function easeWake(wake: { value: number }, speed: number, dt: number): void {
+  const target = Math.min(1, speed / 1.2);
+  wake.value += (target - wake.value) * Math.min(1, dt * 2);
 }
 
 function Ship({ id, coarse }: { id: string; coarse: boolean }) {
@@ -181,6 +197,7 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
   const group = useRef<Group>(null);
   const placed = useRef(false);
   const phase = useMemo(() => (hashString(id) % 628) / 100, [id]);
+  const [wake] = useState(() => ({ value: 0 }));
 
   useFrame(({ clock }, dt) => {
     const g = group.current;
@@ -194,8 +211,13 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
       placed.current = true;
     }
     const k = damp(6, dt);
-    g.position.x += (target.x - g.position.x) * k;
-    g.position.z += (target.z - g.position.z) * k;
+    const dx = (target.x - g.position.x) * k;
+    const dz = (target.z - g.position.z) * k;
+    g.position.x += dx;
+    g.position.z += dz;
+    // Big jumps (fast-forward, a ship appearing) are no sailing: no wake for those.
+    const speed = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
+    easeWake(wake, speed < 20 ? speed : 0, dt);
     g.rotation.y = lerpAngle(g.rotation.y, target.heading, damp(4, dt));
     const stormy = game.ships[id]?.port.status === 'stormbound';
     const t = clock.elapsedTime;
@@ -215,6 +237,7 @@ function Ship({ id, coarse }: { id: string; coarse: boolean }) {
       }}
     >
       <ShipModel type={type} condition={wear === 'worn' ? 0 : 100} />
+      <Wake strength={wake} length={SHIP_LENGTH[type] ?? 1.5} />
       {/* Generous invisible hit area, larger on touch screens. */}
       <mesh position={[0, 0.3, 0]}>
         <sphereGeometry args={[coarse ? 1.3 : 0.9, 8, 6]} />
@@ -494,7 +517,12 @@ export function WorldView({
   const preset = QUALITY_PRESETS[quality];
   const calmSpots = useMemo(() => {
     const game = useGameStore.getState().game;
-    return game ? Object.values(game.islands).map((i) => toWorld(i.position)) : [];
+    return game
+      ? Object.values(game.islands).map((i) => ({
+          ...toWorld(i.position),
+          scale: islandScale(game, i.id),
+        }))
+      : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
   }, [islandKey]);
   const center = useMemo(() => {

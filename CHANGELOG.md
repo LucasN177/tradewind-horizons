@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.1 – 2026-12-16
+
+- Unregelmäßigere Inseln: Halbinseln, Buchten und gestreckte Formen statt runder Scheiben
+- Inseln mit viel offenem Meer um sich herum wachsen nach hinten und zur Seite, bis zu 60 % größer, mit mehr Hügeln und Bäumen; der Hafen bleibt, wo er ist
+- Die Auswahl einer Insel folgt jetzt ihrer Küste
+- Detailliertere Schiffe: geformter Rumpf mit Unterwasserfarbe und Wasserpass, Brücke mit Fenstern und Nock, Schornstein mit Reedereiband, Ladeluken, Bordkräne, gestapelte Container; der Holzkutter hat Groß- und Vorsegel, Ruderhaus und Decksladung; verschlissene Schiffe sehen rostig aus
+- Fahrende Schiffe ziehen ein Kielwasser hinter sich her
+
 ## 0.7.0 – 2026-12-16
 
 - Größere Inseln mit echtem Gelände: Berge mit hellen Gipfeln auf Erzinseln, bewaldete Hügel, sanfte Wiesenhügel mit Teichen, breite Palmenstrände; jede Insel hat ihre eigene Küstenlinie
