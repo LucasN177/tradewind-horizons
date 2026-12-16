@@ -38,6 +38,22 @@ export interface BuildingDef {
   readonly materials?: readonly GoodAmount[];
   /** Company rank (index into GameDefinitions.ranks) needed to build it. */
   readonly requiresRank?: number;
+  /** Short text for the build menu, for buildings whose use is not a recipe. */
+  readonly description?: string;
+  /** At most this many per island. */
+  readonly maxPerIsland?: number;
+  /** Money paid (rent, guests) each time a cycle finishes. */
+  readonly incomePerCycle?: number;
+  /** Prosperity points for the island each time a cycle finishes. */
+  readonly growthPerCycle?: number;
+  /** Raises the island's market prices (percent) while it stands. */
+  readonly marketBonusPercent?: number;
+  /** Raises the island's market demand (percent) while it stands. */
+  readonly demandBonusPercent?: number;
+  /** Second headquarters: ships can be bought here, contracts to the island bring more reputation. */
+  readonly headquarters?: boolean;
+  /** Lowers building and port upgrade prices company-wide (percent; offices do not stack). */
+  readonly costDiscountPercent?: number;
 }
 
 export interface ShipDef {

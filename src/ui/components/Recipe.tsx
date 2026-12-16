@@ -22,7 +22,7 @@ export function Recipe({
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {inputs.map(item)}
-      {inputs.length > 0 ? <span aria-hidden>→</span> : null}
+      {inputs.length > 0 && outputs.length > 0 ? <span aria-hidden>→</span> : null}
       {outputs.map(item)}
     </span>
   );

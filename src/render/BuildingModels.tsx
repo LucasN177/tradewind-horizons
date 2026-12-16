@@ -151,6 +151,23 @@ class Yard extends Builder {
   }
 }
 
+/** A part that sways back and forth around y, like a flag in the wind. */
+function Waving({ geometry, position }: { geometry: BufferGeometry; position: V3 }) {
+  const sway = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (sway.current) sway.current.rotation.y = Math.sin(clock.elapsedTime * 2.2) * 0.35 - 0.2;
+  });
+  return (
+    <group position={position}>
+      <group ref={sway}>
+        <mesh geometry={geometry} castShadow>
+          <meshStandardMaterial vertexColors flatShading roughness={0.85} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 function Model({ geometry }: { geometry: BufferGeometry }) {
   return (
     <mesh geometry={geometry} castShadow receiveShadow>
@@ -171,7 +188,7 @@ function Spinner({
   geometry: BufferGeometry;
   position: V3;
   rotation?: V3;
-  axis: 'x' | 'z';
+  axis: 'x' | 'y' | 'z';
   speed: number;
   active: boolean;
 }) {
@@ -1120,6 +1137,520 @@ function chocolateFactory(): BufferGeometry {
   return b.build();
 }
 
+// --- Island life: housing, town, market hall, hotel, shipping office, design office ---------
+
+/** Cobbled path or plaza. */
+function paving(b: Yard, at: V3, size: [number, number], color = '#cfc5ae'): void {
+  b.add('box', color, [at[0], at[1] + 0.008, at[2]], [size[0], 0.016, size[1]]);
+  for (let i = 0; i < Math.floor(size[0] / 0.12); i++)
+    b.add(
+      'box',
+      '#bdb29a',
+      [at[0] - size[0] / 2 + 0.06 + i * 0.12, at[1] + 0.017, at[2]],
+      [0.004, 0.002, size[1]],
+    );
+}
+
+/** Leafy deciduous tree with a two-tone crown. */
+function leafyTree(b: Yard, at: V3, height: number, color = '#4f8a3c'): void {
+  const [x, y, z] = at;
+  b.add('cylinder', C.timber, [x, y + height * 0.25, z], [0.035, height * 0.5, 0.035]);
+  b.add('ball', color, [x, y + height * 0.62, z], [height * 0.5, height * 0.45, height * 0.5]);
+  b.add(
+    'ball',
+    '#6aa84a',
+    [x + height * 0.1, y + height * 0.78, z + height * 0.06],
+    [height * 0.32, height * 0.3, height * 0.32],
+  );
+}
+
+/** Street lamp with a warm glass lantern. */
+function lamp(b: Yard, at: V3, height = 0.26): void {
+  const [x, y, z] = at;
+  b.add('cylinder', '#2f3338', [x, y + height / 2, z], [0.014, height, 0.014]);
+  b.add('box', '#2f3338', [x, y + height + 0.01, z], [0.045, 0.012, 0.045]);
+  b.add('box', '#ffe3a0', [x, y + height - 0.015, z], [0.032, 0.04, 0.032]);
+  b.add('pyramid', '#2f3338', [x, y + height + 0.03, z], [0.05, 0.03, 0.05]);
+}
+
+/** Flower box: a little planter with coloured blossoms. */
+function flowers(b: Yard, at: V3, width: number): void {
+  const [x, y, z] = at;
+  b.add('box', C.woodDark, [x, y, z], [width, 0.02, 0.025]);
+  const colors = ['#e2574c', '#f2c94c', '#d46aa8', '#f4f1ea'];
+  const n = Math.max(2, Math.round(width / 0.025));
+  for (let i = 0; i < n; i++)
+    b.add(
+      'ball',
+      colors[i % colors.length] ?? '#e2574c',
+      [x - width / 2 + (i + 0.5) * (width / n), y + 0.016, z],
+      [0.022, 0.02, 0.022],
+    );
+}
+
+/** Palm tree with a gently curved trunk. */
+function palm(b: Yard, at: V3, height: number, lean = 1): void {
+  const [x, y, z] = at;
+  const segments = 5;
+  let top: V3 = [x, y, z];
+  for (let i = 0; i < segments; i++) {
+    const t = (i + 0.5) / segments;
+    const px = x + lean * 0.06 * t * t;
+    b.add(
+      'cylinder',
+      i % 2 ? '#8a6a45' : '#9b7a52',
+      [px, y + height * t, z],
+      [0.04 - i * 0.004, height / segments + 0.01, 0.04 - i * 0.004],
+    );
+    top = [px, y + height, z];
+  }
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    b.add(
+      'box',
+      k % 2 ? '#4f9a3a' : '#3f8a34',
+      [top[0] + Math.cos(a) * 0.09, top[1] - 0.02, top[2] - Math.sin(a) * 0.09],
+      [0.2, 0.008, 0.055],
+      [0, a, -0.45],
+    );
+  }
+  b.add('ball', '#6b4a2b', [top[0], top[1] - 0.02, top[2]], [0.05, 0.04, 0.05]);
+}
+
+/** Wohnviertel: three colourful row houses with gardens, a well and washing on the line. */
+function housing(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.grass, [0, 0.008, 0.25], [1.06, 0.016, 0.5]);
+  paving(b, [0, 0.008, 0.06], [1.04, 0.12]);
+  const houses: { x: number; w: number; h: number; wall: string; roof: string }[] = [
+    { x: -0.34, w: 0.32, h: 0.28, wall: '#e9c98f', roof: C.roof },
+    { x: 0.0, w: 0.3, h: 0.36, wall: '#a8c6d6', roof: '#7a4a3a' },
+    { x: 0.33, w: 0.32, h: 0.27, wall: '#e8a48a', roof: C.slate },
+  ];
+  for (const h of houses) {
+    b.gable([h.x, 0, -0.2], [h.w, h.h, 0.3], { wall: h.wall, roof: h.roof, windows: 2 });
+    b.add('box', '#f4f1ea', [h.x, 0.012, -0.2], [h.w + 0.01, 0.024, 0.31]);
+    flowers(b, [h.x - h.w * 0.25, h.h * 0.6 - 0.06, -0.04], 0.08);
+    flowers(b, [h.x + h.w * 0.25, h.h * 0.6 - 0.06, -0.04], 0.08);
+    b.chimney([h.x + h.w * 0.28, h.h, -0.26], 0.2, 0.025, C.brick);
+    // Door step and a little porch light.
+    b.add('box', C.stoneLight, [h.x, 0.012, -0.035], [0.12, 0.024, 0.04]);
+  }
+  // Dormer on the tall middle house.
+  b.gable([0, 0.4, -0.12], [0.1, 0.08, 0.08], {
+    wall: '#a8c6d6',
+    roof: '#7a4a3a',
+    door: false,
+    windows: 1,
+  });
+  // Front gardens with fences and vegetable beds.
+  b.fence([-0.52, 0.48], [-0.08, 0.48]);
+  b.fence([-0.52, 0.16], [-0.52, 0.48]);
+  for (let i = 0; i < 3; i++) {
+    b.add('box', C.soil, [-0.4 + i * 0.12, 0.022, 0.32], [0.09, 0.02, 0.2]);
+    for (let j = 0; j < 3; j++)
+      b.add(
+        'ball',
+        j % 2 ? '#7ab04a' : '#5f9a3a',
+        [-0.4 + i * 0.12, 0.045, 0.25 + j * 0.07],
+        [0.05, 0.04, 0.05],
+      );
+  }
+  // Well with a little roof.
+  b.add('cylinder16', C.stone, [0.04, 0.05, 0.32], [0.14, 0.1, 0.14]);
+  b.add('cylinder16', '#2c5d73', [0.04, 0.1, 0.32], [0.11, 0.005, 0.11]);
+  for (const dx of [-0.06, 0.06])
+    b.add('box', C.woodDark, [0.04 + dx, 0.15, 0.32], [0.015, 0.2, 0.015]);
+  b.add('roof', C.roof, [0.04, 0.24, 0.32], [0.18, 0.07, 0.16]);
+  // Washing line between two posts.
+  for (const x of [0.22, 0.5]) b.add('cylinder', C.woodDark, [x, 0.1, 0.38], [0.015, 0.2, 0.015]);
+  b.beam('#f4f1ea', [0.22, 0.19, 0.38], [0.5, 0.19, 0.38], 0.004);
+  ['#f4f1ea', '#d9534f', '#5b8fc7', '#f2c94c', '#f4f1ea'].forEach((color, i) =>
+    b.add('box', color, [0.26 + i * 0.05, 0.155, 0.38], [0.035, 0.06 + (i % 2) * 0.02, 0.006]),
+  );
+  leafyTree(b, [0.46, 0, 0.18], 0.36);
+  leafyTree(b, [-0.5, 0, -0.42], 0.28, '#5a9a44');
+  // A cart by the road.
+  b.add('box', C.wood, [-0.02, 0.06, 0.08], [0.12, 0.04, 0.07]);
+  for (const z of [0.04, 0.12])
+    b.add('cylinder', C.woodDark, [-0.02, 0.04, z], [0.07, 0.012, 0.07], [Math.PI / 2, 0, 0]);
+  b.add('ball', C.hay, [-0.02, 0.09, 0.08], [0.09, 0.05, 0.06]);
+  return b.build();
+}
+
+/** Stadtviertel: tall merchant houses with balconies, shop awnings and a lamplit plaza. */
+function townhouses(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.22], [1.08, 0.56], '#d4cbb6');
+  const fronts: { x: number; w: number; h: number; wall: string; awning: string }[] = [
+    { x: -0.35, w: 0.3, h: 0.62, wall: '#ead8b0', awning: '#c94a3a' },
+    { x: -0.02, w: 0.32, h: 0.74, wall: '#c77f5c', awning: '#2f6f8f' },
+    { x: 0.32, w: 0.3, h: 0.58, wall: '#a9c3cc', awning: '#e0a83a' },
+  ];
+  const depth = 0.36;
+  const z = -0.18;
+  const front = z + depth / 2;
+  for (const f of fronts) {
+    b.add('box', f.wall, [f.x, f.h / 2, z], [f.w, f.h, depth]);
+    // Stone ground floor, cornices between floors and a deep cornice under the roof.
+    b.add('box', C.stoneLight, [f.x, 0.1, z], [f.w + 0.01, 0.2, depth + 0.01]);
+    b.add('box', '#f4f1ea', [f.x, 0.205, z], [f.w + 0.02, 0.012, depth + 0.02]);
+    b.add('box', '#f4f1ea', [f.x, f.h + 0.01, z], [f.w + 0.04, 0.03, depth + 0.04]);
+    b.add('roof', C.slate, [f.x, f.h + 0.025, z], [f.w + 0.04, 0.16, depth + 0.04]);
+    b.window([f.x, f.h + 0.075, z + 0.1], 'z', 0.05);
+    b.chimney([f.x - f.w * 0.3, f.h + 0.02, z - 0.08], 0.16, 0.022, C.brickDark);
+    // Upper floors: tall windows with white surrounds.
+    for (let floor = 0; floor < 4; floor++) {
+      const wy = 0.29 + floor * 0.14;
+      if (wy > f.h - 0.06) break;
+      for (const dx of [-0.08, 0.08]) {
+        b.add('box', '#f4f1ea', [f.x + dx, wy, front + 0.004], [0.075, 0.1, 0.008]);
+        b.add('box', C.window, [f.x + dx, wy, front + 0.007], [0.055, 0.08, 0.008]);
+      }
+    }
+    // Balcony on the first floor with a railing.
+    b.add('box', '#f4f1ea', [f.x, 0.235, front + 0.035], [f.w * 0.7, 0.012, 0.07]);
+    b.beam(
+      '#2f3338',
+      [f.x - f.w * 0.35, 0.27, front + 0.068],
+      [f.x + f.w * 0.35, 0.27, front + 0.068],
+      0.006,
+    );
+    for (let i = 0; i <= 6; i++)
+      b.add(
+        'box',
+        '#2f3338',
+        [f.x - f.w * 0.35 + (i * f.w * 0.7) / 6, 0.252, front + 0.068],
+        [0.005, 0.035, 0.005],
+      );
+    // Shop: glass front, door and a striped awning.
+    b.add('box', C.glass, [f.x - 0.06, 0.09, front + 0.006], [0.14, 0.11, 0.008]);
+    b.add('box', C.woodDark, [f.x + 0.09, 0.08, front + 0.006], [0.06, 0.14, 0.01]);
+    for (let i = 0; i < 4; i++)
+      b.add(
+        'box',
+        i % 2 ? '#f4f1ea' : f.awning,
+        [f.x - 0.105 + i * 0.07, 0.17, front + 0.045],
+        [0.07, 0.008, 0.09],
+        [0.35, 0, 0],
+      );
+  }
+  // Plaza: fountain, plane tree, benches and lamps.
+  b.add('cylinder16', C.stoneLight, [0.02, 0.03, 0.3], [0.26, 0.06, 0.26]);
+  b.add('cylinder16', '#5aa8c8', [0.02, 0.058, 0.3], [0.22, 0.006, 0.22]);
+  b.add('cylinder', C.stoneLight, [0.02, 0.1, 0.3], [0.04, 0.12, 0.04]);
+  b.add('cylinder16', C.stoneLight, [0.02, 0.16, 0.3], [0.1, 0.015, 0.1]);
+  b.add('ball', '#8fd0e6', [0.02, 0.18, 0.3], [0.04, 0.04, 0.04]);
+  leafyTree(b, [-0.4, 0, 0.32], 0.4);
+  b.add('cylinder16', C.stone, [-0.4, 0.02, 0.32], [0.14, 0.04, 0.14]);
+  for (const x of [0.32, 0.44]) {
+    b.add('box', C.wood, [x, 0.045, 0.42], [0.1, 0.012, 0.035]);
+    b.add('box', C.wood, [x, 0.07, 0.437], [0.1, 0.04, 0.008]);
+    b.add('box', '#2f3338', [x, 0.02, 0.42], [0.09, 0.04, 0.03]);
+  }
+  lamp(b, [-0.2, 0, 0.1]);
+  lamp(b, [0.22, 0, 0.1]);
+  lamp(b, [0.5, 0, 0.26]);
+  return b.build();
+}
+
+/** Markthalle: open hall on stone columns with a glass lantern roof, a clock and stalls outside. */
+function marketHall(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.08], [1.08, 0.84], '#d4cbb6');
+  b.add('box', C.stoneLight, [0, 0.025, -0.08], [0.98, 0.05, 0.56]);
+  // Back and side walls with round windows.
+  b.add('box', C.wall, [0, 0.22, -0.33], [0.96, 0.36, 0.06]);
+  for (const x of [-0.47, 0.47]) b.add('box', C.wall, [x, 0.22, -0.08], [0.04, 0.36, 0.52]);
+  for (const x of [-0.3, 0, 0.3]) {
+    b.add('cylinder16', '#f4f1ea', [x, 0.28, -0.297], [0.1, 0.008, 0.1], [Math.PI / 2, 0, 0]);
+    b.add('cylinder16', C.window, [x, 0.28, -0.292], [0.075, 0.008, 0.075], [Math.PI / 2, 0, 0]);
+  }
+  // Colonnade along the front with arches suggested by an architrave.
+  for (let i = 0; i < 7; i++) {
+    const x = -0.42 + i * 0.14;
+    b.add('box', C.stone, [x, 0.06, 0.18], [0.06, 0.02, 0.06]);
+    b.add('cylinder16', '#ece6d8', [x, 0.21, 0.18], [0.045, 0.3, 0.045]);
+    b.add('box', C.stone, [x, 0.365, 0.18], [0.06, 0.02, 0.06]);
+  }
+  b.add('box', '#ece6d8', [0, 0.39, 0.18], [0.98, 0.04, 0.07]);
+  // Stalls inside the hall.
+  const produce = ['#d9534f', '#f2c94c', '#7ab04a', '#e08a3a', '#b5651d'];
+  for (let i = 0; i < 5; i++) {
+    const x = -0.36 + i * 0.18;
+    b.add('box', C.wood, [x, 0.09, -0.12], [0.13, 0.07, 0.1]);
+    for (let j = 0; j < 3; j++)
+      b.add(
+        'ball',
+        produce[(i + j) % produce.length] ?? '#d9534f',
+        [x - 0.04 + j * 0.04, 0.135, -0.12],
+        [0.035, 0.03, 0.035],
+      );
+  }
+  // Big roof with a glazed lantern along the ridge.
+  b.add('roof', C.roof, [0, 0.41, -0.08], [1.04, 0.26, 0.62]);
+  b.add('box', C.glass, [0, 0.62, -0.08], [0.7, 0.06, 0.12]);
+  for (let i = 0; i <= 7; i++)
+    b.add('box', '#f4f1ea', [-0.35 + i * 0.1, 0.62, -0.08], [0.008, 0.065, 0.125]);
+  b.add('roof', C.slate, [0, 0.65, -0.08], [0.76, 0.07, 0.18]);
+  // Clock turret over the entrance with a flag finial.
+  b.add('box', C.wall, [0, 0.7, -0.08], [0.12, 0.14, 0.12]);
+  b.add('pyramid', C.slate, [0, 0.83, -0.08], [0.17, 0.12, 0.17]);
+  b.add('cylinder16', '#f4f1ea', [0, 0.71, -0.018], [0.08, 0.006, 0.08], [Math.PI / 2, 0, 0]);
+  b.beam('#2f3338', [0, 0.71, -0.012], [0, 0.735, -0.012], 0.005);
+  b.beam('#2f3338', [0, 0.71, -0.012], [0.018, 0.71, -0.012], 0.005);
+  b.add('cylinder', '#2f3338', [0, 0.93, -0.08], [0.008, 0.08, 0.008]);
+  // Stalls outside with striped awnings, crates and baskets.
+  const awnings = ['#c94a3a', '#2f6f8f', '#e0a83a'];
+  awnings.forEach((color, i) => {
+    const x = -0.32 + i * 0.32;
+    b.add('box', C.woodLight, [x, 0.07, 0.36], [0.2, 0.025, 0.1]);
+    for (const dx of [-0.09, 0.09]) {
+      b.add('box', C.woodDark, [x + dx, 0.035, 0.36], [0.015, 0.07, 0.015]);
+      b.add('box', C.woodDark, [x + dx, 0.12, 0.32], [0.012, 0.2, 0.012]);
+    }
+    for (let k = 0; k < 4; k++)
+      b.add(
+        'box',
+        k % 2 ? '#f4f1ea' : color,
+        [x - 0.075 + k * 0.05, 0.22, 0.36],
+        [0.05, 0.008, 0.16],
+        [0.3, 0, 0],
+      );
+    for (let j = 0; j < 4; j++)
+      b.add(
+        'ball',
+        produce[(i * 2 + j) % produce.length] ?? '#f2c94c',
+        [x - 0.06 + j * 0.04, 0.095, 0.36],
+        [0.035, 0.03, 0.035],
+      );
+  });
+  for (const [x, z] of [
+    [0.46, 0.4],
+    [0.5, 0.28],
+    [-0.5, 0.42],
+  ] as const) {
+    b.add('box', C.wood, [x, 0.035, z], [0.07, 0.07, 0.07]);
+    b.add('ball', '#7ab04a', [x, 0.075, z], [0.05, 0.03, 0.05]);
+  }
+  lamp(b, [-0.5, 0, 0.24]);
+  return b.build();
+}
+
+/** Hotel: whitewashed colonial hotel with verandas, a pool, parasols and palms. */
+function hotel(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#e9dcc0', [0, 0.008, 0.1], [1.08, 0.016, 0.8]);
+  const wall = '#f6f1e6';
+  const shutter = '#3f8ca0';
+  // Main block: three floors, teal hipped roof.
+  b.add('box', wall, [-0.1, 0.3, -0.22], [0.72, 0.6, 0.34]);
+  b.add('box', '#f4f1ea', [-0.1, 0.61, -0.22], [0.76, 0.025, 0.38]);
+  b.add('roof', '#3f7d8c', [-0.1, 0.62, -0.22], [0.76, 0.18, 0.38]);
+  for (let floor = 0; floor < 3; floor++) {
+    const wy = 0.12 + floor * 0.18;
+    for (let i = 0; i < 5; i++) {
+      const wx = -0.38 + i * 0.14;
+      if (floor === 0 && i === 2) continue;
+      b.add('box', C.window, [wx, wy, -0.047], [0.05, 0.08, 0.008]);
+      b.add('box', shutter, [wx - 0.038, wy, -0.046], [0.022, 0.08, 0.008]);
+      b.add('box', shutter, [wx + 0.038, wy, -0.046], [0.022, 0.08, 0.008]);
+    }
+    // Veranda / balcony running along each floor.
+    if (floor > 0) {
+      b.add('box', '#f4f1ea', [-0.1, wy - 0.065, -0.01], [0.72, 0.012, 0.07]);
+      b.beam('#f4f1ea', [-0.46, wy - 0.03, 0.022], [0.26, wy - 0.03, 0.022], 0.006);
+    }
+  }
+  // Ground-floor veranda with columns and a blue entrance sign.
+  b.add('box', C.woodLight, [-0.1, 0.02, 0.0], [0.74, 0.03, 0.12]);
+  for (let i = 0; i < 6; i++)
+    b.add('cylinder', '#f4f1ea', [-0.44 + i * 0.136, 0.12, 0.05], [0.02, 0.2, 0.02]);
+  b.add('box', C.woodDark, [-0.1, 0.08, -0.045], [0.08, 0.14, 0.01]);
+  b.add('box', '#2b5d73', [-0.1, 0.23, 0.06], [0.22, 0.05, 0.012]);
+  b.add('box', '#e7c46a', [-0.1, 0.23, 0.067], [0.18, 0.012, 0.004]);
+  // Side tower with a pyramid roof and a lookout.
+  b.add('box', wall, [0.38, 0.38, -0.2], [0.22, 0.76, 0.26]);
+  b.add('pyramid', '#3f7d8c', [0.38, 0.86, -0.2], [0.3, 0.2, 0.3]);
+  for (const wy of [0.2, 0.38, 0.56]) {
+    b.add('box', C.window, [0.38, wy, -0.066], [0.06, 0.09, 0.008]);
+    b.add('box', '#f4f1ea', [0.38, wy - 0.055, -0.062], [0.08, 0.012, 0.012]);
+  }
+  b.add('box', '#f4f1ea', [0.38, 0.76, -0.2], [0.24, 0.02, 0.28]);
+  // Pool with a stone rim, sun loungers and parasols.
+  b.add('box', '#f4f1ea', [-0.18, 0.02, 0.3], [0.46, 0.03, 0.24]);
+  b.add('box', '#4cc0d8', [-0.18, 0.032, 0.3], [0.4, 0.01, 0.18]);
+  b.add('box', '#8fdcea', [-0.26, 0.038, 0.28], [0.12, 0.002, 0.04]);
+  for (const x of [0.14, 0.24]) {
+    b.add('box', '#f4f1ea', [x, 0.03, 0.34], [0.06, 0.012, 0.14]);
+    b.add('box', '#f4f1ea', [x, 0.05, 0.4], [0.06, 0.012, 0.04], [0.6, 0, 0]);
+  }
+  for (const [x, z, color] of [
+    [0.19, 0.22, '#e2574c'],
+    [-0.46, 0.44, '#f2c94c'],
+  ] as const) {
+    b.add('cylinder', '#f4f1ea', [x, 0.11, z], [0.01, 0.22, 0.01]);
+    b.add('cone', color, [x, 0.22, z], [0.2, 0.05, 0.2]);
+    b.add('cone', '#f4f1ea', [x, 0.226, z], [0.1, 0.04, 0.1]);
+  }
+  palm(b, [0.44, 0, 0.18], 0.5, 1);
+  palm(b, [-0.5, 0, 0.12], 0.42, -1);
+  palm(b, [0.34, 0, 0.42], 0.34, 0.6);
+  b.add('ball', '#5f9a3a', [-0.46, 0.04, 0.0], [0.1, 0.08, 0.1]);
+  b.add('ball', '#e2574c', [-0.44, 0.07, 0.02], [0.03, 0.03, 0.03]);
+  return b.build();
+}
+
+/** Reedereikontor: stately brick office with a portico, company flag, anchor and harbour crates. */
+function shippingOffice(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.18], [1.08, 0.62], '#d4cbb6');
+  const trim = '#f4f1ea';
+  // Two storeys of brick with stone quoins and a slate hipped roof.
+  b.add('box', C.stoneLight, [0, 0.04, -0.18], [0.76, 0.08, 0.4]);
+  b.add('box', C.brick, [0, 0.3, -0.18], [0.72, 0.46, 0.36]);
+  for (const x of [-0.36, 0.36]) b.add('box', trim, [x, 0.3, -0.005], [0.03, 0.46, 0.02]);
+  b.add('box', trim, [0, 0.29, -0.0], [0.72, 0.015, 0.015]);
+  b.add('box', trim, [0, 0.545, -0.18], [0.78, 0.035, 0.42]);
+  b.add('roof', C.slate, [0, 0.56, -0.18], [0.78, 0.22, 0.42]);
+  for (const x of [-0.22, 0.22]) b.chimney([x, 0.6, -0.26], 0.14, 0.025, C.brickDark);
+  // Dormers in the roof.
+  for (const x of [-0.2, 0.2])
+    b.gable([x, 0.6, -0.08], [0.09, 0.07, 0.07], {
+      wall: trim,
+      roof: C.slate,
+      door: false,
+      windows: 1,
+    });
+  // Tall windows with white surrounds on both floors.
+  for (const wy of [0.18, 0.4])
+    for (const x of [-0.27, -0.13, 0.13, 0.27]) {
+      b.add('box', trim, [x, wy, 0.0], [0.08, 0.13, 0.008]);
+      b.add('box', C.window, [x, wy, 0.004], [0.058, 0.105, 0.008]);
+      b.add('box', trim, [x, wy - 0.075, 0.012], [0.09, 0.012, 0.02]);
+    }
+  // Portico: steps, four columns, pediment with a gilded emblem.
+  for (let i = 0; i < 3; i++)
+    b.add(
+      'box',
+      C.stoneLight,
+      [0, 0.012 + i * 0.022, 0.2 - i * 0.035],
+      [0.34 - i * 0.02, 0.024, 0.07],
+    );
+  for (const x of [-0.13, -0.045, 0.045, 0.13])
+    b.add('cylinder16', trim, [x, 0.21, 0.1], [0.035, 0.3, 0.035]);
+  b.add('box', trim, [0, 0.37, 0.07], [0.36, 0.035, 0.16]);
+  b.add('roof', trim, [0, 0.385, 0.07], [0.16, 0.1, 0.4], [0, Math.PI / 2, 0]);
+  b.add('ring', '#d4a640', [0, 0.42, 0.152], [0.06, 0.06, 0.06]);
+  b.add('box', C.woodDark, [0, 0.12, 0.004], [0.1, 0.2, 0.012]);
+  b.add('box', '#d4a640', [0, 0.25, 0.01], [0.12, 0.025, 0.006]);
+  // Anchor monument on a plinth.
+  b.add('box', C.stone, [-0.36, 0.04, 0.3], [0.12, 0.08, 0.12]);
+  b.add('box', '#2f3338', [-0.36, 0.17, 0.3], [0.016, 0.18, 0.016]);
+  b.add('box', '#2f3338', [-0.36, 0.24, 0.3], [0.08, 0.014, 0.014]);
+  b.add('ring', '#2f3338', [-0.36, 0.27, 0.3], [0.04, 0.04, 0.04]);
+  b.beam('#2f3338', [-0.36, 0.085, 0.3], [-0.42, 0.13, 0.3], 0.012);
+  b.beam('#2f3338', [-0.36, 0.085, 0.3], [-0.3, 0.13, 0.3], 0.012);
+  for (const x of [-0.425, -0.295]) b.add('cone', '#2f3338', [x, 0.14, 0.3], [0.03, 0.03, 0.012]);
+  // Crates, sacks and bollards from the harbour.
+  for (const [x, z, color] of [
+    [0.3, 0.36, C.wood],
+    [0.38, 0.36, C.woodLight],
+    [0.34, 0.28, C.wood],
+  ] as const)
+    b.add('box', color, [x, 0.035, z], [0.07, 0.07, 0.07]);
+  b.add('box', C.woodLight, [0.34, 0.105, 0.36], [0.065, 0.065, 0.065]);
+  b.add('ball', '#e6d6a8', [0.46, 0.035, 0.26], [0.07, 0.06, 0.08]);
+  for (const x of [-0.18, 0.18]) {
+    b.add('cylinder', '#2f3338', [x, 0.035, 0.44], [0.04, 0.07, 0.04]);
+    b.add('cylinder', '#2f3338', [x, 0.075, 0.44], [0.05, 0.015, 0.05]);
+  }
+  b.beam('#c9b48a', [-0.18, 0.06, 0.44], [0.18, 0.06, 0.44], 0.006);
+  // Flagpole (the flag itself waves separately).
+  b.add('cylinder', trim, [0.5, 0.42, 0.14], [0.016, 0.84, 0.016]);
+  b.add('ball', '#d4a640', [0.5, 0.85, 0.14], [0.03, 0.03, 0.03]);
+  b.add('box', C.stone, [0.5, 0.02, 0.14], [0.08, 0.04, 0.08]);
+  lamp(b, [-0.2, 0, 0.3]);
+  lamp(b, [0.2, 0, 0.3]);
+  return b.build();
+}
+
+function companyFlag(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#1f4e79', [0.09, 0, 0], [0.18, 0.11, 0.006]);
+  b.add('box', '#f4f1ea', [0.09, 0, 0.001], [0.18, 0.025, 0.007]);
+  b.add('box', '#d4a640', [0.05, 0.0, 0.002], [0.03, 0.03, 0.007]);
+  return b.build();
+}
+
+/** Konstruktionsbüro: drawing office with a sawtooth glass roof, a towing tank and a weather mast. */
+function designOffice(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.1], [1.08, 0.78], '#cfc8b8');
+  // Two-storey office: brick ground floor, big steel-framed windows above.
+  b.add('box', C.brick, [-0.08, 0.12, -0.2], [0.76, 0.24, 0.36]);
+  b.add('box', '#e4dfd3', [-0.08, 0.34, -0.2], [0.76, 0.2, 0.36]);
+  b.add('box', '#f4f1ea', [-0.08, 0.245, -0.2], [0.78, 0.015, 0.38]);
+  b.add('box', C.glass, [-0.08, 0.34, -0.018], [0.68, 0.14, 0.008]);
+  for (let i = 0; i <= 8; i++)
+    b.add('box', C.steelDark, [-0.42 + i * 0.085, 0.34, -0.012], [0.008, 0.15, 0.008]);
+  b.add('box', C.steelDark, [-0.08, 0.34, -0.012], [0.68, 0.008, 0.008]);
+  for (const x of [-0.36, -0.2, 0.04, 0.2]) b.window([x, 0.13, -0.02], 'z', 0.07);
+  b.add('box', C.woodDark, [-0.08, 0.09, -0.015], [0.09, 0.17, 0.012]);
+  b.add('box', '#2b5d73', [-0.08, 0.205, -0.01], [0.2, 0.035, 0.01]);
+  // Sawtooth roof: slate slopes with north-light glazing.
+  for (let i = 0; i < 3; i++) {
+    const x = -0.33 + i * 0.25;
+    b.add('box', C.slate, [x, 0.5, -0.2], [0.26, 0.012, 0.38], [0, 0, 0.42]);
+    b.add('box', C.glass, [x + 0.12, 0.5, -0.2], [0.01, 0.11, 0.38]);
+  }
+  b.add('box', '#f4f1ea', [-0.08, 0.445, -0.2], [0.78, 0.015, 0.38]);
+  // Weather mast on the roof (the anemometer spins separately).
+  b.add('cylinder', C.steelDark, [0.24, 0.66, -0.3], [0.012, 0.42, 0.012]);
+  b.add('box', '#d9534f', [0.24, 0.72, -0.27], [0.008, 0.008, 0.06]);
+  b.add('cone', '#f2c94c', [0.24, 0.72, -0.23], [0.03, 0.06, 0.03], [Math.PI / 2, 0, 0]);
+  // Towing tank with a ship model and the carriage that pulls it.
+  b.add('box', C.concrete, [0, 0.03, 0.27], [0.96, 0.06, 0.18]);
+  b.add('box', '#3f93b8', [0, 0.061, 0.27], [0.9, 0.004, 0.12]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', '#7cc4de', [-0.36 + i * 0.15, 0.064, 0.25 + (i % 2) * 0.03], [0.08, 0.002, 0.008]);
+  // Hull model in the tank: red underwater body, white superstructure, pointed bow.
+  b.add('box', '#c0392b', [0.06, 0.072, 0.27], [0.16, 0.02, 0.05]);
+  b.add('box', '#2f3338', [0.06, 0.087, 0.27], [0.16, 0.012, 0.05]);
+  b.add('cone', '#2f3338', [0.155, 0.08, 0.27], [0.05, 0.04, 0.03], [0, 0, -Math.PI / 2]);
+  b.add('box', '#f4f1ea', [0.03, 0.105, 0.27], [0.05, 0.024, 0.035]);
+  for (const z of [0.19, 0.35]) b.add('box', C.steel, [0, 0.065, z], [0.96, 0.01, 0.01]);
+  // Towing carriage spanning the tank on the rails.
+  for (const z of [0.19, 0.35]) b.add('box', '#e0a83a', [0.24, 0.11, z], [0.02, 0.1, 0.02]);
+  b.add('box', '#e0a83a', [0.24, 0.165, 0.27], [0.05, 0.02, 0.2]);
+  b.beam(C.steelDark, [0.24, 0.155, 0.27], [0.16, 0.095, 0.27], 0.004);
+  // Big ship model on trestles: hull lying along z, deckhouse and funnel.
+  for (const z of [-0.16, 0.0]) {
+    b.add('box', C.woodDark, [0.46, 0.04, z], [0.11, 0.015, 0.02]);
+    for (const x of [0.42, 0.5]) b.add('box', C.woodDark, [x, 0.035, z], [0.012, 0.07, 0.012]);
+  }
+  b.add('box', '#c0392b', [0.46, 0.085, -0.08], [0.07, 0.03, 0.24]);
+  b.add('box', '#2f3338', [0.46, 0.115, -0.08], [0.074, 0.03, 0.24]);
+  b.add('cone', '#2f3338', [0.46, 0.1, 0.075], [0.07, 0.07, 0.06], [Math.PI / 2, 0, 0]);
+  b.add('box', '#f4f1ea', [0.46, 0.15, -0.13], [0.05, 0.04, 0.08]);
+  b.add('cylinder', '#e0a83a', [0.46, 0.19, -0.14], [0.022, 0.04, 0.022]);
+  // Drawing on an easel.
+  b.add('box', '#f4f1ea', [-0.46, 0.1, 0.06], [0.1, 0.07, 0.005], [-0.5, 0.3, 0]);
+  b.add('box', C.woodDark, [-0.46, 0.04, 0.06], [0.01, 0.08, 0.01]);
+  lamp(b, [0.5, 0, 0.44]);
+  return b.build();
+}
+
+function anemometer(): BufferGeometry {
+  const b = new Yard();
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2;
+    b.beam(C.steelDark, [0, 0, 0], [Math.cos(a) * 0.06, 0, -Math.sin(a) * 0.06], 0.004);
+    b.add('ball', '#f4f1ea', [Math.cos(a) * 0.06, 0, -Math.sin(a) * 0.06], [0.025, 0.025, 0.025]);
+  }
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -1147,6 +1678,12 @@ const MODELS: Record<string, () => BufferGeometry> = {
   roastery,
   cocoaPlantation,
   chocolateFactory,
+  housing,
+  townhouses,
+  marketHall,
+  hotel,
+  shippingOffice,
+  designOffice,
 };
 
 function fallback(): BufferGeometry {
@@ -1185,6 +1722,25 @@ export function BuildingModel({ type, status }: { type: string; status: Building
           speed={2}
           active={producing}
         />
+      ) : null}
+      {type === 'shippingOffice' ? (
+        <Waving
+          geometry={cachedGeometry('building-company-flag', companyFlag)}
+          position={[0.508, 0.77, 0.14]}
+        />
+      ) : null}
+      {type === 'designOffice' ? (
+        <Spinner
+          geometry={cachedGeometry('building-anemometer', anemometer)}
+          position={[0.24, 0.88, -0.3]}
+          axis="y"
+          speed={3}
+          active
+        />
+      ) : null}
+      {producing && type === 'housing' ? <Smoke position={[-0.25, 0.5, -0.26]} seed={13} /> : null}
+      {producing && type === 'townhouses' ? (
+        <Smoke position={[-0.11, 0.94, -0.26]} seed={15} />
       ) : null}
       {producing && type === 'bakery' ? <Smoke position={[0.18, 0.74, -0.1]} /> : null}
       {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}

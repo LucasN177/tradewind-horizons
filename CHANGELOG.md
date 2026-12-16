@@ -2,6 +2,17 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.16.0 – 2026-12-16
+
+- Inseln leben: 🏘️ Wohnviertel (Brot und Fischkonserven) und 🏙️ Stadtviertel (Brot und Kleidung) nehmen Waren aus dem Lager, zahlen Miete und lassen die Insel wachsen
+- Neue Wohlstand-Stufen Dorf → Siedlung → Kleinstadt → Hafenstadt: Jede Stufe bringt einen Bauplatz mehr, 5 % höhere Preise und mehr Nachfrage; im Insel-Menü zeigt die neue Karte „Leben auf der Insel“ den Fortschritt
+- 🏨 Hotel: Gäste wollen Rum und Brot und zahlen dafür gut
+- 🏛️ Markthalle: Der Markt der Insel zahlt 10 % mehr und nimmt ein Viertel mehr ab
+- 🏢 Reedereikontor: zweites Hauptquartier mit eigener Werft (in der Werft wählbar); Verträge für die Insel bringen 2 Ansehen extra
+- 📐 Konstruktionsbüro: alle Gebäude und Hafenausbauten 15 % günstiger
+- Das Baumenü beschreibt, was diese Gebäude bewirken; Miete und Gäste stehen als eigener Posten in den Finanzen
+- Detaillierte 3D-Modelle: bunte Reihenhäuser mit Gärten, Brunnen und Wäscheleine; Stadthäuser mit Balkonen, Ladenmarkisen und Springbrunnen-Platz; Markthalle mit Säulengang, Glaslaterne, Uhrturm und Ständen; weißes Hotel mit Pool, Sonnenschirmen und Palmen; Backstein-Kontor mit Säulenportal, Anker und wehender Flagge; Konstruktionsbüro mit Sheddach, Schlepptank und drehendem Windmesser
+
 ## 0.15.0 – 2026-12-16
 
 - Neue Kette Kaffee und Kakao: 🫘 Kaffeeplantage → ☕ Kaffeerösterei (3 Rohkaffee → 2 Kaffee); 🌰 Kakaoplantage → 🍫 Schokoladenfabrik (2 Kakao + 1 Zucker → 2 Schokolade)

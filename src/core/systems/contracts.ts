@@ -8,6 +8,7 @@ import {
   type SimContext,
 } from '../context.ts';
 import type { ContractState, GameState } from '../model/state.ts';
+import { HEADQUARTERS_REPUTATION_BONUS, hasHeadquarters } from './islandLife.ts';
 import { changeReputation, REPUTATION_PER_CONTRACT, REPUTATION_PER_FAILURE } from './progress.ts';
 import { nextInt } from '../rng.ts';
 import { TICKS_PER_DAY } from '../time.ts';
@@ -58,7 +59,8 @@ export function deliverToContract(
     addMoney(ctx.state, contract.reward, 'contracts');
     removeKey(ctx.state.contracts, contract.id);
     ctx.state.progress.contractsCompleted += 1;
-    changeReputation(ctx, REPUTATION_PER_CONTRACT);
+    const office = hasHeadquarters(ctx.state, ctx.defs, contract.islandId);
+    changeReputation(ctx, REPUTATION_PER_CONTRACT + (office ? HEADQUARTERS_REPUTATION_BONUS : 0));
     emit(ctx, {
       type: 'contractCompleted',
       contractId: contract.id,

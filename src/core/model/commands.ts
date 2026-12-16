@@ -18,7 +18,8 @@ export type Command =
   | { type: 'buildBuilding'; islandId: IslandId; buildingType: BuildingTypeId }
   | { type: 'setBuildingActive'; buildingId: BuildingId; active: boolean }
   /** The ship is launched at the main island (world.homeIslandId). */
-  | { type: 'buyShip'; shipType: ShipTypeId; name: string }
+  /** Bought at the main island, or at an island with a shipping office. */
+  | { type: 'buyShip'; shipType: ShipTypeId; name: string; islandId?: IslandId }
   /** Sells a docked ship; its cargo goes into the island's storage as far as it fits. */
   | { type: 'sellShip'; shipId: ShipId }
   /** Sells (demolishes) a building and frees its slot. */
@@ -74,6 +75,8 @@ export type RejectionReason =
   | 'insufficient_funds'
   | 'missing_materials'
   | 'rank_too_low'
+  | 'limit_reached'
+  | 'not_a_shipyard'
   | 'insufficient_goods'
   | 'insufficient_storage'
   | 'no_free_slot'

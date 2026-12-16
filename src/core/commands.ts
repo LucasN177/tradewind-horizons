@@ -13,6 +13,13 @@ import type { BuildingTypeId, GoodAmount } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, IslandState, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
 import { nearbyIsland, repairCost, repairShip, setCourse, withinSea } from './systems/fleet.ts';
+import {
+  affectsMarket,
+  applyIslandBonus,
+  constructionCost,
+  countOnIsland,
+  shipyardIslands,
+} from './systems/islandLife.ts';
 import { canCarry, hasRank } from './systems/progress.ts';
 import { cargoTotal, changeStock, freeStorage, stockOf } from './systems/storage.ts';
 
@@ -191,13 +198,20 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!def) return 'unknown_building_type';
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
+      if (
+        def.maxPerIsland !== undefined &&
+        countOnIsland(state, island.id, def.id) >= def.maxPerIsland
+      )
+        return 'limit_reached';
       if (buildingsOnIsland(state, island.id) >= island.buildSlots) return 'no_free_slot';
-      if (state.money < def.cost) return 'insufficient_funds';
+      const cost = constructionCost(state, defs, def.cost);
+      if (state.money < cost) return 'insufficient_funds';
       if (!hasMaterials(island, def.materials)) return 'missing_materials';
-      spendMoney(state, def.cost, 'investments');
+      spendMoney(state, cost, 'investments');
       consumeMaterials(island, def.materials);
       const buildingId = placeBuilding(state, island.id, def.id, def.inputs.length > 0);
-      emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost: def.cost });
+      if (affectsMarket(def)) applyIslandBonus(state, defs, island);
+      emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost });
       return null;
     }
 
@@ -209,8 +223,10 @@ function apply(ctx: SimContext, command: Command): Result {
     }
 
     case 'buyShip': {
-      const island = state.islands[state.world.homeIslandId];
+      const islandId = command.islandId ?? state.world.homeIslandId;
+      const island = state.islands[islandId];
       if (!island) return 'unknown_island';
+      if (!shipyardIslands(state, defs).includes(islandId)) return 'not_a_shipyard';
       const def = defs.ships[command.shipType];
       if (!def) return 'unknown_ship_type';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
@@ -267,6 +283,8 @@ function apply(ctx: SimContext, command: Command): Result {
       const price = buildingResaleValue(def.cost);
       addMoney(state, price, 'assetSales');
       removeKey(state.buildings, building.id);
+      const soldFrom = state.islands[building.islandId];
+      if (soldFrom && affectsMarket(def)) applyIslandBonus(state, defs, soldFrom);
       emit(ctx, {
         type: 'buildingSold',
         buildingId: building.id,
@@ -448,12 +466,13 @@ function apply(ctx: SimContext, command: Command): Result {
       const def = defs.ports[level];
       if (!def) return 'max_level';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
-      if (state.money < def.upgradeCost) return 'insufficient_funds';
+      const cost = constructionCost(state, defs, def.upgradeCost);
+      if (state.money < cost) return 'insufficient_funds';
       if (!hasMaterials(island, def.upgradeMaterials)) return 'missing_materials';
-      spendMoney(state, def.upgradeCost, 'investments');
+      spendMoney(state, cost, 'investments');
       consumeMaterials(island, def.upgradeMaterials);
       island.portLevel = level;
-      emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost: def.upgradeCost });
+      emit(ctx, { type: 'portUpgraded', islandId: island.id, level, cost });
       return null;
     }
 

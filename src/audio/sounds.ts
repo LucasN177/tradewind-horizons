@@ -25,6 +25,7 @@ export function soundForEvent(event: GameEvent): SoundName | null {
       return 'warning';
     case 'goalCompleted':
     case 'rankReached':
+    case 'islandGrew':
       return 'success';
     case 'gameWon':
       return 'fanfare';

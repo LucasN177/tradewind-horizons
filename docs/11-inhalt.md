@@ -34,14 +34,33 @@ Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.0
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                                           |
-| -------------- | ---------- | ----------------------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                                            |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik     |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal               |
+| Stufe          | Ab Ansehen | Schaltet frei                                                                                               |
+| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Markthalle, Reedereikontor         |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Containerterminal                                                   |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
+
+## Insel und Leben (seit 0.16.0)
+
+Wohnviertel, Stadtviertel und Hotels nehmen Waren aus dem Lager der Insel, zahlen dafür Geld (Finanzposten „Mieten und Gäste“) und bringen Wohlstand. Ohne Waren stehen sie still und zahlen nichts.
+
+| Gebäude           | Kosten · Unterhalt/Tag | Baumaterial           | Je Zyklus (2 h)                                      |
+| ----------------- | ---------------------- | --------------------- | ---------------------------------------------------- |
+| Wohnviertel       | 3.000 · 20             | 20 Bretter            | 2 Brot + 1 Fischkonserve → 75 € und 1 Wohlstand      |
+| Stadtviertel      | 8.000 · 40             | 20 Bretter, 20 Zement | 1 Brot + 1 Kleidung → 110 € und 2 Wohlstand          |
+| Hotel             | 12.000 · 90            | 20 Bretter, 30 Zement | 1 Rum + 1 Brot → 120 € und 1 Wohlstand               |
+| Markthalle        | 6.000 · 40             | 30 Bretter, 10 Stahl  | Markt der Insel: Preise +10 %, Nachfrage +25 %       |
+| Reedereikontor    | 15.000 · 100           | 30 Bretter, 20 Zement | Zweite Werft; Verträge dorthin +2 Ansehen            |
+| Konstruktionsbüro | 20.000 · 150           | 20 Stahl, 20 Zement   | Alle Gebäude und Hafenausbauten −15 % (kein Stapeln) |
+
+Markthalle, Reedereikontor und Konstruktionsbüro gibt es einmal je Insel.
+
+Wohlstand-Stufen: Dorf (0) → Siedlung (100) → Kleinstadt (300) → Hafenstadt (700). Jede Stufe gibt der Insel einen Bauplatz mehr, +5 % Marktpreise und +10 % Nachfrage. Ein versorgtes Wohnviertel bringt 12 Wohlstand am Tag, also ungefähr 8 Tage bis zur Siedlung.
+
+Die Waren, die ein Wohnviertel verbraucht, wären am Markt etwa 60 € wert. Die Miete liegt mit 75 € darüber, und dazu kommt der Wohlstand. Versorgen lohnt sich also, wenn die Waren ohnehin auf der Insel liegen.
 
 ## Baumaterial (seit 0.10.0)
 

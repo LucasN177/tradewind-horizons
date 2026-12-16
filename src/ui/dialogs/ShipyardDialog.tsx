@@ -1,4 +1,5 @@
-import type { GameState, ShipDef } from '../../core/index.ts';
+import { useState } from 'react';
+import { shipyardIslands, type GameState, type ShipDef } from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { focusIsland, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
@@ -30,7 +31,7 @@ function Stat({ icon, label, value }: { icon: string; label: string; value: stri
   );
 }
 
-/** Buys ships; every new ship is launched at the main island. */
+/** Buys ships at the main island, or at an island with a shipping office. */
 export function ShipyardDialog({
   open,
   onOpenChange,
@@ -39,8 +40,11 @@ export function ShipyardDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const game = useGameStore((s) => s.game);
+  const [chosen, setChosen] = useState<string | null>(null);
   if (!game) return null;
-  const home = game.islands[game.world.homeIslandId];
+  const yards = shipyardIslands(game, definitions);
+  const yardId = chosen && yards.includes(chosen) ? chosen : game.world.homeIslandId;
+  const home = game.islands[yardId];
   const portLevel = home?.portLevel ?? 0;
   const owned = (type: string) => Object.values(game.ships).filter((s) => s.type === type).length;
 
@@ -49,7 +53,11 @@ export function ShipyardDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="⚓ Werft"
-      description="Neue Schiffe laufen an der Hauptinsel vom Stapel."
+      description={
+        yards.length > 1
+          ? 'Neue Schiffe laufen an der Hauptinsel oder an einem Reedereikontor vom Stapel.'
+          : 'Neue Schiffe laufen an der Hauptinsel vom Stapel.'
+      }
     >
       <div className="space-y-4">
         <div className={`${card} flex items-center gap-3`}>
@@ -57,22 +65,40 @@ export function ShipyardDialog({
             ⚓
           </span>
           <div className="min-w-0 flex-1">
-            <div className={muted}>Hauptinsel</div>
+            <div className={muted}>
+              {yardId === game.world.homeIslandId ? 'Hauptinsel' : '🏢 Reedereikontor'}
+            </div>
             <button
               type="button"
               className="font-semibold underline decoration-white/20 underline-offset-4 hover:decoration-white/60"
               onClick={() => {
-                focusIsland(game.world.homeIslandId);
+                focusIsland(yardId);
                 onOpenChange(false);
               }}
             >
-              {islandName(game, game.world.homeIslandId)}
+              {islandName(game, yardId)}
             </button>
           </div>
           <Chip>
             {portIcon(portLevel)} {definitions.ports[portLevel]?.name ?? '–'}
           </Chip>
         </div>
+        {yards.length > 1 ? (
+          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Werft">
+            {yards.map((id) => (
+              <Button
+                key={id}
+                role="radio"
+                aria-checked={id === yardId}
+                variant={id === yardId ? 'primary' : 'secondary'}
+                className="min-h-8 text-xs"
+                onClick={() => setChosen(id)}
+              >
+                {id === game.world.homeIslandId ? '⚓' : '🏢'} {islandName(game, id)}
+              </Button>
+            ))}
+          </div>
+        ) : null}
         <ul className="space-y-2">
           {Object.values(definitions.ships).map((def) => {
             const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
@@ -113,7 +139,7 @@ export function ShipyardDialog({
                     </div>
                     {needsPort ? (
                       <p className="text-xs text-sun-400">
-                        🔒 Braucht an der Hauptinsel:{' '}
+                        🔒 Braucht an dieser Werft:{' '}
                         {definitions.ports[def.requiresPortLevel ?? 0]?.name}
                       </p>
                     ) : null}
@@ -131,7 +157,12 @@ export function ShipyardDialog({
                     onClick={() => {
                       sendCommands([
                         ...(plan?.prefix ?? []),
-                        { type: 'buyShip', shipType: def.id, name: newShipName(game, def) },
+                        {
+                          type: 'buyShip',
+                          shipType: def.id,
+                          name: newShipName(game, def),
+                          islandId: yardId,
+                        },
                       ]);
                       onOpenChange(false);
                     }}

@@ -58,6 +58,21 @@ export {
   rankOf,
 } from './systems/progress.ts';
 export {
+  applyIslandBonus,
+  constructionCost,
+  constructionDiscount,
+  countOnIsland,
+  DEMAND_BONUS_PER_LEVEL,
+  HEADQUARTERS_REPUTATION_BONUS,
+  hasHeadquarters,
+  islandBonus,
+  PRICE_BONUS_PER_LEVEL,
+  PROSPERITY_LEVELS,
+  prosperityLevel,
+  prosperityProgress,
+  shipyardIslands,
+} from './systems/islandLife.ts';
+export {
   BUILDING_RESALE_PERCENT,
   buildingResaleValue,
   MAX_NAME_LENGTH,

@@ -1,4 +1,10 @@
 import {
+  constructionCost,
+  hasHeadquarters,
+  islandBonus,
+  PROSPERITY_LEVELS,
+  prosperityLevel,
+  prosperityProgress,
   availableBerths,
   berthedShips,
   buildingResaleValue,
@@ -209,9 +215,59 @@ function Overview({ game, island }: { game: GameState; island: IslandState }) {
             : `${troubled.length} Gebäude stocken (Rohstoffe fehlen oder Lager voll)`}
         </button>
       ) : null}
+      <Prosperity game={game} island={island} />
       <Weather game={game} island={island} />
       <Contracts game={game} island={island} />
     </div>
+  );
+}
+
+const PROSPERITY_NAMES = ['Dorf', 'Siedlung', 'Kleinstadt', 'Hafenstadt'];
+
+/** Residents and hotels: prosperity level, progress, and what it already brings. */
+function Prosperity({ game, island }: { game: GameState; island: IslandState }) {
+  const level = prosperityLevel(island);
+  const progress = prosperityProgress(island);
+  const bonus = islandBonus(game, definitions, island);
+  const homes = islandBuildings(game, island).filter(
+    (b) => definitions.buildings[b.type]?.growthPerCycle,
+  );
+  const hasOffice = hasHeadquarters(game, definitions, island.id);
+  if (level === 0 && homes.length === 0 && bonus.price === 0 && !hasOffice) return null;
+  const supplied = homes.filter((b) => b.status === 'producing').length;
+  return (
+    <Card>
+      <CardTitle icon="🌇">Leben auf der Insel</CardTitle>
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold">{PROSPERITY_NAMES[level] ?? 'Hafenstadt'}</span>
+        <span aria-label={`Wohlstand Stufe ${level}`} className="text-xs">
+          {'⭐'.repeat(level)}
+          <span className="opacity-30 grayscale">
+            {'⭐'.repeat(Math.max(0, PROSPERITY_LEVELS.length - 1 - level))}
+          </span>
+        </span>
+      </div>
+      {progress ? (
+        <div className="mt-2 space-y-1">
+          <ProgressBar value={progress.current / progress.next} />
+          <p className={muted}>
+            🌇 {progress.current} / {progress.next} Wohlstand bis zur nächsten Stufe (+1 Bauplatz)
+          </p>
+        </div>
+      ) : (
+        <p className={`mt-1 ${muted}`}>🏆 Höchste Stufe erreicht</p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+        {homes.length > 0 ? (
+          <Chip tone={supplied < homes.length ? 'sun' : undefined}>
+            🏘️ {supplied} / {homes.length} versorgt
+          </Chip>
+        ) : null}
+        {bonus.price > 0 ? <Chip>🏷️ +{bonus.price} % Preise</Chip> : null}
+        {bonus.demand > 0 ? <Chip>🛍️ +{bonus.demand} % Nachfrage</Chip> : null}
+        {hasOffice ? <Chip>🏢 Reedereikontor</Chip> : null}
+      </div>
+    </Card>
   );
 }
 
@@ -621,7 +677,13 @@ function SellOrder({
 function Port({ game, island }: { game: GameState; island: IslandState }) {
   const level = portLevelDef(definitions, island);
   const next = definitions.ports[island.portLevel + 1];
-  const portPlan = next ? planMaterials(island, next.upgradeMaterials, next.upgradeCost) : null;
+  const portPlan = next
+    ? planMaterials(
+        island,
+        next.upgradeMaterials,
+        constructionCost(game, definitions, next.upgradeCost),
+      )
+    : null;
   const portLock = next ? rankLock(game, next.requiresRank) : null;
   const queue = portQueue(game, island.id);
   const berthed = berthedShips(game, island.id);

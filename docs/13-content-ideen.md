@@ -83,13 +83,13 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Insel und Leben
 
-| Gebäude                     | Wirkung                                                                                                                                  | Aufwand |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Wohnviertel / Einwohner** | Inseln haben Einwohner mit Bedarf (Brot, Fisch, Kleidung). Wer den Bedarf deckt, lässt die Insel wachsen: mehr Bauplätze, höhere Preise. | L       |
-| **Markthalle**              | Höhere Verkaufspreise und mehr Nachfrage auf der Insel                                                                                   | S       |
-| **Hotel / Tourismus**       | Kreuzfahrtgäste und Fährverkehr bringen Geld ohne Waren, brauchen aber Luxusgüter                                                        | M       |
-| **Reedereikontor**          | Zweites Hauptquartier: Verträge von dort, Ansehen-Bonus in der Region                                                                    | S       |
-| **Konstruktionsbüro**       | Erzeugt Forschungspunkte (siehe Freischalten)                                                                                            | M       |
+| Gebäude                               | Wirkung                                                                                                                                  | Aufwand |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Wohnviertel / Einwohner** ✅ 0.16.0 | Inseln haben Einwohner mit Bedarf (Brot, Fisch, Kleidung). Wer den Bedarf deckt, lässt die Insel wachsen: mehr Bauplätze, höhere Preise. | L       |
+| **Markthalle** ✅ 0.16.0              | Höhere Verkaufspreise und mehr Nachfrage auf der Insel                                                                                   | S       |
+| **Hotel / Tourismus** ✅ 0.16.0       | Kreuzfahrtgäste und Fährverkehr bringen Geld ohne Waren, brauchen aber Luxusgüter                                                        | M       |
+| **Reedereikontor** ✅ 0.16.0          | Zweites Hauptquartier: Verträge von dort, Ansehen-Bonus in der Region                                                                    | S       |
+| **Konstruktionsbüro** ✅ 0.16.0       | Erzeugt Forschungspunkte (siehe Freischalten). Umgesetzt erst als −15 % Baukosten; Forschungspunkte kommen mit dem Technologiebaum.      | M       |
 
 ---
 

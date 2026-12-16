@@ -27,7 +27,14 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
       errors.push(`building ${key}: cost/upkeep must be non-negative integers`);
     }
     if (!isPosInt(b.cycleTicks)) errors.push(`building ${key}: cycleTicks must be positive`);
-    if (b.outputs.length === 0) errors.push(`building ${key}: needs at least one output`);
+    const service =
+      b.incomePerCycle ??
+      b.growthPerCycle ??
+      b.marketBonusPercent ??
+      b.costDiscountPercent ??
+      b.headquarters;
+    if (b.outputs.length === 0 && !service)
+      errors.push(`building ${key}: needs at least one output`);
     checkAmounts(`building ${key} inputs`, b.inputs);
     checkAmounts(`building ${key} outputs`, b.outputs);
   }

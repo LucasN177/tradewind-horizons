@@ -56,6 +56,12 @@ const BUILDING_ICONS: Record<string, string> = {
   roastery: '☕',
   cocoaPlantation: '🌰',
   chocolateFactory: '🍫',
+  housing: '🏘️',
+  townhouses: '🏙️',
+  marketHall: '🏛️',
+  hotel: '🏨',
+  shippingOffice: '🏢',
+  designOffice: '📐',
 };
 
 /** Jetty, quay wall, break-bulk terminal, container terminal. */

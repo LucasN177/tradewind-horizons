@@ -1,5 +1,13 @@
 import { Fragment } from 'react';
-import { freeBuildSlots, type GameState, type IslandState } from '../../core/index.ts';
+import {
+  constructionCost,
+  constructionDiscount,
+  countOnIsland,
+  freeBuildSlots,
+  type BuildingDef,
+  type GameState,
+  type IslandState,
+} from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { depositIcon } from '../../render/deposits.ts';
 import { select, sendCommands } from '../../state/session.ts';
@@ -15,6 +23,28 @@ import { buildingIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
 import { rankLock } from '../progress.ts';
 
+/** What a building without goods output does: rent, growth or a lasting bonus. */
+function Effects({ def }: { def: BuildingDef }) {
+  const parts: string[] = [];
+  if (def.incomePerCycle) parts.push(`💰 +${formatMoney(def.incomePerCycle)}`);
+  if (def.growthPerCycle) parts.push(`🌇 +${def.growthPerCycle} Wohlstand`);
+  if (def.marketBonusPercent) parts.push(`🏷️ +${def.marketBonusPercent} % Preise`);
+  if (def.demandBonusPercent) parts.push(`🛍️ +${def.demandBonusPercent} % Nachfrage`);
+  if (def.headquarters) parts.push('⚓ Werft · +Ansehen');
+  if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
+  if (parts.length === 0) return null;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5 text-sun-400">
+      {def.inputs.length > 0 ? <span aria-hidden>→</span> : null}
+      {parts.map((p) => (
+        <span key={p} className="whitespace-nowrap">
+          {p}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function BuildList({
   game,
   island,
@@ -25,6 +55,7 @@ function BuildList({
   onBuilt: () => void;
 }) {
   const free = freeBuildSlots(game, island);
+  const discount = constructionDiscount(game, definitions);
   const all = Object.values(definitions.buildings);
   const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
   const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
@@ -37,6 +68,7 @@ function BuildList({
         <Chip tone={game.money < 0 ? 'sun' : undefined}>
           💰 Kontostand {formatMoney(game.money)}
         </Chip>
+        {discount > 0 ? <Chip>📐 −{discount} % Baukosten</Chip> : null}
       </div>
       {free === 0 ? (
         <p className="rounded-lg bg-sun-400/15 px-3 py-2 text-sm text-sun-400">
@@ -45,8 +77,15 @@ function BuildList({
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
         {possible.map((def) => {
-          const plan = planMaterials(island, def.materials, def.cost);
+          const plan = planMaterials(
+            island,
+            def.materials,
+            constructionCost(game, definitions, def.cost),
+          );
           const lock = rankLock(game, def.requiresRank);
+          const atLimit =
+            def.maxPerIsland !== undefined &&
+            countOnIsland(game, island.id, def.id) >= def.maxPerIsland;
           return (
             <li key={def.id} className={`${card} flex flex-col gap-2`}>
               <div className="flex items-center gap-3">
@@ -65,10 +104,19 @@ function BuildList({
                   ) : null}
                 </div>
               </div>
+              {def.description ? <p className={muted}>{def.description}</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
-                <Recipe inputs={def.inputs} outputs={def.outputs} />
-                <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
+                <span className="inline-flex flex-wrap items-center gap-1.5">
+                  <Recipe inputs={def.inputs} outputs={def.outputs} />
+                  <Effects def={def} />
+                </span>
+                {def.inputs.length > 0 || def.outputs.length > 0 ? (
+                  <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>
+                ) : null}
               </div>
+              {atLimit ? (
+                <p className="text-xs text-sun-400">✅ Steht auf dieser Insel schon</p>
+              ) : null}
               {lock ? (
                 <p className="text-xs text-sun-400">{lock}</p>
               ) : (
@@ -79,7 +127,13 @@ function BuildList({
                 <Button
                   variant="primary"
                   className="min-h-8 text-xs"
-                  disabled={free === 0 || lock !== null || plan.blocked || game.money < plan.total}
+                  disabled={
+                    free === 0 ||
+                    atLimit ||
+                    lock !== null ||
+                    plan.blocked ||
+                    game.money < plan.total
+                  }
                   onClick={() => {
                     sendCommands([
                       ...plan.prefix,

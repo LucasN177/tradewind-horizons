@@ -36,6 +36,9 @@ export interface MarketGoodState {
   stock: number;
   supplyPerDay: number;
   demandPerDay: number;
+  /** Price and demand before island bonuses (prosperity, market hall); set on first bonus. */
+  listPrice?: number;
+  listDemand?: number;
 }
 
 export type WeatherKind = 'calm' | 'windy' | 'storm';
@@ -66,6 +69,10 @@ export interface IslandState {
   deposits: BuildingTypeId[];
   /** Standing sell orders: good → minimum price per unit (cents). Checked every hour. */
   sellOrders: Record<GoodId, number>;
+  /** Points from housing and hotels; missing means 0 (games from before 0.15). */
+  prosperity?: number;
+  /** Index into PROSPERITY_LEVELS; each level added a build slot. */
+  prosperityLevel?: number;
 }
 
 export type BuildingStatus = 'producing' | 'missing_input' | 'output_blocked' | 'paused';
@@ -216,7 +223,9 @@ export type FinanceCategory =
   | 'repairs'
   | 'penalties'
   /** Proceeds from selling ships and buildings (counted against investments). */
-  | 'assetSales';
+  | 'assetSales'
+  /** Rent from housing and money from hotel guests. */
+  | 'rent';
 
 export interface FinanceTotals {
   income: number;
