@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 import {
   availableBerths,
   berthedShips,
@@ -14,6 +14,7 @@ import {
   STORAGE_UPGRADE_STEP,
   storageUpgradeCost,
   WEATHER_PERIOD_TICKS,
+  type BuildingStatus,
   type GameState,
   type IslandState,
 } from '../../core/index.ts';
@@ -22,7 +23,7 @@ import { depositIcon, depositResource } from '../../render/deposits.ts';
 import { focusIsland, select, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Button } from '../components/Button.tsx';
-import { ProgressBar, Section } from '../components/Section.tsx';
+import { ProgressBar } from '../components/Section.tsx';
 import {
   buildingName,
   buildingStatusText,
@@ -36,8 +37,121 @@ import {
   weatherIcon,
   weatherText,
 } from '../format.ts';
+import { buildingIcon, goodIcon, portIcon } from '../icons.ts';
+import { setIslandTab, useIslandTab, type IslandTab } from '../islandTab.ts';
 
 const TRADE_STEP = 10;
+
+/* Shared building blocks: cards, stat tiles, chips and icon buttons in the game's sea style. */
+
+const card = 'rounded-xl border border-white/5 bg-sea-950/60 p-3';
+const muted = 'text-xs text-sand-200/60';
+
+function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`${card} ${className}`}>{children}</div>;
+}
+
+function CardTitle({
+  icon,
+  children,
+  aside,
+}: {
+  icon: string;
+  children: ReactNode;
+  aside?: ReactNode;
+}) {
+  return (
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-sand-100">
+        <span aria-hidden className="text-base">
+          {icon}
+        </span>
+        {children}
+      </h3>
+      {aside}
+    </div>
+  );
+}
+
+function Tile({
+  icon,
+  label,
+  value,
+  tone,
+  onClick,
+}: {
+  icon: string;
+  label: string;
+  value: ReactNode;
+  tone?: 'warn' | 'good' | undefined;
+  onClick?: () => void;
+}) {
+  const color = tone === 'warn' ? 'text-sun-400' : tone === 'good' ? 'text-emerald-300' : '';
+  const body = (
+    <>
+      <span aria-hidden className="text-xl leading-none">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className={`block ${muted}`}>{label}</span>
+        <span className={`block truncate font-semibold tabular-nums ${color}`}>{value}</span>
+      </span>
+    </>
+  );
+  const className = `flex items-center gap-2 rounded-xl bg-sea-950/60 px-3 py-2 text-left text-sm`;
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${className} transition-colors hover:bg-sea-700/60 focus-visible:outline-2 focus-visible:outline-sun-400`}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className={className}>{body}</div>
+  );
+}
+
+function Chip({ children, tone }: { children: ReactNode; tone?: 'sun' | 'sea' }) {
+  const colors =
+    tone === 'sun'
+      ? 'border-sun-400/40 bg-sun-400/10 text-sun-400'
+      : 'border-white/10 bg-sea-950/60 text-sand-200';
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${colors}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function IconButton({
+  icon,
+  label,
+  onClick,
+  disabled,
+  danger,
+}: {
+  icon: string;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      className={`size-9 min-h-9 p-0! text-base ${danger ? 'hover:bg-red-700/40!' : ''}`}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span aria-hidden>{icon}</span>
+    </Button>
+  );
+}
 
 /** Goods worth showing for an island: traded, produced, used or stored here. */
 function relevantGoods(game: GameState, island: IslandState): string[] {
@@ -51,147 +165,502 @@ function relevantGoods(game: GameState, island: IslandState): string[] {
   return Object.keys(definitions.goods).filter((g) => set.has(g));
 }
 
-function Storage({ game, island }: { game: GameState; island: IslandState }) {
-  const goods = relevantGoods(game, island);
-  return (
-    <Section
-      title="Lager"
-      collapse="island.storage"
-      aside={
-        <span className="text-xs text-sand-200/60">je Ware max. {island.storageCapacity}</span>
-      }
-    >
-      <ul className="grid grid-cols-3 gap-2 text-sm">
-        {goods.map((good) => (
-          <li key={good} className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-            <div className="text-xs text-sand-200/60">{goodName(good)}</div>
-            <div className="font-semibold tabular-nums">{island.storage[good] ?? 0}</div>
-          </li>
-        ))}
-      </ul>
-      <StorageUpgrade game={game} island={island} />
-    </Section>
+function islandBuildings(game: GameState, island: IslandState) {
+  return Object.values(game.buildings)
+    .filter((b) => b.islandId === island.id)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+function dockedShips(game: GameState, island: IslandState) {
+  return Object.values(game.ships).filter(
+    (s) => s.location.kind === 'docked' && s.location.islandId === island.id,
   );
 }
 
-function StorageUpgrade({ game, island }: { game: GameState; island: IslandState }) {
-  if (!island.unlocked) return null;
-  const cost = storageUpgradeCost(island.storageCapacity);
-  if (cost === null)
-    return (
-      <p className="text-xs text-sand-200/60">
-        Das Lager ist voll ausgebaut ({STORAGE_MAX_CAPACITY} je Ware).
-      </p>
-    );
-  const next = Math.min(STORAGE_MAX_CAPACITY, island.storageCapacity + STORAGE_UPGRADE_STEP);
+/* Header: description and the island's character at a glance. */
+
+function Header({ game, island }: { game: GameState; island: IslandState }) {
+  const description = scenarios[game.scenarioId]?.islands.find(
+    (i) => i.id === island.id,
+  )?.description;
+  const home = game.world.homeIslandId === island.id;
   return (
-    <div className="flex items-center justify-between gap-2">
-      <p className="text-xs text-sand-200/60">
-        Ausbau auf {next} je Ware für {formatMoney(cost)}
-      </p>
-      <Button
-        disabled={game.money < cost}
-        onClick={() => sendCommands([{ type: 'upgradeStorage', islandId: island.id }])}
-      >
-        Lager ausbauen
-      </Button>
+    <div className="space-y-2">
+      {description ? <p className="text-sm text-sand-200/80 italic">{description}</p> : null}
+      <div className="flex flex-wrap gap-1.5">
+        {home ? <Chip tone="sun">⚓ Hauptinsel</Chip> : null}
+        <Chip>
+          {weatherIcon[island.weather.current]} {weatherText[island.weather.current].split(' (')[0]}
+        </Chip>
+        {island.deposits.length > 0 ? (
+          island.deposits.map((deposit) => (
+            <Chip key={deposit} tone="sun">
+              <span aria-hidden>{depositIcon(deposit)}</span> {depositResource(deposit)}
+            </Chip>
+          ))
+        ) : (
+          <Chip>🌱 Keine Rohstoffe</Chip>
+        )}
+      </div>
     </div>
   );
 }
 
+/* Tabs. */
+
+const TABS: { id: IslandTab; icon: string; label: string }[] = [
+  { id: 'overview', icon: '🏝️', label: 'Übersicht' },
+  { id: 'storage', icon: '📦', label: 'Lager' },
+  { id: 'buildings', icon: '🏭', label: 'Gebäude' },
+  { id: 'market', icon: '⚖️', label: 'Markt' },
+  { id: 'port', icon: '⚓', label: 'Hafen' },
+];
+
+function TabBar({
+  active,
+  badges,
+}: {
+  active: IslandTab;
+  badges: Partial<Record<IslandTab, number>>;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Insel"
+      className="grid grid-cols-5 gap-1 rounded-2xl bg-sea-950/70 p-1"
+    >
+      {TABS.map((tab) => {
+        const selected = tab.id === active;
+        const badge = badges[tab.id];
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => setIslandTab(tab.id)}
+            className={`relative flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sun-400 ${
+              selected ? 'bg-sun-400 text-sea-950 shadow' : 'text-sand-200/70 hover:bg-white/5'
+            }`}
+          >
+            <span aria-hidden className="text-lg leading-none">
+              {tab.icon}
+            </span>
+            {tab.label}
+            {badge ? (
+              <span className="absolute top-0.5 right-1 min-w-4 rounded-full bg-sun-400 px-1 text-[10px] leading-4 font-bold text-sea-950 ring-2 ring-sea-900">
+                {badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* Overview. */
+
+function Overview({ game, island }: { game: GameState; island: IslandState }) {
+  const buildings = islandBuildings(game, island);
+  const troubled = buildings.filter(
+    (b) => b.status === 'missing_input' || b.status === 'output_blocked',
+  );
+  const goods = relevantGoods(game, island);
+  const fullest = Math.max(0, ...goods.map((g) => island.storage[g] ?? 0));
+  const docked = dockedShips(game, island);
+  const level = portLevelDef(definitions, island);
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
+        <Tile
+          icon="📦"
+          label="Lager (vollste Ware)"
+          value={`${fullest} / ${island.storageCapacity}`}
+          tone={fullest >= island.storageCapacity ? 'warn' : undefined}
+          onClick={() => setIslandTab('storage')}
+        />
+        <Tile
+          icon="🏭"
+          label="Gebäude"
+          value={`${buildings.length} / ${island.buildSlots}`}
+          tone={troubled.length > 0 ? 'warn' : undefined}
+          onClick={() => setIslandTab('buildings')}
+        />
+        <Tile
+          icon={portIcon(island.portLevel)}
+          label="Hafen"
+          value={level.name}
+          onClick={() => setIslandTab('port')}
+        />
+        <Tile
+          icon="⛵"
+          label="Schiffe im Hafen"
+          value={docked.length}
+          onClick={() => setIslandTab('port')}
+        />
+      </div>
+      {troubled.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => setIslandTab('buildings')}
+          className="flex w-full items-center gap-2 rounded-xl bg-sun-400/15 px-3 py-2 text-left text-xs text-sun-400 hover:bg-sun-400/25"
+        >
+          <span aria-hidden className="text-base">
+            ⚠️
+          </span>
+          {troubled.length === 1
+            ? `${buildingName(troubled[0]?.type ?? '')}: ${buildingStatusText[troubled[0]?.status ?? 'paused']}`
+            : `${troubled.length} Gebäude stocken (Rohstoffe fehlen oder Lager voll)`}
+        </button>
+      ) : null}
+      <Weather game={game} island={island} />
+      <Contracts game={game} island={island} />
+    </div>
+  );
+}
+
+function Weather({ game, island }: { game: GameState; island: IslandState }) {
+  const untilNext = WEATHER_PERIOD_TICKS - (game.tick % WEATHER_PERIOD_TICKS);
+  const effects = Object.values(game.effects).filter((e) => e.islandId === island.id);
+  return (
+    <Card>
+      <CardTitle icon="🧭">Wetter &amp; Lage</CardTitle>
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <span className="text-3xl" aria-hidden>
+            {weatherIcon[island.weather.current]}
+          </span>
+          <span className="text-sm">{weatherText[island.weather.current]}</span>
+        </div>
+      </div>
+      <ol
+        className="mt-2 grid grid-cols-4 gap-1.5 text-xs text-sand-200/70"
+        aria-label="Vorhersage"
+      >
+        {island.weather.forecast.map((kind, i) => (
+          <li key={i} className="rounded-lg bg-sea-900/80 px-2 py-1 text-center">
+            <div className="text-base" aria-label={weatherText[kind]}>
+              {weatherIcon[kind]}
+            </div>
+            in {formatDuration(untilNext + i * WEATHER_PERIOD_TICKS)}
+          </li>
+        ))}
+      </ol>
+      {effects.map((effect) => (
+        <p key={effect.id} className="mt-2 rounded-lg bg-sun-400/15 px-2 py-1 text-xs text-sun-400">
+          📣 {effectText(effect.kind, effect.good)} · noch{' '}
+          {formatDuration(effect.endTick - game.tick)}
+        </p>
+      ))}
+    </Card>
+  );
+}
+
+function Contracts({ game, island }: { game: GameState; island: IslandState }) {
+  const active = Object.values(game.contracts).filter(
+    (c) => c.status === 'active' && c.islandId === island.id,
+  );
+  if (active.length === 0) return null;
+  return (
+    <Card>
+      <CardTitle icon="📜" aside={<span className={muted}>{active.length}</span>}>
+        Verträge hierher
+      </CardTitle>
+      <ul className="space-y-2">
+        {active.map((c) => (
+          <li key={c.id} className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-2 font-medium">
+                <span aria-hidden>{goodIcon(c.good)}</span>
+                {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)}
+              </span>
+              <span className="text-sun-400 tabular-nums">{formatMoney(c.reward)}</span>
+            </div>
+            <ProgressBar value={c.delivered / c.amount} />
+            <div className="flex items-center justify-between gap-2">
+              <span className={muted}>⏳ {deadlineText(game, c)}</span>
+              <Button
+                className="min-h-8 text-xs"
+                disabled={(island.storage[c.good] ?? 0) === 0 || contractRemaining(c) === 0}
+                onClick={() => sendCommands([{ type: 'deliverContract', contractId: c.id }])}
+              >
+                📦 Aus Lager liefern
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/* Storage. */
+
+function Storage({ game, island }: { game: GameState; island: IslandState }) {
+  const goods = relevantGoods(game, island);
+  return (
+    <div className="space-y-3">
+      <ul className="grid grid-cols-2 gap-2">
+        {goods.map((good) => {
+          const amount = island.storage[good] ?? 0;
+          const full = amount >= island.storageCapacity;
+          return (
+            <li key={good} className="rounded-xl bg-sea-950/60 px-3 py-2">
+              <div className="flex items-center gap-2">
+                <span aria-hidden className="text-xl leading-none">
+                  {goodIcon(good)}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block truncate ${muted}`}>{goodName(good)}</span>
+                  <span
+                    className={`block font-semibold tabular-nums ${full ? 'text-sun-400' : ''}`}
+                  >
+                    {formatNumber(amount)}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-1.5">
+                <ProgressBar value={amount / island.storageCapacity} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <StorageUpgrade game={game} island={island} />
+    </div>
+  );
+}
+
+function StorageUpgrade({ game, island }: { game: GameState; island: IslandState }) {
+  const cost = storageUpgradeCost(island.storageCapacity);
+  return (
+    <Card>
+      <CardTitle icon="🏗️" aside={<span className={muted}>{island.storageCapacity} je Ware</span>}>
+        Lagerhaus
+      </CardTitle>
+      {cost === null ? (
+        <p className={muted}>Voll ausgebaut ({STORAGE_MAX_CAPACITY} je Ware). 🏆</p>
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <p className={muted}>
+            Ausbau auf{' '}
+            <strong className="text-sand-100">
+              {Math.min(STORAGE_MAX_CAPACITY, island.storageCapacity + STORAGE_UPGRADE_STEP)}
+            </strong>{' '}
+            je Ware
+          </p>
+          <Button
+            variant="primary"
+            disabled={game.money < cost}
+            onClick={() => sendCommands([{ type: 'upgradeStorage', islandId: island.id }])}
+          >
+            🔨 {formatMoney(cost)}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/* Buildings. */
+
+const STATUS_STYLE: Record<BuildingStatus, { icon: string; className: string }> = {
+  producing: { icon: '✅', className: 'bg-emerald-400/15 text-emerald-300' },
+  missing_input: { icon: '⚠️', className: 'bg-sun-400/15 text-sun-400' },
+  output_blocked: { icon: '📦', className: 'bg-sun-400/15 text-sun-400' },
+  paused: { icon: '⏸️', className: 'bg-white/10 text-sand-200/70' },
+};
+
+function Buildings({ game, island }: { game: GameState; island: IslandState }) {
+  const buildings = islandBuildings(game, island);
+  const free = freeBuildSlots(game, island);
+  return (
+    <div className="space-y-2">
+      <ul className="space-y-2">
+        {buildings.map((building) => {
+          const def = definitions.buildings[building.type];
+          const status = STATUS_STYLE[building.status];
+          return (
+            <li key={building.id} className={`${card} space-y-2`}>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
+                >
+                  {buildingIcon(building.type)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold">
+                    {buildingName(building.type)}
+                  </div>
+                  <span
+                    className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${status.className}`}
+                  >
+                    <span aria-hidden>{status.icon}</span>
+                    {buildingStatusText[building.status]}
+                  </span>
+                </div>
+                <IconButton
+                  icon={building.active ? '⏸️' : '▶️'}
+                  label={building.active ? 'Pausieren' : 'Starten'}
+                  onClick={() =>
+                    sendCommands([
+                      {
+                        type: 'setBuildingActive',
+                        buildingId: building.id,
+                        active: !building.active,
+                      },
+                    ])
+                  }
+                />
+                {def ? (
+                  <IconButton
+                    icon="💰"
+                    danger
+                    label={`Verkaufen für ${formatMoney(buildingResaleValue(def.cost))}`}
+                    onClick={() => {
+                      const price = formatMoney(buildingResaleValue(def.cost));
+                      if (
+                        confirm(
+                          `${buildingName(building.type)} für ${price} verkaufen? Das Gebäude wird abgerissen, der Bauplatz wird frei.`,
+                        )
+                      )
+                        sendCommands([{ type: 'sellBuilding', buildingId: building.id }]);
+                    }}
+                  />
+                ) : null}
+              </div>
+              {def ? (
+                <>
+                  <div className={`flex flex-wrap items-center gap-1 ${muted}`}>
+                    {def.inputs.map((item) => (
+                      <span key={item.good} title={goodName(item.good)}>
+                        {item.amount}× {goodIcon(item.good)}
+                      </span>
+                    ))}
+                    {def.inputs.length > 0 ? <span aria-hidden>→</span> : null}
+                    {def.outputs.map((item) => (
+                      <span key={item.good} title={goodName(item.good)}>
+                        {item.amount}× {goodIcon(item.good)}
+                      </span>
+                    ))}
+                    <span className="ml-auto">⏱ {formatDuration(def.cycleTicks)}</span>
+                  </div>
+                  <ProgressBar value={building.running ? building.progress / def.cycleTicks : 0} />
+                </>
+              ) : null}
+            </li>
+          );
+        })}
+        {Array.from({ length: free }, (_, i) => (
+          <li
+            key={`free-${i}`}
+            className="flex items-center gap-3 rounded-xl border border-dashed border-white/15 p-3 text-xs text-sand-200/60"
+          >
+            <span
+              aria-hidden
+              className="flex size-11 items-center justify-center rounded-xl bg-white/5 text-2xl"
+            >
+              🔨
+            </span>
+            Freier Bauplatz – bauen mit dem Hammer unten rechts.
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* Market. */
+
 function Market({ game, island }: { game: GameState; island: IslandState }) {
   return (
-    <Section
-      title="Markt"
-      collapse="island.market"
-      aside={
-        <span className="text-xs text-sand-200/60">
-          {Object.keys(island.market).length} Waren
-          {Object.keys(island.sellOrders).length > 0
-            ? ` · ${Object.keys(island.sellOrders).length} Auto-Verkauf`
-            : ''}
-        </span>
-      }
-    >
-      <table className="w-full text-sm">
-        <thead className="text-left text-xs text-sand-200/60">
-          <tr>
-            <th className="font-normal">Ware</th>
-            <th className="text-right font-normal">Verkauf</th>
-            <th className="text-right font-normal">Einkauf</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(island.market).map(([good, market]) => {
-            const stock = island.storage[good] ?? 0;
-            const sellAmount = Math.min(TRADE_STEP, stock);
-            const canBuy = market.stock >= TRADE_STEP && game.money > 0;
-            return (
-              <Fragment key={good}>
-                <tr className="border-t border-white/5">
-                  <td className="py-1.5">{goodName(good)}</td>
-                  <td className="text-right tabular-nums">{formatMoney(sellPrice(market))}</td>
-                  <td className="text-right tabular-nums">{formatMoney(buyPrice(market))}</td>
-                  <td className="flex justify-end gap-1 py-1">
-                    <Button
-                      className="min-h-8 px-2 text-xs"
-                      disabled={stock === 0}
-                      onClick={() =>
-                        sendCommands([
-                          { type: 'sellGoods', islandId: island.id, good, amount: stock },
-                        ])
-                      }
-                      title="Gesamten Lagerbestand verkaufen"
-                    >
-                      Alles verk.
-                    </Button>
-                    <Button
-                      className="min-h-8 px-2 text-xs"
-                      disabled={sellAmount === 0}
-                      onClick={() =>
-                        sendCommands([
-                          { type: 'sellGoods', islandId: island.id, good, amount: sellAmount },
-                        ])
-                      }
-                    >
-                      −{TRADE_STEP}
-                    </Button>
-                    <Button
-                      className="min-h-8 px-2 text-xs"
-                      disabled={!canBuy}
-                      onClick={() =>
-                        sendCommands([
-                          { type: 'buyGoods', islandId: island.id, good, amount: TRADE_STEP },
-                        ])
-                      }
-                    >
-                      +{TRADE_STEP}
-                    </Button>
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan={4} className="pb-1.5">
-                    <SellOrder
-                      islandId={island.id}
-                      good={good}
-                      minPrice={island.sellOrders[good] ?? null}
-                      suggested={sellPrice(market)}
-                      basePrice={market.basePrice}
-                    />
-                  </td>
-                </tr>
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="text-xs text-sand-200/50">
-        Verkauf: was der Markt dir zahlt. Einkauf: was du zahlst. Jede gehandelte Einheit verschiebt
-        den Preis. Auto-Verkauf verkauft stündlich aus dem Lager, solange der Preis über deinem
-        Mindestpreis liegt; Ware für aktive Verträge bleibt liegen.
+    <div className="space-y-2">
+      <ul className="space-y-2">
+        {Object.entries(island.market).map(([good, market]) => {
+          const stock = island.storage[good] ?? 0;
+          const sellAmount = Math.min(TRADE_STEP, stock);
+          const canBuy = market.stock >= TRADE_STEP && game.money > 0;
+          return (
+            <li key={good} className={`${card} space-y-2`}>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sea-700/50 text-2xl"
+                >
+                  {goodIcon(good)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold">{goodName(good)}</div>
+                  <div className={muted}>📦 {formatNumber(stock)} im Lager</div>
+                </div>
+                <div className="text-right text-xs tabular-nums">
+                  <div title="Das zahlt dir der Markt">
+                    <span className="text-sand-200/60">Verkauf </span>
+                    <span className="font-semibold text-emerald-300">
+                      {formatMoney(sellPrice(market))}
+                    </span>
+                  </div>
+                  <div title="Das zahlst du">
+                    <span className="text-sand-200/60">Einkauf </span>
+                    <span className="font-semibold text-sand-100">
+                      {formatMoney(buyPrice(market))}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <Button
+                  className="min-h-8 px-2 text-xs"
+                  disabled={sellAmount === 0}
+                  onClick={() =>
+                    sendCommands([
+                      { type: 'sellGoods', islandId: island.id, good, amount: sellAmount },
+                    ])
+                  }
+                >
+                  💰 {TRADE_STEP} verkaufen
+                </Button>
+                <Button
+                  className="min-h-8 px-2 text-xs"
+                  disabled={stock === 0}
+                  title="Gesamten Lagerbestand verkaufen"
+                  onClick={() =>
+                    sendCommands([{ type: 'sellGoods', islandId: island.id, good, amount: stock }])
+                  }
+                >
+                  💰 Alles
+                </Button>
+                <Button
+                  className="min-h-8 px-2 text-xs"
+                  disabled={!canBuy}
+                  onClick={() =>
+                    sendCommands([
+                      { type: 'buyGoods', islandId: island.id, good, amount: TRADE_STEP },
+                    ])
+                  }
+                >
+                  🛒 {TRADE_STEP} kaufen
+                </Button>
+              </div>
+              <SellOrder
+                islandId={island.id}
+                good={good}
+                minPrice={island.sellOrders[good] ?? null}
+                suggested={sellPrice(market)}
+                basePrice={market.basePrice}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <p className={`${muted} px-1`}>
+        ℹ️ Jede gehandelte Einheit verschiebt den Preis. Der Auto-Verkauf verkauft stündlich aus dem
+        Lager, solange der Preis über deinem Mindestpreis liegt; Ware für aktive Verträge bleibt
+        liegen.
       </p>
-    </Section>
+    </div>
   );
 }
 
@@ -222,204 +691,25 @@ function SellOrder({
     return (
       <button
         type="button"
-        className="text-xs text-sand-200/60 underline hover:text-sand-100"
+        className="flex items-center gap-1 text-xs text-sand-200/60 hover:text-sand-100"
         onClick={() => set(Math.round((suggested * 0.9) / 10) * 10)}
       >
-        Auto-Verkauf einrichten
+        <span aria-hidden>🤖</span>
+        <span className="underline">Auto-Verkauf einrichten</span>
       </button>
     );
   }
   return (
-    <div className="flex items-center gap-1 text-xs">
-      <span className="text-sun-400">Auto-Verkauf ab {formatMoney(minPrice)}</span>
-      <Button
-        className="min-h-7 px-2 text-xs"
-        aria-label="Mindestpreis senken"
-        onClick={() => set(minPrice - stepSize)}
-      >
-        −
-      </Button>
-      <Button
-        className="min-h-7 px-2 text-xs"
-        aria-label="Mindestpreis erhöhen"
-        onClick={() => set(minPrice + stepSize)}
-      >
-        +
-      </Button>
-      <Button variant="ghost" className="min-h-7 px-2 text-xs" onClick={() => set(null)}>
-        Aus
-      </Button>
+    <div className="flex items-center gap-1 rounded-lg bg-sun-400/10 px-2 py-1 text-xs">
+      <span className="flex-1 text-sun-400">🤖 Auto-Verkauf ab {formatMoney(minPrice)}</span>
+      <IconButton icon="➖" label="Mindestpreis senken" onClick={() => set(minPrice - stepSize)} />
+      <IconButton icon="➕" label="Mindestpreis erhöhen" onClick={() => set(minPrice + stepSize)} />
+      <IconButton icon="✖️" label="Auto-Verkauf ausschalten" onClick={() => set(null)} />
     </div>
   );
 }
 
-function Buildings({ game, island }: { game: GameState; island: IslandState }) {
-  const buildings = Object.values(game.buildings).filter((b) => b.islandId === island.id);
-  return (
-    <Section
-      title="Gebäude"
-      collapse="island.buildings"
-      aside={
-        <span className="text-xs text-sand-200/60">
-          {freeBuildSlots(game, island)} von {island.buildSlots} Plätzen frei
-        </span>
-      }
-    >
-      {buildings.length === 0 ? (
-        <p className="text-sm text-sand-200/60">
-          Noch keine Gebäude. Neue baust du mit dem Hammer 🔨 unten rechts.
-        </p>
-      ) : null}
-      <ul className="space-y-2">
-        {buildings.map((building) => {
-          const def = definitions.buildings[building.type];
-          const warn = building.status === 'missing_input' || building.status === 'output_blocked';
-          return (
-            <li key={building.id} className="space-y-1 rounded-lg bg-sea-950/60 p-2">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-sm font-medium">{buildingName(building.type)}</div>
-                  <div className={`text-xs ${warn ? 'text-sun-400' : 'text-sand-200/60'}`}>
-                    {buildingStatusText[building.status]}
-                  </div>
-                </div>
-                <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    className="min-h-8 text-xs"
-                    onClick={() =>
-                      sendCommands([
-                        {
-                          type: 'setBuildingActive',
-                          buildingId: building.id,
-                          active: !building.active,
-                        },
-                      ])
-                    }
-                  >
-                    {building.active ? 'Pausieren' : 'Starten'}
-                  </Button>
-                  {def ? (
-                    <Button
-                      variant="ghost"
-                      className="min-h-8 text-xs text-red-300"
-                      title={`Abreißen und verkaufen für ${formatMoney(buildingResaleValue(def.cost))}`}
-                      onClick={() => {
-                        const price = formatMoney(buildingResaleValue(def.cost));
-                        if (
-                          confirm(
-                            `${buildingName(building.type)} für ${price} verkaufen? Das Gebäude wird abgerissen, der Bauplatz wird frei.`,
-                          )
-                        )
-                          sendCommands([{ type: 'sellBuilding', buildingId: building.id }]);
-                      }}
-                    >
-                      Verkaufen
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-              {def ? (
-                <ProgressBar value={building.running ? building.progress / def.cycleTicks : 0} />
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
-function Harbor({ game, island }: { game: GameState; island: IslandState }) {
-  const docked = Object.values(game.ships).filter(
-    (s) => s.location.kind === 'docked' && s.location.islandId === island.id,
-  );
-  return (
-    <Section
-      title="Schiffe"
-      collapse="island.ships"
-      aside={
-        <span className="text-xs text-sand-200/60">
-          {game.world.homeIslandId === island.id ? '⚓ Hauptinsel · ' : ''}
-          {docked.length} im Hafen
-        </span>
-      }
-    >
-      {docked.length > 0 ? (
-        <ul className="flex flex-wrap gap-2">
-          {docked.map((ship) => (
-            <li key={ship.id}>
-              <Button variant="ghost" onClick={() => select({ kind: 'ship', id: ship.id })}>
-                ⛵ {ship.name}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-sand-200/60">Kein Schiff im Hafen.</p>
-      )}
-      {game.world.homeIslandId === island.id ? (
-        <p className="text-xs text-sand-200/60">
-          ⚓ Hauptinsel: Hier laufen neue Schiffe aus der Werft vom Stapel.
-        </p>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sea-950/60 p-2">
-          <p className="text-xs text-sand-200/60">
-            Hauptinsel ist {islandName(game, game.world.homeIslandId)}. Neue Schiffe laufen dort vom
-            Stapel; große Schiffe brauchen dort den passenden Hafen.
-          </p>
-          <Button
-            className="min-h-8 text-xs"
-            onClick={() => sendCommands([{ type: 'setHomeIsland', islandId: island.id }])}
-          >
-            ⚓ Zur Hauptinsel machen
-          </Button>
-        </div>
-      )}
-    </Section>
-  );
-}
-
-function Weather({ game, island }: { game: GameState; island: IslandState }) {
-  const untilNext = WEATHER_PERIOD_TICKS - (game.tick % WEATHER_PERIOD_TICKS);
-  const effects = Object.values(game.effects).filter((e) => e.islandId === island.id);
-  return (
-    <Section
-      title="Wetter & Lage"
-      collapse="island.weather"
-      aside={
-        <span className="text-xs text-sand-200/60">
-          {weatherIcon[island.weather.current]} {weatherText[island.weather.current].split(' (')[0]}
-          {effects.length > 0
-            ? ` · ${effects.length} Ereignis${effects.length === 1 ? '' : 'se'}`
-            : ''}
-        </span>
-      }
-    >
-      <div className="flex items-center gap-3 text-sm">
-        <span className="text-2xl" aria-hidden>
-          {weatherIcon[island.weather.current]}
-        </span>
-        <span>{weatherText[island.weather.current]}</span>
-      </div>
-      <ol className="flex gap-2 text-xs text-sand-200/70" aria-label="Vorhersage">
-        {island.weather.forecast.map((kind, i) => (
-          <li key={i} className="rounded-md bg-sea-950/60 px-2 py-1 text-center">
-            <div className="text-base" aria-label={weatherText[kind]}>
-              {weatherIcon[kind]}
-            </div>
-            in {formatDuration(untilNext + i * WEATHER_PERIOD_TICKS)}
-          </li>
-        ))}
-      </ol>
-      {effects.map((effect) => (
-        <p key={effect.id} className="rounded-md bg-sun-400/15 px-2 py-1 text-xs text-sun-400">
-          {effectText(effect.kind, effect.good)} · noch {formatDuration(effect.endTick - game.tick)}
-        </p>
-      ))}
-    </Section>
-  );
-}
+/* Port and ships. */
 
 function Port({ game, island }: { game: GameState; island: IslandState }) {
   const level = portLevelDef(definitions, island);
@@ -429,192 +719,207 @@ function Port({ game, island }: { game: GameState; island: IslandState }) {
   const strike = isStrikeActive(game, island.id);
   const show3d = useGameStore((s) => s.settings.graphics !== '2d');
   const focused = useGameStore((s) => s.focusIslandId === island.id);
+  const levels = Object.keys(definitions.ports).length;
   return (
-    <Section
-      title="Hafen"
-      collapse="island.port"
-      aside={<span className="text-xs text-sand-200/60">{level.name}</span>}
-    >
-      {show3d ? (
-        <Button onClick={() => focusIsland(focused ? null : island.id)}>
-          {focused ? '← Zurück zur Weltkarte' : 'Hafen ansehen'}
-        </Button>
-      ) : null}
-      <div className="grid grid-cols-3 gap-2 text-sm">
-        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-          <div className="text-xs text-sand-200/60">Liegeplätze</div>
-          <div className="font-semibold tabular-nums">
-            {berthed.length} / {availableBerths(game, definitions, island)}
-          </div>
-        </div>
-        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-          <div className="text-xs text-sand-200/60">Warteschlange</div>
-          <div className={`font-semibold tabular-nums ${queue.length ? 'text-sun-400' : ''}`}>
-            {queue.length}
-          </div>
-        </div>
-        <div className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-          <div className="text-xs text-sand-200/60">Umschlag</div>
-          <div className="font-semibold tabular-nums">{level.unitsPerHour}/h</div>
-        </div>
-      </div>
-      <p className="text-xs text-sand-200/60">
-        Liegegeld beim Warten: {formatMoney(level.demurragePerHour)}/h
-        {strike ? ' · Streik: keine Abfertigung' : ''}
-      </p>
-      {next ? (
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <div>
-            <div className="font-medium">Ausbau: {next.name}</div>
-            <div className="text-xs text-sand-200/60">
-              {next.berths} Liegeplätze · {next.unitsPerHour}/h · Unterhalt{' '}
-              {formatMoney(next.upkeepPerDay)}/Tag
-            </div>
-          </div>
-          <Button
-            disabled={game.money < next.upgradeCost}
-            onClick={() => sendCommands([{ type: 'upgradePort', islandId: island.id }])}
-          >
-            {formatMoney(next.upgradeCost)}
-          </Button>
-        </div>
-      ) : (
-        <p className="text-xs text-sand-200/60">Höchste Ausbaustufe erreicht.</p>
-      )}
-    </Section>
-  );
-}
-
-function Contracts({ game, island }: { game: GameState; island: IslandState }) {
-  const active = Object.values(game.contracts).filter(
-    (c) => c.status === 'active' && c.islandId === island.id,
-  );
-  if (active.length === 0) return null;
-  return (
-    <Section
-      title="Aktive Verträge hierher"
-      collapse="island.contracts"
-      aside={<span className="text-xs text-sand-200/60">{active.length}</span>}
-    >
-      <ul className="space-y-2">
-        {active.map((c) => (
-          <li
-            key={c.id}
-            className="flex items-center justify-between gap-2 rounded-lg bg-sea-950/60 p-2 text-sm"
-          >
-            <div>
-              <div className="font-medium">
-                {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)}
-              </div>
-              <div className="text-xs text-sand-200/60">
-                {deadlineText(game, c)} · {formatMoney(c.reward)}
-              </div>
-            </div>
-            <Button
-              disabled={(island.storage[c.good] ?? 0) === 0 || contractRemaining(c) === 0}
-              onClick={() => sendCommands([{ type: 'deliverContract', contractId: c.id }])}
-            >
-              Aus Lager liefern
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-function Intro({ island }: { island: IslandState }) {
-  const description = scenarios[useGameStore.getState().game?.scenarioId ?? '']?.islands.find(
-    (i) => i.id === island.id,
-  )?.description;
-  return (
-    <>
-      {description ? <p className="text-sm text-sand-200/80">{description}</p> : null}
-      <Section
-        title="Vorkommen"
-        collapse="island.deposits"
-        aside={
-          <span className="text-base leading-none">
-            {island.deposits.length > 0 ? (
-              island.deposits.map(depositIcon).join('')
-            ) : (
-              <span className="text-xs text-sand-200/60">keine</span>
-            )}
-          </span>
-        }
-      >
-        {island.deposits.length === 0 ? (
-          <p className="text-sm text-sand-200/60">
-            Keine Rohstoffe. Hier lohnen sich Farmen und Weiterverarbeitung.
-          </p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {island.deposits.map((deposit) => (
-              <li
-                key={deposit}
-                className="flex items-center gap-2 rounded-lg border border-sun-400/40 bg-sun-400/10 px-3 py-1.5"
+    <div className="space-y-3">
+      <Card>
+        <CardTitle icon={portIcon(island.portLevel)}>{level.name}</CardTitle>
+        <ol className="mb-3 flex items-center gap-1" aria-label="Ausbaustufen">
+          {Array.from({ length: levels }, (_, i) => (
+            <li key={i} className="flex flex-1 items-center gap-1">
+              <span
+                className={`flex size-8 items-center justify-center rounded-full text-sm ${
+                  i <= island.portLevel ? 'bg-sun-400 text-sea-950' : 'bg-white/10 grayscale'
+                }`}
+                title={definitions.ports[i]?.name}
               >
-                <span className="text-xl" aria-hidden>
-                  {depositIcon(deposit)}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold">{depositResource(deposit)}</span>
-                  <span className="block text-xs text-sand-200/60">
-                    für {buildingName(deposit)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-    </>
+                {portIcon(i)}
+              </span>
+              {i < levels - 1 ? (
+                <span
+                  className={`h-0.5 flex-1 rounded ${i < island.portLevel ? 'bg-sun-400' : 'bg-white/10'}`}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <div className="grid grid-cols-3 gap-2">
+          <Tile
+            icon="🛳️"
+            label="Liegeplätze"
+            value={`${berthed.length} / ${availableBerths(game, definitions, island)}`}
+          />
+          <Tile
+            icon="⏳"
+            label="Warten"
+            value={queue.length}
+            tone={queue.length ? 'warn' : undefined}
+          />
+          <Tile icon="⚙️" label="Umschlag" value={`${level.unitsPerHour}/h`} />
+        </div>
+        <p className={`mt-2 ${muted}`}>
+          💸 Liegegeld beim Warten: {formatMoney(level.demurragePerHour)}/h
+          {strike ? ' · ✊ Streik: keine Abfertigung' : ''}
+        </p>
+        {show3d ? (
+          <Button className="mt-2 w-full" onClick={() => focusIsland(focused ? null : island.id)}>
+            {focused ? '🗺️ Zurück zur Weltkarte' : '🔍 Hafen ansehen'}
+          </Button>
+        ) : null}
+      </Card>
+      {next ? (
+        <Card>
+          <CardTitle icon="🏗️">Ausbau: {next.name}</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <p className={muted}>
+              🛳️ {next.berths} Liegeplätze · ⚙️ {next.unitsPerHour}/h · Unterhalt{' '}
+              {formatMoney(next.upkeepPerDay)}/Tag
+            </p>
+            <Button
+              variant="primary"
+              disabled={game.money < next.upgradeCost}
+              onClick={() => sendCommands([{ type: 'upgradePort', islandId: island.id }])}
+            >
+              🔨 {formatMoney(next.upgradeCost)}
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <p className={`${muted} px-1`}>🏆 Höchste Ausbaustufe erreicht.</p>
+      )}
+      <Ships game={game} island={island} />
+    </div>
   );
 }
+
+function Ships({ game, island }: { game: GameState; island: IslandState }) {
+  const docked = dockedShips(game, island);
+  const home = game.world.homeIslandId === island.id;
+  return (
+    <Card>
+      <CardTitle icon="⛵" aside={<span className={muted}>{docked.length} im Hafen</span>}>
+        Schiffe
+      </CardTitle>
+      {docked.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {docked.map((ship) => (
+            <li key={ship.id}>
+              <Button
+                className="min-h-8 text-xs"
+                onClick={() => select({ kind: 'ship', id: ship.id })}
+              >
+                ⛵ {ship.name}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={muted}>Kein Schiff im Hafen.</p>
+      )}
+      <div className="mt-3 border-t border-white/5 pt-2">
+        {home ? (
+          <p className={muted}>⚓ Hauptinsel: Hier laufen neue Schiffe aus der Werft vom Stapel.</p>
+        ) : (
+          <div className="flex items-center justify-between gap-2">
+            <p className={muted}>
+              Hauptinsel ist {islandName(game, game.world.homeIslandId)}. Neue Schiffe laufen dort
+              vom Stapel.
+            </p>
+            <Button
+              className="min-h-8 shrink-0 text-xs"
+              onClick={() => sendCommands([{ type: 'setHomeIsland', islandId: island.id }])}
+            >
+              ⚓ Hauptinsel
+            </Button>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/* Not yet developed. */
 
 function Locked({ game, island }: { game: GameState; island: IslandState }) {
   return (
-    <div className="space-y-5">
-      <Intro island={island} />
-      <Section title="Noch nicht erschlossen">
-        <p className="text-sm text-sand-200/70">
+    <div className="space-y-3">
+      <Header game={game} island={island} />
+      <Card className="border-sun-400/30">
+        <CardTitle icon="🔒">Noch nicht erschlossen</CardTitle>
+        <p className="mb-3 text-sm text-sand-200/70">
           Erschließe die Insel, um hier zu bauen, zu handeln und anzulegen. Die Kosten decken Kai,
           Lagerhaus und Genehmigungen.
         </p>
         <Button
           variant="primary"
+          className="w-full"
           disabled={game.money < island.unlockCost}
           onClick={() => sendCommands([{ type: 'unlockIsland', islandId: island.id }])}
         >
-          Erschließen für {formatMoney(island.unlockCost)}
+          🏝️ Erschließen für {formatMoney(island.unlockCost)}
         </Button>
-      </Section>
-      <Section title="Markt (Vorschau)" collapse="island.marketPreview">
+      </Card>
+      {island.deposits.length > 0 ? (
+        <Card>
+          <CardTitle icon="⛰️">Vorkommen</CardTitle>
+          <ul className="space-y-1 text-sm">
+            {island.deposits.map((deposit) => (
+              <li key={deposit} className="flex items-center gap-2">
+                <span aria-hidden>{depositIcon(deposit)}</span>
+                {depositResource(deposit)}
+                <span className={muted}>für {buildingName(deposit)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+      <Card>
+        <CardTitle icon="⚖️">Markt (Vorschau)</CardTitle>
         <ul className="grid grid-cols-2 gap-2 text-sm">
           {Object.entries(island.market).map(([good, market]) => (
-            <li key={good} className="rounded-lg bg-sea-950/60 px-2 py-1.5">
-              <div className="text-xs text-sand-200/60">{goodName(good)}</div>
-              <div className="tabular-nums">{formatMoney(sellPrice(market))}</div>
+            <li key={good} className="flex items-center gap-2 rounded-lg bg-sea-900/80 px-2 py-1.5">
+              <span aria-hidden className="text-lg">
+                {goodIcon(good)}
+              </span>
+              <span>
+                <span className={`block ${muted}`}>{goodName(good)}</span>
+                <span className="tabular-nums">{formatMoney(sellPrice(market))}</span>
+              </span>
             </li>
           ))}
         </ul>
-      </Section>
+      </Card>
     </div>
   );
 }
 
 export function IslandPanel({ game, island }: { game: GameState; island: IslandState }) {
+  const tab = useIslandTab();
   if (!island.unlocked) return <Locked game={game} island={island} />;
+  const troubled = islandBuildings(game, island).filter(
+    (b) => b.status === 'missing_input' || b.status === 'output_blocked',
+  ).length;
+  const contracts = Object.values(game.contracts).filter(
+    (c) => c.status === 'active' && c.islandId === island.id,
+  ).length;
   return (
-    <div className="space-y-5">
-      <Intro island={island} />
-      <Weather game={game} island={island} />
-      <Contracts game={game} island={island} />
-      <Storage game={game} island={island} />
-      <Buildings game={game} island={island} />
-      <Market game={game} island={island} />
-      <Port game={game} island={island} />
-      <Harbor game={game} island={island} />
+    <div className="space-y-3">
+      <Header game={game} island={island} />
+      <TabBar
+        active={tab}
+        badges={{
+          overview: contracts,
+          buildings: troubled,
+          port: portQueue(game, island.id).length,
+        }}
+      />
+      <div role="tabpanel">
+        {tab === 'overview' ? <Overview game={game} island={island} /> : null}
+        {tab === 'storage' ? <Storage game={game} island={island} /> : null}
+        {tab === 'buildings' ? <Buildings game={game} island={island} /> : null}
+        {tab === 'market' ? <Market game={game} island={island} /> : null}
+        {tab === 'port' ? <Port game={game} island={island} /> : null}
+      </div>
     </div>
   );
 }

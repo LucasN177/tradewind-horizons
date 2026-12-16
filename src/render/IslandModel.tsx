@@ -20,8 +20,9 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { WeatherKind } from '../core/index.ts';
 import { islandStyle, type IslandStyle } from './islandStyle.ts';
-import { decorationRandom, ISLAND_RADIUS } from './layout.ts';
+import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
 import { Surf } from './life.tsx';
+import { MarketModel } from './MarketModel.tsx';
 import { StorageModel } from './StorageModel.tsx';
 import { villageHouse, type HouseVariant } from './villageHouses.ts';
 import { palette } from './palette.ts';
@@ -30,6 +31,7 @@ import {
   groundPalette,
   islandAngle,
   POND_LEVEL,
+  MARKET_SPOT,
   outlineGeometry,
   storageSpot,
   surfGeometry,
@@ -42,6 +44,7 @@ import {
 
 /** The storage is drawn a little larger than the houses, so it reads as the island's store. */
 const STORE_SCALE = 1.3;
+const MARKET_SCALE = 1.3;
 
 /** Not yet developed islands: colours washed towards grey. */
 const MUTED = new Color('#9a9c94');
@@ -348,6 +351,13 @@ function decorations(
         const z = store.z + dz;
         taken.push({ x, z, y: terrainHeight(shape, x, z) });
       }
+    // And the market square.
+    for (let dx = -0.9; dx <= 0.9; dx += 0.3)
+      for (let dz = -0.8; dz <= 0.8; dz += 0.4) {
+        const x = MARKET_SPOT.x + dx;
+        const z = MARKET_SPOT.z + dz;
+        taken.push({ x, z, y: terrainHeight(shape, x, z) });
+      }
     const houses = 3 + Math.floor(random() * 3);
     const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a', '#cfe0e6', '#f0d9a8'];
     const roofs = ['#a6462f', '#8f3f2c', '#6f5a48', '#3f5f7a', '#b2573a'];
@@ -515,6 +525,7 @@ export function Terrain({
   scale = 1,
   selected = false,
   storageCapacity = null,
+  marketGoods = null,
 }: {
   seed: number;
   trees: number;
@@ -531,6 +542,8 @@ export function Terrain({
   selected?: boolean;
   /** Storage capacity per good on developed islands; null hides the store. */
   storageCapacity?: number | null;
+  /** Goods traded here (one market stall each); null hides the market square. */
+  marketGoods?: string | null;
 }) {
   const depositKey = deposits.join(',');
   // Eased towards the weather's wind in the frame loop (a uniform, not React state).
@@ -583,6 +596,11 @@ export function Terrain({
         </mesh>
       ) : null}
       <Surf geometry={surf} strength={WIND[weather] > 2 ? 1.25 : 1} />
+      {marketGoods !== null ? (
+        <group position={[MARKET_SPOT.x, GROUND_Y, MARKET_SPOT.z]} scale={MARKET_SCALE}>
+          <MarketModel goods={marketGoods ? marketGoods.split(',') : []} />
+        </group>
+      ) : null}
       {storageCapacity !== null ? (
         <group
           position={[store.x, store.y, store.z]}

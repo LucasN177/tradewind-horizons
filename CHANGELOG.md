@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.6 – 2026-12-16
+
+- Jede erschlossene Insel hat einen Marktplatz in der Mitte: gepflasterter Platz mit Springbrunnen, Bänken und Laternen, ein Marktstand mit gestreiftem Sonnendach für jede Ware, die hier gehandelt wird, und Leute, die einkaufen
+- Das Insel-Menü ist neu: oben Hauptinsel, Wetter und Vorkommen auf einen Blick, darunter fünf Reiter mit Icons (Übersicht, Lager, Gebäude, Markt, Hafen) statt der langen Liste aufklappbarer Abschnitte
+- Übersicht mit Kacheln für Lager, Gebäude, Hafen und Schiffe, einem Hinweis auf stockende Gebäude, Wetter mit Vorhersage und Verträgen hierher
+- Lager mit Füllstand je Ware, Gebäude als Karten mit Status, Rohstoffen und Erzeugnissen, Markt als Karten mit Verkaufs- und Einkaufspreis, Hafen mit Ausbaustufen als Leiste
+- Icons für alle Waren und Gebäude, Zahlen an den Reitern zeigen, wo etwas zu tun ist
+
 ## 0.7.5 – 2026-12-16
 
 - Das Lager steht jetzt sichtbar auf jeder erschlossenen Insel, neben dem Weg zum Hafen, und wächst mit jedem Ausbau: je 100 Plätze ein weiteres Tor in der Lagerhalle, ab 600 eine zweite, höhere Halle dahinter, ab 800 und bei 1.000 je ein Silo. Mit der Größe wachsen auch die Kisten- und Fässerstapel im Hof

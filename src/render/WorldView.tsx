@@ -111,7 +111,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
       .map((b) => `${b.id}:${b.type}:${b.status}`)
       .join(',');
     const selected = s.selection?.kind === 'island' && s.selection.id === id;
-    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${island.unlocked ? 1 : 0}|${island.storageCapacity}|${buildings}`;
+    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${island.unlocked ? 1 : 0}|${island.storageCapacity}|${Object.keys(island.market).join(',')}|${buildings}`;
   });
   const game = useGameStore.getState().game;
   const island = game?.islands[id];
@@ -151,6 +151,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           scale={scale}
           selected={selected}
           storageCapacity={island.unlocked ? island.storageCapacity : null}
+          marketGoods={island.unlocked ? Object.keys(island.market).join(',') : null}
         />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />

@@ -1,0 +1,46 @@
+/** Symbols for goods, buildings and harbour levels, used across the panels. */
+
+const GOOD_ICONS: Record<string, string> = {
+  grain: '🌾',
+  flour: '🍚',
+  bread: '🍞',
+  fish: '🐟',
+  cannedFish: '🥫',
+  logs: '🪵',
+  planks: '🪚',
+  ore: '🪨',
+  coal: '⚫',
+  steel: '🔩',
+  copper: '🟠',
+  electronics: '💡',
+};
+
+const BUILDING_ICONS: Record<string, string> = {
+  farm: '🚜',
+  mill: '⚙️',
+  bakery: '🥖',
+  fishery: '🎣',
+  cannery: '🥫',
+  forestry: '🌲',
+  sawmill: '🪚',
+  ironMine: '⛏️',
+  coalMine: '⛏️',
+  copperMine: '⛏️',
+  steelworks: '🏭',
+  electronicsFactory: '🔌',
+};
+
+/** Jetty, quay wall, break-bulk terminal, container terminal. */
+const PORT_ICONS = ['🪵', '🧱', '🏗️', '🚢'];
+
+export function goodIcon(good: string): string {
+  return GOOD_ICONS[good] ?? '📦';
+}
+
+export function buildingIcon(type: string): string {
+  return BUILDING_ICONS[type] ?? '🏠';
+}
+
+export function portIcon(level: number): string {
+  return PORT_ICONS[level] ?? '⚓';
+}

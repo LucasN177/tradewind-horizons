@@ -210,6 +210,9 @@ export function storageSpot(shape: TerrainShape): { x: number; z: number; turn: 
   return { x: side * 1.2, z: 1.35, turn: -side * 0.3 };
 }
 
+/** The market square: in the middle of the island, where the way from the harbour ends. */
+export const MARKET_SPOT = { x: 0, z: -0.3 } as const;
+
 /** Relief on top of the plateau; zero around the buildings and the harbour. */
 function relief(shape: TerrainShape, x: number, z: number, r: number, t: number): number {
   if (shape.bumps.length === 0) return 0;
