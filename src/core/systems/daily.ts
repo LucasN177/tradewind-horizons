@@ -1,6 +1,7 @@
 import { emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import { demandMultiplier } from './effects.ts';
 import { updateMarketDaily } from './market.ts';
+import { securityUpkeep } from './pirates.ts';
 import { portUpkeep } from './ports.ts';
 
 export function payUpkeep(ctx: SimContext): void {
@@ -18,7 +19,7 @@ export function payUpkeep(ctx: SimContext): void {
   }
   for (const id of sortedKeys(state.ships)) {
     const ship = state.ships[id];
-    if (ship) pay(defs.ships[ship.type]?.upkeepPerDay ?? 0, id);
+    if (ship) pay((defs.ships[ship.type]?.upkeepPerDay ?? 0) + securityUpkeep(ship), id);
   }
   if (total > 0) emit(ctx, { type: 'upkeepPaid', amount: total });
 }

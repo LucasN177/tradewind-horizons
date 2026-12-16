@@ -153,4 +153,22 @@ export const ships = {
     repairCostPerPoint: 500_00,
     requiresPortLevel: 3,
   },
+  patrol: {
+    id: 'patrol',
+    requiresRank: 1,
+    materials: [{ good: 'steel', amount: 20 }],
+    name: 'Patrouillenboot',
+    tier: 3,
+    description:
+      'Kein Frachter: Schiffe in seiner Nähe werden kaum noch überfallen, und Piratennester, durch die es fährt, werden schwächer.',
+    cost: 22_000_00,
+    upkeepPerDay: 150_00,
+    capacity: 0,
+    noCargo: true,
+    patrol: true,
+    speedPerDay: 1000,
+    fuelPerDay: 80,
+    wearPerDay: 1,
+    repairCostPerPoint: 60_00,
+  },
 } as const satisfies Record<string, ShipDef>;

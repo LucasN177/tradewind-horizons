@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.20.0 – 2026-12-16
+
+- ☠️ Piraten im Endlosspiel: Piratennester wandern über das Meer, wachsen mit der Zeit und sind auf der Seekarte rot schraffiert, in der 3D-Welt rot getönt mit einem kreuzenden Piratenschoner (schwarzer Rumpf, dunkle Segel, Totenkopfflagge)
+- Überfälle: Schiffe auf See in einem Nest werden je Stunde mit einem kleinen Risiko geentert; dann sind 30 % jeder Ware weg, leere Schiffe zahlen Lösegeld (neuer Finanzposten). Danach hat das Schiff einen Tag Ruhe; beim Nachrechnen nach einer Pause gibt es keine Überfälle
+- Piraten lassen sich in den Einstellungen für den laufenden Spielstand abschalten; die Kampagne bleibt piratenfrei
+- 🛡️ Sicherheitsteam: Schalter im Schiffs-Menü, senkt das Risiko auf ein Drittel, 40 € am Tag. Das Schiffs-Menü warnt mit dem aktuellen Risiko, wenn das Schiff im Piratengebiet liegt
+- 🚨 Patrouillenboot (ab Reederei): schützt Schiffe in der Nähe und schwächt Nester, durch die es fährt, bis sie verschwinden. Grau-weiß mit Rennstreifen, Wasserwerfer, Suchscheinwerfern, Radar und Schlauchboot
+- 🗼 Küstenwachposten: rund um die Insel keine Überfälle mehr, nahe Nester werden zurückgedrängt; auf der Seekarte grün gestrichelt. Rot-weißer Ausguckturm, Stationshaus mit drehendem Radar, Slipanlage mit Rettungsboot und Flagge
+
 ## 0.19.0 – 2026-12-16
 
 - Vier neue Schiffsklassen in der Werft, nach Stufe sortiert

@@ -65,6 +65,7 @@ const BUILDING_ICONS: Record<string, string> = {
   hotel: '🏨',
   shippingOffice: '🏢',
   designOffice: '📐',
+  coastGuard: '🗼',
   orchard: '🍑',
   juicePress: '🧃',
   jamKitchen: '🍯',
@@ -95,6 +96,7 @@ const SHIP_ICONS: Record<string, string> = {
   ferry: '⛴️',
   bulker: '⛏️',
   megaBox: '🏗️',
+  patrol: '🚨',
 };
 
 export function shipIcon(type: string): string {

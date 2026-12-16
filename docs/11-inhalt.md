@@ -30,6 +30,7 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 | 5     | Feeder-Containerschiff | 80.000  | 500           | 900    | 910                   | 386            | Nur Containerterminals (Hafenstufe 3) |
 | 3     | Schlepper              | 12.000  | 80            | –      | 700                   | 40             | Anlegehilfe (siehe unten)             |
 | 3     | Fähre                  | 25.000  | 160           | 20     | 820                   | 90             | 150 Fahrgäste, Fahrgeld               |
+| 3     | Patrouillenboot        | 22.000  | 150           | –      | 1.000                 | 80             | Schutz vor Piraten                    |
 | 3     | Massengutfrachter      | 32.000  | 220           | 600    | 560                   | 150            | Nur Schüttgut                         |
 | 5     | Großes Containerschiff | 180.000 | 1.100         | 2.400  | 860                   | 820            | Nur Containerterminals (Hafenstufe 3) |
 
@@ -54,6 +55,17 @@ Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreicht
 | 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                         |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
+
+## Piraten und Verteidigung (seit 0.20.0)
+
+Nur im Endlosspiel, und nur solange der Schalter „Piraten auf See“ in den Einstellungen an ist (gilt je Spielstand, sofort). Die Kampagne bleibt piratenfrei.
+
+- **Piratennester:** je drei Inseln ein Nest, mindestens zwei. Sie tauchen mindestens 160 Einheiten von jeder Insel entfernt auf, ziehen täglich 45 Einheiten weiter und wachsen um 4 Stärke am Tag (Start 40, höchstens 100). Der Radius beträgt 90 plus Stärke. Fehlt ein Nest, kommt mit 25 % am Tag ein neues dazu. Auf der Seekarte rot schraffiert, in der 3D-Welt rot getönt mit gestricheltem Rand und einem Piratenschoner.
+- **Überfälle:** Ein Schiff auf See in einem Nest wird je Stunde mit Stärke × 0,04 % überfallen (Stärke 50 ergibt 2 % pro Stunde). Dabei gehen 30 % jeder Ware verloren. Leere Schiffe zahlen Lösegeld (3 % des Schiffspreises, mindestens 500 €, Finanzposten „Lösegeld an Piraten“). Danach hat das Schiff einen Tag Ruhe. Beim Nachrechnen nach einer Pause gibt es keine Überfälle.
+- **Sicherheitsteam** (Schalter im Schiffs-Menü): Das Risiko sinkt auf 35 %, kostet 40 € am Tag.
+- **Patrouillenboot** (ab Reederei, 20 Stahl, 22.000): fährt keine Waren. Schiffe im Umkreis von 180 Einheiten haben nur noch 25 % Risiko. Jede Stunde im Nest kostet das Nest 1 Stärke. Mehrere Boote wirken zusammen.
+- **Küstenwachposten** (Gebäude, 9.000, 30 Bretter, 70 €/Tag, einer je Insel): Im Umkreis von 260 Einheiten gibt es keine Überfälle. Nester, die heranziehen, verlieren 1 Stärke pro Stunde. Auf der Seekarte grün gestrichelt.
+- Ein Nest mit 0 Stärke ist vertrieben.
 
 ## Insel und Leben (seit 0.16.0)
 

@@ -32,6 +32,7 @@ function Effects({ def }: { def: BuildingDef }) {
   if (def.demandBonusPercent) parts.push(`🛍️ +${def.demandBonusPercent} % Nachfrage`);
   if (def.headquarters) parts.push('⚓ Werft · +Ansehen');
   if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
+  if (def.guardRadius) parts.push(`🛡️ Keine Piraten im Umkreis von ${def.guardRadius} sm`);
   if (parts.length === 0) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-sun-400">

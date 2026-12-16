@@ -17,6 +17,16 @@ export {
 export { validateDefinitions, validateScenario } from './validation.ts';
 export { buyPrice, sellPrice } from './systems/market.ts';
 export {
+  guardedAreas,
+  PATROL_RADIUS,
+  piratesActive,
+  raidChancePermille,
+  SECURITY_TEAM_RISK_PERCENT,
+  SECURITY_TEAM_UPKEEP,
+  zoneAt,
+  zoneRadius,
+} from './systems/pirates.ts';
+export {
   assistedPort,
   distanceBetween,
   ferryTrip,

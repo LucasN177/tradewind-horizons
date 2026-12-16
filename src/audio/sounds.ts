@@ -23,6 +23,8 @@ export function soundForEvent(event: GameEvent): SoundName | null {
     case 'contractFailed':
     case 'bankruptcyWarning':
     case 'shipBrokeDown':
+    case 'shipRaided':
+    case 'pirateZoneAppeared':
       return 'warning';
     case 'goalCompleted':
     case 'rankReached':

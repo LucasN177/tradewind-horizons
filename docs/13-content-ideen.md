@@ -107,7 +107,7 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 | **Bergungsschiff**                   | Hebt Wracks und Treibgut, findet seltene Teile                                                   | Entdeckung eines Wracks     | M       |
 | **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                                 | Wohnviertel auf zwei Inseln | M       |
 | **Forschungsschiff**                 | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
-| **Patrouillenboot**                  | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
+| **Patrouillenboot** ✅ 0.20.0        | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
 | **Eisbrecher**                       | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
 
 ### Schiffs-Ausbau
@@ -128,7 +128,7 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 | Gegner                       | Verhalten                                                                                                                                                                                                                                        | Gegenmittel                                                     | Timing-Haken                                        | Aufwand |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | --------------------------------------------------- | ------- |
-| **Piraten**                  | Gefahrenzonen auf der Karte, die wandern und auf der Seekarte rot schraffiert sind. Ein Schiff, das durchfährt, hat je Stunde ein Risiko, überfallen zu werden: Teil der Ladung weg oder Lösegeld. Die Zonen wachsen, wenn niemand sie bekämpft. | Umfahren, Konvoi, Sicherheitsteam, Patrouillenboot, Küstenwache | Warten, bis die Zone weiterzieht, oder Umweg zahlen | M       |
+| **Piraten** ✅ 0.20.0        | Gefahrenzonen auf der Karte, die wandern und auf der Seekarte rot schraffiert sind. Ein Schiff, das durchfährt, hat je Stunde ein Risiko, überfallen zu werden: Teil der Ladung weg oder Lösegeld. Die Zonen wachsen, wenn niemand sie bekämpft. | Umfahren, Konvoi, Sicherheitsteam, Patrouillenboot, Küstenwache | Warten, bis die Zone weiterzieht, oder Umweg zahlen | M       |
 | **Schmuggler**               | Bieten verlockende Verträge (hohe Prämie, illegale Ware). Annehmen bringt Geld, aber Risiko: Kontrolle, Strafe, Ansehensverlust.                                                                                                                 | Ablehnen, Zoll bauen (macht Schmuggel unattraktiver)            | Kontrollen haben Zeitfenster                        | S       |
 | **Konkurrenz-Reedereien**    | 1–3 KI-Reedereien fahren eigene Routen, kaufen Waren weg, drücken Preise und schnappen Verträge.                                                                                                                                                 | Schneller sein, exklusive Inselverträge, Preise unterbieten     | Wer zuerst liefert, bekommt den Vertrag             | L       |
 | **Streiks und Gewerkschaft** | Gibt es schon als Ereignis. Neu: Löhne und Zufriedenheit pro Hafen; unzufriedene Häfen streiken öfter.                                                                                                                                           | Löhne, Sozialbauten                                             | Streik vor großer Lieferung vermeiden               | M       |
@@ -163,11 +163,11 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 | Element                               | Typ                 | Wirkung                                                                                                                           | Aufwand |
 | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Sicherheitsteam**                   | Schiffs-Nachrüstung | Senkt das Überfallrisiko des Schiffs stark, kostet Unterhalt                                                                      | S       |
+| **Sicherheitsteam** ✅ 0.20.0         | Schiffs-Nachrüstung | Senkt das Überfallrisiko des Schiffs stark, kostet Unterhalt                                                                      | S       |
 | **Wasserwerfer / Abwehr-Schallgerät** | Schiffs-Nachrüstung | Nicht tödliche Abwehr: halbiert die Chance, dass ein Überfall gelingt                                                             | S       |
 | **Zitadelle (Schutzraum)**            | Schiffs-Nachrüstung | Ein Überfall kostet nur Zeit, keine Ladung                                                                                        | S       |
-| **Patrouillenboot**                   | Eigenes Schiff      | Fährt eine Patrouillenroute und senkt das Piratenrisiko im Umkreis; kann Zonen zurückdrängen                                      | M       |
-| **Küstenwachposten**                  | Gebäude             | Sicherheitszone um die Insel: dort gibt es keine Piraten mehr, Schmuggler werden erwischt (Prämie)                                | S       |
+| **Patrouillenboot** ✅ 0.20.0         | Eigenes Schiff      | Fährt eine Patrouillenroute und senkt das Piratenrisiko im Umkreis; kann Zonen zurückdrängen                                      | M       |
+| **Küstenwachposten** ✅ 0.20.0        | Gebäude             | Sicherheitszone um die Insel: dort gibt es keine Piraten mehr, Schmuggler werden erwischt (Prämie)                                | S       |
 | **Küstenradar**                       | Gebäude             | Zeigt Piratenzonen und Sturmzentren früher an (Vorhersage-Fenster wird länger)                                                    | S       |
 | **Hafensperre / Schwimmbarriere**     | Gebäude             | Schützt den Hafen bei Unruhen; Streiks dauern kürzer                                                                              | S       |
 | **Marine-Vertrag**                    | Vertragsart         | Staatlicher Auftrag: Versorgung eines Marinestützpunkts. Gut bezahlt, verlangt aber Pünktlichkeit; schaltet Patrouillenboote frei | S       |
@@ -245,6 +245,6 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 **Offene Fragen:**
 
-- Sollen Piraten im normalen Spiel immer an sein oder als Schalter beim neuen Spiel?
+- ~~Sollen Piraten im normalen Spiel immer an sein oder als Schalter beim neuen Spiel?~~ Entschieden (0.20.0): im Endlosspiel an, abschaltbar in den Einstellungen je Spielstand.
 - Wie weit soll das Militär gehen? Vorschlag oben: nur Schutz und Abwehr, keine eigenen Angriffe.
 - Lieber viele kleine Ketten (Breite) oder wenige tiefe (lange Ketten mit vielen Stufen)?

@@ -453,4 +453,18 @@ export const buildings = {
     ],
     outputs: [{ good: 'jam', amount: 2 }],
   },
+  coastGuard: {
+    id: 'coastGuard',
+    name: 'Küstenwachposten',
+    description:
+      'Ausguck mit Radar und Rettungsboot: Im Umkreis der Insel gibt es keine Überfälle mehr, und nahe Piratennester werden zurückgedrängt.',
+    maxPerIsland: 1,
+    materials: [{ good: 'planks', amount: 30 }],
+    cost: 9_000_00,
+    upkeepPerDay: 70_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    guardRadius: 260,
+  },
 } as const satisfies Record<string, BuildingDef>;

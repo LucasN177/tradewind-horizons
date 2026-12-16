@@ -43,6 +43,7 @@ import {
 import { labelElements } from './labels.ts';
 import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
+import { PirateZones } from './PirateZones.tsx';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
 import { ShipModel } from './ShipModel.tsx';
@@ -195,6 +196,7 @@ const SHIP_LENGTH: Record<string, number> = {
   megaBox: 3.1,
   tug: 1.05,
   ferry: 1.95,
+  patrol: 1.35,
 };
 
 /** Wake strength follows the ship's speed (scene units per second), eased. */
@@ -602,6 +604,7 @@ export function WorldView({
           <Island key={id} id={id} quality={quality} />
         ))}
       <Routes />
+      <PirateZones />
       {showcase ? null : <CourseMarker />}
       {showcase ? null : <CourseControl />}
       {shipKey

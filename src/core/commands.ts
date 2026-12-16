@@ -509,6 +509,18 @@ function apply(ctx: SimContext, command: Command): Result {
       return null;
     }
 
+    case 'setSecurityTeam': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      ship.securityTeam = command.enabled;
+      return null;
+    }
+
+    case 'setPirates': {
+      state.world.pirates = command.enabled;
+      return null;
+    }
+
     case 'setAutoRepair': {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';

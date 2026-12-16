@@ -56,6 +56,8 @@ export interface BuildingDef {
   readonly headquarters?: boolean;
   /** Lowers building and port upgrade prices company-wide (percent; offices do not stack). */
   readonly costDiscountPercent?: number;
+  /** Coast guard: no pirate raids within this distance of the island. */
+  readonly guardRadius?: number;
 }
 
 export interface ShipDef {
@@ -94,6 +96,8 @@ export interface ShipDef {
   readonly tug?: boolean;
   /** Ferry: passenger places; each arrival between two inhabited islands pays fares. */
   readonly passengers?: number;
+  /** Patrol boat: protects ships nearby and pushes pirate zones back. */
+  readonly patrol?: boolean;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */

@@ -1,5 +1,14 @@
 import { useMemo, useState, type MouseEvent } from 'react';
-import { shipPosition, type GameState, type Position, type ShipState } from '../core/index.ts';
+import {
+  guardedAreas,
+  piratesActive,
+  shipPosition,
+  zoneRadius,
+  type GameState,
+  type Position,
+  type ShipState,
+} from '../core/index.ts';
+import { definitions } from '../data/index.ts';
 import { ISLAND_RADIUS, WORLD_SCALE } from '../render/layout.ts';
 import { islandOutline, minimapBounds, minimapBridge } from '../render/minimap.ts';
 import { focusIsland, select } from '../state/session.ts';
@@ -194,6 +203,15 @@ function Chart({ game }: { game: GameState }) {
                 strokeWidth={line}
               />
             </pattern>
+            <pattern
+              id="minimap-pirates"
+              width={6 * line}
+              height={6 * line}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line x1="0" y1="0" x2="0" y2={6 * line} stroke="#e0473a" strokeWidth={2 * line} />
+            </pattern>
           </defs>
           <rect
             x={bounds.x}
@@ -233,6 +251,59 @@ function Chart({ game }: { game: GameState }) {
               </g>
             );
           })}
+
+          {/* Pirate hunting grounds: red hatching with a dashed rim; guarded waters in green. */}
+          {piratesActive(game)
+            ? guardedAreas(game, definitions).map((area, i) => (
+                <circle
+                  key={`guard-${i}`}
+                  cx={area.position.x}
+                  cy={area.position.y}
+                  r={area.radius}
+                  fill="#3fbf7f"
+                  fillOpacity="0.08"
+                  stroke="#3fbf7f"
+                  strokeOpacity="0.5"
+                  strokeWidth={line}
+                  strokeDasharray={`${2 * line} ${2 * line}`}
+                  pointerEvents="none"
+                />
+              ))
+            : null}
+          {piratesActive(game)
+            ? (game.world.pirateZones ?? []).map((zone) => (
+                <g key={zone.id} pointerEvents="none">
+                  <title>Piratennest (Stärke {zone.strength})</title>
+                  <circle
+                    cx={zone.position.x}
+                    cy={zone.position.y}
+                    r={zoneRadius(zone)}
+                    fill="#e0473a"
+                    fillOpacity="0.22"
+                  />
+                  <circle
+                    cx={zone.position.x}
+                    cy={zone.position.y}
+                    r={zoneRadius(zone)}
+                    fill="url(#minimap-pirates)"
+                    fillOpacity="0.9"
+                    stroke="#e0473a"
+                    strokeOpacity="0.85"
+                    strokeWidth={1.5 * line}
+                    strokeDasharray={`${4 * line} ${2 * line}`}
+                  />
+                  <text
+                    x={zone.position.x}
+                    y={zone.position.y}
+                    fontSize={14 * line}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                  >
+                    ☠️
+                  </text>
+                </g>
+              ))
+            : null}
 
           {Object.values(game.routes).map((route) =>
             route.stops.map((stop, i) => {

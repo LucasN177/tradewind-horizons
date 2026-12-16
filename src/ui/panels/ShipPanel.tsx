@@ -1,4 +1,9 @@
 import {
+  PATROL_RADIUS,
+  piratesActive,
+  raidChancePermille,
+  SECURITY_TEAM_RISK_PERCENT,
+  SECURITY_TEAM_UPKEEP,
   shipNearbyIsland,
   breakdownChance,
   repairCost,
@@ -69,6 +74,49 @@ export function AutoRepairToggle({
   );
 }
 
+/* Pirates: danger here and now, and the security team. */
+
+function Security({ game, ship }: { game: GameState; ship: ShipState }) {
+  const def = definitions.ships[ship.type];
+  if (!def || !piratesActive(game)) return null;
+  if (def.patrol)
+    return (
+      <Card>
+        <CardTitle icon="🚨">Patrouille</CardTitle>
+        <p className={muted}>
+          Schiffe im Umkreis von {PATROL_RADIUS} sm werden kaum noch überfallen. Fährt das Boot
+          durch ein Piratennest, wird es Stunde um Stunde schwächer, bis es verschwindet.
+        </p>
+      </Card>
+    );
+  const chance = raidChancePermille(game, definitions, ship);
+  return (
+    <Card>
+      <CardTitle icon="🛡️">Schutz vor Piraten</CardTitle>
+      {chance > 0 ? (
+        <p className="mb-2 rounded-lg bg-red-700/40 px-2 py-1 text-xs text-red-400">
+          ☠️ Im Piratengebiet: {(chance / 10).toLocaleString('de-DE')} % Überfallrisiko pro Stunde
+        </p>
+      ) : null}
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="accent-sun-400"
+          checked={ship.securityTeam === true}
+          onChange={(e) =>
+            sendCommands([{ type: 'setSecurityTeam', shipId: ship.id, enabled: e.target.checked }])
+          }
+        />
+        Sicherheitsteam an Bord
+      </label>
+      <p className={`mt-1 ${muted}`}>
+        Senkt das Überfallrisiko auf {SECURITY_TEAM_RISK_PERCENT} %, kostet{' '}
+        {formatMoney(SECURITY_TEAM_UPKEEP)} am Tag.
+      </p>
+    </Card>
+  );
+}
+
 /* Header: what the ship is and what it is doing, at a glance. */
 
 function Header({ game, ship }: { game: GameState; ship: ShipState }) {
@@ -86,6 +134,7 @@ function Header({ game, ship }: { game: GameState; ship: ShipState }) {
         <div className="flex flex-wrap gap-1.5">
           {route ? <Chip>🧭 {route.name}</Chip> : <Chip tone="sun">🧭 Ohne Route</Chip>}
           {ship.autoRepair ? <Chip>🔧 Auto-Reparatur</Chip> : null}
+          {ship.securityTeam ? <Chip>🛡️ Sicherheitsteam</Chip> : null}
           {breakdownChance(ship.condition) > 0 ? <Chip tone="sun">⚠️ Pannengefahr</Chip> : null}
         </div>
       </div>
@@ -402,6 +451,7 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Course game={game} ship={ship} />
       <Route game={game} ship={ship} />
       <Condition ship={ship} />
+      <Security game={game} ship={ship} />
       <Sell game={game} ship={ship} />
     </div>
   );

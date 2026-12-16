@@ -1835,6 +1835,76 @@ function jamKitchen(): BufferGeometry {
   return b.build();
 }
 
+/** Küstenwachposten: lookout tower with a gallery, station house, slipway with a rescue boat. */
+function coastGuard(): BufferGeometry {
+  const b = new Yard();
+  const red = '#c0392b';
+  paving(b, [0, 0, 0.1], [1.08, 0.8], '#cfc8b8');
+  // Lookout tower in red and white bands with a glazed watch room and gallery.
+  b.add('cylinder16', C.stoneLight, [-0.3, 0.04, -0.2], [0.3, 0.08, 0.3]);
+  for (let i = 0; i < 4; i++)
+    b.add(
+      'taper',
+      i % 2 ? '#f4f1ea' : red,
+      [-0.3, 0.16 + i * 0.16, -0.2],
+      [0.22 - i * 0.02, 0.16, 0.22 - i * 0.02],
+    );
+  b.add('cylinder16', C.steelDark, [-0.3, 0.8, -0.2], [0.28, 0.02, 0.28]);
+  b.add('ring', '#f4f1ea', [-0.3, 0.84, -0.2], [0.27, 0.27, 0.27], [Math.PI / 2, 0, 0]);
+  b.add('cylinder16', C.glass, [-0.3, 0.88, -0.2], [0.16, 0.14, 0.16]);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    b.add(
+      'box',
+      C.steelDark,
+      [-0.3 + Math.cos(a) * 0.08, 0.88, -0.2 + Math.sin(a) * 0.08],
+      [0.01, 0.14, 0.01],
+    );
+  }
+  b.add('cone', red, [-0.3, 1.0, -0.2], [0.2, 0.1, 0.2]);
+  b.add('cylinder', C.steelDark, [-0.3, 1.08, -0.2], [0.012, 0.1, 0.012]);
+  b.add('box', C.woodDark, [-0.3, 0.1, -0.087], [0.06, 0.12, 0.01]);
+  // Station house with a flat roof, antennas and a sign.
+  b.add('box', '#f4f1ea', [0.18, 0.13, -0.22], [0.46, 0.26, 0.3]);
+  b.add('box', '#1f4e79', [0.18, 0.27, -0.22], [0.48, 0.03, 0.32]);
+  b.add('box', red, [0.18, 0.2, -0.069], [0.46, 0.025, 0.004]);
+  for (const x of [0.04, 0.32]) b.window([x, 0.13, -0.07], 'z', 0.07);
+  b.add('box', C.woodDark, [0.18, 0.09, -0.068], [0.08, 0.15, 0.01]);
+  b.add('cylinder', C.steelDark, [0.34, 0.42, -0.3], [0.01, 0.3, 0.01]);
+  b.add('box', C.steelDark, [0.34, 0.5, -0.3], [0.08, 0.008, 0.008]);
+  // Slipway down to the water with an orange rescue boat on a trolley.
+  b.add('box', C.concrete, [0.3, 0.02, 0.25], [0.3, 0.04, 0.42], [-0.08, 0, 0]);
+  for (const x of [0.24, 0.36])
+    b.add('box', C.steel, [x, 0.045, 0.25], [0.012, 0.01, 0.42], [-0.08, 0, 0]);
+  b.add('box', '#e67e22', [0.3, 0.09, 0.2], [0.14, 0.06, 0.26]);
+  b.add('box', '#f4f1ea', [0.3, 0.135, 0.16], [0.08, 0.04, 0.08]);
+  b.add('box', '#2b2f33', [0.3, 0.06, 0.2], [0.15, 0.015, 0.27]);
+  // Lifebuoys, a bench and the flagpole (the flag waves separately).
+  for (const x of [-0.08, -0.48]) {
+    b.add('box', C.woodDark, [x, 0.1, 0.2], [0.012, 0.2, 0.012]);
+    b.add('ring', red, [x, 0.17, 0.21], [0.07, 0.07, 0.07]);
+  }
+  b.add('cylinder', '#f4f1ea', [0.5, 0.36, 0.42], [0.014, 0.72, 0.014]);
+  b.add('box', C.stone, [0.5, 0.02, 0.42], [0.07, 0.04, 0.07]);
+  lamp(b, [-0.2, 0, 0.38]);
+  return b.build();
+}
+
+function radarAntenna(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#e6e6e6', [0, 0, 0], [0.3, 0.03, 0.03]);
+  b.add('box', '#2f3338', [0, -0.02, 0], [0.04, 0.03, 0.04]);
+  return b.build();
+}
+
+function guardFlag(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#f4f1ea', [0.08, 0, 0], [0.16, 0.1, 0.006]);
+  b.add('box', '#c0392b', [0.08, 0, 0.001], [0.16, 0.03, 0.007]);
+  b.add('box', '#1f4e79', [0.03, 0.0, 0.002], [0.04, 0.1, 0.007]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -1868,6 +1938,7 @@ const MODELS: Record<string, () => BufferGeometry> = {
   hotel,
   shippingOffice,
   designOffice,
+  coastGuard,
   orchard,
   juicePress,
   jamKitchen,
@@ -1915,6 +1986,21 @@ export function BuildingModel({ type, status }: { type: string; status: Building
           geometry={cachedGeometry('building-company-flag', companyFlag)}
           position={[0.508, 0.77, 0.14]}
         />
+      ) : null}
+      {type === 'coastGuard' ? (
+        <>
+          <Spinner
+            geometry={cachedGeometry('building-radar-antenna', radarAntenna)}
+            position={[0.34, 0.56, -0.3]}
+            axis="y"
+            speed={2.5}
+            active
+          />
+          <Waving
+            geometry={cachedGeometry('building-guard-flag', guardFlag)}
+            position={[0.508, 0.66, 0.42]}
+          />
+        </>
       ) : null}
       {type === 'designOffice' ? (
         <Spinner

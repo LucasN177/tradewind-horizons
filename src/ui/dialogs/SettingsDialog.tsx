@@ -115,6 +115,8 @@ export function SettingsDialog({
   const settings = useGameStore((s) => s.settings);
   const deadlinePercent = useGameStore((s) => s.game?.world.contractDeadlinePercent);
   const inGame = useGameStore((s) => s.screen === 'game' && s.game !== null);
+  const pirates = useGameStore((s) => s.game?.world.pirates !== false);
+  const endless = useGameStore((s) => s.game?.progress.mode === 'endless');
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="⚙️ Einstellungen">
       <div className="space-y-3">
@@ -193,6 +195,35 @@ export function SettingsDialog({
               </div>
               <p className={muted}>
                 Gilt sofort, auch für laufende Verträge, und wird mit dem Spielstand gespeichert.
+              </p>
+            </div>
+          </Card>
+        ) : null}
+        {inGame ? (
+          <Card>
+            <CardTitle icon="☠️">Piraten (dieses Spiel)</CardTitle>
+            <div className="space-y-2">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-900/60 p-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={pirates}
+                  onChange={(e) =>
+                    sendCommands([{ type: 'setPirates', enabled: e.target.checked }])
+                  }
+                  className="accent-sun-400"
+                />
+                <span>
+                  Piraten auf See
+                  <span className="block text-xs text-sand-200/60">
+                    Aus: keine Piratennester, keine Überfälle. Bestehende Nester verschwinden von
+                    der Karte, solange der Schalter aus ist.
+                  </span>
+                </span>
+              </label>
+              <p className={muted}>
+                {endless
+                  ? 'Gilt sofort und wird mit dem Spielstand gespeichert.'
+                  : 'In den Kampagnenkapiteln gibt es keine Piraten; der Schalter gilt, sobald du endlos weiterspielst.'}
               </p>
             </div>
           </Card>

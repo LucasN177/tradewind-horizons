@@ -18,6 +18,7 @@ export const categoryText: Record<FinanceCategory, string> = {
   port: 'Liegegeld',
   repairs: 'Reparaturen',
   penalties: 'Vertragsstrafen',
+  piracy: 'Lösegeld an Piraten',
   assetSales: 'Verkauf von Schiffen und Gebäuden',
 };
 
@@ -33,6 +34,7 @@ export const categoryIcon: Record<FinanceCategory, string> = {
   port: '⚓',
   repairs: '🔧',
   penalties: '⚖️',
+  piracy: '☠️',
   assetSales: '🏷️',
 };
 
@@ -48,6 +50,7 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'repairs',
   'purchases',
   'penalties',
+  'piracy',
   'investments',
   'assetSales',
 ];

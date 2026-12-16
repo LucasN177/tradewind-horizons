@@ -37,6 +37,14 @@ export type GameEvent = { tick: number } & (
     }
   | { type: 'shipArrived'; shipId: ShipId; islandId: IslandId }
   | {
+      type: 'shipRaided';
+      shipId: ShipId;
+      lost: { good: string; amount: number }[];
+      ransom: number;
+    }
+  | { type: 'pirateZoneAppeared'; zoneId: string; position: { x: number; y: number } }
+  | { type: 'pirateZoneCleared'; zoneId: string }
+  | {
       type: 'faresCollected';
       shipId: ShipId;
       islandId: IslandId;

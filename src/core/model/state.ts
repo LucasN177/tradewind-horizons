@@ -144,6 +144,10 @@ export interface ShipState {
   condition: number;
   /** Repair automatically while docked, as long as the money suffices. */
   autoRepair: boolean;
+  /** Armed security team on board: lower raid risk, costs upkeep. Missing = none. */
+  securityTeam?: boolean;
+  /** Tick of the last pirate raid; raided ships are left alone for a day. */
+  lastRaidTick?: number;
   port: ShipPortState;
 }
 
@@ -199,6 +203,14 @@ export interface EffectState {
   endTick: number;
 }
 
+/** A pirate hunting ground: drifts towards `target`, radius grows with strength (0–100). */
+export interface PirateZone {
+  id: string;
+  position: Position;
+  target: Position;
+  strength: number;
+}
+
 export interface WorldState {
   fuelPrice: number;
   fuelBasePrice: number;
@@ -211,6 +223,11 @@ export interface WorldState {
   contractDeadlinePercent: number | null;
   /** Main island: the shipyard, where every bought ship is launched. */
   homeIslandId: IslandId;
+  /** Player option: false switches pirates off (endless games only have pirates). */
+  pirates?: boolean;
+  pirateZones?: PirateZone[];
+  /** Set once the first zones were placed; later ones appear one at a time. */
+  pirateZonesSeeded?: boolean;
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }
@@ -226,6 +243,8 @@ export type FinanceCategory =
   | 'port'
   | 'repairs'
   | 'penalties'
+  /** Ransom paid to pirates. */
+  | 'piracy'
   /** Proceeds from selling ships and buildings (counted against investments). */
   | 'assetSales'
   /** Rent from housing and money from hotel guests. */

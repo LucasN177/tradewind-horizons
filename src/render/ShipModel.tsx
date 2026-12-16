@@ -501,6 +501,127 @@ function containerBays(
   }
 }
 
+/** Patrol boat: fast grey hull with a diagonal racing stripe, bridge forward, water cannon, radar. */
+function patrolGeometry(worn: boolean): BufferGeometry {
+  const grey = worn ? '#7d8288' : '#d9dee2';
+  const b = new ShipBuilder();
+  const deck = 0.16;
+  // Racing stripes on both sides near the bow.
+  for (const side of [-1, 1]) {
+    b.add('box', '#e0602a', [side * 0.252, 0.12, 0.3], [0.01, 0.06, 0.09], [0, 0, 0], 'XYZ');
+    b.add('box', '#1f4e79', [side * 0.252, 0.12, 0.2], [0.01, 0.06, 0.05]);
+  }
+  // Bridge forward of midships with a wraparound window band, mast with radar and blue light.
+  b.house(grey, [0, deck + 0.09, 0.05], [0.32, 0.18, 0.36]);
+  b.add('box', '#1d2b38', [0, deck + 0.14, 0.232], [0.28, 0.06, 0.006]);
+  b.add('box', '#c8ced2', [0, deck + 0.19, 0.05], [0.36, 0.02, 0.4]);
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.36, 0.0], [0.016, 0.32, 0.016]);
+  b.add('box', '#e6e6e6', [0, deck + 0.42, 0.0], [0.16, 0.012, 0.03]);
+  b.add('ball', '#3d8bff', [0, deck + 0.53, 0.0], [0.03, 0.03, 0.03]);
+  // Searchlights on the bridge roof, water cannon on the foredeck.
+  for (const x of [-0.12, 0.12])
+    b.add('cylinder', '#f2e6a0', [x, deck + 0.22, 0.2], [0.04, 0.04, 0.04], [Math.PI / 2, 0, 0]);
+  b.add('cylinder', '#3a3f45', [0, deck + 0.05, 0.42], [0.06, 0.1, 0.06]);
+  b.add(
+    'cylinder',
+    '#c0392b',
+    [0, deck + 0.11, 0.5],
+    [0.025, 0.18, 0.025],
+    [Math.PI / 2 - 0.3, 0, 0],
+  );
+  // Rigid inflatable boat on the after deck.
+  b.add('box', '#e67e22', [0, deck + 0.04, -0.33], [0.18, 0.06, 0.24]);
+  b.add('box', '#2b2f33', [0, deck + 0.075, -0.33], [0.12, 0.02, 0.16]);
+  b.railing(-0.5, -0.18, 0.2, deck);
+  return b.build(
+    hullGeometry({
+      length: 1.35,
+      beam: 0.5,
+      freeboard: 0.18,
+      draft: 0.12,
+      sheer: 0.07,
+      fineness: 1.1,
+      bottom: '#2b2f33',
+      boot: '#1f4e79',
+      side: grey,
+      rail: '#1f4e79',
+      deck: '#7d868c',
+    }),
+  );
+}
+
+/** Pirate schooner: black hull, gun ports, two masts with dark sails and a black flag. */
+export function PirateShip() {
+  const geometry = useGeometry(() => {
+    const b = new ShipBuilder();
+    const deck = 0.14;
+    for (const side of [-1, 1])
+      for (const z of [-0.3, -0.1, 0.1, 0.3]) {
+        b.add('box', '#c9a85a', [side * 0.255, 0.1, z], [0.012, 0.05, 0.06]);
+        b.add('box', '#121212', [side * 0.258, 0.1, z], [0.012, 0.035, 0.045]);
+      }
+    b.add('box', '#3a2a1e', [0, deck + 0.08, -0.5], [0.4, 0.16, 0.22]); // sterncastle
+    b.add('box', '#c9a85a', [0, deck + 0.17, -0.5], [0.42, 0.02, 0.24]);
+    for (const x of [-0.1, 0.1])
+      b.add('box', '#ffcf6a', [x, deck + 0.1, -0.612], [0.06, 0.05, 0.006]);
+    for (const z of [0.25, -0.2])
+      b.add('cylinder', '#2a1d14', [0, deck + 0.6, z], [0.03, 1.2, 0.03]);
+    b.add('cylinder', '#2a1d14', [0, deck + 0.22, 0.72], [0.02, 0.5, 0.02], [1.1, 0, 0]); // bowsprit
+    b.add('box', '#2a1d14', [0, deck + 0.95, 0.25], [0.5, 0.02, 0.02]);
+    b.add('box', '#2a1d14', [0, deck + 0.9, -0.2], [0.46, 0.02, 0.02]);
+    // Black flag with a white skull on the main mast.
+    b.add('box', '#111111', [0, deck + 1.28, -0.2], [0.006, 0.12, 0.18]);
+    b.add('ball', '#f4f1ea', [0.004, deck + 1.3, -0.2], [0.006, 0.045, 0.045]);
+    b.add('box', '#f4f1ea', [0.004, deck + 1.245, -0.2], [0.006, 0.012, 0.09], [0.6, 0, 0]);
+    b.add('box', '#f4f1ea', [0.004, deck + 1.245, -0.2], [0.006, 0.012, 0.09], [-0.6, 0, 0]);
+    return b.build(
+      hullGeometry({
+        length: 1.5,
+        beam: 0.5,
+        freeboard: 0.17,
+        draft: 0.13,
+        sheer: 0.1,
+        fineness: 0.3,
+        bottom: '#2a1d14',
+        boot: '#3a2a1e',
+        side: '#1d1915',
+        rail: '#8a2a20',
+        deck: '#5a4632',
+      }),
+    );
+  }, 'pirate-schooner');
+  const sail = '#2e2a28';
+  const deck = 0.14;
+  return (
+    <ShipMesh geometry={geometry}>
+      <Sail
+        color={sail}
+        points={[
+          [0, deck + 0.3, 0.25],
+          [0, deck + 1.1, 0.25],
+          [0, deck + 0.3, -0.12],
+        ]}
+      />
+      <Sail
+        color={sail}
+        points={[
+          [0, deck + 0.28, -0.2],
+          [0, deck + 1.05, -0.2],
+          [0, deck + 0.25, -0.58],
+        ]}
+      />
+      <Sail
+        color="#5a1e1a"
+        points={[
+          [0, deck + 1.0, 0.27],
+          [0, deck + 0.3, 0.32],
+          [0, deck + 0.28, 0.9],
+        ]}
+      />
+    </ShipMesh>
+  );
+}
+
 /** Ship model by class (see src/data/ships.ts); worn ships look rusty and shabby. */
 export function ShipModel({ type, condition }: { type: string; condition: number }) {
   const worn = condition < 50;
@@ -629,6 +750,8 @@ export function ShipModel({ type, condition }: { type: string; condition: number
         );
       case 'tug':
         return tugGeometry(worn);
+      case 'patrol':
+        return patrolGeometry(worn);
       case 'ferry':
         return ferryGeometry(worn);
       default:
@@ -636,9 +759,17 @@ export function ShipModel({ type, condition }: { type: string; condition: number
     }
   }, `${type}-${worn}`);
   if (
-    !['coaster', 'multipurpose', 'reefer', 'feeder', 'bulker', 'megaBox', 'tug', 'ferry'].includes(
-      type,
-    )
+    ![
+      'coaster',
+      'multipurpose',
+      'reefer',
+      'feeder',
+      'bulker',
+      'megaBox',
+      'tug',
+      'ferry',
+      'patrol',
+    ].includes(type)
   )
     return <Cutter worn={worn} />;
   return <ShipMesh geometry={geometry} />;

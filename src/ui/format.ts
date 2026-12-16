@@ -205,6 +205,14 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${shipName(event.shipId)} wartet wegen Sturm in ${islandName(state, event.islandId)}`;
     case 'stormStarted':
       return `Sturm über ${islandName(state, event.islandId)}`;
+    case 'shipRaided':
+      return event.ransom > 0
+        ? `☠️ Piraten haben ${shipName(event.shipId)} geentert: ${formatMoney(event.ransom)} Lösegeld`
+        : `☠️ Piraten haben ${shipName(event.shipId)} geentert und ${event.lost.map((l) => `${formatNumber(l.amount)} ${goodName(l.good)}`).join(', ')} geraubt`;
+    case 'pirateZoneAppeared':
+      return '☠️ Neue Piraten gesichtet: Auf der Seekarte rot markiert';
+    case 'pirateZoneCleared':
+      return '⚓ Ein Piratennest ist vertrieben';
     case 'shipBrokeDown':
       return `Motorschaden: ${shipName(event.shipId)} kommt nur langsam voran`;
     case 'homeIslandChanged':

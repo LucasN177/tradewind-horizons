@@ -8,6 +8,7 @@ import { checkContractDeadlines, offerContracts } from './systems/contracts.ts';
 import { payUpkeep, updateMarkets } from './systems/daily.ts';
 import { endExpiredEffects, rollWorldEvent } from './systems/effects.ts';
 import { runFleet } from './systems/fleet.ts';
+import { checkPirates, updatePirateZones } from './systems/pirates.ts';
 import { updateFuelPrice } from './systems/fuel.ts';
 import { runProduction } from './systems/production.ts';
 import { updateWeather } from './systems/weather.ts';
@@ -41,6 +42,7 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
   checkTimeLimit(ctx);
   if (ctx.state.tick % TICKS_PER_HOUR === 0) {
     runSellOrders(ctx);
+    checkPirates(ctx);
     checkGoals(ctx);
   }
   if (isStartOfDay(ctx.state.tick)) {
@@ -49,6 +51,7 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
     updateMarkets(ctx);
     updateFuelPrice(ctx);
     rollWorldEvent(ctx);
+    updatePirateZones(ctx);
     offerContracts(ctx);
   }
 }

@@ -45,6 +45,10 @@ export type Command =
   | { type: 'upgradeStorage'; islandId: IslandId }
   | { type: 'repairShip'; shipId: ShipId }
   | { type: 'setAutoRepair'; shipId: ShipId; enabled: boolean }
+  /** Armed security team on board (raid risk down, upkeep up). */
+  | { type: 'setSecurityTeam'; shipId: ShipId; enabled: boolean }
+  /** Player option: pirates on or off in this game. */
+  | { type: 'setPirates'; enabled: boolean }
   /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among ships. */
   | { type: 'renameShip'; shipId: ShipId; name: string }
   | { type: 'acceptContract'; contractId: ContractId }
