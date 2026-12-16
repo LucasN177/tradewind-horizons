@@ -56,3 +56,15 @@ const SHIP_ICONS: Record<string, string> = {
 export function shipIcon(type: string): string {
   return SHIP_ICONS[type] ?? '🚢';
 }
+
+const ACTION_ICONS: Record<string, string> = {
+  load: '🏗️',
+  unload: '📦',
+  sell: '💰',
+  deliver: '📜',
+};
+
+/** Route stop tasks: load, unload into storage, sell at the market, deliver to a contract. */
+export function actionIcon(type: string): string {
+  return ACTION_ICONS[type] ?? '•';
+}

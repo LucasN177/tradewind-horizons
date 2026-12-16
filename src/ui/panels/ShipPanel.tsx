@@ -24,20 +24,13 @@ import {
   portStatusText,
   shipTypeName,
 } from '../format.ts';
-import { goodIcon, shipIcon } from '../icons.ts';
+import { actionIcon, goodIcon, shipIcon } from '../icons.ts';
 
 const PORT_ICONS: Record<PortStatus, string> = {
   idle: '⚓',
   queued: '⏳',
   berthed: '🏗️',
   stormbound: '⛈️',
-};
-
-const ACTION_ICONS: Record<StopActionType, string> = {
-  load: '📥',
-  unload: '📤',
-  sell: '💰',
-  deliver: '📜',
 };
 
 const ACTION_TEXT: Record<StopActionType, string> = {
@@ -290,7 +283,7 @@ function Route({ game, ship }: { game: GameState; ship: ShipState }) {
                   <span className="flex flex-wrap gap-x-2 text-xs text-sand-200/60">
                     {stop.actions.map((action, k) => (
                       <span key={k}>
-                        {ACTION_ICONS[action.type]} {goodIcon(action.good)}{' '}
+                        {actionIcon(action.type)} {goodIcon(action.good)}{' '}
                         {action.amount === 'all' ? 'alles' : action.amount}{' '}
                         {ACTION_TEXT[action.type]}
                       </span>

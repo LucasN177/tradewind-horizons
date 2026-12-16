@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.8 – 2026-12-16
+
+- Das Routen-Menü ist neu und im Karten-Stil: oben Kacheln für die Zahl der Routen und der Schiffe ohne Route, daneben „Neue Route“
+- Jede Route als Karte: die Halte als Reihe von Inseln mit ihren Aufgaben als Icons, die bisherige Bilanz der Route, ein Papierkorb zum Löschen, die Schiffe darauf zum Anklicken und eine Auswahl, um Schiffe ohne Route direkt zuzuweisen
+- Der Editor zeigt die Route schon beim Bearbeiten als Vorschau. Aufgaben wählst du über Icons (🏗️ laden, 📦 ausladen, 💰 verkaufen, 📜 liefern), Waren mit ihren Icons, und Halte lassen sich nach vorne und hinten verschieben
+- Auch das Schiffsmenü nutzt die neuen Icons für Laden und Ausladen
+
 ## 0.7.7 – 2026-12-16
 
 - Das Schiffsmenü ist neu und im Stil des Insel-Menüs: oben das Schiff mit Icon, Typ und Abzeichen für Route, Auto-Reparatur und Pannengefahr, darunter Kacheln für Tempo, bisherige Bilanz, Unterhalt und Treibstoffkosten pro Seetag
