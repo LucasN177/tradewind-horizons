@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.7 – 2026-12-16
+
+- Minimap unten links: alle Inseln (⚓ Hauptinsel), Schiffe, Routen und ein Rahmen für den gerade sichtbaren Ausschnitt. Ein Klick fährt die Kamera dorthin, ein Klick auf eine Insel wählt sie auch aus; mit × ausblendbar
+- Die Kamera springt nicht mehr zurück auf die Gesamtansicht, wenn sich das Insel-Panel öffnet, nachdem du die Karte selbst verschoben hast
+
 ## 0.6.6 – 2026-12-16
 
 - Hauptinsel umlegen: Im Insel-Menü unter „Schiffe“ macht „Zur Hauptinsel machen“ jede erschlossene Insel zur Werft-Insel. Ein Anker ⚓ am Inselnamen zeigt, welche es gerade ist

@@ -12,6 +12,8 @@ Die Welt wird mit Three.js über React Three Fiber (R3F) gezeichnet. Die 2D-Kart
 | 2D-Karte     | SVG-Karte ohne WebGL                                                                              | Einstellung „2D-Karte“, kein WebGL, Absturz der 3D-Ansicht, Ladephase |
 
 - Der Kameraflug bricht ab, sobald der Spieler selbst zieht oder zoomt.
+- Hat der Spieler die Ansicht selbst bewegt (ziehen, zoomen, Minimap), passt eine Größenänderung (z. B. das Detail-Panel geht auf) die Kamera nicht mehr auf die Gesamtansicht an. Erst ein Wechsel Hafen ↔ Weltkarte setzt das zurück.
+- **Minimap** (`src/ui/Minimap.tsx`, nur in 3D): SVG in Spielkoordinaten. `render/minimap.ts` verbindet sie mit der 3D-Ansicht wie `labels.ts`: Die Kamera schreibt jeden Frame ihren Sichtbereich auf dem Meer (die vier Bildecken, auf die Wasserfläche projiziert) in ein Polygon, und ein Klick ruft `lookAt` auf. Aus der Hafenansicht merkt sich `pending` das Ziel, bis die Weltansicht aktiv ist.
 - Bedienung: Maus links ziehen = verschieben, rechts = drehen, Rad = zoomen. Touch: ein Finger verschiebt, zwei Finger zoomen und verschieben. Drehen mit zwei Fingern ist aus, weil sich die Karte auf dem iPad beim Zoomen ständig mitdrehte; es lässt sich unter ⚙ → Steuerung einschalten.
 - Antippen wählt Inseln und Schiffe. Bewegt sich der Finger mehr als 8 px, gilt es als Ziehen, nicht als Auswahl. Schiffe haben eine unsichtbare, auf Touch-Geräten größere Trefferfläche.
 
@@ -106,3 +108,4 @@ pnpm assets
 | `src/render/Water.tsx`          | Wasser-Shader                                                                  |
 | `src/render/WeatherEffects.tsx` | Wolken und Regen                                                               |
 | `src/render/IslandLabels.tsx`   | Inselnamen als DOM-Ebene                                                       |
+| `src/render/minimap.ts`         | Brücke Minimap ↔ 3D-Kamera, Kartenrahmen (getestet)                            |

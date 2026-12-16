@@ -1,7 +1,7 @@
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { TOUCH, Vector3, type Group } from 'three';
+import { Plane, Raycaster, TOUCH, Vector2, Vector3, type Camera, type Group } from 'three';
 import type { GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
@@ -20,11 +20,13 @@ import {
   portPoint,
   shipPlacement,
   toWorld,
+  WORLD_SCALE,
   worldExtent,
   type Placement,
   type Vec2,
 } from './layout.ts';
 import { labelElements } from './labels.ts';
+import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
@@ -258,6 +260,62 @@ interface ControlsLike {
   removeEventListener(type: 'start', listener: () => void): void;
 }
 
+/** Camera offset from its target, at least MIN_LOOK_DISTANCE so a jump never lands in close-up. */
+const MIN_LOOK_DISTANCE = 25;
+function lookOffset(camera: Camera, target: Vector3): Vector3 {
+  const offset = camera.position.clone().sub(target);
+  if (offset.length() < MIN_LOOK_DISTANCE) offset.setLength(MIN_LOOK_DISTANCE);
+  return offset;
+}
+
+const VIEW_CORNERS: readonly [number, number][] = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
+/** Corners above the horizon are cut off this far from the camera (world units); the minimap clips. */
+const FOOTPRINT_FAR = 1000;
+
+/** Writes the part of the sea the camera sees into the minimap's frame. */
+function MinimapProjector() {
+  const camera = useThree((s) => s.camera);
+  const tools = useMemo(
+    () => ({
+      ray: new Raycaster(),
+      sea: new Plane(new Vector3(0, 1, 0), 0),
+      ndc: new Vector2(),
+      hit: new Vector3(),
+    }),
+    [],
+  );
+  const last = useRef({ element: null as SVGPolygonElement | null, points: '' });
+  useFrame(() => {
+    const element = minimapBridge.footprint;
+    if (!element) return;
+    const corners = VIEW_CORNERS.map(([x, y]) => {
+      tools.ndc.set(x, y);
+      tools.ray.setFromCamera(tools.ndc, camera);
+      const { origin, direction } = tools.ray.ray;
+      const flat = Math.hypot(direction.x, direction.z) || 1;
+      let reach = FOOTPRINT_FAR;
+      if (direction.y < -1e-3 && tools.ray.ray.intersectPlane(tools.sea, tools.hit)) {
+        reach = Math.min(reach, Math.hypot(tools.hit.x - origin.x, tools.hit.z - origin.z));
+      }
+      return {
+        x: origin.x + (direction.x / flat) * reach,
+        z: origin.z + (direction.z / flat) * reach,
+      };
+    });
+    const points = footprintPoints(corners, WORLD_SCALE);
+    if (points !== last.current.points || element !== last.current.element) {
+      element.setAttribute('points', points);
+      last.current = { element, points };
+    }
+  });
+  return null;
+}
+
 /** World view ↔ port view: flies the camera, user input cancels the flight. */
 function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) {
   const controls = useThree((s) => s.controls) as unknown as ControlsLike | null;
@@ -266,10 +324,17 @@ function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) 
   const focus = useGameStore((s) => s.focusIslandId);
   const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
   const first = useRef(true);
+  /** The player moved the view (dragging, minimap): a resize then keeps it instead of refitting. */
+  const free = useRef(false);
+  const shown = useRef({ focus, showcase });
 
   useEffect(() => {
     const game = useGameStore.getState().game;
     if (!game || !controls) return;
+    const viewChanged = shown.current.focus !== focus || shown.current.showcase !== showcase;
+    shown.current = { focus, showcase };
+    if (viewChanged) free.current = false;
+    else if (free.current && !first.current) return;
     const center = centroid(game);
     const island = focus ? game.islands[focus] : undefined;
     let target: Vector3;
@@ -284,6 +349,13 @@ function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) 
         10,
         harbour.z + Math.cos(angle) * 15,
       );
+    } else if (minimapBridge.pending && !first.current) {
+      // Left the port view by a click on the minimap: fly to that spot instead of the overview.
+      const spot = toWorld(minimapBridge.pending);
+      minimapBridge.pending = null;
+      target = new Vector3(spot.x, 0, spot.z);
+      position = target.clone().add(lookOffset(camera, controls.target));
+      free.current = true;
     } else {
       // Fit all islands (plus their harbours and some sea) into the current viewport.
       const aspect = size.width / Math.max(1, size.height);
@@ -304,8 +376,22 @@ function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) 
 
   useEffect(() => {
     if (!controls) return;
+    minimapBridge.lookAt = (x, y) => {
+      const spot = toWorld({ x, y });
+      const target = new Vector3(spot.x, 0, spot.z);
+      goal.current = { target, position: target.clone().add(lookOffset(camera, controls.target)) };
+      free.current = true;
+    };
+    return () => {
+      minimapBridge.lookAt = null;
+    };
+  }, [controls, camera]);
+
+  useEffect(() => {
+    if (!controls) return;
     const cancel = () => {
       goal.current = null;
+      free.current = true;
     };
     controls.addEventListener('start', cancel);
     return () => controls.removeEventListener('start', cancel);
@@ -467,6 +553,7 @@ export function WorldView({
         maxDistance={extent * 3 + 80}
       />
       <CameraRig extent={extent} showcase={showcase} />
+      {showcase ? null : <MinimapProjector />}
       <LabelProjector />
       {adaptiveCeiling ? (
         <PerformanceMonitor

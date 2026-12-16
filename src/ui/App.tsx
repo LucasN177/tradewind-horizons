@@ -8,6 +8,7 @@ import { RoutesDialog } from './dialogs/RoutesDialog.tsx';
 import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
+import { Minimap } from './Minimap.tsx';
 import { FinanceDialog } from './dialogs/FinanceDialog.tsx';
 import { FleetDialog } from './dialogs/FleetDialog.tsx';
 import { ShipyardDialog } from './dialogs/ShipyardDialog.tsx';
@@ -97,6 +98,8 @@ export function App() {
   const hasSave = useGameStore((s) => s.hasSave);
   const inGame = screen === 'game';
   const error = useGameStore((s) => s.error);
+  // The 2D map shows everything already; the minimap is for the 3D view.
+  const show3d = useGameStore((s) => s.settings.graphics !== '2d');
   const [routesOpen, setRoutesOpen] = useState(false);
   const [fleetOpen, setFleetOpen] = useState(false);
   const [shipyardOpen, setShipyardOpen] = useState(false);
@@ -147,8 +150,9 @@ export function App() {
           {inGame ? (
             <>
               <TutorialCard />
-              <div className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] max-w-[min(28rem,90%)]">
+              <div className="pointer-events-none absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] flex max-w-[min(28rem,90%)] flex-col items-start gap-2">
                 <EventLog />
+                {show3d ? <Minimap /> : null}
               </div>
             </>
           ) : (
