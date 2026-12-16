@@ -36,7 +36,7 @@ function DetailPanel() {
   if (!island && !ship) return null;
 
   return (
-    <aside className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-white/10 bg-sea-900 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:max-h-none md:w-[26rem] md:border-t-0 md:border-l">
+    <aside className="max-h-[55vh] shrink-0 overflow-y-auto border-t border-white/10 bg-sea-900 p-4 pb-screen-edge md:max-h-none md:w-[26rem] md:border-t-0 md:border-l">
       <div className="mb-3 flex items-center justify-between gap-2">
         {island ? (
           <EditableTitle
@@ -150,11 +150,11 @@ export function App() {
           {inGame ? (
             <>
               <TutorialCard />
-              <div className="pointer-events-none absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] flex max-w-[min(28rem,90%)] flex-col items-start gap-2">
+              <div className="pointer-events-none absolute bottom-screen-edge left-[max(0.5rem,env(safe-area-inset-left))] flex max-w-[min(28rem,90%)] flex-col items-start gap-2">
                 <EventLog />
                 {show3d ? <Minimap /> : null}
               </div>
-              <div className="pointer-events-none absolute right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))]">
+              <div className="pointer-events-none absolute right-[max(0.5rem,env(safe-area-inset-right))] bottom-screen-edge">
                 <ActionDock
                   onOpenBuild={() => setBuildOpen(true)}
                   onOpenShipyard={() => setShipyardOpen(true)}

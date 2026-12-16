@@ -57,7 +57,7 @@ export function MainMenu({
 
   return (
     <div className="absolute inset-0 z-20 flex items-stretch bg-gradient-to-r from-sea-950/95 via-sea-950/70 to-transparent">
-      <div className="flex w-full max-w-md flex-col justify-center gap-8 p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10">
+      <div className="flex w-full max-w-md flex-col justify-center gap-8 p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-menu-edge sm:p-10">
         <header>
           <p className="text-xs font-semibold tracking-[0.3em] text-sun-400 uppercase">
             Reederei-Simulation

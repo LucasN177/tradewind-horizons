@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.8.1 – 2026-12-16
+
+- Der blaue Balken am unteren Bildrand auf iPhone und iPad ist weg: Die Karte reicht jetzt bis ganz nach unten, auch unter die Safari-Leiste und die Home-Leiste
+- Knöpfe, Seekarte und Meldungen unten halten weiter Abstand zu diesen Leisten, damit sie bedienbar bleiben
+
 ## 0.8.0 – 2026-12-16
 
 - Die Minimap ist jetzt eine Seekarte im Stil des Spiels: Rahmen mit Kopfzeile, Meer mit Farbverlauf, feinem Kartengitter und Kompassrose

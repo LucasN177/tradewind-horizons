@@ -14,15 +14,48 @@ body {
 }
 
 /*
- * The app always fills the whole screen. "height: 100%" is not enough on iOS: Safari sizes
- * it to the smallest viewport, and the installed app (status bar "black-translucent") is one
- * status bar too short, so a strip of the body background showed at the bottom.
- * A fixed box with inset 0 follows the real visible area in both cases.
+ * The app always fills the whole screen, down to the very bottom edge.
+ * On iOS neither "height: 100%" nor a fixed box with inset 0 is enough: Safari ends them
+ * above its bottom toolbar and the installed app (status bar "black-translucent") one status
+ * bar short, so a strip of the dark body background showed at the bottom. The large viewport
+ * (100lvh) reaches the real bottom edge in both; the map runs underneath the toolbar and
+ * only the controls keep clear of it (see --covered-bottom).
  */
 #root {
   position: fixed;
   inset: 0;
   overflow: hidden;
+}
+
+@supports (height: 100lvh) {
+  #root {
+    bottom: auto;
+    height: max(100%, 100lvh);
+  }
+}
+
+/* Height covered by browser bars at the bottom (Safari's toolbar); 0 where nothing covers. */
+:root {
+  --covered-bottom: 0px;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --covered-bottom: max(0px, calc(100lvh - 100dvh));
+  }
+}
+
+/* Bottom padding that keeps controls clear of the home bar and browser toolbars. */
+.pb-screen-edge {
+  padding-bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--covered-bottom));
+}
+
+.bottom-screen-edge {
+  bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--covered-bottom));
+}
+
+.pb-menu-edge {
+  padding-bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + var(--covered-bottom));
 }
 
 body {
