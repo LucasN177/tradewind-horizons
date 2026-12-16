@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.2 – 2026-12-16
+
+- Alle Gebäude neu und detaillierter: Bauernhof mit Feldern, roter Scheune, Silo und Heuhaufen; Windmühle mit Galerie und Gitterflügeln; Fachwerk-Bäckerei mit Markise und Backofen; Fischerhütte auf Stelzen mit Trockengestell, Netz und Beiboot; Konservenfabrik aus Backstein mit Sheddach; Blockhütte des Forsthofs mit Holzstapel; offenes Sägewerk mit Bretterstapeln; Minen mit Stollen, Lore auf Schienen und Förderturm; Stahlwerk mit Hochofen und rot-weißen Schornsteinen; modernes Elektronikwerk mit Glasband und Solaranlage
+- Arbeitende Gebäude bewegen sich: Mühlenflügel, Sägeblatt und Förderrad drehen sich, Schornsteine rauchen
+- Gebäude sind so groß, wie es ihre Bauplätze erlauben (bis zu 30 % größer)
+
 ## 0.7.1 – 2026-12-16
 
 - Unregelmäßigere Inseln: Halbinseln, Buchten und gestreckte Formen statt runder Scheiben

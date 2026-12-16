@@ -1,0 +1,613 @@
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import type { BufferGeometry, Group } from 'three';
+import type { BuildingStatus } from '../core/index.ts';
+import { Builder, cachedGeometry, type V3 } from './builder.ts';
+import { Smoke } from './life.tsx';
+import { palette } from './palette.ts';
+
+/*
+ * Production buildings, local coordinates: ground at y = 0, the front (+z) faces the island
+ * centre, footprint about 1.1 × 1.0. Each building is one merged, vertex-coloured mesh; parts
+ * that move (mill sails, winding wheel, saw blade) are separate and turn while producing.
+ */
+
+const C = {
+  wall: '#efe6d2',
+  plaster: '#f1e8d4',
+  timber: '#5a3a22',
+  roof: '#a5432c',
+  roofDark: '#5d4a3e',
+  slate: '#56626b',
+  stone: '#9a948a',
+  stoneLight: '#b9b3a6',
+  brick: '#9c4a36',
+  brickDark: '#7d3a2b',
+  wood: '#8b5a2b',
+  woodLight: '#b48a5a',
+  woodDark: '#4a2f1d',
+  window: '#26323d',
+  glass: '#6fa3c4',
+  steel: '#6b7680',
+  steelDark: '#3e454d',
+  concrete: '#bdb8ad',
+  grass: '#5f8f40',
+  hay: '#d8b84e',
+  wheat: '#d9b64a',
+  soil: '#7a5a38',
+};
+
+class Yard extends Builder {
+  /** Walls with a gable roof (ridge along x), door and windows on the front. */
+  gable(
+    at: V3,
+    size: V3,
+    look: { wall: string; roof: string; roofHeight?: number; door?: boolean; windows?: number },
+  ): this {
+    const [x, y, z] = at;
+    const [w, h, d] = size;
+    const rh = look.roofHeight ?? d * 0.55;
+    this.add('box', look.wall, [x, y + h / 2, z], [w, h, d]);
+    this.add('roof', look.roof, [x, y + h, z], [w + 0.08, rh, d + 0.1]);
+    // Gable ends in wall colour under the roof overhang read as a proper house.
+    if (look.door !== false)
+      this.add(
+        'box',
+        C.woodDark,
+        [x, y + Math.min(0.11, h * 0.36), z + d / 2 + 0.003],
+        [0.09, Math.min(0.2, h * 0.68), 0.01],
+      );
+    const n = look.windows ?? 2;
+    for (let i = 0; i < n; i++) {
+      const wx =
+        x + ((i + 0.5) / n - 0.5) * w * 0.8 + (n % 2 === 1 && i === (n - 1) / 2 ? 0.12 : 0);
+      if (Math.abs(wx - x) < 0.07 && look.door !== false) continue;
+      this.window([wx, y + h * 0.6, z + d / 2], 'z');
+    }
+    return this;
+  }
+
+  /** Window with a light frame, on a wall facing +z (`z`) or +x (`x`). */
+  window(at: V3, facing: 'z' | 'x', size = 0.075): this {
+    const [x, y, z] = at;
+    const frame: V3 =
+      facing === 'z' ? [size + 0.02, size + 0.02, 0.008] : [0.008, size + 0.02, size + 0.02];
+    const pane: V3 = facing === 'z' ? [size, size, 0.012] : [0.012, size, size];
+    this.add('box', '#f4f1ea', [x, y, z], frame);
+    this.add('box', C.window, [x, y, z], pane);
+    return this;
+  }
+
+  /** Brick or steel chimney with light bands. */
+  chimney(at: V3, height: number, radius: number, color: string, band = '#e9e4dc'): this {
+    const [x, y, z] = at;
+    this.add('cylinder', color, [x, y + height / 2, z], [radius * 2, height, radius * 2]);
+    for (const f of [0.72, 0.88])
+      this.add(
+        'cylinder',
+        band,
+        [x, y + height * f, z],
+        [radius * 2.06, height * 0.05, radius * 2.06],
+      );
+    this.add('cylinder', '#2a2a2a', [x, y + height + 0.005, z], [radius * 2.1, 0.02, radius * 2.1]);
+    return this;
+  }
+
+  barrel(at: V3, color = C.wood): this {
+    const [x, y, z] = at;
+    this.add('cylinder', color, [x, y + 0.05, z], [0.08, 0.1, 0.08]);
+    this.add('cylinder', '#3a3a3a', [x, y + 0.075, z], [0.083, 0.01, 0.083]);
+    this.add('cylinder', '#3a3a3a', [x, y + 0.025, z], [0.083, 0.01, 0.083]);
+    return this;
+  }
+
+  /** Stack of logs along x. */
+  logs(at: V3, length: number, rows: number, color = '#8a5a33'): this {
+    const [x, y, z] = at;
+    for (let r = 0; r < rows; r++) {
+      const count = rows - r + 1;
+      for (let i = 0; i < count; i++) {
+        const lz = z + (i - (count - 1) / 2) * 0.07;
+        this.add(
+          'cylinder',
+          color,
+          [x, y + 0.035 + r * 0.06, lz],
+          [0.07, length, 0.07],
+          [0, 0, Math.PI / 2],
+        );
+      }
+    }
+    return this;
+  }
+
+  /** Small conifer sapling or bush. */
+  tree(at: V3, height: number, color = '#3f7a3c'): this {
+    const [x, y, z] = at;
+    this.add('cylinder', C.timber, [x, y + height * 0.12, z], [0.03, height * 0.25, 0.03]);
+    this.add(
+      'cone',
+      color,
+      [x, y + height * 0.55, z],
+      [height * 0.45, height * 0.8, height * 0.45],
+    );
+    return this;
+  }
+
+  /** Posts and a rail along a line. */
+  fence(from: [number, number], to: [number, number], color = C.woodLight): this {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const n = Math.max(2, Math.round(length / 0.14));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      this.add(
+        'box',
+        color,
+        [from[0] + (to[0] - from[0]) * t, 0.04, from[1] + (to[1] - from[1]) * t],
+        [0.018, 0.08, 0.018],
+      );
+    }
+    this.beam(color, [from[0], 0.065, from[1]], [to[0], 0.065, to[1]], 0.012);
+    return this;
+  }
+}
+
+function Model({ geometry }: { geometry: BufferGeometry }) {
+  return (
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors flatShading roughness={0.85} />
+    </mesh>
+  );
+}
+
+/** A part that turns around its local axis while `active`. */
+function Spinner({
+  geometry,
+  position,
+  rotation = [0, 0, 0],
+  axis,
+  speed,
+  active,
+}: {
+  geometry: BufferGeometry;
+  position: V3;
+  rotation?: V3;
+  axis: 'x' | 'z';
+  speed: number;
+  active: boolean;
+}) {
+  const spin = useRef<Group>(null);
+  useFrame((_, dt) => {
+    if (active && spin.current) spin.current.rotation[axis] += dt * speed;
+  });
+  return (
+    <group position={position} rotation={rotation}>
+      <group ref={spin}>
+        <mesh geometry={geometry} castShadow>
+          <meshStandardMaterial vertexColors flatShading roughness={0.85} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+
+function farm(): BufferGeometry {
+  const b = new Yard();
+  // Field with ripe rows and a green strip.
+  b.add('box', C.soil, [-0.25, 0.015, 0.02], [0.62, 0.03, 0.9]);
+  for (let i = 0; i < 6; i++) {
+    const shade = i % 2 ? C.wheat : '#e2c25a';
+    b.add('box', shade, [-0.25, 0.06, -0.37 + i * 0.13], [0.58, 0.07, 0.08]);
+  }
+  b.add('box', '#7aa84a', [-0.25, 0.04, 0.45], [0.58, 0.04, 0.06]);
+  // Red barn with white trim and a hayloft door.
+  b.gable([0.3, 0, -0.18], [0.4, 0.3, 0.36], {
+    wall: '#a33b2a',
+    roof: '#4d3a30',
+    windows: 0,
+    door: false,
+  });
+  b.add('box', C.wall, [0.3, 0.12, 0.003], [0.2, 0.22, 0.01]);
+  b.add('box', '#7a2a1e', [0.3, 0.12, 0.006], [0.16, 0.19, 0.01]);
+  b.beam(C.wall, [0.22, 0.03, 0.01], [0.38, 0.21, 0.01], 0.015);
+  b.beam(C.wall, [0.38, 0.03, 0.01], [0.22, 0.21, 0.01], 0.015);
+  b.add('box', C.wall, [0.3, 0.36, 0.003], [0.09, 0.08, 0.01]);
+  // Silo with a dome.
+  b.add('cylinder16', '#cfd3d6', [0.47, 0.26, 0.2], [0.17, 0.52, 0.17]);
+  b.add('ball', '#9aa3aa', [0.47, 0.52, 0.2], [0.17, 0.12, 0.17]);
+  for (const y of [0.12, 0.26, 0.4])
+    b.add('cylinder16', '#aeb5bb', [0.47, y, 0.2], [0.175, 0.012, 0.175]);
+  // Haystacks and a fence along the field.
+  b.add('ball', C.hay, [0.18, 0.06, 0.32], [0.17, 0.13, 0.17]);
+  b.add('ball', '#cfae46', [0.3, 0.05, 0.4], [0.12, 0.1, 0.12]);
+  b.fence([-0.56, 0.5], [0.06, 0.5]);
+  b.fence([-0.56, -0.45], [-0.56, 0.5]);
+  return b.build();
+}
+
+function mill(): BufferGeometry {
+  const b = new Yard();
+  b.add('cylinder', C.stone, [0, 0.06, 0], [0.66, 0.12, 0.66]);
+  b.add('taper', C.wall, [0, 0.55, 0], [0.56, 0.9, 0.56]);
+  b.add('cone', C.roofDark, [0, 1.15, 0], [0.48, 0.32, 0.48]);
+  b.add('ball', C.roofDark, [0, 1.32, 0], [0.06, 0.06, 0.06]);
+  // Gallery around the tower.
+  b.add('cylinder16', C.woodDark, [0, 0.5, 0], [0.7, 0.025, 0.7]);
+  b.add('ring', C.woodLight, [0, 0.58, 0], [0.68, 0.68, 0.68], [Math.PI / 2, 0, 0]);
+  // Door, windows and flour sacks.
+  b.add('box', C.woodDark, [0, 0.13, 0.27], [0.12, 0.2, 0.02]);
+  b.window([0, 0.75, 0.215], 'z', 0.06);
+  b.window([0.2, 0.36, 0.18], 'z', 0.05);
+  for (const [x, z] of [
+    [0.22, 0.32],
+    [0.3, 0.25],
+    [0.26, 0.4],
+  ] as const)
+    b.add('ball', '#e8dcc0', [x, 0.05, z], [0.09, 0.1, 0.07]);
+  b.add('box', C.woodLight, [-0.3, 0.05, 0.3], [0.18, 0.1, 0.12]);
+  return b.build();
+}
+
+function millSails(): BufferGeometry {
+  const b = new Yard();
+  b.add('cylinder', C.woodDark, [0, 0, 0], [0.08, 0.08, 0.08], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const dir = (r: number): V3 => [Math.sin(a) * r, Math.cos(a) * r, 0];
+    b.beam(C.woodDark, dir(0), dir(0.7), 0.03);
+    // Lattice sail on one side of the spar.
+    const side: V3 = [Math.cos(a) * 0.08, -Math.sin(a) * 0.08, 0];
+    const mid = dir(0.43);
+    b.add(
+      'box',
+      '#efe6d2',
+      [mid[0] + side[0], mid[1] + side[1], 0.005],
+      [0.13, 0.5, 0.01],
+      [0, 0, -a],
+    );
+    for (const r of [0.2, 0.33, 0.46, 0.6]) {
+      const p = dir(r);
+      b.add(
+        'box',
+        C.timber,
+        [p[0] + side[0], p[1] + side[1], 0.012],
+        [0.15, 0.012, 0.012],
+        [0, 0, -a],
+      );
+    }
+  }
+  return b.build();
+}
+
+function bakery(): BufferGeometry {
+  const b = new Yard();
+  const w = 0.62;
+  const d = 0.46;
+  const h = 0.36;
+  b.add('box', C.stone, [0, 0.025, 0], [w + 0.02, 0.05, d + 0.02]);
+  b.gable([0, 0.04, 0], [w, h, d], { wall: C.plaster, roof: C.roof, roofHeight: 0.28, windows: 2 });
+  // Half-timbering on the front and back.
+  for (const z of [d / 2 + 0.004, -d / 2 - 0.004]) {
+    for (const y of [0.05, 0.22, 0.39]) b.add('box', C.timber, [0, y, z], [w, 0.022, 0.008]);
+    for (const x of [-w / 2 + 0.01, -0.1, 0.1, w / 2 - 0.01])
+      b.add('box', C.timber, [x, 0.22, z], [0.022, h, 0.008]);
+    b.beam(C.timber, [-w / 2 + 0.02, 0.06, z], [-0.1, 0.21, z], 0.018);
+    b.beam(C.timber, [w / 2 - 0.02, 0.06, z], [0.1, 0.21, z], 0.018);
+  }
+  // Chimney (the smoke rises from its top), awning, oven, sign and goods.
+  b.add('box', C.brick, [0.18, 0.56, -0.1], [0.09, 0.32, 0.09]);
+  b.add('box', '#3a3a3a', [0.18, 0.725, -0.1], [0.1, 0.02, 0.1]);
+  b.add('box', '#c8553d', [0, 0.26, d / 2 + 0.06], [0.24, 0.015, 0.12], [0.35, 0, 0]);
+  b.add('box', '#f2e6cf', [0.02, 0.262, d / 2 + 0.06], [0.06, 0.016, 0.121], [0.35, 0, 0]);
+  b.add('ball', C.stoneLight, [-0.42, 0.08, 0.05], [0.24, 0.18, 0.24]);
+  b.add('box', '#2a2a2a', [-0.42, 0.05, 0.16], [0.07, 0.06, 0.02]);
+  b.add('box', C.timber, [0.36, 0.2, 0.28], [0.015, 0.4, 0.015]);
+  b.add('ball', '#d9a441', [0.36, 0.36, 0.3], [0.1, 0.07, 0.03]);
+  b.barrel([0.42, 0, 0.12]);
+  b.add('box', C.woodLight, [-0.32, 0.04, 0.32], [0.14, 0.08, 0.1]);
+  b.add('ball', '#c98b3f', [-0.32, 0.1, 0.32], [0.08, 0.04, 0.05]);
+  return b.build();
+}
+
+function fishery(): BufferGeometry {
+  const b = new Yard();
+  // Hut on stilts with a slate roof.
+  for (const [x, z] of [
+    [-0.32, -0.25],
+    [0.12, -0.25],
+    [-0.32, 0.12],
+    [0.12, 0.12],
+  ] as const)
+    b.add('cylinder', C.woodDark, [x, 0.06, z], [0.04, 0.12, 0.04]);
+  b.add('box', C.woodLight, [-0.1, 0.13, -0.06], [0.52, 0.03, 0.46]);
+  b.gable([-0.1, 0.145, -0.1], [0.42, 0.26, 0.34], { wall: '#7a5a3a', roof: C.slate, windows: 1 });
+  for (const y of [0.2, 0.26, 0.32])
+    b.add('box', '#6a4d31', [-0.1, y, 0.072], [0.42, 0.008, 0.006]);
+  // Drying rack with fish.
+  for (const x of [0.22, 0.5]) b.add('box', C.timber, [x, 0.16, -0.2], [0.025, 0.32, 0.025]);
+  b.add('box', C.timber, [0.36, 0.3, -0.2], [0.32, 0.02, 0.02]);
+  for (let i = 0; i < 5; i++)
+    b.add('ball', '#9fb2bf', [0.24 + i * 0.06, 0.24, -0.2], [0.035, 0.1, 0.02]);
+  // Net on two poles, barrels, crates and a dinghy pulled up.
+  for (const z of [0.15, 0.42]) b.add('box', C.timber, [0.48, 0.13, z], [0.02, 0.26, 0.02]);
+  b.add('box', '#4f5a4a', [0.48, 0.15, 0.285], [0.01, 0.2, 0.26]);
+  b.barrel([0.18, 0, 0.3], '#6b4a2b');
+  b.barrel([0.26, 0, 0.36], '#7a5532');
+  b.add('box', C.woodLight, [-0.36, 0.04, 0.38], [0.12, 0.08, 0.1]);
+  b.add('ball', '#3f6f8a', [-0.12, 0.05, 0.4], [0.38, 0.1, 0.15], [0, 0.2, 0]);
+  b.add('ball', '#e8e2d0', [-0.12, 0.07, 0.4], [0.32, 0.06, 0.11], [0, 0.2, 0]);
+  return b.build();
+}
+
+function cannery(): BufferGeometry {
+  const b = new Yard();
+  const w = 0.92;
+  const d = 0.6;
+  b.add('box', C.concrete, [0, 0.03, 0], [w + 0.04, 0.06, d + 0.04]);
+  b.add('box', C.brick, [0, 0.24, 0], [w, 0.38, d]);
+  // Saw-tooth roof with north lights.
+  for (let i = 0; i < 3; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / 3);
+    b.add('box', '#7a8288', [x - 0.02, 0.5, 0], [w / 3, 0.02, d], [0, 0, -0.35]);
+    b.add('box', '#9fc6dc', [x + w / 6 - 0.03, 0.49, 0], [0.015, 0.1, d - 0.04]);
+  }
+  // Windows in arches, loading door, ramp, pallets of cans.
+  for (const x of [-0.33, -0.15, 0.15, 0.33]) b.window([x, 0.28, d / 2], 'z', 0.07);
+  b.add('box', '#5c6268', [0, 0.14, d / 2 + 0.004], [0.16, 0.22, 0.01]);
+  b.add('box', C.concrete, [0, 0.04, d / 2 + 0.08], [0.2, 0.04, 0.14]);
+  b.chimney([0.38, 0.05, -0.22], 0.95, 0.05, C.brickDark);
+  for (const [x, z] of [
+    [-0.34, 0.42],
+    [0.32, 0.44],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.02, z], [0.16, 0.03, 0.12]);
+    for (let i = 0; i < 4; i++)
+      b.add(
+        'cylinder',
+        '#c0c6cc',
+        [x - 0.04 + (i % 2) * 0.08, 0.06, z - 0.025 + Math.floor(i / 2) * 0.05],
+        [0.045, 0.06, 0.045],
+      );
+    b.add('box', '#c0392b', [x, 0.065, z], [0.13, 0.015, 0.095]);
+  }
+  return b.build();
+}
+
+function forestry(): BufferGeometry {
+  const b = new Yard();
+  // Log cabin.
+  b.add('box', '#7a5230', [-0.18, 0.16, -0.1], [0.46, 0.32, 0.36]);
+  for (let i = 0; i < 5; i++) {
+    const y = 0.03 + i * 0.065;
+    b.add('cylinder', '#8a5f38', [-0.18, y, 0.085], [0.05, 0.5, 0.05], [0, 0, Math.PI / 2]);
+    b.add('cylinder', '#8a5f38', [-0.18, y, -0.285], [0.05, 0.5, 0.05], [0, 0, Math.PI / 2]);
+  }
+  b.add('roof', '#4f5d35', [-0.18, 0.32, -0.1], [0.56, 0.22, 0.46]);
+  b.add('box', C.stone, [-0.36, 0.45, -0.18], [0.08, 0.2, 0.08]);
+  b.add('box', C.woodDark, [-0.12, 0.11, 0.115], [0.09, 0.2, 0.01]);
+  b.window([-0.3, 0.2, 0.115], 'z', 0.06);
+  // Log pile, chopping block with axe, saplings.
+  b.logs([0.3, 0, -0.18], 0.4, 3);
+  b.add('cylinder', '#9a6b3f', [0.2, 0.05, 0.25], [0.12, 0.1, 0.12]);
+  b.add('box', C.timber, [0.2, 0.15, 0.27], [0.012, 0.12, 0.012], [0.4, 0, 0]);
+  b.add('box', '#9aa3aa', [0.2, 0.2, 0.29], [0.05, 0.03, 0.01]);
+  b.tree([0.45, 0, 0.3], 0.3);
+  b.tree([0.38, 0, 0.42], 0.22, '#4b8a3d');
+  b.tree([-0.45, 0, 0.32], 0.26);
+  return b.build();
+}
+
+function sawmill(): BufferGeometry {
+  const b = new Yard();
+  // Open shed on posts.
+  for (const [x, z] of [
+    [-0.42, -0.26],
+    [0.12, -0.26],
+    [-0.42, 0.22],
+    [0.12, 0.22],
+  ] as const)
+    b.add('box', C.woodDark, [x, 0.17, z], [0.04, 0.34, 0.04]);
+  b.add('roof', C.roofDark, [-0.15, 0.34, -0.02], [0.66, 0.2, 0.62]);
+  b.add('box', C.woodLight, [-0.15, 0.015, -0.02], [0.56, 0.03, 0.5]);
+  // Saw bench and a log on it (the blade turns separately).
+  b.add('box', C.wood, [-0.15, 0.08, -0.02], [0.5, 0.1, 0.12]);
+  b.add('cylinder', '#8a5a33', [-0.32, 0.17, -0.02], [0.08, 0.2, 0.08], [0, 0, Math.PI / 2]);
+  // Planks, a log pile and a sawdust heap.
+  for (let i = 0; i < 5; i++)
+    b.add('box', i % 2 ? '#d1a46b' : '#c99a5f', [0.36, 0.02 + i * 0.03, 0.12], [0.36, 0.025, 0.2]);
+  for (let i = 0; i < 4; i++)
+    b.add(
+      'box',
+      '#c99a5f',
+      [0.36, 0.02 + i * 0.03, -0.2],
+      [0.36, 0.025, 0.16],
+      [0, 0.05 * (i % 2), 0],
+    );
+  b.logs([-0.2, 0, 0.4], 0.5, 2);
+  b.add('ball', '#e2c48f', [0.08, 0.03, 0.36], [0.16, 0.07, 0.14]);
+  return b.build();
+}
+
+function sawBlade(): BufferGeometry {
+  const b = new Yard();
+  b.add('cylinder16', '#c9ced3', [0, 0, 0], [0.16, 0.01, 0.16], [Math.PI / 2, 0, 0]);
+  b.add('cylinder', '#555c63', [0, 0, 0], [0.03, 0.02, 0.03], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
+function mine(heap: string): BufferGeometry {
+  const b = new Yard();
+  // Rock outcrop at the back with the tunnel mouth in front.
+  const rocks: [number, number, number, number, string][] = [
+    [-0.15, -0.25, 0.62, 0.48, '#857d70'],
+    [0.2, -0.3, 0.5, 0.36, '#958d80'],
+    [-0.42, -0.1, 0.34, 0.28, '#7b7468'],
+    [0.05, -0.05, 0.36, 0.22, '#8f8779'],
+  ];
+  for (const [x, z, s, h, color] of rocks)
+    b.add('rock', color, [x, h * 0.35, z], [s, h, s * 0.9], [0.3, x * 4, 0]);
+  b.add('box', '#151515', [-0.1, 0.1, 0.08], [0.16, 0.2, 0.06]);
+  b.add('box', C.timber, [-0.19, 0.11, 0.11], [0.03, 0.22, 0.03]);
+  b.add('box', C.timber, [-0.01, 0.11, 0.11], [0.03, 0.22, 0.03]);
+  b.add('box', C.timber, [-0.1, 0.225, 0.11], [0.22, 0.035, 0.035]);
+  // Rails out of the tunnel, a cart and the heap.
+  for (const x of [-0.14, -0.06]) b.add('box', '#5b5f63', [x, 0.012, 0.3], [0.012, 0.012, 0.42]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', C.woodDark, [-0.1, 0.006, 0.12 + i * 0.07], [0.14, 0.012, 0.025]);
+  b.add('box', '#5a5f66', [-0.1, 0.06, 0.3], [0.12, 0.07, 0.16]);
+  b.add('ball', heap, [-0.1, 0.1, 0.3], [0.1, 0.05, 0.13]);
+  for (const z of [0.25, 0.35])
+    for (const x of [-0.165, -0.035])
+      b.add('cylinder', '#2a2a2a', [x, 0.03, z], [0.035, 0.012, 0.035], [0, 0, Math.PI / 2]);
+  b.add('cone', heap, [0.3, 0.1, 0.3], [0.32, 0.2, 0.3]);
+  // Headframe (the winding wheel turns separately).
+  const hx = 0.3;
+  const hz = -0.02;
+  for (const [dx, dz] of [
+    [-0.08, -0.08],
+    [0.08, -0.08],
+    [-0.04, 0.06],
+    [0.04, 0.06],
+  ] as const)
+    b.beam(
+      C.steelDark,
+      [hx + dx * 1.4, 0, hz + dz * 1.4],
+      [hx + dx * 0.6, 0.62, hz + dz * 0.3],
+      0.025,
+    );
+  for (const y of [0.2, 0.4]) b.add('box', C.steelDark, [hx, y, hz], [0.2, 0.02, 0.16]);
+  b.add('box', C.steelDark, [hx, 0.63, hz - 0.01], [0.14, 0.03, 0.1]);
+  return b.build();
+}
+
+function windingWheel(): BufferGeometry {
+  const b = new Yard();
+  b.add('ring', '#b8433a', [0, 0, 0], [0.2, 0.2, 0.25]);
+  for (let i = 0; i < 4; i++)
+    b.add('box', '#b8433a', [0, 0, 0], [0.012, 0.19, 0.012], [0, 0, (i * Math.PI) / 4]);
+  return b.build();
+}
+
+function steelworks(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.03, 0], [1.06, 0.06, 0.8]);
+  // Main hall with a monitor roof.
+  b.add('box', '#55606b', [0.15, 0.27, 0.02], [0.66, 0.46, 0.56]);
+  b.add('box', '#47515b', [0.15, 0.52, 0.02], [0.68, 0.04, 0.58]);
+  b.add('box', '#5f6b76', [0.15, 0.58, 0.02], [0.66, 0.08, 0.2]);
+  b.add('box', '#9fc6dc', [0.15, 0.58, 0.02], [0.62, 0.04, 0.205]);
+  for (const x of [-0.08, 0.15, 0.38])
+    b.add('box', '#3a434c', [x, 0.27, 0.3], [0.012, 0.46, 0.012]);
+  // Blast furnace with skip incline, chimneys with warning bands.
+  b.add('cylinder16', C.steelDark, [-0.32, 0.36, 0.2], [0.24, 0.72, 0.24]);
+  b.add('cone', '#30363c', [-0.32, 0.8, 0.2], [0.24, 0.16, 0.24]);
+  b.add('cylinder', '#30363c', [-0.32, 0.95, 0.2], [0.06, 0.18, 0.06]);
+  b.beam('#6b7680', [-0.32, 0.88, 0.2], [-0.05, 0.4, 0.2], 0.03);
+  b.beam('#8a6a40', [-0.48, 0.02, 0.38], [-0.36, 0.78, 0.22], 0.035);
+  b.chimney([-0.3, 0.02, -0.2], 1.48, 0.06, '#b8433a', '#f2f0ea');
+  b.chimney([0.05, 0.02, -0.2], 1.48, 0.06, '#b8433a', '#f2f0ea');
+  // Hot slag heap, ingots on the yard.
+  b.add('cone', '#3a3330', [0.42, 0.08, -0.3], [0.28, 0.16, 0.22]);
+  for (let i = 0; i < 3; i++)
+    b.add('box', '#7d8690', [0.4, 0.04 + i * 0.035, 0.38], [0.24, 0.03, 0.1]);
+  return b.build();
+}
+
+function electronics(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#7aa84a', [0, 0.01, 0.32], [1.0, 0.02, 0.22]);
+  b.add('box', '#eef1f3', [0, 0.17, -0.06], [0.9, 0.3, 0.56]);
+  // Glass ribbon windows all round, an upper storey, an entrance canopy.
+  b.add('box', C.glass, [0, 0.2, -0.06], [0.905, 0.08, 0.565]);
+  b.add('box', '#e3e7ea', [-0.12, 0.38, -0.1], [0.5, 0.14, 0.4]);
+  b.add('box', C.glass, [-0.12, 0.39, -0.1], [0.505, 0.06, 0.405]);
+  b.add('box', '#2f9e8f', [0.3, 0.27, 0.223], [0.22, 0.04, 0.01]);
+  b.add('box', '#d8dde0', [0.05, 0.13, 0.28], [0.22, 0.015, 0.14]);
+  for (const x of [-0.04, 0.14]) b.add('box', '#b9c0c5', [x, 0.065, 0.34], [0.015, 0.13, 0.015]);
+  b.add('box', '#24313b', [0.05, 0.07, 0.225], [0.12, 0.14, 0.01]);
+  // Rooftop: air conditioning units and solar panels.
+  for (const x of [-0.3, -0.05]) {
+    b.add('box', '#aab2b8', [x, 0.48, -0.1], [0.1, 0.06, 0.08]);
+    b.add('cylinder', '#7d868d', [x, 0.515, -0.1], [0.06, 0.01, 0.06]);
+  }
+  for (let i = 0; i < 3; i++)
+    b.add('box', '#26466b', [0.3, 0.35, -0.25 + i * 0.13], [0.26, 0.012, 0.11], [0.35, 0, 0]);
+  // Trees on the lawn.
+  b.tree([-0.38, 0, 0.36], 0.28, '#4b8a3d');
+  b.tree([0.42, 0, 0.36], 0.24, '#4b8a3d');
+  return b.build();
+}
+
+const MODELS: Record<string, () => BufferGeometry> = {
+  farm,
+  mill,
+  bakery,
+  fishery,
+  cannery,
+  forestry,
+  sawmill,
+  ironMine: () => mine(palette.ore),
+  coalMine: () => mine(palette.coal),
+  copperMine: () => mine(palette.copper),
+  steelworks,
+  electronicsFactory: electronics,
+};
+
+function fallback(): BufferGeometry {
+  return new Yard().gable([0, 0, 0], [0.5, 0.35, 0.4], { wall: C.wall, roof: C.roof }).build();
+}
+
+export function BuildingModel({ type, status }: { type: string; status: BuildingStatus }) {
+  const producing = status === 'producing';
+  const geometry = cachedGeometry(`building-${type}`, MODELS[type] ?? fallback);
+  return (
+    <group>
+      <Model geometry={geometry} />
+      {type === 'mill' ? (
+        <Spinner
+          geometry={cachedGeometry('building-mill-sails', millSails)}
+          position={[0, 0.98, 0.34]}
+          axis="z"
+          speed={1.4}
+          active={producing}
+        />
+      ) : null}
+      {type === 'sawmill' ? (
+        <Spinner
+          geometry={cachedGeometry('building-saw-blade', sawBlade)}
+          position={[-0.05, 0.15, -0.02]}
+          axis="z"
+          speed={12}
+          active={producing}
+        />
+      ) : null}
+      {type.endsWith('Mine') ? (
+        <Spinner
+          geometry={cachedGeometry('building-winding-wheel', windingWheel)}
+          position={[0.3, 0.72, -0.02]}
+          axis="z"
+          speed={2}
+          active={producing}
+        />
+      ) : null}
+      {producing && type === 'bakery' ? <Smoke position={[0.18, 0.74, -0.1]} /> : null}
+      {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}
+      {type === 'steelworks' ? (
+        <>
+          <mesh position={[0.15, 0.2, 0.305]}>
+            <boxGeometry args={[0.22, 0.16, 0.01]} />
+            <meshBasicMaterial color={producing ? '#ff8a2a' : '#4a3a30'} />
+          </mesh>
+          {producing ? (
+            <>
+              <Smoke position={[-0.3, 1.52, -0.2]} color="#8d8a86" seed={5} />
+              <Smoke position={[0.05, 1.52, -0.2]} color="#9a9792" seed={7} />
+              <Smoke position={[-0.32, 1.06, 0.2]} color="#b9b5ae" seed={9} />
+            </>
+          ) : null}
+        </>
+      ) : null}
+    </group>
+  );
+}

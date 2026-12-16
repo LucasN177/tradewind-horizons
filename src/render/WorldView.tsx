@@ -15,10 +15,12 @@ import type { GameState } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
-import { BuildingModel, Terrain } from './IslandModel.tsx';
+import { BuildingModel } from './BuildingModels.tsx';
+import { Terrain } from './IslandModel.tsx';
 import { Gulls, Wake } from './life.tsx';
 import { Sky } from './Sky.tsx';
 import {
+  buildingScale,
   buildingSlot,
   centroid,
   GROUND_Y,
@@ -153,9 +155,16 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
         ) : null}
         {buildings.map((b, i) => {
-          const [x, z] = buildingSlot(i, Math.max(island.buildSlots, buildings.length));
+          const slots = Math.max(island.buildSlots, buildings.length);
+          const [x, z] = buildingSlot(i, slots);
+          const size = buildingScale(slots);
           return (
-            <group key={b.id} position={[x, GROUND_Y, z]} rotation={[0, Math.atan2(-x, -z), 0]}>
+            <group
+              key={b.id}
+              position={[x, GROUND_Y, z]}
+              rotation={[0, Math.atan2(-x, -z), 0]}
+              scale={size}
+            >
               <BuildingModel type={b.type} status={b.status} />
             </group>
           );

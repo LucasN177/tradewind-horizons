@@ -213,6 +213,15 @@ export function buildingSlot(index: number, count: number): [number, number] {
   return [Math.sin(angle) * radius, Math.cos(angle) * radius];
 }
 
+/** Footprint of a building model at scale 1 (scene units, across). */
+const BUILDING_FOOTPRINT = 1.15;
+
+/** Buildings are drawn as large as their slots allow, up to 1.3 times the model size. */
+export function buildingScale(count: number): number {
+  const spacing = (Math.PI * ISLAND_RADIUS * 0.45) / Math.max(1, count);
+  return Math.min(1.3, Math.max(0.8, spacing / BUILDING_FOOTPRINT));
+}
+
 /**
  * Camera distance at which a square area of `size` scene units fits on screen,
  * for a vertical field of view in degrees and the viewport's aspect ratio (width / height).

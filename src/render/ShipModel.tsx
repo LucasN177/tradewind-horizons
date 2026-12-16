@@ -1,18 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  DoubleSide,
-  Euler,
-  Matrix4,
-  Quaternion,
-  SphereGeometry,
-  Vector3,
-} from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferAttribute, BufferGeometry, Color, DoubleSide } from 'three';
+import { Builder, cachedGeometry, type V3 } from './builder.ts';
 import { palette } from './palette.ts';
 
 /*
@@ -155,58 +143,8 @@ function hullGeometry(spec: HullSpec): BufferGeometry {
   return geometry;
 }
 
-type V3 = [number, number, number];
-
-const PRIMITIVES = {
-  box: new BoxGeometry(1, 1, 1),
-  cylinder: new CylinderGeometry(0.5, 0.5, 1, 8),
-  ball: new SphereGeometry(0.5, 8, 6),
-};
-
-/** Collects coloured parts and merges them with the hull into one geometry. */
-class Builder {
-  parts: BufferGeometry[] = [];
-
-  add(
-    shape: keyof typeof PRIMITIVES,
-    color: string,
-    position: V3,
-    size: V3,
-    rotation: V3 = [0, 0, 0],
-    order: 'XYZ' | 'YXZ' = 'XYZ',
-  ): this {
-    const source = PRIMITIVES[shape];
-    const geometry = source.toNonIndexed();
-    geometry.deleteAttribute('uv');
-    geometry.applyMatrix4(
-      new Matrix4().compose(
-        new Vector3(...position),
-        new Quaternion().setFromEuler(new Euler(...rotation, order)),
-        new Vector3(...size),
-      ),
-    );
-    const c = new Color(color);
-    const count = geometry.getAttribute('position').count;
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) c.toArray(colors, i * 3);
-    geometry.setAttribute('color', new BufferAttribute(colors, 3));
-    this.parts.push(geometry);
-    return this;
-  }
-
-  /** A deckhouse with a row of dark windows on all four sides. */
-  house(color: string, position: V3, size: V3, windows = true): this {
-    this.add('box', color, position, size);
-    if (windows) {
-      const [x, y, z] = position;
-      const [w, h, d] = size;
-      const wy = y + h * 0.18;
-      this.add('box', '#1d2b38', [x, wy, z], [w + 0.006, h * 0.18, d * 0.86]);
-      this.add('box', '#1d2b38', [x, wy, z], [w * 0.86, h * 0.18, d + 0.006]);
-    }
-    return this;
-  }
-
+/** Ship parts on top of the shared builder. */
+class ShipBuilder extends Builder {
   /** Bridge: deckhouse tiers, wings and a roof. */
   bridge(z: number, deck: number, width: number, tiers: number, color = palette.hullWhite): this {
     for (let i = 0; i < tiers; i++) {
@@ -243,25 +181,10 @@ class Builder {
     }
     return this;
   }
-
-  build(hull: BufferGeometry): BufferGeometry {
-    const merged = mergeGeometries([hull, ...this.parts]);
-    for (const part of this.parts) part.dispose();
-    hull.dispose();
-    return merged;
-  }
 }
 
-/** Ship geometries are shared by every ship of the same class and look. */
-const geometries = new Map<string, BufferGeometry>();
-
 function useGeometry(make: () => BufferGeometry, key: string): BufferGeometry {
-  let geometry = geometries.get(key);
-  if (!geometry) {
-    geometry = make();
-    geometries.set(key, geometry);
-  }
-  return geometry;
+  return cachedGeometry(`ship-${key}`, make);
 }
 
 function ShipMesh({ geometry, children }: { geometry: BufferGeometry; children?: ReactNode }) {
@@ -310,7 +233,7 @@ function Cutter({ worn }: { worn: boolean }) {
       rail: worn ? '#4a3521' : '#2f5d7a',
       deck: worn ? '#8a7558' : '#c49a64',
     };
-    const b = new Builder();
+    const b = new ShipBuilder();
     const deck = 0.14;
     b.house(worn ? '#cfc4ad' : '#efe4cc', [0, deck + 0.11, -0.42], [0.26, 0.22, 0.24]);
     b.add('box', worn ? '#6b4a2b' : '#a6462f', [0, deck + 0.235, -0.42], [0.3, 0.03, 0.29]);
@@ -383,8 +306,8 @@ function steelSpec(look: SteelLook, worn: boolean): HullSpec {
 }
 
 /** Steel ships share the hull, an aft bridge with funnel and a foremast; cargo varies. */
-function steelShip(look: SteelLook, worn: boolean, cargo: (b: Builder, deck: number) => void) {
-  const b = new Builder();
+function steelShip(look: SteelLook, worn: boolean, cargo: (b: ShipBuilder, deck: number) => void) {
+  const b = new ShipBuilder();
   const deck = 0.18;
   const stern = -look.length / 2;
   const bridgeZ = stern + 0.24;
@@ -402,7 +325,7 @@ function steelShip(look: SteelLook, worn: boolean, cargo: (b: Builder, deck: num
 
 /** Hatch covers between `z0` and `z1`. */
 function hatches(
-  b: Builder,
+  b: ShipBuilder,
   deck: number,
   z0: number,
   z1: number,
@@ -419,7 +342,7 @@ function hatches(
 }
 
 /** Deck crane: pedestal, cab and a raised jib. */
-function crane(b: Builder, deck: number, x: number, z: number, turn: number, color: string) {
+function crane(b: ShipBuilder, deck: number, x: number, z: number, turn: number, color: string) {
   b.add('cylinder', color, [x, deck + 0.13, z], [0.07, 0.26, 0.07]);
   b.add('box', color, [x, deck + 0.29, z], [0.1, 0.08, 0.1], [0, turn, 0]);
   const length = 0.5;

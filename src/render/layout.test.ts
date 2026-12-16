@@ -4,6 +4,8 @@ import { newTestGame, testDefs } from '../core/testing/fixtures.ts';
 import { oreAtoB, withRoute } from '../core/testing/helpers.ts';
 import {
   PORT_DISTANCE,
+  ISLAND_RADIUS,
+  buildingScale,
   islandScale,
   MAX_ISLAND_SCALE,
   berthOffset,
@@ -108,5 +110,15 @@ describe('scene layout', () => {
     if (!first) throw new Error('no island');
     const alone = { ...game, islands: { [first]: game.islands[first]! } };
     expect(islandScale(alone, first)).toBe(MAX_ISLAND_SCALE);
+  });
+
+  it('draws buildings as large as their slots allow', () => {
+    expect(buildingScale(2)).toBe(1.3);
+    expect(buildingScale(6)).toBeLessThan(buildingScale(4));
+    // Neighbouring buildings never overlap.
+    for (const count of [2, 3, 4, 5, 6, 8]) {
+      const spacing = (Math.PI * ISLAND_RADIUS * 0.45) / count;
+      expect(buildingScale(count) * 1.15).toBeLessThanOrEqual(Math.max(spacing, 0.8 * 1.15) + 1e-9);
+    }
   });
 });
