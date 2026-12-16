@@ -1,16 +1,25 @@
-import { useState, type MouseEvent } from 'react';
-import { shipPosition, type GameState, type Position } from '../core/index.ts';
-import { minimapBounds, minimapBridge } from '../render/minimap.ts';
+import { useMemo, useState, type MouseEvent } from 'react';
+import { shipPosition, type GameState, type Position, type ShipState } from '../core/index.ts';
+import { ISLAND_RADIUS, WORLD_SCALE } from '../render/layout.ts';
+import { islandOutline, minimapBounds, minimapBridge } from '../render/minimap.ts';
 import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 
 /** Sizes in hundredths of the map's larger side, so they read the same on every map. */
-const SIZE = { island: 3.6, ship: 1.7, line: 0.5 } as const;
+const SIZE = { ship: 2.2, line: 0.45, marker: 5 } as const;
+/** Island radius in game units, for clicks (a little generous for fingers). */
+const HIT_RADIUS = (ISLAND_RADIUS / WORLD_SCALE) * 1.8;
+/** Islands are drawn larger than true size so they read well on the small chart. */
+const ISLAND_ENLARGE = 1.3;
 
-/** Island hit by a click at this point, if any (a little generous for fingers). */
-function islandAt(game: GameState, point: Position, radius: number): string | null {
+const SUN = '#f5b342';
+const SAND = '#f1e3c2';
+const NIGHT = '#0b1d30';
+
+/** Island hit by a click at this point, if any. */
+function islandAt(game: GameState, point: Position): string | null {
   let best: string | null = null;
-  let bestDistance = radius * 1.6;
+  let bestDistance = HIT_RADIUS;
   for (const island of Object.values(game.islands)) {
     const d = Math.hypot(island.position.x - point.x, island.position.y - point.y);
     if (d < bestDistance) {
@@ -31,137 +40,359 @@ function lookAt(point: Position): void {
   }
 }
 
-/** Overview in the bottom-left corner: islands, ships, the visible area; click to look there. */
+/** The same area, widened to a square so the chart fills its frame. */
+function squared(b: { x: number; y: number; width: number; height: number }) {
+  const side = Math.max(b.width, b.height);
+  return {
+    x: b.x - (side - b.width) / 2,
+    y: b.y - (side - b.height) / 2,
+    width: side,
+    height: side,
+  };
+}
+
+/** Direction a ship points on the chart: towards its destination, otherwise up. */
+function shipHeading(game: GameState, ship: ShipState): number {
+  const location = ship.location;
+  if (location.kind === 'sailing') {
+    const a = game.islands[location.fromIslandId]?.position;
+    const b = game.islands[location.toIslandId]?.position;
+    if (a && b) return Math.atan2(b.y - a.y, b.x - a.x);
+  }
+  return -Math.PI / 2;
+}
+
+/** Island outlines only change with the islands themselves, not every tick. */
+function useOutlines(game: GameState) {
+  const key = Object.values(game.islands)
+    .map((i) => `${i.id}:${i.position.x}:${i.position.y}:${i.deposits.join('+')}`)
+    .join('|');
+  return useMemo(() => {
+    const result: Record<string, ReturnType<typeof islandOutline>> = {};
+    for (const id of Object.keys(game.islands))
+      result[id] = islandOutline(game, id, ISLAND_ENLARGE);
+    return result;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key covers what outlines use
+  }, [key]);
+}
+
+/** Sea chart in the bottom-left corner: islands, routes, ships, the visible area; click to look there. */
 export function Minimap() {
   const game = useGameStore((s) => s.game);
+  if (!game) return null;
+  return <Chart game={game} />;
+}
+
+function Chart({ game }: { game: GameState }) {
   const selection = useGameStore((s) => s.selection);
   const [open, setOpen] = useState(true);
-  if (!game) return null;
+  const outlines = useOutlines(game);
 
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pointer-events-auto rounded-lg bg-sea-950/80 px-2 py-1 text-xs shadow-lg backdrop-blur hover:bg-sea-900"
+        className="pointer-events-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-sea-950/85 text-2xl shadow-lg backdrop-blur transition-colors hover:bg-sea-900 focus-visible:outline-2 focus-visible:outline-sun-400"
+        aria-label="Seekarte einblenden"
+        title="Seekarte einblenden"
       >
-        🗺 Minimap
+        🗺️
       </button>
     );
   }
 
-  const bounds = minimapBounds(game);
+  const bounds = squared(minimapBounds(game));
   const unit = Math.max(bounds.width, bounds.height) / 100;
-  const islandRadius = SIZE.island * unit;
   const line = SIZE.line * unit;
+  const marker = SIZE.marker * unit;
+  const grid = Math.max(bounds.width, bounds.height) / 6;
+  const home = game.islands[game.world.homeIslandId];
+  const islands = Object.values(game.islands);
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
-    const svg = event.currentTarget;
-    const matrix = svg.getScreenCTM();
+    const matrix = event.currentTarget.getScreenCTM();
     if (!matrix) return;
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const point = { x: p.x, y: p.y };
-    const islandId = islandAt(game, point, islandRadius);
+    const islandId = islandAt(game, point);
     if (islandId) select({ kind: 'island', id: islandId });
     lookAt(islandId ? (game.islands[islandId]?.position ?? point) : point);
   };
 
   return (
-    <div className="pointer-events-auto relative w-32 overflow-hidden rounded-xl border border-white/15 bg-sea-950/80 shadow-lg backdrop-blur sm:w-52">
-      <svg
-        viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
-        preserveAspectRatio="xMidYMid meet"
-        className="block aspect-square w-full cursor-crosshair touch-manipulation select-none"
-        role="img"
-        aria-label="Minimap: Klick zeigt diese Stelle der Karte"
-        onClick={onClick}
-      >
-        {Object.values(game.routes).map((route) =>
-          route.stops.map((stop, i) => {
-            const next = route.stops[(i + 1) % route.stops.length];
-            const a = game.islands[stop.islandId]?.position;
-            const b = next ? game.islands[next.islandId]?.position : undefined;
-            if (!a || !b) return null;
-            return (
-              <line
-                key={`${route.id}-${i}`}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                stroke="#f1e3c2"
-                strokeOpacity="0.25"
+    <div className="pointer-events-auto w-40 overflow-hidden rounded-2xl border border-white/10 bg-sea-950/85 shadow-xl backdrop-blur sm:w-60">
+      <div className="flex items-center gap-1 border-b border-white/5 px-2 py-0.5">
+        <span aria-hidden className="text-sm">
+          🧭
+        </span>
+        <span className="flex-1 truncate text-xs font-semibold tracking-wide text-sand-100">
+          Seekarte
+        </span>
+        {home ? (
+          <button
+            type="button"
+            onClick={() => {
+              select({ kind: 'island', id: home.id });
+              lookAt(home.position);
+            }}
+            className="rounded-md px-1 text-sm leading-6 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-sun-400"
+            aria-label={`Zur Hauptinsel ${home.name}`}
+            title={`Zur Hauptinsel ${home.name}`}
+          >
+            ⚓
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-md px-1.5 text-xs leading-6 text-sand-200/70 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-sun-400"
+          aria-label="Seekarte ausblenden"
+          title="Seekarte ausblenden"
+        >
+          ▾
+        </button>
+      </div>
+      <div className="relative">
+        <svg
+          viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
+          preserveAspectRatio="xMidYMid meet"
+          className="block aspect-square w-full cursor-crosshair touch-manipulation select-none"
+          role="img"
+          aria-label="Seekarte: Klick zeigt diese Stelle der Karte"
+          onClick={onClick}
+        >
+          <defs>
+            <radialGradient id="minimap-sea" cx="50%" cy="45%" r="75%">
+              <stop offset="0%" stopColor="#1f5a78" />
+              <stop offset="60%" stopColor="#143e5a" />
+              <stop offset="100%" stopColor="#0b2238" />
+            </radialGradient>
+            <pattern
+              id="minimap-grid"
+              x={bounds.x}
+              y={bounds.y}
+              width={grid}
+              height={grid}
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d={`M ${grid} 0 L 0 0 0 ${grid}`}
+                fill="none"
+                stroke={SAND}
+                strokeOpacity="0.08"
                 strokeWidth={line}
-                strokeDasharray={`${3 * line} ${2 * line}`}
               />
+            </pattern>
+          </defs>
+          <rect
+            x={bounds.x}
+            y={bounds.y}
+            width={bounds.width}
+            height={bounds.height}
+            fill="url(#minimap-sea)"
+          />
+          <rect
+            x={bounds.x}
+            y={bounds.y}
+            width={bounds.width}
+            height={bounds.height}
+            fill="url(#minimap-grid)"
+          />
+
+          {/* Shallow water around the coasts, like the sand shelf in the 3D view. */}
+          {islands.map((island) => {
+            const outline = outlines[island.id];
+            if (!outline) return null;
+            return (
+              <g key={`shallow-${island.id}`} pointerEvents="none" strokeLinejoin="round">
+                <path
+                  d={outline.coast}
+                  fill="none"
+                  stroke="#4fb6c8"
+                  strokeOpacity="0.16"
+                  strokeWidth={10 * line}
+                />
+                <path
+                  d={outline.coast}
+                  fill="none"
+                  stroke="#8fdde0"
+                  strokeOpacity="0.28"
+                  strokeWidth={4 * line}
+                />
+              </g>
             );
-          }),
-        )}
-        {Object.values(game.islands).map((island) => {
-          const selected = selection?.kind === 'island' && selection.id === island.id;
-          const home = game.world.homeIslandId === island.id;
-          return (
-            <g key={island.id} opacity={island.unlocked ? 1 : 0.45}>
-              <circle
-                cx={island.position.x}
-                cy={island.position.y}
-                r={islandRadius}
-                fill={island.unlocked ? '#5f8f4e' : '#6b7c6a'}
-                stroke={selected ? '#f5b342' : home ? '#f1e3c2' : '#d9c48f'}
-                strokeWidth={selected ? 2.4 * line : home ? 1.6 * line : line}
-              />
-              {home ? (
-                <text
-                  x={island.position.x}
-                  y={island.position.y + islandRadius * 0.32}
-                  textAnchor="middle"
-                  fontSize={islandRadius * 0.9}
-                  fill="#f1e3c2"
-                  aria-hidden
-                >
-                  ⚓
-                </text>
-              ) : null}
-            </g>
-          );
-        })}
-        {Object.values(game.ships).map((ship) => {
-          const p = shipPosition(game, ship);
-          const selected = selection?.kind === 'ship' && selection.id === ship.id;
-          const sailing = ship.location.kind === 'sailing';
-          return (
-            <circle
-              key={ship.id}
-              cx={p.x + (sailing ? 0 : islandRadius * 0.9)}
-              cy={p.y - (sailing ? 0 : islandRadius * 0.9)}
-              r={(selected ? 1.4 : 1) * SIZE.ship * unit}
-              fill="#f5b342"
-              stroke="#0b1d30"
-              strokeWidth={line * 0.8}
-            />
-          );
-        })}
-        <polygon
-          ref={(element) => {
-            minimapBridge.footprint = element;
-          }}
-          fill="#f1e3c2"
-          fillOpacity="0.08"
-          stroke="#f1e3c2"
-          strokeOpacity="0.8"
-          strokeWidth={line * 1.2}
-          strokeLinejoin="round"
-          pointerEvents="none"
-        />
-      </svg>
-      <button
-        type="button"
-        onClick={() => setOpen(false)}
-        className="absolute top-1 right-1 rounded-md px-1.5 text-xs leading-5 text-sand-200/70 hover:bg-white/10"
-        aria-label="Minimap ausblenden"
-        title="Minimap ausblenden"
-      >
-        ×
-      </button>
+          })}
+
+          {Object.values(game.routes).map((route) =>
+            route.stops.map((stop, i) => {
+              const next = route.stops[(i + 1) % route.stops.length];
+              const a = game.islands[stop.islandId]?.position;
+              const b = next ? game.islands[next.islandId]?.position : undefined;
+              if (!a || !b) return null;
+              return (
+                <line
+                  key={`${route.id}-${i}`}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke={SAND}
+                  strokeOpacity="0.55"
+                  strokeWidth={line}
+                  strokeDasharray={`${3 * line} ${2.5 * line}`}
+                  strokeLinecap="round"
+                  pointerEvents="none"
+                />
+              );
+            }),
+          )}
+
+          {islands.map((island) => {
+            const outline = outlines[island.id];
+            if (!outline) return null;
+            const selected = selection?.kind === 'island' && selection.id === island.id;
+            const isHome = game.world.homeIslandId === island.id;
+            return (
+              <g key={island.id}>
+                <title>
+                  {island.name}
+                  {island.unlocked ? '' : ' (nicht erschlossen)'}
+                </title>
+                {selected ? (
+                  <path
+                    d={outline.coast}
+                    fill="none"
+                    stroke={SUN}
+                    strokeWidth={3.2 * line}
+                    strokeLinejoin="round"
+                  />
+                ) : null}
+                <g opacity={island.unlocked ? 1 : 0.6}>
+                  <path
+                    d={outline.coast}
+                    fill={outline.sandColor}
+                    stroke={NIGHT}
+                    strokeOpacity="0.35"
+                    strokeWidth={line * 0.6}
+                  />
+                  <path d={outline.grass} fill={island.unlocked ? outline.grassColor : '#7d8a76'} />
+                </g>
+                {isHome ? (
+                  <g pointerEvents="none">
+                    <circle
+                      cx={island.position.x}
+                      cy={island.position.y}
+                      r={marker * 0.62}
+                      fill={NIGHT}
+                      fillOpacity="0.75"
+                      stroke={SUN}
+                      strokeWidth={line * 0.9}
+                    />
+                    <text
+                      x={island.position.x}
+                      y={island.position.y + marker * 0.27}
+                      textAnchor="middle"
+                      fontSize={marker * 0.75}
+                      aria-hidden
+                    >
+                      ⚓
+                    </text>
+                  </g>
+                ) : null}
+                {island.unlocked ? null : (
+                  <text
+                    x={island.position.x + marker * 0.9}
+                    y={island.position.y - marker * 0.55}
+                    textAnchor="middle"
+                    fontSize={marker * 0.6}
+                    opacity="0.9"
+                    pointerEvents="none"
+                    aria-hidden
+                  >
+                    🔒
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {Object.values(game.ships).map((ship) => {
+            const p = shipPosition(game, ship);
+            const selected = selection?.kind === 'ship' && selection.id === ship.id;
+            const sailing = ship.location.kind === 'sailing';
+            const size = (selected ? 1.5 : 1) * SIZE.ship * unit;
+            const heading = (shipHeading(game, ship) * 180) / Math.PI;
+            // Docked ships sit beside the island's marker instead of on top of it.
+            const x = p.x + (sailing ? 0 : marker * 1.1);
+            const y = p.y + (sailing ? 0 : -marker * 1.1);
+            return (
+              <g
+                key={ship.id}
+                transform={`translate(${x} ${y}) rotate(${heading})`}
+                pointerEvents="none"
+              >
+                {sailing ? (
+                  <path
+                    d={`M ${-size * 2.8} 0 L ${-size * 0.9} 0`}
+                    stroke={SAND}
+                    strokeOpacity="0.5"
+                    strokeWidth={line * 0.9}
+                    strokeLinecap="round"
+                  />
+                ) : null}
+                <path
+                  d={`M ${size} 0 L ${-size * 0.75} ${size * 0.62} L ${-size * 0.45} 0 L ${-size * 0.75} ${-size * 0.62} Z`}
+                  fill={SUN}
+                  stroke={selected ? '#ffffff' : NIGHT}
+                  strokeWidth={line * (selected ? 1.1 : 0.7)}
+                  strokeLinejoin="round"
+                />
+              </g>
+            );
+          })}
+
+          <polygon
+            ref={(element) => {
+              minimapBridge.footprint = element;
+            }}
+            fill={SAND}
+            fillOpacity="0.07"
+            stroke={SAND}
+            strokeOpacity="0.85"
+            strokeWidth={line * 1.1}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        </svg>
+        <Compass />
+      </div>
     </div>
+  );
+}
+
+/** Small compass rose in the chart's corner. */
+function Compass() {
+  return (
+    <svg
+      viewBox="-10 -10 20 20"
+      className="pointer-events-none absolute top-1.5 right-1.5 size-6 opacity-85 sm:size-8"
+      aria-hidden
+    >
+      <circle
+        r="9"
+        fill={NIGHT}
+        fillOpacity="0.6"
+        stroke={SAND}
+        strokeOpacity="0.4"
+        strokeWidth="0.6"
+      />
+      <path d="M 0 -7.5 L 2.2 0 L -2.2 0 Z" fill={SUN} />
+      <path d="M 0 7.5 L 2.2 0 L -2.2 0 Z" fill={SAND} fillOpacity="0.55" />
+      <path
+        d="M -7.5 0 L 0 1.4 L 0 -1.4 Z M 7.5 0 L 0 1.4 L 0 -1.4 Z"
+        fill={SAND}
+        fillOpacity="0.3"
+      />
+    </svg>
   );
 }

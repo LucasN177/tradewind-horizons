@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.8.0 – 2026-12-16
+
+- Die Minimap ist jetzt eine Seekarte im Stil des Spiels: Rahmen mit Kopfzeile, Meer mit Farbverlauf, feinem Kartengitter und Kompassrose
+- Die Inseln haben auf der Karte dieselbe Küstenform wie in der 3D-Welt, mit Strand, Grünfläche und Flachwasser rundherum
+- Die Hauptinsel trägt einen ⚓-Anker; nicht erschlossene Inseln sind blasser und tragen ein kleines Schloss
+- Schiffe sind kleine Boote, die in Fahrtrichtung zeigen und auf See eine Kielspur ziehen
+- In der Kopfzeile bringt dich ⚓ direkt zur Hauptinsel; eingeklappt ist die Seekarte ein 🗺️-Knopf
+
 ## 0.7.9 – 2026-12-16
 
 - Alle übrigen Menüs sind jetzt im Karten-Stil mit Icons, passend zu Insel-, Schiffs- und Routen-Menü
