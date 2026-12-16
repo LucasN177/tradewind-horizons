@@ -164,7 +164,9 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
           ))}
         </select>
         {Object.keys(game.routes).length === 0 ? (
-          <p className="text-xs text-sand-200/60">Lege zuerst unter „Routen" eine Route an.</p>
+          <p className="text-xs text-sand-200/60">
+            Lege zuerst unter den Routen (🧭 unten rechts) eine Route an.
+          </p>
         ) : null}
         {ship.routeId ? (
           <Button

@@ -137,7 +137,6 @@ export function App() {
       <UpdateBanner />
       {inGame ? (
         <TopBar
-          onOpenRoutes={() => setRoutesOpen(true)}
           onOpenSaves={() => setSavesOpen(true)}
           onOpenContracts={() => setContractsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -159,6 +158,7 @@ export function App() {
                 <ActionDock
                   onOpenBuild={() => setBuildOpen(true)}
                   onOpenShipyard={() => setShipyardOpen(true)}
+                  onOpenRoutes={() => setRoutesOpen(true)}
                   onOpenFleet={() => setFleetOpen(true)}
                 />
               </div>

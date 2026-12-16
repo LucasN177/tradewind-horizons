@@ -21,7 +21,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   {
     id: 'route',
     title: 'Route anlegen',
-    hint: 'Öffne „Routen“ und lege eine Route an: in Westbucht Mehl laden, in Ostkap entladen.',
+    hint: 'Öffne die Routen (🧭 unten rechts) und lege eine Route an: in Westbucht Mehl laden, in Ostkap entladen.',
     done: (s) => Object.keys(s.routes).length > 0,
   },
   {

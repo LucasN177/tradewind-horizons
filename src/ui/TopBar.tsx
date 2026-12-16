@@ -10,7 +10,6 @@ import { useOnlineStatus } from './useOnlineStatus.ts';
 const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: '5×' };
 
 export function TopBar({
-  onOpenRoutes,
   onOpenSaves,
   onOpenContracts,
   onOpenSettings,
@@ -19,7 +18,6 @@ export function TopBar({
 }: {
   onOpenFinances: () => void;
   onOpenGoals: () => void;
-  onOpenRoutes: () => void;
   onOpenSaves: () => void;
   onOpenContracts: () => void;
   onOpenSettings: () => void;
@@ -96,7 +94,6 @@ export function TopBar({
             </span>
           ) : null}
         </Button>
-        <Button onClick={onOpenRoutes}>Routen</Button>
         <Button onClick={onOpenSaves}>Spielstände</Button>
         <Button variant="ghost" onClick={openMenu} aria-label="Hauptmenü" title="Hauptmenü">
           ☰

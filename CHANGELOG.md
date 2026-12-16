@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.12 – 2026-12-16
+
+- Die Routen sind von der oberen Leiste nach unten rechts gezogen: 🧭 über ⛵ Flotte, mit einer Zahl für Schiffe ohne Route
+- Auf niedrigen Bildschirmen liegen die Symbole unten rechts nebeneinander statt übereinander
+
 ## 0.6.11 – 2026-12-16
 
 - Die Werft ist von der oberen Leiste nach unten rechts gezogen: ⚓ zwischen 🔨 Bauen und ⛵ Flotte
