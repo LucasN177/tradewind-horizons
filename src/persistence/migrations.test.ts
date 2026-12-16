@@ -84,6 +84,29 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('brings crab grounds, smoked fish markets and their contracts into 0.20 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 9);
+    const holm = game.islands['fisher-holm']!;
+    const { crabs: _c, ...holmMarket } = holm.market;
+    const haven = game.islands['new-haven']!;
+    const { smokedFish: _s, ...havenMarket } = haven.market;
+    const islands = {
+      ...game.islands,
+      'fisher-holm': { ...holm, deposits: ['fishery', 'cottonFarm'], market: holmMarket },
+      'new-haven': { ...haven, market: havenMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter(
+      (t) => t.good !== 'crabs' && t.good !== 'smokedFish',
+    );
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(13, { ...game, schemaVersion: 13, islands, world }));
+    expect(state.islands['fisher-holm']!.deposits).toEqual(['fishery', 'cottonFarm', 'crabCutter']);
+    expect(state.islands['fisher-holm']!.market.crabs).toBeDefined();
+    expect(state.islands['new-haven']!.market.smokedFish).toBeDefined();
+    const goods = state.world.contractTemplates.map((t) => t.good);
+    expect(goods.filter((g) => g === 'crabs' || g === 'smokedFish')).toHaveLength(2);
+  });
+
   it('brings the orchard, fruit markets and their contracts into 0.15 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 8);
     const east = game.islands['east-cape']!;
@@ -163,7 +186,7 @@ describe('save migrations', () => {
     const contractTemplates = game.world.contractTemplates.filter((t) => t.good !== 'clothing');
     const world = { ...game.world, contractTemplates };
     const { state } = decodeSave(encode(9, { ...game, schemaVersion: 9, islands, world }));
-    expect(state.islands['fisher-holm']!.deposits).toEqual(['fishery', 'cottonFarm']);
+    expect(state.islands['fisher-holm']!.deposits).toEqual(['fishery', 'cottonFarm', 'crabCutter']);
     expect(state.islands['fisher-holm']!.market.cotton).toBeDefined();
     expect(state.world.contractTemplates.filter((t) => t.good === 'clothing')).toHaveLength(1);
     expect(state.world.contractTemplates).toHaveLength(

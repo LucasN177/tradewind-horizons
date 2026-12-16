@@ -23,7 +23,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 export interface Position {
   readonly x: number;

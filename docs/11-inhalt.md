@@ -4,20 +4,21 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 ## Produktionsketten
 
-| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                                                                   | Rezept je Zyklus                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)                                                             | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot                                           |
-| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                                                                             | → 3 Frischfisch · 3 → 2 Konserven                                                |
-| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                                                                     | → 3 Rundholz · 3 → 2 Bretter                                                     |
-| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150)                                                    | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl                                             |
-| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                                                                   | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2                                              |
-| Zement     | Steinbruch* (3.500 · 30) + Kohle → Zementwerk (7.000 · 60)                                                                         | → 3 Kalkstein · 3 Kalkstein + 1 Kohle → 2 Zement                                 |
-| Textil     | Baumwollfeld* (2.500 · 25) → Spinnerei (4.500 · 45) → Weberei (6.000 · 60) → Kleiderfabrik (9.000 · 80)                            | → 3 Baumwolle · 3 → 2 Garn · 2 → 2 Stoff · 2 → 2 Kleidung                        |
-| Rum        | Zuckerrohrfeld* (2.500 · 25) → Zuckermühle (4.000 · 40); Böttcherei (3.000 · 30) aus Brettern; → Rumbrennerei (8.000 · 70)         | → 3 Zuckerrohr · 3 → 2 Zucker · 2 Bretter → 2 Fässer · 2 Zucker + 1 Fass → 2 Rum |
-| Kaffee     | Kaffeeplantage* (3.000 · 30) → Kaffeerösterei (5.000 · 45); Kakaoplantage* (3.000 · 30) + Zucker → Schokoladenfabrik (10.000 · 85) | → 3 Rohkaffee · 3 → 2 Kaffee · → 3 Kakao · 2 Kakao + 1 Zucker → 2 Schokolade     |
-| Obst       | Obstplantage* (2.500 · 25) → Saftpresse (4.000 · 40); + Zucker → Konfitürenküche (5.500 · 50)                                      | → 3 Früchte · 3 → 2 Saft · 2 Früchte + 1 Zucker → 2 Konfitüre                    |
+| Kette      | Gebäude (Kosten · Unterhalt/Tag)                                                                                                   | Rezept je Zyklus                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Brot       | Getreidefarm (1.500 · 20) → Mühle (2.500 · 35) → Bäckerei (3.000 · 35)                                                             | → 2 Getreide · 2 → 1 Mehl · 1 → 2 Brot                                                 |
+| Fisch      | Fischerei* (2.500 · 30) → Konservenfabrik (4.500 · 50)                                                                             | → 3 Frischfisch · 3 → 2 Konserven                                                      |
+| Fisch 2    | Fischfarm (3.500 · 45) aus Getreide; Krabbenkutter* (3.500 · 35); Räucherei (3.500 · 35) aus Fisch und Rundholz                    | 2 Getreide → 2 Frischfisch · → 2 Krabben · 3 Frischfisch + 1 Rundholz → 2 Räucherfisch |
+| Holz       | Forsthof* (2.000 · 25) → Sägewerk (4.000 · 45)                                                                                     | → 3 Rundholz · 3 → 2 Bretter                                                           |
+| Stahl      | Eisenerzmine* (6.000 · 60) + Kohlemine* (5.500 · 55) → Stahlwerk (15.000 · 150)                                                    | → 3 Erz, → 3 Kohle · 3 + 3 → 3 Stahl                                                   |
+| Elektronik | Kupfermine* (8.000 · 80) + Stahl → Elektronikwerk (30.000 · 250)                                                                   | → 2 Kupfer · 2 Kupfer + 1 Stahl → 2                                                    |
+| Zement     | Steinbruch* (3.500 · 30) + Kohle → Zementwerk (7.000 · 60)                                                                         | → 3 Kalkstein · 3 Kalkstein + 1 Kohle → 2 Zement                                       |
+| Textil     | Baumwollfeld* (2.500 · 25) → Spinnerei (4.500 · 45) → Weberei (6.000 · 60) → Kleiderfabrik (9.000 · 80)                            | → 3 Baumwolle · 3 → 2 Garn · 2 → 2 Stoff · 2 → 2 Kleidung                              |
+| Rum        | Zuckerrohrfeld* (2.500 · 25) → Zuckermühle (4.000 · 40); Böttcherei (3.000 · 30) aus Brettern; → Rumbrennerei (8.000 · 70)         | → 3 Zuckerrohr · 3 → 2 Zucker · 2 Bretter → 2 Fässer · 2 Zucker + 1 Fass → 2 Rum       |
+| Kaffee     | Kaffeeplantage* (3.000 · 30) → Kaffeerösterei (5.000 · 45); Kakaoplantage* (3.000 · 30) + Zucker → Schokoladenfabrik (10.000 · 85) | → 3 Rohkaffee · 3 → 2 Kaffee · → 3 Kakao · 2 Kakao + 1 Zucker → 2 Schokolade           |
+| Obst       | Obstplantage* (2.500 · 25) → Saftpresse (4.000 · 40); + Zucker → Konfitürenküche (5.500 · 50)                                      | → 3 Früchte · 3 → 2 Saft · 2 Früchte + 1 Zucker → 2 Konfitüre                          |
 
-\* braucht ein passendes Vorkommen auf der Insel. Frischfisch und Früchte sind Kühlware: nur das Kühlschiff transportiert sie, sonst werden sie vor Ort verarbeitet (Fisch zu Konserven, Früchte zu Saft oder Konfitüre).
+\* braucht ein passendes Vorkommen auf der Insel. Frischfisch, Krabben und Früchte sind Kühlware: nur das Kühlschiff transportiert sie, sonst werden sie vor Ort verarbeitet (Fisch zu Konserven oder Räucherfisch, Früchte zu Saft oder Konfitüre).
 
 ## Schiffe
 
@@ -105,6 +106,8 @@ Manches kostet neben Geld auch Waren aus dem Lager der Insel, auf der gebaut wir
 | Feeder-Containerschiff                   | 80 Stahl                        |
 
 Das Zementwerk braucht 20 Bretter. Kalkstein gibt es im Archipel am Steinbruch-Vorkommen auf Ostkap; Kohle auf Eisenfels und (seit 0.12.0) am Markt von Neuhaven. Zement kaufen Neuhaven, Eisenfels und Sturmriff; in Kapitel 3 verkauft Eisenfels Zement.
+
+Fischerei, Stufe 2 (seit 0.21.0): Die Fischfarm braucht kein Vorkommen, sondern Getreide als Futter. Krabbengründe gibt es im Archipel vor Fischerholm (Vorkommen, auch am Markt). Krabben sind Kühlware. Fischfarm (15) und Räucherei (10) brauchen Bretter. Krabben kaufen Neuhaven und Ostkap, Räucherfisch Neuhaven, Waldeck, Eisenfels und Kupferbucht. Eisenfels bietet ab Ansehen 55 Räucherfischverträge an, Neuhaven ab 75 Krabbenverträge.
 
 Obst (seit 0.18.0): Obstgärten gibt es im Archipel auf Ostkap (Vorkommen, auch am Markt). Früchte sind Kühlware und fahren nur auf dem Kühlschiff. Die Saftpresse braucht 15 Bretter, die Konfitürenküche 20 Bretter und 5 Stahl. Saft kaufen Westbucht und Neuhaven, Konfitüre Neuhaven, Waldeck und Eisenfels; Neuhaven kauft auch frische Früchte. Neuhaven bietet ab Ansehen 55 Saftverträge an, Waldeck ab 60 Konfitüreverträge.
 

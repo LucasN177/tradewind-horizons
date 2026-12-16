@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.21.0 – 2026-12-16
+
+- Fischerei, Stufe 2: 🐠 Fischfarm züchtet Frischfisch ohne Fischgründe (2 Getreide als Futter → 2 Frischfisch), 🦐 Krabbenkutter fängt Krabben, 🔥 Räucherei macht aus 3 Frischfisch und 1 Rundholz 2 Räucherfisch
+- Krabben sind Kühlware und ein Luxusgut: nur das Kühlschiff fährt sie, dafür zahlen Neuhaven und Ostkap viel
+- Räucherfisch hält ohne Kühlung und ist überall gefragt: Neuhaven, Waldeck, Eisenfels und Kupferbucht kaufen ihn
+- Krabbengründe vor Fischerholm (neues Vorkommen, dort auch am Markt); Eisenfels vergibt ab Ansehen 55 Räucherfischverträge, Neuhaven ab 75 Krabbenverträge
+- Fischfarm und Räucherei brauchen Bretter zum Bauen, der Krabbenkutter nur Geld
+- Eigene 3D-Modelle: Fischfarm mit Becken, runden Netzgehegen, Steg, Futtersilo und Pumpenhaus; Krabbenkutter mit Steg, grünem Kutter samt Auslegern und Netzen, Reusenstapel und dampfendem Kochkessel; Räucherei als geteertes Holzhaus mit Rauchabzug, goldenen Fischen hinter der Tür, Trockengestell und Brennholzlager
+- Laufende Spielstände bekommen Vorkommen, Marktwaren und die neuen Verträge automatisch (Schema 14)
+
 ## 0.20.0 – 2026-12-16
 
 - ☠️ Piraten im Endlosspiel: Piratennester wandern über das Meer, wachsen mit der Zeit und sind auf der Seekarte rot schraffiert, in der 3D-Welt rot getönt mit einem kreuzenden Piratenschoner (schwarzer Rumpf, dunkle Segel, Totenkopfflagge)

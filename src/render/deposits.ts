@@ -13,6 +13,7 @@ const icons: Record<string, string> = {
   coffeePlantation: '🫘',
   cocoaPlantation: '🌰',
   orchard: '🍑',
+  crabCutter: '🦐',
 };
 
 export function depositIcon(deposit: string): string {

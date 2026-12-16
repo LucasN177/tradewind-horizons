@@ -1905,6 +1905,174 @@ function guardFlag(): BufferGeometry {
   return b.build();
 }
 
+/** Fish farm: concrete basin with round net pens, a walkway, feed silo, pump house and fish crates. */
+function fishFarm(): BufferGeometry {
+  const b = new Yard();
+  const water = '#3f93b8';
+  // Basin with a low rim and water.
+  b.add('box', C.concrete, [-0.12, 0.04, -0.06], [0.8, 0.08, 0.66]);
+  b.add('box', water, [-0.12, 0.081, -0.06], [0.72, 0.004, 0.58]);
+  for (let i = 0; i < 7; i++)
+    b.add(
+      'box',
+      '#7cc4de',
+      [-0.42 + i * 0.1, 0.084, -0.3 + ((i * 3) % 5) * 0.11],
+      [0.06, 0.002, 0.008],
+    );
+  // Four round net pens with floating rings, nets and a few fish backs.
+  for (const [x, z] of [
+    [-0.32, -0.22],
+    [0.06, -0.22],
+    [-0.32, 0.12],
+    [0.06, 0.12],
+  ] as const) {
+    b.add('ring', '#e8e2d0', [x, 0.09, z], [0.24, 0.24, 0.24], [Math.PI / 2, 0, 0]);
+    b.add('cylinder16', '#2f6f8a', [x, 0.084, z], [0.22, 0.004, 0.22]);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      b.add(
+        'box',
+        '#4f5a4a',
+        [x + Math.cos(a) * 0.115, 0.12, z + Math.sin(a) * 0.115],
+        [0.008, 0.06, 0.008],
+      );
+    }
+    b.add('ball', '#9fb2bf', [x + 0.03, 0.088, z - 0.02], [0.05, 0.012, 0.02], [0, 0.6, 0]);
+    b.add('ball', '#9fb2bf', [x - 0.04, 0.088, z + 0.03], [0.05, 0.012, 0.02], [0, -0.4, 0]);
+  }
+  // Wooden walkway across the middle.
+  b.add('box', C.woodLight, [-0.12, 0.1, -0.05], [0.8, 0.012, 0.06]);
+  b.add('box', C.woodLight, [-0.13, 0.1, -0.06], [0.06, 0.012, 0.62]);
+  // Feed silo and pump house beside the basin.
+  b.add('cylinder16', '#d9cfc0', [0.44, 0.27, -0.26], [0.14, 0.42, 0.14]);
+  b.add('cone', '#b9ad9c', [0.44, 0.52, -0.26], [0.15, 0.08, 0.15]);
+  for (const [dx, dz] of [
+    [-0.05, -0.05],
+    [0.05, -0.05],
+    [-0.05, 0.05],
+    [0.05, 0.05],
+  ] as const)
+    b.add('box', C.steelDark, [0.44 + dx, 0.03, -0.26 + dz], [0.012, 0.06, 0.012]);
+  b.beam('#8a8f94', [0.4, 0.4, -0.22], [0.22, 0.12, -0.12], 0.015);
+  b.gable([0.42, 0, 0.06], [0.22, 0.18, 0.2], { wall: '#f4f2ee', roof: '#4a7fb0', windows: 1 });
+  // Crates of fish on ice and a hand cart.
+  for (const [x, z] of [
+    [0.3, 0.34],
+    [0.42, 0.36],
+  ] as const) {
+    b.add('box', '#4a7fb0', [x, 0.04, z], [0.1, 0.08, 0.08]);
+    b.add('box', '#eef4f7', [x, 0.081, z], [0.085, 0.006, 0.065]);
+    b.add('ball', '#9fb2bf', [x, 0.088, z], [0.06, 0.015, 0.025]);
+  }
+  b.add('box', '#5c6268', [-0.36, 0.06, 0.38], [0.14, 0.03, 0.09]);
+  b.add('box', '#d8b84e', [-0.36, 0.1, 0.38], [0.1, 0.05, 0.07]);
+  return b.build();
+}
+
+/** Crab cutter: a jetty with a moored cutter and its outrigger booms, crab pots and a cooking shed. */
+function crabCutter(): BufferGeometry {
+  const b = new Yard();
+  const water = '#3f93b8';
+  // Strip of harbour water along the back with a jetty on piles.
+  b.add('box', water, [0, 0.008, -0.26], [1.04, 0.016, 0.44]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', '#7cc4de', [-0.44 + i * 0.17, 0.018, -0.14 - (i % 3) * 0.1], [0.08, 0.002, 0.008]);
+  b.add('box', C.woodLight, [-0.3, 0.06, -0.2], [0.14, 0.02, 0.48]);
+  for (const z of [-0.4, -0.22, -0.04])
+    for (const x of [-0.36, -0.24])
+      b.add('cylinder', C.woodDark, [x, 0.03, z], [0.025, 0.08, 0.025]);
+  // The cutter: green hull, white wheelhouse, mast with two outrigger booms and nets.
+  b.add('box', '#2e6b4f', [0.06, 0.05, -0.28], [0.48, 0.08, 0.16]);
+  b.add('cone', '#2e6b4f', [0.34, 0.05, -0.28], [0.1, 0.08, 0.16], [0, 0, -Math.PI / 2]);
+  b.add('box', '#c0392b', [0.06, 0.016, -0.28], [0.48, 0.012, 0.165]);
+  b.add('box', '#e8e2d0', [0.06, 0.093, -0.28], [0.48, 0.008, 0.15]);
+  b.add('box', '#f4f1ea', [-0.06, 0.12, -0.28], [0.1, 0.08, 0.1]);
+  b.add('box', C.window, [-0.06, 0.14, -0.229], [0.08, 0.025, 0.004]);
+  b.add('box', '#c0392b', [-0.06, 0.163, -0.28], [0.11, 0.008, 0.11]);
+  b.add('cylinder', C.woodDark, [0.1, 0.24, -0.28], [0.014, 0.32, 0.014]);
+  for (const side of [-1, 1]) {
+    b.beam(C.woodDark, [0.1, 0.3, -0.28], [0.1, 0.14, -0.28 + side * 0.26], 0.016);
+    b.beam('#4f5a4a', [0.1, 0.14, -0.28 + side * 0.26], [0.1, 0.07, -0.28 + side * 0.26], 0.005);
+    b.add('cone', '#4f5a4a', [0.1, 0.05, -0.28 + side * 0.26], [0.06, 0.05, 0.05], [0, 0, Math.PI]);
+  }
+  b.add('box', '#4f5a4a', [0.18, 0.095, -0.28], [0.1, 0.02, 0.08]);
+  // Stacks of crab pots (cages), buoys, a cooking shed with a kettle.
+  for (const [x, y, z] of [
+    [0.14, 0, 0.06],
+    [0.24, 0, 0.06],
+    [0.19, 0.07, 0.06],
+    [0.34, 0, 0.1],
+  ] as const) {
+    b.add('box', '#3e454d', [x, y + 0.035, z], [0.09, 0.07, 0.07]);
+    b.add('box', '#8a8f94', [x, y + 0.035, z], [0.082, 0.062, 0.075]);
+    b.add('box', '#8a8f94', [x, y + 0.035, z], [0.095, 0.062, 0.062]);
+  }
+  for (const [x, z] of [
+    [0.44, 0.06],
+    [0.47, 0.12],
+  ] as const)
+    b.add('ball', '#e07a2a', [x, 0.03, z], [0.05, 0.05, 0.05]);
+  b.gable([-0.36, 0, 0.28], [0.24, 0.18, 0.18], { wall: '#7a5a3a', roof: C.slate, windows: 1 });
+  for (const y of [0.07, 0.13]) b.add('box', '#6a4d31', [-0.36, y, 0.372], [0.24, 0.008, 0.006]);
+  b.add('cylinder16', C.steel, [0.14, 0.06, 0.32], [0.12, 0.09, 0.12]);
+  b.add('cylinder16', '#e8735a', [0.14, 0.105, 0.32], [0.1, 0.004, 0.1]);
+  b.add('box', C.brickDark, [0.14, 0.012, 0.32], [0.16, 0.024, 0.16]);
+  // Lifebuoy on a post.
+  b.add('box', C.woodDark, [-0.14, 0.1, 0.06], [0.02, 0.2, 0.02]);
+  b.add('ring', '#e74c3c', [-0.14, 0.16, 0.075], [0.07, 0.07, 0.07]);
+  return b.build();
+}
+
+/** Smokehouse: tarred timber house with roof vents, racks of hanging fish and stacked firewood. */
+function smokehouse(): BufferGeometry {
+  const b = new Yard();
+  const tar = '#3a2e26';
+  b.add('box', '#c9bfa8', [0, 0.012, 0], [1.0, 0.024, 0.74]);
+  // Tall smoke house with a steep roof and a ridge vent with its own little roof.
+  b.gable([-0.18, 0.02, -0.14], [0.46, 0.36, 0.34], {
+    wall: tar,
+    roof: C.roofDark,
+    roofHeight: 0.26,
+    windows: 0,
+  });
+  for (let i = 0; i < 6; i++)
+    b.add('box', '#2a211b', [-0.39 + i * 0.084, 0.2, 0.033], [0.008, 0.36, 0.004]);
+  b.add('box', '#2a211b', [-0.18, 0.26, -0.14], [0.08, 0.36, 0.08]);
+  b.add('box', '#5a4a3e', [-0.18, 0.66, -0.14], [0.36, 0.06, 0.06]);
+  b.add('roof', C.roofDark, [-0.18, 0.69, -0.14], [0.4, 0.06, 0.1]);
+  // Open door showing golden fish on rods.
+  b.add('box', '#1c1612', [-0.18, 0.14, 0.032], [0.14, 0.24, 0.006]);
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < 4; i++)
+      b.add('ball', '#c8903a', [-0.23 + i * 0.033, 0.2 - row * 0.08, 0.036], [0.018, 0.055, 0.008]);
+  // Outdoor drying rack with fish and a woven fence.
+  for (const x of [0.16, 0.46]) b.add('box', C.timber, [x, 0.13, -0.18], [0.022, 0.26, 0.022]);
+  for (const y of [0.24, 0.17]) {
+    b.add('box', C.timber, [0.31, y, -0.18], [0.32, 0.012, 0.012]);
+    for (let i = 0; i < 6; i++)
+      b.add(
+        'ball',
+        y > 0.2 ? '#b8863a' : '#9fb2bf',
+        [0.19 + i * 0.048, y - 0.035, -0.18],
+        [0.022, 0.06, 0.01],
+      );
+  }
+  // Firewood: split logs stacked under a lean-to, chopping block with an axe.
+  b.add('box', C.woodDark, [0.3, 0.2, 0.1], [0.36, 0.01, 0.16], [-0.3, 0, 0]);
+  for (const x of [0.13, 0.47]) b.add('box', C.timber, [x, 0.08, 0.16], [0.018, 0.16, 0.018]);
+  b.logs([0.3, 0.02, 0.08], 0.3, 2, '#9a6a3a');
+  b.add('cylinder', '#8a5a33', [-0.36, 0.04, 0.3], [0.09, 0.08, 0.09]);
+  b.beam(C.woodLight, [-0.36, 0.08, 0.3], [-0.3, 0.16, 0.3], 0.01);
+  b.add('box', '#8a8f94', [-0.36, 0.09, 0.3], [0.04, 0.03, 0.01]);
+  // Barrels of fish and a sign with a fish.
+  b.barrel([-0.02, 0, 0.3], '#6b4a2b');
+  b.barrel([0.08, 0, 0.34], '#7a5532');
+  b.add('box', C.woodDark, [0.12, 0.18, 0.06], [0.015, 0.36, 0.015]);
+  b.add('box', '#2b1d14', [0.17, 0.32, 0.06], [0.1, 0.06, 0.01]);
+  b.add('ball', '#c8903a', [0.17, 0.32, 0.067], [0.06, 0.025, 0.006]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -1942,6 +2110,9 @@ const MODELS: Record<string, () => BufferGeometry> = {
   orchard,
   juicePress,
   jamKitchen,
+  fishFarm,
+  crabCutter,
+  smokehouse,
 };
 
 function fallback(): BufferGeometry {
@@ -2038,6 +2209,12 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       ) : null}
       {producing && type === 'chocolateFactory' ? (
         <Smoke position={[-0.42, 1.08, -0.26]} seed={15} />
+      ) : null}
+      {producing && type === 'smokehouse' ? (
+        <Smoke position={[-0.18, 0.74, -0.14]} color="#b9b2a6" seed={19} />
+      ) : null}
+      {producing && type === 'crabCutter' ? (
+        <Smoke position={[0.14, 0.14, 0.32]} color="#f4f1ea" seed={21} />
       ) : null}
       {producing && type === 'jamKitchen' ? (
         <Smoke position={[-0.36, 0.8, -0.24]} seed={17} />

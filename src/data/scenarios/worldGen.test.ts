@@ -37,7 +37,17 @@ describe('world generation', () => {
       expect(validateScenario(definitions, world)).toEqual([]);
       expect(world.islands).toHaveLength(archipelagoScenario.islands.length + 6);
       expect(minDistance(world)).toBeGreaterThan(300);
-      expect(world.islands.every((i) => (i.size ?? 1) > 1)).toBe(true);
+      // Same seed with normal islands: every island is at least as big, and clearly bigger overall.
+      const normal = generateWorld(definitions, archipelagoScenario, {
+        ...DEFAULT_WORLD_SETTINGS,
+        islandSize: 'normal',
+        seed,
+      });
+      const sizeOf = (w: typeof world, id: string) => w.islands.find((i) => i.id === id)?.size ?? 1;
+      for (const island of world.islands)
+        expect(island.size ?? 1).toBeGreaterThanOrEqual(sizeOf(normal, island.id));
+      const total = (w: typeof world) => w.islands.reduce((sum, i) => sum + (i.size ?? 1), 0);
+      expect(total(world)).toBeGreaterThan(total(normal) * 1.3);
     }
   });
 
