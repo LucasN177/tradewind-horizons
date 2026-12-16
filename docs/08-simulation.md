@@ -115,6 +115,13 @@ const { state, events } = advance(game, definitions, ticks, commands, options);
 - Kühlware (`refrigerated`) lädt nur ein Schiff mit `reefer`; eine Route, die Kühlware lädt, wird anderen Schiffen verweigert (`needs_reefer`).
 - Schiffe mit eigenem Ladegeschirr (`ownGearUnitsPerHour`) werden mit dem schnelleren Wert aus Hafen und Schiff abgefertigt.
 
+### Verkaufen und Löschen (seit 0.7.3)
+
+- `sellShip` verkauft ein Schiff, das im Hafen liegt (sonst `not_docked`). Preis: `shipResaleValue` = 20–50 % des Neupreises je nach Zustand. Die Ladung kommt ins Lager der Insel, soweit Platz ist; der Rest geht verloren (`lostCargo` im Ereignis `shipSold`).
+- `sellBuilding` reißt ein Gebäude ab und zahlt `BUILDING_RESALE_PERCENT` (40 %) der Baukosten; der Bauplatz wird frei (Ereignis `buildingSold`).
+- `deleteRoute` löscht eine Route. Ihre Schiffe fahren die laufende Strecke zu Ende und warten dann ohne Route (Ereignis `routeDeleted`).
+- Verkaufserlöse werden in der Finanzkategorie `assetSales` gebucht und in der Tagesbilanz mit den Investitionen verrechnet, nicht als Betriebseinnahme.
+
 ### Verkaufsaufträge (seit M5)
 
 - `setSellOrder` legt je Insel und Ware einen Mindestpreis fest (`null` löscht ihn).

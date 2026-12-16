@@ -1,4 +1,12 @@
-import { addMoney, emit, nextId, removeKey, spendMoney, type SimContext } from './context.ts';
+import {
+  addMoney,
+  emit,
+  nextId,
+  removeKey,
+  sortedKeys,
+  spendMoney,
+  type SimContext,
+} from './context.ts';
 import { CONTRACT_DEADLINE_OPTIONS, deliverToContract, remaining } from './systems/contracts.ts';
 import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId } from './model/definitions.ts';
@@ -11,6 +19,19 @@ import { changeStock, freeStorage, stockOf } from './systems/storage.ts';
 type Result = RejectionReason | null;
 
 export const MAX_NAME_LENGTH = 24;
+
+/** Share of the price paid back when selling a building. */
+export const BUILDING_RESALE_PERCENT = 40;
+
+/** A used ship fetches half its price, less for a worn one (20 % of the price at condition 0). */
+export function shipResaleValue(cost: number, condition: number): number {
+  const share = 0.2 + 0.3 * (Math.max(0, Math.min(100, condition)) / 100);
+  return Math.round(cost * share);
+}
+
+export function buildingResaleValue(cost: number): number {
+  return Math.round((cost * BUILDING_RESALE_PERCENT) / 100);
+}
 
 /** Trims and collapses whitespace; null if the name is empty or too long. */
 function cleanName(raw: string): string | null {
@@ -155,6 +176,66 @@ function apply(ctx: SimContext, command: Command): Result {
         port: { status: 'idle', since: state.tick, handlingTicks: 0 },
       };
       emit(ctx, { type: 'shipBought', shipId, cost: def.cost });
+      return null;
+    }
+
+    case 'sellShip': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      if (ship.location.kind !== 'docked') return 'not_docked';
+      const def = defs.ships[ship.type];
+      if (!def) return 'unknown_ship_type';
+      const island = state.islands[ship.location.islandId];
+      let lostCargo = 0;
+      for (const good of sortedKeys(ship.cargo)) {
+        const amount = ship.cargo[good] ?? 0;
+        const kept = island?.unlocked ? Math.min(amount, freeStorage(island, good)) : 0;
+        if (island && kept > 0) changeStock(island.storage, good, kept);
+        lostCargo += amount - kept;
+      }
+      const price = shipResaleValue(def.cost, ship.condition);
+      addMoney(state, price, 'assetSales');
+      removeKey(state.ships, ship.id);
+      removeKey(state.finances.ships, ship.id);
+      emit(ctx, { type: 'shipSold', shipId: ship.id, name: ship.name, price, lostCargo });
+      return null;
+    }
+
+    case 'sellBuilding': {
+      const building = state.buildings[command.buildingId];
+      if (!building) return 'unknown_building';
+      const def = defs.buildings[building.type];
+      if (!def) return 'unknown_building_type';
+      const price = buildingResaleValue(def.cost);
+      addMoney(state, price, 'assetSales');
+      removeKey(state.buildings, building.id);
+      emit(ctx, {
+        type: 'buildingSold',
+        buildingId: building.id,
+        buildingType: building.type,
+        islandId: building.islandId,
+        price,
+      });
+      return null;
+    }
+
+    case 'deleteRoute': {
+      const route = state.routes[command.routeId];
+      if (!route) return 'unknown_route';
+      let ships = 0;
+      for (const id of sortedKeys(state.ships)) {
+        const ship = state.ships[id];
+        if (ship?.routeId !== route.id) continue;
+        ships += 1;
+        ship.routeId = null;
+        ship.nextStopIndex = 0;
+        ship.waitedTicks = 0;
+        if (ship.port.status !== 'idle')
+          ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
+      }
+      removeKey(state.routes, route.id);
+      removeKey(state.finances.routes, route.id);
+      emit(ctx, { type: 'routeDeleted', routeId: route.id, name: route.name, ships });
       return null;
     }
 

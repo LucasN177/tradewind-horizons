@@ -40,4 +40,10 @@ export {
   REPUTATION_PER_FAILURE,
   REPUTATION_START,
 } from './systems/progress.ts';
-export { MAX_NAME_LENGTH, routeFitsShip } from './commands.ts';
+export {
+  BUILDING_RESALE_PERCENT,
+  buildingResaleValue,
+  MAX_NAME_LENGTH,
+  routeFitsShip,
+  shipResaleValue,
+} from './commands.ts';

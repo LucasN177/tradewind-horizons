@@ -199,7 +199,9 @@ export type FinanceCategory =
   | 'fuel'
   | 'port'
   | 'repairs'
-  | 'penalties';
+  | 'penalties'
+  /** Proceeds from selling ships and buildings (counted against investments). */
+  | 'assetSales';
 
 export interface FinanceTotals {
   income: number;

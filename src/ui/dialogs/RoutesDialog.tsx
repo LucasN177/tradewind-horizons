@@ -244,7 +244,22 @@ export function RoutesDialog({
                 const ships = Object.values(game.ships).filter((s) => s.routeId === route.id);
                 return (
                   <li key={route.id} className="rounded-lg bg-sea-950/60 p-2 text-sm">
-                    <div className="font-medium">{route.name}</div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-medium">{route.name}</div>
+                      <Button
+                        variant="ghost"
+                        className="min-h-7 px-2 text-xs text-red-300"
+                        onClick={() => {
+                          const note = ships.length
+                            ? ` ${ships.length === 1 ? 'Ein Schiff fährt' : `${ships.length} Schiffe fahren`} dann keine Route mehr und ${ships.length === 1 ? 'wartet' : 'warten'} im nächsten Hafen.`
+                            : '';
+                          if (confirm(`Route „${route.name}" löschen?${note}`))
+                            sendCommands([{ type: 'deleteRoute', routeId: route.id }]);
+                        }}
+                      >
+                        Löschen
+                      </Button>
+                    </div>
                     <ol className="list-decimal pl-5 text-xs text-sand-200/70">
                       {route.stops.map((stop, i) => (
                         <li key={i}>{describeStop(game, stop)}</li>

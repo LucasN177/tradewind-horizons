@@ -158,6 +158,12 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${shipName(event.shipId)} gekauft (${formatMoney(event.cost)})`;
     case 'routeCreated':
       return `Route „${state.routes[event.routeId]?.name ?? event.routeId}" angelegt`;
+    case 'routeDeleted':
+      return `Route „${event.name}" gelöscht${event.ships ? ` · ${event.ships} ${event.ships === 1 ? 'Schiff wartet' : 'Schiffe warten'} auf neue Befehle` : ''}`;
+    case 'shipSold':
+      return `${event.name} verkauft: +${formatMoney(event.price)}${event.lostCargo ? ` · ${formatNumber(event.lostCargo)} Einheiten Ladung passten nicht ins Lager` : ''}`;
+    case 'buildingSold':
+      return `${buildingName(event.buildingType)} auf ${islandName(state, event.islandId)} verkauft: +${formatMoney(event.price)}`;
     case 'routeAssigned':
       return event.routeId
         ? `${shipName(event.shipId)} fährt jetzt „${state.routes[event.routeId]?.name ?? ''}"`

@@ -3,6 +3,7 @@ import {
   repairCost,
   shipCapacity,
   shipCargoTotal,
+  shipResaleValue,
   type GameState,
   type ShipState,
 } from '../../core/index.ts';
@@ -111,6 +112,36 @@ function Condition({ ship }: { ship: ShipState }) {
   );
 }
 
+/** Selling: only in port; the cargo goes into the island's storage. */
+function Sell({ game, ship }: { game: GameState; ship: ShipState }) {
+  const def = definitions.ships[ship.type];
+  if (!def) return null;
+  const price = shipResaleValue(def.cost, ship.condition);
+  const docked = ship.location.kind === 'docked';
+  const cargo = shipCargoTotal(ship);
+  const where = ship.location.kind === 'docked' ? islandName(game, ship.location.islandId) : '';
+  return (
+    <Section title="Verkaufen">
+      <p className="text-xs text-sand-200/60">
+        {docked
+          ? `Ein Händler zahlt ${formatMoney(price)} (je nach Zustand 20–50 % des Neupreises).${cargo > 0 ? ` Die Ladung kommt ins Lager von ${where}, soweit Platz ist.` : ''}`
+          : 'Verkaufen geht nur im Hafen.'}
+      </p>
+      <Button
+        variant="danger"
+        disabled={!docked}
+        onClick={() => {
+          if (!confirm(`„${ship.name}" für ${formatMoney(price)} verkaufen?`)) return;
+          sendCommands([{ type: 'sellShip', shipId: ship.id }]);
+          select(null);
+        }}
+      >
+        Verkaufen für {formatMoney(price)}
+      </Button>
+    </Section>
+  );
+}
+
 export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) {
   const capacity = shipCapacity(definitions, ship);
   const cargo = Object.entries(ship.cargo);
@@ -178,6 +209,8 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
           </Button>
         ) : null}
       </Section>
+
+      <Sell game={game} ship={ship} />
     </div>
   );
 }

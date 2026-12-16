@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import {
   availableBerths,
   berthedShips,
+  buildingResaleValue,
   buyPrice,
   contractRemaining,
   freeBuildSlots,
@@ -253,21 +254,41 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
                     {buildingStatusText[building.status]}
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="min-h-8 text-xs"
-                  onClick={() =>
-                    sendCommands([
-                      {
-                        type: 'setBuildingActive',
-                        buildingId: building.id,
-                        active: !building.active,
-                      },
-                    ])
-                  }
-                >
-                  {building.active ? 'Pausieren' : 'Starten'}
-                </Button>
+                <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    className="min-h-8 text-xs"
+                    onClick={() =>
+                      sendCommands([
+                        {
+                          type: 'setBuildingActive',
+                          buildingId: building.id,
+                          active: !building.active,
+                        },
+                      ])
+                    }
+                  >
+                    {building.active ? 'Pausieren' : 'Starten'}
+                  </Button>
+                  {def ? (
+                    <Button
+                      variant="ghost"
+                      className="min-h-8 text-xs text-red-300"
+                      title={`Abreißen und verkaufen für ${formatMoney(buildingResaleValue(def.cost))}`}
+                      onClick={() => {
+                        const price = formatMoney(buildingResaleValue(def.cost));
+                        if (
+                          confirm(
+                            `${buildingName(building.type)} für ${price} verkaufen? Das Gebäude wird abgerissen, der Bauplatz wird frei.`,
+                          )
+                        )
+                          sendCommands([{ type: 'sellBuilding', buildingId: building.id }]);
+                      }}
+                    >
+                      Verkaufen
+                    </Button>
+                  ) : null}
+                </div>
               </div>
               {def ? (
                 <ProgressBar value={building.running ? building.progress / def.cycleTicks : 0} />

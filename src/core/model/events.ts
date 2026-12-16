@@ -17,6 +17,15 @@ export type GameEvent = { tick: number } & (
   | { type: 'buildingBuilt'; buildingId: BuildingId; buildingType: BuildingTypeId; cost: number }
   | { type: 'shipBought'; shipId: ShipId; cost: number }
   | { type: 'routeCreated'; routeId: RouteId }
+  | { type: 'routeDeleted'; routeId: RouteId; name: string; ships: number }
+  | { type: 'shipSold'; shipId: ShipId; name: string; price: number; lostCargo: number }
+  | {
+      type: 'buildingSold';
+      buildingId: BuildingId;
+      buildingType: BuildingTypeId;
+      islandId: IslandId;
+      price: number;
+    }
   | { type: 'routeAssigned'; shipId: ShipId; routeId: RouteId | null }
   | {
       type: 'shipDeparted';

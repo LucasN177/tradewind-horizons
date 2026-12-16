@@ -18,11 +18,11 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 | Stufe | Schiff                 | Preis  | Unterhalt/Tag | Ladung | Tempo (Einheiten/Tag) | Treibstoff/Tag | Besonderheit                          |
 | ----- | ---------------------- | ------ | ------------- | ------ | --------------------- | -------------- | ------------------------------------- |
-| 1     | Alter Holzkutter       | 4.000  | 50            | 40     | 250                   | 12             | Verschleißt schneller                 |
-| 2     | Küstenmotorschiff      | 16.000 | 130           | 120    | 380                   | 40             | Stahlrumpf                            |
-| 3     | Mehrzweckfrachter      | 45.000 | 300           | 300    | 420                   | 95             | Eigene Kräne: 120 Einheiten/h         |
-| 4     | Kühlschiff             | 55.000 | 360           | 200    | 480                   | 110            | Kühlware, braucht Kaimauer            |
-| 5     | Feeder-Containerschiff | 80.000 | 500           | 900    | 520                   | 220            | Nur Containerterminals (Hafenstufe 3) |
+| 1     | Alter Holzkutter       | 4.000  | 50            | 40     | 340                   | 16             | Verschleißt schneller                 |
+| 2     | Küstenmotorschiff      | 16.000 | 130           | 120    | 510                   | 54             | Stahlrumpf                            |
+| 3     | Mehrzweckfrachter      | 45.000 | 300           | 300    | 570                   | 128            | Eigene Kräne: 120 Einheiten/h         |
+| 4     | Kühlschiff             | 55.000 | 360           | 200    | 650                   | 149            | Kühlware, braucht Kaimauer            |
+| 5     | Feeder-Containerschiff | 80.000 | 500           | 900    | 700                   | 297            | Nur Containerterminals (Hafenstufe 3) |
 
 Häfen: Holzsteg → Kaimauer mit Mobilkran (6.000) → Stückgut-Terminal (20.000) → Containerterminal (60.000).
 

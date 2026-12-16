@@ -16,6 +16,7 @@ export const categoryText: Record<FinanceCategory, string> = {
   port: 'Liegegeld',
   repairs: 'Reparaturen',
   penalties: 'Vertragsstrafen',
+  assetSales: 'Verkauf von Schiffen und Gebäuden',
 };
 
 /** Display order: income first, then running costs, then investments. */
@@ -29,6 +30,7 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'purchases',
   'penalties',
   'investments',
+  'assetSales',
 ];
 
 export interface DayResult {
@@ -45,10 +47,12 @@ export function dayResult(ledger: DayLedger): DayResult {
   let income = 0;
   let expenses = 0;
   for (const [category, amount] of Object.entries(ledger.amounts) as [FinanceCategory, number][]) {
+    // Selling ships and buildings is no operating income: it reduces the day's investments.
+    if (category === 'assetSales' || category === 'investments') continue;
     if (isIncomeCategory(category)) income += amount;
-    else if (category !== 'investments') expenses += amount;
+    else expenses += amount;
   }
-  const investments = ledger.amounts.investments ?? 0;
+  const investments = (ledger.amounts.investments ?? 0) - (ledger.amounts.assetSales ?? 0);
   return { day: ledger.day, income, expenses, investments, result: income - expenses };
 }
 

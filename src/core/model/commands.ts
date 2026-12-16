@@ -7,7 +7,13 @@ export type Command =
   | { type: 'setBuildingActive'; buildingId: BuildingId; active: boolean }
   /** The ship is launched at the main island (world.homeIslandId). */
   | { type: 'buyShip'; shipType: ShipTypeId; name: string }
+  /** Sells a docked ship; its cargo goes into the island's storage as far as it fits. */
+  | { type: 'sellShip'; shipId: ShipId }
+  /** Sells (demolishes) a building and frees its slot. */
+  | { type: 'sellBuilding'; buildingId: BuildingId }
   | { type: 'createRoute'; name: string; stops: RouteStop[] }
+  /** Ships on the route finish their current leg and wait for new orders. */
+  | { type: 'deleteRoute'; routeId: RouteId }
   | { type: 'assignRoute'; shipId: ShipId; routeId: RouteId | null }
   | { type: 'sellGoods'; islandId: IslandId; good: GoodId; amount: number }
   | { type: 'buyGoods'; islandId: IslandId; good: GoodId; amount: number }

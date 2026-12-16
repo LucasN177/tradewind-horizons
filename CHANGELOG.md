@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.3 – 2026-12-16
+
+- Schiffe verkaufen: im Schiffs-Panel unter „Verkaufen“, solange das Schiff im Hafen liegt. Ein Händler zahlt je nach Zustand 20–50 % des Neupreises; die Ladung kommt ins Lager der Insel
+- Gebäude verkaufen: in der Gebäudeliste der Insel. Das Gebäude wird abgerissen, du bekommst 40 % der Baukosten zurück und der Bauplatz wird frei
+- Routen löschen: im Routen-Menü. Schiffe auf der Route fahren ihre Strecke zu Ende und warten dann auf neue Befehle
+- Alle Schiffe fahren rund 35 % schneller. Treibstoff pro Strecke bleibt gleich
+- Hafenanlagen neu und detaillierter: Holzsteg mit Pfählen, Seilgeländer, Laterne und Kisten; Kaimauer mit Fendern, Pollern, Treppe, Hafenbüro und Mobilkran mit Gitterausleger; Stückgut-Terminal mit Portalkränen auf Schienen und Lagerhalle mit Rolltoren; Containerterminal mit Containerbrücken, gestapelten Containern, Portalhubwagen und Flutlichtmasten
+- In der Finanzübersicht werden Verkaufserlöse mit den Investitionen verrechnet
+
 ## 0.7.2 – 2026-12-16
 
 - Alle Gebäude neu und detaillierter: Bauernhof mit Feldern, roter Scheune, Silo und Heuhaufen; Windmühle mit Galerie und Gitterflügeln; Fachwerk-Bäckerei mit Markise und Backofen; Fischerhütte auf Stelzen mit Trockengestell, Netz und Beiboot; Konservenfabrik aus Backstein mit Sheddach; Blockhütte des Forsthofs mit Holzstapel; offenes Sägewerk mit Bretterstapeln; Minen mit Stollen, Lore auf Schienen und Förderturm; Stahlwerk mit Hochofen und rot-weißen Schornsteinen; modernes Elektronikwerk mit Glasband und Solaranlage
