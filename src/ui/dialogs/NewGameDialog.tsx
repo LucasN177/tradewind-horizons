@@ -1,6 +1,14 @@
-import type { ScenarioDef } from '../../core/index.ts';
+import { useMemo, useState } from 'react';
+import {
+  DEFAULT_WORLD_SETTINGS,
+  generateWorld,
+  type ScenarioDef,
+  type WorldSettings,
+} from '../../core/index.ts';
 import { archipelagoScenario, campaign } from '../../data/index.ts';
-import { startNewGame } from '../../state/session.ts';
+import { randomWorldSeed, startNewGame } from '../../state/session.ts';
+import { worldSummary } from '../worldOptions.ts';
+import { WorldSettingsPanel } from './WorldSettingsPanel.tsx';
 import { Button } from '../components/Button.tsx';
 import { Modal } from '../components/Modal.tsx';
 import { muted } from '../components/cardStyles.ts';
@@ -61,7 +69,15 @@ export function NewGameDialog({
   /** Ask before replacing a running game. */
   confirmReplace?: boolean;
 }) {
-  const start = (scenario: ScenarioDef) => {
+  const [world, setWorld] = useState<WorldSettings>(() => ({
+    ...DEFAULT_WORLD_SETTINGS,
+    seed: randomWorldSeed(),
+  }));
+  const [showWorld, setShowWorld] = useState(false);
+  const endless = useMemo(() => generateWorld(archipelagoScenario, world), [world]);
+  const changes = worldSummary(world);
+
+  const start = (scenario: ScenarioDef, worldSettings?: WorldSettings) => {
     if (
       confirmReplace &&
       !confirm(
@@ -70,7 +86,7 @@ export function NewGameDialog({
     ) {
       return;
     }
-    void startNewGame(scenario.id);
+    void startNewGame(scenario.id, worldSettings);
     onOpenChange(false);
   };
   return (
@@ -85,11 +101,24 @@ export function NewGameDialog({
           <CardTitle icon="♾️">Endlosspiel</CardTitle>
           <div className="space-y-2">
             <ul>
-              <ScenarioCard
-                scenario={archipelagoScenario}
-                onStart={() => start(archipelagoScenario)}
-              />
+              <ScenarioCard scenario={endless} onStart={() => start(archipelagoScenario, world)} />
             </ul>
+            <button
+              type="button"
+              aria-expanded={showWorld}
+              onClick={() => setShowWorld((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-1 py-1 text-left text-sm font-medium hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-sun-400"
+            >
+              <span>
+                🌍 Welt anpassen
+                <span className="ml-2 text-xs font-normal text-sand-200/60">
+                  {changes.length === 0 ? 'Standard' : `${changes.length} geändert`} · Keim{' '}
+                  {world.seed}
+                </span>
+              </span>
+              <span aria-hidden>{showWorld ? '▴' : '▾'}</span>
+            </button>
+            {showWorld ? <WorldSettingsPanel settings={world} onChange={setWorld} /> : null}
           </div>
         </Card>
         <Card>

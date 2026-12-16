@@ -1,4 +1,5 @@
 import type { RngState } from '../rng.ts';
+import type { WorldSettings } from '../worldGen.ts';
 import type {
   BuildingTypeId,
   ContractTemplate,
@@ -199,6 +200,8 @@ export interface WorldState {
   contractDeadlinePercent: number | null;
   /** Main island: the shipyard, where every bought ship is launched. */
   homeIslandId: IslandId;
+  /** Options the world was generated with (endless games started with world settings). */
+  generation?: WorldSettings;
 }
 
 /** What money was earned or spent on. sales and contracts are income, the rest expenses. */

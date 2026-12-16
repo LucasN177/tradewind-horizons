@@ -12,6 +12,7 @@ import { changeStock } from './systems/storage.ts';
 import { createWeather } from './systems/weather.ts';
 import { REPUTATION_START, timeLimitTick } from './systems/progress.ts';
 import { validateDefinitions, validateScenario } from './validation.ts';
+import { generateWorld, type WorldSettings } from './worldGen.ts';
 
 /** The island of the scenario's first ship; new ships are launched there. */
 export function homeIslandOf(scenario: ScenarioDef): IslandId {
@@ -23,9 +24,12 @@ export function homeIslandOf(scenario: ScenarioDef): IslandId {
 
 export function createNewGame(
   defs: GameDefinitions,
-  scenario: ScenarioDef,
+  template: ScenarioDef,
   seed: number,
+  /** Endless games: world generation options; the scenario is the template. */
+  worldSettings?: WorldSettings,
 ): GameState {
+  const scenario = worldSettings ? generateWorld(template, worldSettings) : template;
   const errors = [...validateDefinitions(defs), ...validateScenario(defs, scenario)];
   if (errors.length > 0) throw new Error(`Invalid game data:\n${errors.join('\n')}`);
 
@@ -50,6 +54,7 @@ export function createNewGame(
       contractTemplates: structuredClone([...scenario.contractTemplates]),
       contractDeadlinePercent: 100,
       homeIslandId: homeIslandOf(scenario),
+      ...(worldSettings ? { generation: { ...worldSettings } } : {}),
     },
     progress: {
       mode: scenario.mode,

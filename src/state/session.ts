@@ -1,4 +1,10 @@
-import { createNewGame, type Command, type GameState, type ShipTarget } from '../core/index.ts';
+import {
+  createNewGame,
+  type Command,
+  type GameState,
+  type ShipTarget,
+  type WorldSettings,
+} from '../core/index.ts';
 import { definitions, scenarios, starterScenario } from '../data/index.ts';
 import { exportSaveFile, readSaveFile } from '../persistence/files.ts';
 import { SaveFormatError } from '../persistence/saveFormat.ts';
@@ -289,10 +295,18 @@ export async function deleteCurrentGame(): Promise<void> {
   await refreshSaves();
 }
 
-export async function startNewGame(scenarioId: string = starterScenario.id): Promise<void> {
+/** A random world seed for the new-game dialog. */
+export function randomWorldSeed(): number {
+  return randomSeed() % 1_000_000;
+}
+
+export async function startNewGame(
+  scenarioId: string = starterScenario.id,
+  worldSettings?: WorldSettings,
+): Promise<void> {
   const scenario = scenarios[scenarioId] ?? starterScenario;
   await switchTo(
-    createNewGame(definitions, scenario, randomSeed()),
+    createNewGame(definitions, scenario, worldSettings?.seed ?? randomSeed(), worldSettings),
     `Neues Spiel: ${scenario.name}`,
   );
 }

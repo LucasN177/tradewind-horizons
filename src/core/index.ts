@@ -6,6 +6,13 @@ export type * from './model/events.ts';
 export { SCHEMA_VERSION } from './model/state.ts';
 export { advance, step, type StepResult } from './simulation.ts';
 export { createNewGame } from './newGame.ts';
+export {
+  DEFAULT_WORLD_SETTINGS,
+  generateWorld,
+  parseWorldSeed,
+  type WorldOptionKey,
+  type WorldSettings,
+} from './worldGen.ts';
 export { validateDefinitions, validateScenario } from './validation.ts';
 export { buyPrice, sellPrice } from './systems/market.ts';
 export { distanceBetween, travelTicks } from './systems/fleet.ts';
