@@ -84,6 +84,34 @@ describe('save migrations', () => {
     expect(state.finances).toEqual({ income: 500, expenses: 200, days: [], ships: {}, routes: {} });
   });
 
+  it('brings coffee, cocoa and their contracts into 0.14 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 7);
+    const reef = game.islands['storm-reef']!;
+    const cove = game.islands['copper-cove']!;
+    const { cocoa: _c, ...reefMarket } = reef.market;
+    const { coffeeBeans: _b, sugar: _s, ...coveMarket } = cove.market;
+    const islands = {
+      ...game.islands,
+      'storm-reef': { ...reef, deposits: ['fishery', 'sugarPlantation'], market: reefMarket },
+      'copper-cove': { ...cove, deposits: ['copperMine'], market: coveMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter(
+      (t) => t.good !== 'coffee' && t.good !== 'chocolate',
+    );
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(11, { ...game, schemaVersion: 11, islands, world }));
+    expect(state.islands['storm-reef']!.deposits).toEqual([
+      'fishery',
+      'sugarPlantation',
+      'cocoaPlantation',
+    ]);
+    expect(state.islands['copper-cove']!.deposits).toEqual(['copperMine', 'coffeePlantation']);
+    expect(state.islands['storm-reef']!.market.cocoa).toBeDefined();
+    expect(state.islands['copper-cove']!.market.coffeeBeans).toBeDefined();
+    const goods = state.world.contractTemplates.map((t) => t.good);
+    expect(goods.filter((g) => g === 'coffee' || g === 'chocolate')).toHaveLength(2);
+  });
+
   it('brings sugar cane, rum markets and the rum contract into 0.13 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 6);
     const reef = game.islands['storm-reef']!;
@@ -95,7 +123,11 @@ describe('save migrations', () => {
     const contractTemplates = game.world.contractTemplates.filter((t) => t.good !== 'rum');
     const world = { ...game.world, contractTemplates };
     const { state } = decodeSave(encode(10, { ...game, schemaVersion: 10, islands, world }));
-    expect(state.islands['storm-reef']!.deposits).toEqual(['fishery', 'sugarPlantation']);
+    expect(state.islands['storm-reef']!.deposits).toEqual([
+      'fishery',
+      'sugarPlantation',
+      'cocoaPlantation',
+    ]);
     expect(state.islands['storm-reef']!.market.sugarcane).toBeDefined();
     expect(state.islands['storm-reef']!.market.rum).toBeDefined();
     expect(state.world.contractTemplates.filter((t) => t.good === 'rum')).toHaveLength(1);

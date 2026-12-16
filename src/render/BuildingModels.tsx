@@ -882,6 +882,244 @@ function distillery(): BufferGeometry {
   return b.build();
 }
 
+/** Coffee plantation: terraced slope with shrubs full of red cherries, shade trees and a drying patio. */
+function coffeePlantation(): BufferGeometry {
+  const b = new Yard();
+  const leaf = ['#2f6a35', '#3a7a3c', '#2a5e30'] as const;
+  // Three terraces climbing towards the back, each with a low stone edge and a row of shrubs.
+  for (let t = 0; t < 3; t++) {
+    const z = 0.02 - t * 0.17;
+    const y = t * 0.07;
+    b.add(
+      'box',
+      t ? '#6e5233' : '#7a5a38',
+      [-0.14, (y + 0.07) / 2, z - 0.06],
+      [0.78, y + 0.07, 0.22],
+    );
+    b.add('box', C.stone, [-0.14, y + 0.04, z + 0.05], [0.8, 0.08, 0.03]);
+    for (let i = 0; i < 6; i++) {
+      const x = -0.48 + i * 0.13 + (t % 2) * 0.04;
+      const s = 0.1 + ((i + t) % 3) * 0.012;
+      b.add('ball', leaf[(i + t) % 3] ?? C.grass, [x, y + 0.1 + s / 2, z - 0.04], [s, s * 1.2, s]);
+      for (const [dx, dy] of [
+        [0.03, 0.02],
+        [-0.028, 0.045],
+        [0.01, 0.07],
+      ] as const)
+        b.add('ball', '#b8322a', [x + dx, y + 0.1 + dy, z + 0.01], [0.022, 0.022, 0.022]);
+    }
+  }
+  // Tall shade trees with broad crowns at the top of the slope.
+  for (const [x, z] of [
+    [-0.44, -0.42],
+    [0.1, -0.44],
+  ] as const) {
+    b.add('cylinder', C.timber, [x, 0.38, z], [0.035, 0.5, 0.035]);
+    b.add('ball', '#4f8a3e', [x, 0.66, z], [0.3, 0.12, 0.26]);
+    b.add('ball', '#5f9a48', [x + 0.05, 0.7, z + 0.03], [0.18, 0.08, 0.16]);
+  }
+  // Planter's house with a green tin roof and a veranda.
+  b.gable([0.38, 0, -0.26], [0.3, 0.22, 0.26], { wall: '#f4ecd8', roof: '#4f7a5a', windows: 1 });
+  b.add('box', C.woodLight, [0.38, 0.11, -0.1], [0.32, 0.01, 0.07]);
+  for (const x of [0.24, 0.52]) b.add('box', C.wall, [x, 0.055, -0.07], [0.015, 0.11, 0.015]);
+  // Drying patio: beans spread out in two shades, a rake and jute sacks.
+  b.add('box', C.concrete, [0.33, 0.012, 0.24], [0.4, 0.024, 0.34]);
+  b.add('box', '#a0522d', [0.27, 0.027, 0.22], [0.2, 0.008, 0.24]);
+  b.add('box', '#6b3a1f', [0.43, 0.027, 0.22], [0.12, 0.008, 0.24]);
+  b.beam(C.woodLight, [0.18, 0.03, 0.4], [0.3, 0.16, 0.38], 0.012);
+  for (const [x, z] of [
+    [0.48, 0.42],
+    [0.42, 0.44],
+  ] as const) {
+    b.add('box', '#b08a55', [x, 0.06, z], [0.07, 0.11, 0.06]);
+    b.add('box', '#8a6a3e', [x, 0.115, z], [0.05, 0.02, 0.04]);
+  }
+  return b.build();
+}
+
+/** Coffee roastery: plastered town house with an awning, a big drum roaster, chimney and sacks. */
+function roastery(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', C.concrete, [0, 0.02, 0], [1.0, 0.04, 0.74]);
+  // Two-storey roast house with a shop front.
+  b.gable([-0.16, 0.04, -0.14], [0.58, 0.42, 0.36], {
+    wall: '#e8d6b8',
+    roof: C.roof,
+    door: false,
+    windows: 0,
+  });
+  for (let i = 0; i < 4; i++) b.window([-0.38 + i * 0.145, 0.36, 0.04], 'z', 0.065);
+  b.add('box', C.glass, [-0.28, 0.17, 0.042], [0.22, 0.16, 0.01]);
+  b.add('box', '#f4f1ea', [-0.28, 0.17, 0.045], [0.012, 0.16, 0.01]);
+  b.add('box', '#4a2c1a', [0.0, 0.15, 0.042], [0.09, 0.18, 0.01]);
+  // Striped awning and a sign with a cup.
+  for (let i = 0; i < 6; i++)
+    b.add(
+      'box',
+      i % 2 ? '#f4efe4' : '#7a3b22',
+      [-0.4 + i * 0.07, 0.27, 0.09],
+      [0.07, 0.012, 0.1],
+      [0.4, 0, 0],
+    );
+  b.add('box', '#3a2418', [-0.16, 0.425, 0.043], [0.26, 0.05, 0.01]);
+  b.add('cylinder', '#f4f1ea', [-0.16, 0.425, 0.05], [0.03, 0.03, 0.01], [Math.PI / 2, 0, 0]);
+  // Roasting shed: open front with a drum roaster on legs and a cooling tray.
+  b.add('box', '#9c8a76', [0.32, 0.2, -0.16], [0.34, 0.32, 0.3]);
+  b.add('box', '#5d4a3e', [0.32, 0.37, -0.1], [0.38, 0.025, 0.42], [-0.12, 0, 0]);
+  b.add('box', '#2a221c', [0.32, 0.16, -0.005], [0.26, 0.24, 0.01]);
+  for (const x of [0.24, 0.4]) b.add('box', '#2b2b2b', [x, 0.07, 0.07], [0.02, 0.1, 0.02]);
+  b.add('box', '#3e454d', [0.32, 0.1, 0.07], [0.18, 0.04, 0.1]);
+  b.add('cone', '#6b7680', [0.28, 0.31, 0.07], [0.08, 0.1, 0.08], [0, 0, Math.PI]);
+  b.add('cylinder16', '#6b7680', [0.38, 0.06, 0.2], [0.16, 0.025, 0.16]);
+  b.add('cylinder16', '#4a2c1a', [0.38, 0.075, 0.2], [0.14, 0.01, 0.14]);
+  b.chimney([0.44, 0.04, -0.26], 0.9, 0.04, '#7a7f84', '#c9c2b4');
+  // Jute sacks of green beans on a pallet and a hand truck.
+  b.add('box', C.woodLight, [-0.24, 0.05, 0.28], [0.26, 0.02, 0.14]);
+  for (let i = 0; i < 5; i++)
+    b.add(
+      'ball',
+      '#b08a55',
+      [-0.33 + (i % 3) * 0.09, 0.09 + Math.floor(i / 3) * 0.05, 0.28],
+      [0.09, 0.06, 0.11],
+    );
+  b.add('box', '#3e454d', [0.08, 0.08, 0.3], [0.015, 0.14, 0.015], [0.25, 0, 0]);
+  b.add('ball', '#6b4226', [0.08, 0.06, 0.33], [0.08, 0.07, 0.08]);
+  return b.build();
+}
+
+/** Drum of the roaster, turning while producing (axis along x). */
+function roasterDrum(): BufferGeometry {
+  const b = new Yard();
+  b.add('cylinder16', '#b07a45', [0, 0, 0], [0.13, 0.15, 0.13], [0, 0, Math.PI / 2]);
+  for (const x of [-0.05, 0.05])
+    b.add('ring', '#3e454d', [x, 0, 0], [0.14, 0.14, 0.14], [0, Math.PI / 2, 0]);
+  b.add('box', '#3e454d', [0.08, 0, 0], [0.01, 0.12, 0.02]);
+  return b.build();
+}
+
+/** Cocoa plantation: cocoa trees with pods on the trunks, banana plants, fermenting boxes. */
+function cocoaPlantation(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#5e4a30', [-0.16, 0.012, 0.0], [0.74, 0.024, 0.92]);
+  b.add('box', '#7a6a3a', [-0.16, 0.026, 0.0], [0.7, 0.006, 0.88]);
+  const pods = ['#e0a526', '#d0702a', '#b5452a', '#c8a832'] as const;
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 3; i++) {
+      const x = -0.42 + i * 0.2 + (row % 2) * 0.08;
+      const z = -0.32 + row * 0.26;
+      const h = 0.3 + ((i + row) % 3) * 0.03;
+      b.add('cylinder', '#6b4a2b', [x, h / 2, z], [0.03, h, 0.03]);
+      b.add('ball', '#2f6a35', [x, h + 0.04, z], [0.2, 0.12, 0.18]);
+      b.add('ball', '#3d7f3e', [x + 0.04, h + 0.08, z - 0.02], [0.12, 0.08, 0.12]);
+      for (let p = 0; p < 4; p++) {
+        const a = p * 1.7 + i;
+        b.add(
+          'ball',
+          pods[(p + i + row) % 4] ?? '#d0702a',
+          [x + Math.cos(a) * 0.022, 0.1 + p * 0.045, z + Math.sin(a) * 0.022],
+          [0.024, 0.04, 0.024],
+        );
+      }
+    }
+  // Banana plants giving shade along the edge.
+  for (const [x, z] of [
+    [-0.5, 0.4],
+    [-0.2, 0.42],
+  ] as const) {
+    b.add('cylinder', '#8aa04a', [x, 0.12, z], [0.04, 0.24, 0.04]);
+    for (let k = 0; k < 5; k++)
+      b.add(
+        'box',
+        '#5fa040',
+        [x + Math.cos(k * 1.26) * 0.06, 0.25, z + Math.sin(k * 1.26) * 0.06],
+        [0.14, 0.006, 0.05],
+        [0, -k * 1.26, 0.5],
+        'YXZ',
+      );
+  }
+  // Drying rack under a thatched roof, beans spread out in the sun.
+  for (const [x, z] of [
+    [0.24, -0.38],
+    [0.5, -0.38],
+    [0.24, -0.08],
+    [0.5, -0.08],
+  ] as const)
+    b.add('box', C.woodDark, [x, 0.1, z], [0.022, 0.2, 0.022]);
+  b.add('box', C.woodLight, [0.37, 0.08, -0.23], [0.3, 0.015, 0.3]);
+  b.add('box', '#8a4a24', [0.37, 0.09, -0.23], [0.26, 0.008, 0.26]);
+  b.add('roof', '#c9a85a', [0.37, 0.2, -0.23], [0.36, 0.12, 0.36]);
+  // Fermenting boxes covered with banana leaves, a pod heap and baskets.
+  for (let i = 0; i < 3; i++) {
+    const x = 0.2 + i * 0.12;
+    b.add('box', C.wood, [x, 0.05, 0.12], [0.1, 0.1, 0.1]);
+    b.add('box', '#5fa040', [x, 0.103, 0.12], [0.1, 0.008, 0.1]);
+  }
+  b.add('cone', '#d0702a', [0.3, 0.05, 0.32], [0.18, 0.1, 0.14]);
+  for (const [x, z] of [
+    [0.46, 0.3],
+    [0.48, 0.42],
+  ] as const) {
+    b.add('cylinder', '#b48a5a', [x, 0.035, z], [0.08, 0.07, 0.08]);
+    b.add('ball', '#e0a526', [x, 0.075, z], [0.06, 0.03, 0.06]);
+  }
+  return b.build();
+}
+
+/** Chocolate factory: brick hall with cocoa silos, conveyor bridge, chimney, dock and a van. */
+function chocolateFactory(): BufferGeometry {
+  const b = new Yard();
+  const brown = '#5a3420';
+  b.add('box', C.concrete, [0, 0.02, 0], [1.04, 0.04, 0.8]);
+  // Main hall: brick with tall arched-looking windows and a cream cornice.
+  b.add('box', C.brick, [-0.12, 0.24, -0.08], [0.66, 0.4, 0.44]);
+  b.add('box', '#efe3c8', [-0.12, 0.45, -0.08], [0.7, 0.03, 0.48]);
+  b.add('roof', C.slate, [-0.12, 0.46, -0.08], [0.68, 0.14, 0.46]);
+  for (let i = 0; i < 5; i++) {
+    const x = -0.38 + i * 0.13;
+    b.window([x, 0.3, 0.14], 'z', 0.06);
+    b.window([x, 0.14, 0.14], 'z', 0.06);
+  }
+  b.add('box', '#efe3c8', [-0.12, 0.225, 0.142], [0.68, 0.012, 0.01]);
+  // Sign band with a chocolate bar.
+  b.add('box', brown, [-0.12, 0.4, 0.145], [0.36, 0.05, 0.01]);
+  for (let i = 0; i < 4; i++)
+    b.add('box', '#7a4a2e', [-0.22 + i * 0.065, 0.4, 0.151], [0.05, 0.03, 0.006]);
+  // Two cocoa silos behind, joined to the hall by a conveyor bridge.
+  for (const [x, z] of [
+    [0.3, -0.26],
+    [0.44, -0.26],
+  ] as const) {
+    b.add('cylinder16', '#d9cfc0', [x, 0.36, z], [0.13, 0.62, 0.13]);
+    b.add('cone', '#b9ad9c', [x, 0.71, z], [0.13, 0.08, 0.13]);
+    b.add('ring', '#8a7a6a', [x, 0.45, z], [0.135, 0.135, 0.135], [Math.PI / 2, 0, 0]);
+  }
+  b.add('box', '#8a8f94', [0.24, 0.6, -0.2], [0.24, 0.05, 0.05], [0, 0, 0.35]);
+  b.chimney([-0.42, 0.04, -0.26], 1.0, 0.045, C.brickDark);
+  // Loading dock with a roller door and a stack of crates.
+  b.add('box', '#c9c2b4', [0.33, 0.13, 0.06], [0.3, 0.22, 0.2]);
+  b.add('box', '#8a8f94', [0.33, 0.11, 0.162], [0.18, 0.16, 0.01]);
+  for (let i = 0; i < 4; i++)
+    b.add('box', '#6b7076', [0.33, 0.05 + i * 0.04, 0.168], [0.18, 0.006, 0.004]);
+  b.add('box', '#d9d4ca', [0.33, 0.06, 0.2], [0.3, 0.04, 0.08]);
+  for (const [x, y] of [
+    [-0.4, 0],
+    [-0.3, 0],
+    [-0.35, 0.07],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.075 + y, 0.28], [0.08, 0.07, 0.08]);
+    b.add('box', brown, [x, 0.075 + y, 0.321], [0.05, 0.03, 0.004]);
+  }
+  // Delivery van in chocolate livery.
+  b.add('box', '#f4efe4', [0.1, 0.09, 0.34], [0.26, 0.13, 0.13]);
+  b.add('box', brown, [0.1, 0.09, 0.407], [0.24, 0.035, 0.005]);
+  b.add('box', '#f4efe4', [-0.06, 0.07, 0.34], [0.08, 0.1, 0.12]);
+  b.add('box', C.glass, [-0.1, 0.09, 0.34], [0.005, 0.05, 0.1]);
+  for (const x of [-0.05, 0.18])
+    for (const z of [0.275, 0.405])
+      b.add('cylinder', '#2b2b2b', [x, 0.03, z], [0.06, 0.02, 0.06], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -905,6 +1143,10 @@ const MODELS: Record<string, () => BufferGeometry> = {
   sugarMill,
   cooperage,
   distillery,
+  coffeePlantation,
+  roastery,
+  cocoaPlantation,
+  chocolateFactory,
 };
 
 function fallback(): BufferGeometry {
@@ -952,6 +1194,21 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       {producing && type === 'sugarMill' ? <Smoke position={[0.32, 1.22, -0.24]} seed={9} /> : null}
       {producing && type === 'distillery' ? (
         <Smoke position={[-0.4, 1.02, -0.26]} seed={11} />
+      ) : null}
+      {type === 'roastery' ? (
+        <Spinner
+          geometry={cachedGeometry('building-roaster-drum', roasterDrum)}
+          position={[0.32, 0.2, 0.07]}
+          axis="x"
+          speed={3}
+          active={producing}
+        />
+      ) : null}
+      {producing && type === 'roastery' ? (
+        <Smoke position={[0.44, 0.98, -0.26]} color="#9a8a7a" seed={13} />
+      ) : null}
+      {producing && type === 'chocolateFactory' ? (
+        <Smoke position={[-0.42, 1.08, -0.26]} seed={15} />
       ) : null}
       {producing && type === 'cementWorks' ? (
         <Smoke position={[-0.44, 1.32, 0.2]} seed={5} />

@@ -24,6 +24,10 @@ export const goods = {
   sugar: { id: 'sugar', name: 'Zucker' },
   barrels: { id: 'barrels', name: 'Fässer' },
   rum: { id: 'rum', name: 'Rum' },
+  coffeeBeans: { id: 'coffeeBeans', name: 'Rohkaffee' },
+  coffee: { id: 'coffee', name: 'Kaffee' },
+  cocoa: { id: 'cocoa', name: 'Kakaobohnen' },
+  chocolate: { id: 'chocolate', name: 'Schokolade' },
 } as const satisfies Record<string, GoodDef>;
 
 export type KnownGoodId = keyof typeof goods;

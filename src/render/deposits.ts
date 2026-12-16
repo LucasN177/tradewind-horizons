@@ -10,6 +10,8 @@ const icons: Record<string, string> = {
   quarry: '⛰️',
   cottonFarm: '☁️',
   sugarPlantation: '🎋',
+  coffeePlantation: '🫘',
+  cocoaPlantation: '🌰',
 };
 
 export function depositIcon(deposit: string): string {

@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.15.0 – 2026-12-16
+
+- Neue Kette Kaffee und Kakao: 🫘 Kaffeeplantage → ☕ Kaffeerösterei (3 Rohkaffee → 2 Kaffee); 🌰 Kakaoplantage → 🍫 Schokoladenfabrik (2 Kakao + 1 Zucker → 2 Schokolade)
+- Kaffee wächst an den Hängen von Kupferbucht, Kakao in den Senken von Sturmriff (neue Vorkommen, beide auch am Markt); Kupferbucht kauft zusätzlich Zucker
+- Kaffee kaufen Neuhaven und Eisenfels, Schokolade Neuhaven und Ostkap; Eisenfels vergibt ab Ansehen 60 Kaffeeverträge, Neuhaven ab 75 Schokoladenverträge
+- Die Schokoladenfabrik gibt es ab Stufe Handelshaus, gebaut mit Brettern, Stahl und Zement; die Rösterei braucht Bretter
+- Eigene 3D-Modelle: Kaffeeplantage mit Terrassen, roten Kirschen, Schattenbäumen und Trockenplatz; Rösterei mit Ladenfront, Markise und sich drehender Röstrommel; Kakaoplantage mit Früchten am Stamm, Bananenstauden, Trockengestell und Gärkisten; Schokoladenfabrik mit Silos, Förderbrücke, Laderampe und Lieferwagen
+- Laufende Spielstände bekommen Vorkommen, Marktwaren und die neuen Verträge automatisch (Schema 12)
+
 ## 0.14.0 – 2026-12-16
 
 - Neue Kette Zucker und Rum: 🎋 Zuckerrohrfeld → 🍬 Zuckermühle (Zucker); 🛢️ Böttcherei macht aus Brettern Fässer; 🍾 Rumbrennerei braucht 2 Zucker und 1 Fass für 2 Rum

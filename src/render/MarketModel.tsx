@@ -38,6 +38,10 @@ const GOOD_COLORS: Record<string, string[]> = {
   sugar: ['#f7f4ee', '#ece6d8'],
   barrels: ['#8b5a2b', '#6b4a2b'],
   rum: ['#8a4a1f', '#5e2f12'],
+  coffeeBeans: ['#7a9a4a', '#b0503a'],
+  coffee: ['#4a2c1a', '#6b4226'],
+  cocoa: ['#c8752e', '#8a4a24'],
+  chocolate: ['#5a3420', '#3e2416'],
 };
 
 const AWNINGS: [string, string][] = [
