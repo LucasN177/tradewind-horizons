@@ -47,6 +47,16 @@ export function formatDuration(ticks: number): string {
 
 export const goodName = (id: string): string => definitions.goods[id]?.name ?? id;
 export const buildingName = (id: string): string => definitions.buildings[id]?.name ?? id;
+/** "2 Getreide → 1 Mehl", or "→ 3 Rundholz" without inputs. */
+export function recipe(
+  inputs: readonly { good: string; amount: number }[],
+  outputs: readonly { good: string; amount: number }[],
+): string {
+  const list = (items: readonly { good: string; amount: number }[]) =>
+    items.map((i) => `${i.amount} ${goodName(i.good)}`).join(' + ');
+  return inputs.length ? `${list(inputs)} → ${list(outputs)}` : `→ ${list(outputs)}`;
+}
+
 export const shipTypeName = (id: string): string => definitions.ships[id]?.name ?? id;
 export const islandName = (state: GameState, id: string): string => state.islands[id]?.name ?? id;
 

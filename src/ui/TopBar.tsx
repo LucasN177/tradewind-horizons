@@ -2,7 +2,7 @@ import { openMenu, setSpeed } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
-import { BANKRUPTCY_DAYS, breakdownChance } from '../core/index.ts';
+import { BANKRUPTCY_DAYS } from '../core/index.ts';
 import { daysLeft } from './progress.ts';
 import { formatClock, formatMoney } from './format.ts';
 import { useOnlineStatus } from './useOnlineStatus.ts';
@@ -11,7 +11,6 @@ const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: 
 
 export function TopBar({
   onOpenRoutes,
-  onOpenFleet,
   onOpenShipyard,
   onOpenSaves,
   onOpenContracts,
@@ -22,7 +21,6 @@ export function TopBar({
   onOpenFinances: () => void;
   onOpenGoals: () => void;
   onOpenRoutes: () => void;
-  onOpenFleet: () => void;
   onOpenShipyard: () => void;
   onOpenSaves: () => void;
   onOpenContracts: () => void;
@@ -33,9 +31,6 @@ export function TopBar({
   const online = useOnlineStatus();
   if (!game) return null;
   const offers = Object.values(game.contracts).filter((c) => c.status === 'offered').length;
-  const needsRepair = Object.values(game.ships).filter(
-    (s) => breakdownChance(s.condition) > 0,
-  ).length;
   const { progress } = game;
   const left = daysLeft(game);
   const daysToBankruptcy = BANKRUPTCY_DAYS - progress.negativeDays;
@@ -100,17 +95,6 @@ export function TopBar({
           {offers > 0 ? (
             <span className="ml-1.5 rounded-full bg-sun-400 px-1.5 text-xs text-sea-950">
               {offers}
-            </span>
-          ) : null}
-        </Button>
-        <Button onClick={onOpenFleet}>
-          Flotte
-          {needsRepair > 0 ? (
-            <span
-              className="ml-1.5 rounded-full bg-red-700 px-1.5 text-xs text-white"
-              title={`${needsRepair} Schiffe mit erhöhtem Pannenrisiko`}
-            >
-              {needsRepair}
             </span>
           ) : null}
         </Button>

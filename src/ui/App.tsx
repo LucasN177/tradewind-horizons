@@ -9,6 +9,8 @@ import { SettingsDialog } from './dialogs/SettingsDialog.tsx';
 import { SavesDialog } from './dialogs/SavesDialog.tsx';
 import { EventLog } from './EventLog.tsx';
 import { Minimap } from './Minimap.tsx';
+import { ActionDock } from './ActionDock.tsx';
+import { BuildDialog } from './dialogs/BuildDialog.tsx';
 import { FinanceDialog } from './dialogs/FinanceDialog.tsx';
 import { FleetDialog } from './dialogs/FleetDialog.tsx';
 import { ShipyardDialog } from './dialogs/ShipyardDialog.tsx';
@@ -102,6 +104,7 @@ export function App() {
   const show3d = useGameStore((s) => s.settings.graphics !== '2d');
   const [routesOpen, setRoutesOpen] = useState(false);
   const [fleetOpen, setFleetOpen] = useState(false);
+  const [buildOpen, setBuildOpen] = useState(false);
   const [shipyardOpen, setShipyardOpen] = useState(false);
   const [savesOpen, setSavesOpen] = useState(false);
   const [contractsOpen, setContractsOpen] = useState(false);
@@ -135,7 +138,6 @@ export function App() {
       {inGame ? (
         <TopBar
           onOpenRoutes={() => setRoutesOpen(true)}
-          onOpenFleet={() => setFleetOpen(true)}
           onOpenShipyard={() => setShipyardOpen(true)}
           onOpenSaves={() => setSavesOpen(true)}
           onOpenContracts={() => setContractsOpen(true)}
@@ -154,6 +156,12 @@ export function App() {
                 <EventLog />
                 {show3d ? <Minimap /> : null}
               </div>
+              <div className="pointer-events-none absolute right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))]">
+                <ActionDock
+                  onOpenBuild={() => setBuildOpen(true)}
+                  onOpenFleet={() => setFleetOpen(true)}
+                />
+              </div>
             </>
           ) : (
             <MainMenu
@@ -169,6 +177,7 @@ export function App() {
       </div>
       <RoutesDialog open={routesOpen} onOpenChange={setRoutesOpen} />
       <FleetDialog open={fleetOpen} onOpenChange={setFleetOpen} />
+      <BuildDialog open={buildOpen} onOpenChange={setBuildOpen} />
       <ShipyardDialog open={shipyardOpen} onOpenChange={setShipyardOpen} />
       <SavesDialog
         open={savesOpen}

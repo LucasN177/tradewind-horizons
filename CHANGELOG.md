@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.6.8 – 2026-12-16
+
+- Bauen hat einen eigenen Knopf unten rechts: Insel auswählen, dann „Bauen auf …“. Das Insel-Menü zeigt nur noch die vorhandenen Gebäude
+- „Flotte“ ist von oben nach unten rechts neben „Bauen“ gezogen, mit der Warnzahl für Schiffe mit Pannenrisiko
+
 ## 0.6.7 – 2026-12-16
 
 - Minimap unten links: alle Inseln (⚓ Hauptinsel), Schiffe, Routen und ein Rahmen für den gerade sichtbaren Ausschnitt. Ein Klick fährt die Kamera dorthin, ein Klick auf eine Insel wählt sie auch aus; mit × ausblendbar

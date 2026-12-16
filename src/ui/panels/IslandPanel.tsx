@@ -223,7 +223,9 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
       }
     >
       {buildings.length === 0 ? (
-        <p className="text-sm text-sand-200/60">Noch keine Gebäude.</p>
+        <p className="text-sm text-sand-200/60">
+          Noch keine Gebäude. Neue baust du mit „Bauen“ unten rechts.
+        </p>
       ) : null}
       <ul className="space-y-2">
         {buildings.map((building) => {
@@ -261,87 +263,6 @@ function Buildings({ game, island }: { game: GameState; island: IslandState }) {
           );
         })}
       </ul>
-    </Section>
-  );
-}
-
-function recipe(
-  inputs: readonly { good: string; amount: number }[],
-  outputs: readonly { good: string; amount: number }[],
-): string {
-  const list = (items: readonly { good: string; amount: number }[]) =>
-    items.map((i) => `${i.amount} ${goodName(i.good)}`).join(' + ');
-  return inputs.length ? `${list(inputs)} → ${list(outputs)}` : `→ ${list(outputs)}`;
-}
-
-function Build({ game, island }: { game: GameState; island: IslandState }) {
-  const free = freeBuildSlots(game, island);
-  const all = Object.values(definitions.buildings);
-  const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
-  const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
-  return (
-    <Section title="Bauen">
-      <ul className="space-y-2">
-        {possible.map((def) => (
-          <li key={def.id} className="flex items-center justify-between gap-2 text-sm">
-            <div>
-              <div className="font-medium">
-                {def.requiresDeposit ? (
-                  <span className="mr-1" title="Nutzt das Vorkommen dieser Insel">
-                    {depositIcon(def.id)}
-                  </span>
-                ) : null}
-                {def.name}
-              </div>
-              <div className="text-xs text-sand-200/60">
-                {recipe(def.inputs, def.outputs)} · Unterhalt {formatMoney(def.upkeepPerDay)}/Tag
-              </div>
-            </div>
-            <Button
-              disabled={free === 0 || game.money < def.cost}
-              onClick={() =>
-                sendCommands([{ type: 'buildBuilding', islandId: island.id, buildingType: def.id }])
-              }
-            >
-              {formatMoney(def.cost)}
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {elsewhere.length > 0 ? (
-        <div className="space-y-1 text-xs text-sand-200/60">
-          <div>Braucht ein Vorkommen, das es hier nicht gibt:</div>
-          <ul className="space-y-0.5">
-            {elsewhere.map((d) => {
-              const where = Object.values(game.islands).filter((i) => i.deposits.includes(d.id));
-              return (
-                <li key={d.id}>
-                  <span aria-hidden>{depositIcon(d.id)}</span> {d.name} ·{' '}
-                  {where.length === 0 ? (
-                    'auf keiner Insel'
-                  ) : (
-                    <>
-                      auf{' '}
-                      {where.map((i, n) => (
-                        <Fragment key={i.id}>
-                          {n > 0 ? ', ' : ''}
-                          <button
-                            type="button"
-                            className="underline decoration-white/20 underline-offset-2 hover:decoration-white/60"
-                            onClick={() => focusIsland(i.id)}
-                          >
-                            {i.name}
-                          </button>
-                        </Fragment>
-                      ))}
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
     </Section>
   );
 }
@@ -589,7 +510,6 @@ export function IslandPanel({ game, island }: { game: GameState; island: IslandS
       <Storage game={game} island={island} />
       <Buildings game={game} island={island} />
       <Market game={game} island={island} />
-      <Build game={game} island={island} />
       <Port game={game} island={island} />
       <Harbor game={game} island={island} />
     </div>
