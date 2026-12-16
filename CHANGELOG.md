@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.7.7 – 2026-12-16
+
+- Das Schiffsmenü ist neu und im Stil des Insel-Menüs: oben das Schiff mit Icon, Typ und Abzeichen für Route, Auto-Reparatur und Pannengefahr, darunter Kacheln für Tempo, bisherige Bilanz, Unterhalt und Treibstoffkosten pro Seetag
+- Position als Karte: im Hafen mit Abfertigungsstatus, auf See mit Start, Ziel, Fortschritt und Ankunftszeit
+- Ladung mit Icons je Ware, Route mit allen Halten und ihren Aufgaben als Icons, der nächste Halt ist hervorgehoben
+- Zustand mit Reparatur-Knopf und Auto-Reparatur in einer Karte, Verkaufen als eigene Karte
+
 ## 0.7.6 – 2026-12-16
 
 - Jede erschlossene Insel hat einen Marktplatz in der Mitte: gepflasterter Platz mit Springbrunnen, Bänken und Laternen, ein Marktstand mit gestreiftem Sonnendach für jede Ware, die hier gehandelt wird, und Leute, die einkaufen

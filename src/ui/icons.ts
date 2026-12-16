@@ -44,3 +44,15 @@ export function buildingIcon(type: string): string {
 export function portIcon(level: number): string {
   return PORT_ICONS[level] ?? '⚓';
 }
+
+const SHIP_ICONS: Record<string, string> = {
+  'wooden-cutter': '⛵',
+  coaster: '🛥️',
+  multipurpose: '🚢',
+  reefer: '🧊',
+  feeder: '🚢',
+};
+
+export function shipIcon(type: string): string {
+  return SHIP_ICONS[type] ?? '🚢';
+}

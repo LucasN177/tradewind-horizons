@@ -5,59 +5,47 @@ import {
   shipCargoTotal,
   shipResaleValue,
   type GameState,
+  type PortStatus,
   type ShipState,
+  type StopActionType,
 } from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { select, sendCommands } from '../../state/session.ts';
 import { Button } from '../components/Button.tsx';
-import { ProgressBar, Section } from '../components/Section.tsx';
+import { Card, CardTitle, Chip, Tile } from '../components/Cards.tsx';
+import { muted } from '../components/cardStyles.ts';
+import { ProgressBar } from '../components/Section.tsx';
 import {
   formatDuration,
   formatMoney,
+  formatNumber,
   goodName,
   islandName,
   portStatusText,
   shipTypeName,
 } from '../format.ts';
+import { goodIcon, shipIcon } from '../icons.ts';
 
-function Location({ game, ship }: { game: GameState; ship: ShipState }) {
-  const location = ship.location;
-  if (location.kind === 'docked') {
-    return (
-      <div className="text-sm">
-        Liegt in{' '}
-        <button
-          type="button"
-          className="underline"
-          onClick={() => select({ kind: 'island', id: location.islandId })}
-        >
-          {islandName(game, location.islandId)}
-        </button>
-        <div className="text-xs text-sand-200/60">
-          {portStatusText[ship.port.status]}
-          {ship.port.status === 'berthed' && ship.port.handlingTicks > 0
-            ? ` · noch ${formatDuration(ship.port.handlingTicks)}`
-            : ''}
-          {ship.waitedTicks > 0
-            ? ` · wartet auf volle Ladung (${formatDuration(ship.waitedTicks)})`
-            : ''}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="space-y-1 text-sm">
-      <div>
-        Unterwegs von {islandName(game, location.fromIslandId)} nach{' '}
-        {islandName(game, location.toIslandId)}
-      </div>
-      <ProgressBar value={location.elapsedTicks / location.totalTicks} />
-      <div className="text-xs text-sand-200/60">
-        Ankunft in {formatDuration(location.totalTicks - location.elapsedTicks)}
-      </div>
-    </div>
-  );
-}
+const PORT_ICONS: Record<PortStatus, string> = {
+  idle: '⚓',
+  queued: '⏳',
+  berthed: '🏗️',
+  stormbound: '⛈️',
+};
+
+const ACTION_ICONS: Record<StopActionType, string> = {
+  load: '📥',
+  unload: '📤',
+  sell: '💰',
+  deliver: '📜',
+};
+
+const ACTION_TEXT: Record<StopActionType, string> = {
+  load: 'laden',
+  unload: 'ausladen',
+  sell: 'verkaufen',
+  deliver: 'liefern',
+};
 
 /** Checkbox for the ship's auto-repair; shared by the ship panel and the fleet overview. */
 export function AutoRepairToggle({
@@ -86,29 +74,277 @@ export function AutoRepairToggle({
   );
 }
 
+/* Header: what the ship is and what it is doing, at a glance. */
+
+function Header({ game, ship }: { game: GameState; ship: ShipState }) {
+  const route = ship.routeId ? game.routes[ship.routeId] : undefined;
+  return (
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden
+        className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sea-700/50 text-3xl"
+      >
+        {shipIcon(ship.type)}
+      </span>
+      <div className="min-w-0 space-y-1.5">
+        <div className="text-sm text-sand-200/80">{shipTypeName(ship.type)}</div>
+        <div className="flex flex-wrap gap-1.5">
+          {route ? <Chip>🧭 {route.name}</Chip> : <Chip tone="sun">🧭 Ohne Route</Chip>}
+          {ship.autoRepair ? <Chip>🔧 Auto-Reparatur</Chip> : null}
+          {breakdownChance(ship.condition) > 0 ? <Chip tone="sun">⚠️ Pannengefahr</Chip> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stats({ game, ship }: { game: GameState; ship: ShipState }) {
+  const def = definitions.ships[ship.type];
+  const totals = game.finances.ships[ship.id];
+  const result = totals ? totals.income - totals.expenses : 0;
+  if (!def) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Tile icon="💨" label="Tempo" value={`${def.speedPerDay} sm/Tag`} />
+      <Tile
+        icon="💰"
+        label="Bilanz bisher"
+        value={`${result >= 0 ? '+' : '−'}${formatMoney(Math.abs(result))}`}
+        tone={result >= 0 ? 'good' : 'warn'}
+      />
+      <Tile icon="🧾" label="Unterhalt" value={`${formatMoney(def.upkeepPerDay)}/Tag`} />
+      <Tile
+        icon="⛽"
+        label="Treibstoff auf See"
+        value={`≈ ${formatMoney(def.fuelPerDay * game.world.fuelPrice)}/Tag`}
+      />
+    </div>
+  );
+}
+
+/* Where the ship is. */
+
+function Position({ game, ship }: { game: GameState; ship: ShipState }) {
+  const location = ship.location;
+  if (location.kind === 'docked') {
+    return (
+      <Card>
+        <CardTitle icon="📍">
+          Liegt in{' '}
+          <button
+            type="button"
+            className="underline decoration-sand-200/40 hover:decoration-sand-100"
+            onClick={() => select({ kind: 'island', id: location.islandId })}
+          >
+            {islandName(game, location.islandId)}
+          </button>
+        </CardTitle>
+        <p className="flex items-center gap-2 text-sm">
+          <span aria-hidden className="text-lg">
+            {PORT_ICONS[ship.port.status]}
+          </span>
+          {portStatusText[ship.port.status]}
+          {ship.port.status === 'berthed' && ship.port.handlingTicks > 0 ? (
+            <span className={muted}>noch {formatDuration(ship.port.handlingTicks)}</span>
+          ) : null}
+        </p>
+        {ship.waitedTicks > 0 ? (
+          <p className={`mt-1 ${muted}`}>
+            ⏳ Wartet auf volle Ladung ({formatDuration(ship.waitedTicks)})
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <CardTitle
+        icon="🌊"
+        aside={
+          <span className={muted}>
+            ⏱ {formatDuration(location.totalTicks - location.elapsedTicks)}
+          </span>
+        }
+      >
+        Auf See
+      </CardTitle>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span className="truncate">{islandName(game, location.fromIslandId)}</span>
+        <span aria-hidden>{shipIcon(ship.type)}</span>
+        <span className="truncate text-right font-semibold">
+          {islandName(game, location.toIslandId)}
+        </span>
+      </div>
+      <div className="mt-1.5">
+        <ProgressBar value={location.elapsedTicks / location.totalTicks} />
+      </div>
+    </Card>
+  );
+}
+
+/* Cargo. */
+
+function Cargo({ ship }: { ship: ShipState }) {
+  const capacity = shipCapacity(definitions, ship);
+  const load = shipCargoTotal(ship);
+  const cargo = Object.entries(ship.cargo).filter(([, amount]) => amount > 0);
+  return (
+    <Card>
+      <CardTitle
+        icon="📦"
+        aside={
+          <span className={muted}>
+            {load} / {capacity}
+          </span>
+        }
+      >
+        Ladung
+      </CardTitle>
+      <ProgressBar value={capacity ? load / capacity : 0} />
+      {cargo.length === 0 ? (
+        <p className={`mt-2 ${muted}`}>Laderaum leer.</p>
+      ) : (
+        <ul className="mt-2 grid grid-cols-2 gap-1.5">
+          {cargo.map(([good, amount]) => (
+            <li
+              key={good}
+              className="flex items-center gap-2 rounded-lg bg-sea-900/80 px-2 py-1.5 text-sm"
+            >
+              <span aria-hidden className="text-lg leading-none">
+                {goodIcon(good)}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{goodName(good)}</span>
+              <span className="font-semibold tabular-nums">{formatNumber(amount)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+/* Route: choose one and see its stops. */
+
+function Route({ game, ship }: { game: GameState; ship: ShipState }) {
+  const route = ship.routeId ? game.routes[ship.routeId] : undefined;
+  const routes = Object.values(game.routes);
+  return (
+    <Card>
+      <CardTitle icon="🧭">Route</CardTitle>
+      <div className="flex gap-2">
+        <select
+          className="min-w-0 flex-1 rounded-lg bg-sea-900 px-2 py-2 text-sm"
+          aria-label="Route wählen"
+          value={ship.routeId ?? ''}
+          onChange={(e) =>
+            sendCommands([
+              { type: 'assignRoute', shipId: ship.id, routeId: e.target.value || null },
+            ])
+          }
+        >
+          <option value="">Keine Route (bleibt liegen)</option>
+          {routes.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        {ship.routeId ? (
+          <Button
+            variant="ghost"
+            className="size-9 min-h-9 p-0!"
+            aria-label="Route entfernen"
+            title="Route entfernen"
+            onClick={() => sendCommands([{ type: 'assignRoute', shipId: ship.id, routeId: null }])}
+          >
+            <span aria-hidden>✖️</span>
+          </Button>
+        ) : null}
+      </div>
+      {routes.length === 0 ? (
+        <p className={`mt-2 ${muted}`}>Lege zuerst unter den Routen (🧭 unten rechts) eine an.</p>
+      ) : null}
+      {route ? (
+        <ol className="mt-3 space-y-1">
+          {route.stops.map((stop, i) => {
+            const next = i === ship.nextStopIndex % route.stops.length;
+            return (
+              <li
+                key={i}
+                className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm ${
+                  next ? 'bg-sun-400/15' : ''
+                }`}
+              >
+                <span
+                  className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                    next ? 'bg-sun-400 text-sea-950' : 'bg-white/10'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block ${next ? 'font-semibold text-sun-400' : ''}`}>
+                    {islandName(game, stop.islandId)}
+                    {next ? ' · nächster Halt' : ''}
+                  </span>
+                  <span className="flex flex-wrap gap-x-2 text-xs text-sand-200/60">
+                    {stop.actions.map((action, k) => (
+                      <span key={k}>
+                        {ACTION_ICONS[action.type]} {goodIcon(action.good)}{' '}
+                        {action.amount === 'all' ? 'alles' : action.amount}{' '}
+                        {ACTION_TEXT[action.type]}
+                      </span>
+                    ))}
+                    {stop.waitUntilFull ? <span>⏳ bis voll</span> : null}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </Card>
+  );
+}
+
+/* Condition and repairs. */
+
 function Condition({ ship }: { ship: ShipState }) {
   const def = definitions.ships[ship.type];
   const missing = 100 - ship.condition;
   const cost = repairCost(definitions, ship);
   const risk = breakdownChance(ship.condition);
   return (
-    <Section
-      title="Zustand"
-      aside={<span className="text-xs text-sand-200/60">{ship.condition} %</span>}
-    >
+    <Card>
+      <CardTitle
+        icon="🛠️"
+        aside={
+          <span
+            className={`text-xs font-semibold ${risk > 0 ? 'text-sun-400' : 'text-sand-200/60'}`}
+          >
+            {ship.condition} %
+          </span>
+        }
+      >
+        Zustand
+      </CardTitle>
       <ProgressBar value={ship.condition / 100} />
-      <p className="text-xs text-sand-200/60">
-        {risk > 0 ? `Pannenrisiko pro Fahrt: ${risk} %` : 'Kein erhöhtes Pannenrisiko.'}
+      <p className={`mt-2 ${muted}`}>
+        {risk > 0 ? `⚠️ Pannenrisiko pro Fahrt: ${risk} %` : '✅ Kein erhöhtes Pannenrisiko'}
         {def ? ` · Verschleiß ca. ${def.wearPerDay} % pro Seetag` : ''}
       </p>
-      <Button
-        disabled={missing === 0 || ship.location.kind !== 'docked'}
-        onClick={() => sendCommands([{ type: 'repairShip', shipId: ship.id }])}
-      >
-        Reparieren{missing > 0 ? ` (${formatMoney(cost)})` : ''}
-      </Button>
-      <AutoRepairToggle ship={ship} />
-    </Section>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <AutoRepairToggle ship={ship} />
+        <Button
+          variant="primary"
+          disabled={missing === 0 || ship.location.kind !== 'docked'}
+          title={ship.location.kind !== 'docked' ? 'Reparieren geht nur im Hafen' : undefined}
+          onClick={() => sendCommands([{ type: 'repairShip', shipId: ship.id }])}
+        >
+          🔧 {missing > 0 ? formatMoney(cost) : 'Intakt'}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
@@ -121,95 +357,40 @@ function Sell({ game, ship }: { game: GameState; ship: ShipState }) {
   const cargo = shipCargoTotal(ship);
   const where = ship.location.kind === 'docked' ? islandName(game, ship.location.islandId) : '';
   return (
-    <Section title="Verkaufen">
-      <p className="text-xs text-sand-200/60">
-        {docked
-          ? `Ein Händler zahlt ${formatMoney(price)} (je nach Zustand 20–50 % des Neupreises).${cargo > 0 ? ` Die Ladung kommt ins Lager von ${where}, soweit Platz ist.` : ''}`
-          : 'Verkaufen geht nur im Hafen.'}
-      </p>
-      <Button
-        variant="danger"
-        disabled={!docked}
-        onClick={() => {
-          if (!confirm(`„${ship.name}" für ${formatMoney(price)} verkaufen?`)) return;
-          sendCommands([{ type: 'sellShip', shipId: ship.id }]);
-          select(null);
-        }}
-      >
-        Verkaufen für {formatMoney(price)}
-      </Button>
-    </Section>
+    <Card className="border-red-400/20">
+      <CardTitle icon="💰">Verkaufen</CardTitle>
+      <div className="flex items-center justify-between gap-2">
+        <p className={muted}>
+          {docked
+            ? `20–50 % des Neupreises je nach Zustand.${cargo > 0 ? ` Die Ladung kommt ins Lager von ${where}.` : ''}`
+            : '⚓ Verkaufen geht nur im Hafen.'}
+        </p>
+        <Button
+          variant="danger"
+          className="shrink-0"
+          disabled={!docked}
+          onClick={() => {
+            if (!confirm(`„${ship.name}" für ${formatMoney(price)} verkaufen?`)) return;
+            sendCommands([{ type: 'sellShip', shipId: ship.id }]);
+            select(null);
+          }}
+        >
+          {formatMoney(price)}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
 export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) {
-  const capacity = shipCapacity(definitions, ship);
-  const cargo = Object.entries(ship.cargo);
   return (
-    <div className="space-y-5">
-      <div className="text-sm text-sand-200/60">{shipTypeName(ship.type)}</div>
-      <Section title="Position">
-        <Location game={game} ship={ship} />
-      </Section>
-
+    <div className="space-y-3">
+      <Header game={game} ship={ship} />
+      <Stats game={game} ship={ship} />
+      <Position game={game} ship={ship} />
+      <Cargo ship={ship} />
+      <Route game={game} ship={ship} />
       <Condition ship={ship} />
-
-      <Section
-        title="Ladung"
-        aside={
-          <span className="text-xs text-sand-200/60">
-            {shipCargoTotal(ship)} / {capacity}
-          </span>
-        }
-      >
-        <ProgressBar value={capacity ? shipCargoTotal(ship) / capacity : 0} />
-        {cargo.length === 0 ? (
-          <p className="text-sm text-sand-200/60">Leer.</p>
-        ) : (
-          <ul className="text-sm">
-            {cargo.map(([good, amount]) => (
-              <li key={good} className="flex justify-between">
-                <span>{goodName(good)}</span>
-                <span className="tabular-nums">{amount}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Section title="Route">
-        <select
-          className="w-full rounded-lg bg-sea-950 px-2 py-2 text-sm"
-          value={ship.routeId ?? ''}
-          onChange={(e) =>
-            sendCommands([
-              { type: 'assignRoute', shipId: ship.id, routeId: e.target.value || null },
-            ])
-          }
-        >
-          <option value="">Keine Route (bleibt liegen)</option>
-          {Object.values(game.routes).map((route) => (
-            <option key={route.id} value={route.id}>
-              {route.name}
-            </option>
-          ))}
-        </select>
-        {Object.keys(game.routes).length === 0 ? (
-          <p className="text-xs text-sand-200/60">
-            Lege zuerst unter den Routen (🧭 unten rechts) eine Route an.
-          </p>
-        ) : null}
-        {ship.routeId ? (
-          <Button
-            variant="ghost"
-            className="text-xs"
-            onClick={() => sendCommands([{ type: 'assignRoute', shipId: ship.id, routeId: null }])}
-          >
-            Route entfernen
-          </Button>
-        ) : null}
-      </Section>
-
       <Sell game={game} ship={ship} />
     </div>
   );
