@@ -6,6 +6,7 @@ import {
   findsActive,
   hurricanesActive,
   seaFogActive,
+  EXPLORE_CELL,
   fogActive,
   sightOf,
   piratesActive,
@@ -33,7 +34,6 @@ const SUN = '#f5b342';
 const SAND = '#f1e3c2';
 const NIGHT = '#0b1d30';
 /** Clear sea around a known island on the chart (game units). */
-const FOG_CLEAR_RADIUS = 260;
 
 /** Island hit by a click at this point, if any. */
 function islandAt(game: GameState, point: Position): string | null {
@@ -193,8 +193,8 @@ function Chart({ game }: { game: GameState }) {
         >
           <defs>
             <radialGradient id="minimap-fog-hole">
-              <stop offset="70%" stopColor="black" />
-              <stop offset="100%" stopColor="white" />
+              <stop offset="35%" stopColor="black" />
+              <stop offset="100%" stopColor="black" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="minimap-sea" cx="50%" cy="45%" r="75%">
               <stop offset="0%" stopColor="#1f5a78" />
@@ -434,7 +434,7 @@ function Chart({ game }: { game: GameState }) {
             );
           })}
 
-          {/* Fog: dark sea except around known islands and in the ships' sight. */}
+          {/* Fog: veiled sea except where a ship has been and in the ships' sight. */}
           {fogActive(game) && Object.values(game.islands).some((i) => i.discovered === false) ? (
             <g pointerEvents="none">
               <mask id="minimap-fog-mask">
@@ -445,15 +445,18 @@ function Chart({ game }: { game: GameState }) {
                   height={bounds.height}
                   fill="white"
                 />
-                {islands.map((island) => (
-                  <circle
-                    key={`fog-${island.id}`}
-                    cx={island.position.x}
-                    cy={island.position.y}
-                    r={FOG_CLEAR_RADIUS}
-                    fill="url(#minimap-fog-hole)"
-                  />
-                ))}
+                {(game.world.explored ?? []).map((key) => {
+                  const [cx = 0, cy = 0] = key.split(':').map(Number);
+                  return (
+                    <circle
+                      key={`fog-${key}`}
+                      cx={(cx + 0.5) * EXPLORE_CELL}
+                      cy={(cy + 0.5) * EXPLORE_CELL}
+                      r={EXPLORE_CELL * 1.3}
+                      fill="url(#minimap-fog-hole)"
+                    />
+                  );
+                })}
                 {Object.values(game.ships).map((ship) => {
                   const p = shipPosition(game, ship);
                   return (
@@ -473,7 +476,7 @@ function Chart({ game }: { game: GameState }) {
                 width={bounds.width}
                 height={bounds.height}
                 fill="#cfd8de"
-                fillOpacity="0.55"
+                fillOpacity="0.7"
                 mask="url(#minimap-fog-mask)"
               />
             </g>

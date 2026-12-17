@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.27.2 – 2026-12-17
+
+- 🌫️ Der Kartennebel liegt jetzt auch in der 3D-Welt als Dunstdecke über der unbekannten See
+- Was ein Schiff einmal gesehen hat, bleibt aufgedeckt, in der 3D-Welt und auf der Seekarte. Bisher schloss sich der Nebel hinter einem Schiff wieder, sobald es weiterfuhr
+- Laufende Spielstände: Aufgedeckt ist anfangs die See um die Hauptinsel und um alle bekannten Inseln, ab dann wächst der Bereich mit jeder Fahrt
+
 ## 0.27.1 – 2026-12-17
 
 - Große Welten: Der Kartennebel wächst mit der Kartengröße mit, auch die Sichtweite der Schiffe. Außerdem sind die vier nächsten Inseln immer von Anfang an bekannt. Bisher blieben auf einer riesigen Karte nur drei Inseln sichtbar, obwohl alle erzeugt wurden

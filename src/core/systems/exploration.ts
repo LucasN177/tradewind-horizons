@@ -75,6 +75,46 @@ export function coverInFog(state: GameState): void {
     if (!island || island.unlocked || nearest.has(id)) continue;
     if (dist(island.position, home.position) > sight) island.discovered = false;
   }
+  ensureExplored(state);
+}
+
+/** The uncovered sea is stored as a grid of cells this wide (sim units). */
+export const EXPLORE_CELL = 80;
+
+export function cellKey(cx: number, cy: number): string {
+  return `${cx}:${cy}`;
+}
+
+/** Marks every cell whose centre lies within the radius as uncovered. */
+function reveal(state: GameState, center: Position, radius: number): void {
+  const explored = state.world.explored ?? [];
+  state.world.explored = explored;
+  const known = new Set(explored);
+  const min = (v: number) => Math.floor((v - radius) / EXPLORE_CELL);
+  const max = (v: number) => Math.floor((v + radius) / EXPLORE_CELL);
+  for (let cy = min(center.y); cy <= max(center.y); cy++) {
+    for (let cx = min(center.x); cx <= max(center.x); cx++) {
+      const mid = { x: (cx + 0.5) * EXPLORE_CELL, y: (cy + 0.5) * EXPLORE_CELL };
+      const key = cellKey(cx, cy);
+      if (dist(mid, center) <= radius && !known.has(key)) {
+        known.add(key);
+        explored.push(key);
+      }
+    }
+  }
+}
+
+/** Games from before the explored grid: uncover around the home and the known islands. */
+function ensureExplored(state: GameState): void {
+  if (state.world.explored) return;
+  state.world.explored = [];
+  const scale = mapScale(state.world.generation);
+  const home = state.islands[state.world.homeIslandId];
+  if (home) reveal(state, home.position, START_SIGHT * scale);
+  for (const id of sortedKeys(state.islands)) {
+    const island = state.islands[id];
+    if (island && island.discovered !== false) reveal(state, island.position, SHIP_SIGHT * scale);
+  }
 }
 
 export function sightOf(
@@ -94,14 +134,17 @@ export function discoverIslands(ctx: SimContext): void {
     .map((id) => state.islands[id])
     .filter((i): i is IslandState => i?.discovered === false);
   if (hidden.length === 0) return;
+  ensureExplored(state);
   for (const shipId of sortedKeys(state.ships)) {
     const ship = state.ships[shipId];
     if (!ship) continue;
     const at = positionOf(state, ship);
     const sight = sightOf(state, defs, ship);
+    reveal(state, at, sight);
     for (const island of hidden) {
       if (island.discovered !== false || dist(at, island.position) > sight) continue;
       island.discovered = true;
+      reveal(state, island.position, SHIP_SIGHT * mapScale(state.world.generation));
       emit(ctx, { type: 'islandDiscovered', islandId: island.id, shipId });
     }
   }

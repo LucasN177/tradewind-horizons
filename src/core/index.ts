@@ -77,6 +77,8 @@ export {
   weatherAt,
 } from './systems/hazards.ts';
 export {
+  cellKey,
+  EXPLORE_CELL,
   FIND_RADIUS,
   findsActive,
   fogActive,

@@ -4,6 +4,8 @@ import type { GameState, SeaFind } from './model/state.ts';
 import { createNewGame } from './newGame.ts';
 import { advance, step } from './simulation.ts';
 import {
+  cellKey,
+  EXPLORE_CELL,
   fogActive,
   isDiscovered,
   SHIP_SIGHT,
@@ -119,6 +121,16 @@ describe('fog', () => {
       1,
     );
     expect(island(lonely, 'c').discovered).toBeUndefined();
+  });
+
+  it('remembers the sea a ship has seen, also after it sailed on', () => {
+    const game = newGame();
+    const cell = cellKey(Math.floor(700 / EXPLORE_CELL), 0);
+    expect(game.world.explored).not.toContain(cell);
+    const seen = advance(anchorAt(game, 700, 40), defs, TICKS_PER_HOUR).state;
+    expect(seen.world.explored).toContain(cell);
+    const later = advance(anchorAt(seen, -300, 0), defs, 3 * TICKS_PER_HOUR).state;
+    expect(later.world.explored).toContain(cell);
   });
 
   it('can be switched off: every island is known again', () => {

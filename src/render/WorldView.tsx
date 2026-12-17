@@ -48,6 +48,7 @@ import { palette } from './palette.ts';
 import { IceFloes } from './IceFloes.tsx';
 import { SeaFinds } from './SeaFinds.tsx';
 import { SeaHazards } from './SeaHazards.tsx';
+import { FogOfWar } from './FogOfWar.tsx';
 import { PirateZones } from './PirateZones.tsx';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
@@ -628,6 +629,7 @@ export function WorldView({
       <IceFloes />
       <SeaFinds />
       <SeaHazards />
+      <FogOfWar />
       {showcase ? null : <CourseMarker />}
       {showcase ? null : <CourseControl />}
       {shipKey

@@ -300,6 +300,8 @@ export interface WorldState {
   knownBlueprints?: string[];
   /** Wrecks and flotsam at sea. */
   finds?: SeaFind[];
+  /** Uncovered sea in the fog: grid cells ("x:y", EXPLORE_CELL wide) seen by a ship once. */
+  explored?: string[];
   /** Player option: false sends the captains ashore (no bonuses, no wages). */
   captains?: boolean;
   /** Player option: false switches refits and blueprints off. */
