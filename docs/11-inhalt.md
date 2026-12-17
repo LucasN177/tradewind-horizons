@@ -17,6 +17,7 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 | Rum        | Zuckerrohrfeld* (2.500 · 25) → Zuckermühle (4.000 · 40); Böttcherei (3.000 · 30) aus Brettern; → Rumbrennerei (8.000 · 70)         | → 3 Zuckerrohr · 3 → 2 Zucker · 2 Bretter → 2 Fässer · 2 Zucker + 1 Fass → 2 Rum       |
 | Kaffee     | Kaffeeplantage* (3.000 · 30) → Kaffeerösterei (5.000 · 45); Kakaoplantage* (3.000 · 30) + Zucker → Schokoladenfabrik (10.000 · 85) | → 3 Rohkaffee · 3 → 2 Kaffee · → 3 Kakao · 2 Kakao + 1 Zucker → 2 Schokolade           |
 | Obst       | Obstplantage* (2.500 · 25) → Saftpresse (4.000 · 40); + Zucker → Konfitürenküche (5.500 · 50)                                      | → 3 Früchte · 3 → 2 Saft · 2 Früchte + 1 Zucker → 2 Konfitüre                          |
+| Glas       | Sandgrube* (2.500 · 25) + Kohle → Glashütte (6.500 · 55, Rang 1) + Bretter → Glaserei (5.000 · 45)                                 | → 3 Quarzsand · 3 Sand + 1 Kohle → 2 Glas · 2 Glas + 1 Brett → 2 Fenster               |
 
 \* braucht ein passendes Vorkommen auf der Insel. Frischfisch, Krabben und Früchte sind Kühlware: nur das Kühlschiff transportiert sie, sonst werden sie vor Ort verarbeitet (Fisch zu Konserven oder Räucherfisch, Früchte zu Saft oder Konfitüre).
 
@@ -50,12 +51,12 @@ Neue Schiffsklassen (seit 0.19.0):
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                                                                                                                                         |
-| -------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                                                                          |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Massengutfrachter, Schlepper, Eisbrecher, Fähre, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro                                                           |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                                     |
+| Stufe          | Ab Ansehen | Schaltet frei                                                                                                                                                                    |
+| -------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                                                                                     |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Massengutfrachter, Schlepper, Eisbrecher, Fähre, Stückgut-Terminal, Zementwerk, Glashütte, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro                                                                      |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                                                |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
@@ -86,6 +87,18 @@ Nur im Endlosspiel, je mit eigenem Schalter („Kapitäne“, „Nachrüstungen�
 | Hybridantrieb     | 8.000 | −40 % Treibstoff                                 | ja      |
 
 Die Nachrüstungen mit Bauplan kommen in denselben Topf wie Schlepper, Leuchtturm und Schwerlastkran (Wracks, Bauplan-Verträge, Etappenziele).
+
+## Glas und Fenster (seit 0.30.0)
+
+- Sandgrube im Smaragd-Archipel auf Waldeck (neben dem Forsthof, die Bretter für die Glaserei liegen also gleich daneben). Kohle für die Glashütte kommt aus Eisenfels oder Neuhaven.
+- Abnehmer: Glas in Neuhaven (30 €) und Kupferbucht (34 €), Fenster in Neuhaven (58 €), Eisenfels (56 €) und Ostkap (52 €). Dazu ein Fenster-Vertrag nach Neuhaven (ab Ansehen 60). Generierte Inseln können Glas und Fenster wünschen.
+- Laufende Archipel-Spielstände bekommen Sandgrube, Märkte und Vertrag beim Laden (Schema 15).
+
+## Bauplätze kaufen (seit 0.30.0)
+
+- Pro Insel bis zu zwei Bauplätze dazu, für 8.000 € und dann 20.000 € (Kosten unter „Investitionen“). Knopf im Baumenü neben „x von y Bauplätzen frei“.
+- Warum: Inseln starten mit 2–8 Plätzen, Wohlstand bringt höchstens drei dazu. Mit inzwischen 15 Ketten und vielen Sondergebäuden (Kühlhaus, Leuchtturm, Werft, Trockendock, Küstenwache, Kontor) sind gerade kleine Inseln mit mehreren Vorkommen schnell voll. Der Preis ist hoch genug, dass Wohlstand der normale Weg bleibt; die gekauften Plätze sind für das mittlere Spiel gedacht, wenn eine Kette an einem Platz hängt.
+- Schalter „Bauplätze kaufen“ unter Inhalte (dieses Spiel); aus heißt nur, dass keine neuen gekauft werden können.
 
 ## Werft und Trockendock (seit 0.29.0)
 

@@ -1,3 +1,4 @@
+import { buildSlotCost, landPurchaseActive } from './systems/islandLife.ts';
 import { hasDryDock } from './systems/islandLife.ts';
 import { OVERHAUL_TICKS, overhaulCost } from './systems/fleet.ts';
 import { SHIP_SPEED_PERCENT } from './worldGen.ts';
@@ -529,6 +530,21 @@ function apply(ctx: SimContext, command: Command): Result {
         capacity: island.storageCapacity,
         cost,
       });
+      return null;
+    }
+
+    case 'buyBuildSlot': {
+      const island = state.islands[command.islandId];
+      if (!island) return 'unknown_island';
+      if (!island.unlocked) return 'island_locked';
+      if (!landPurchaseActive(state)) return 'feature_off';
+      const cost = buildSlotCost(state, island);
+      if (cost === null) return 'max_level';
+      if (state.money < cost) return 'insufficient_funds';
+      spendMoney(state, cost, 'investments');
+      island.boughtSlots = (island.boughtSlots ?? 0) + 1;
+      island.buildSlots += 1;
+      emit(ctx, { type: 'buildSlotBought', islandId: island.id, slots: island.buildSlots, cost });
       return null;
     }
 

@@ -32,6 +32,9 @@ const GOOD_ICONS: Record<string, string> = {
   jam: '🍯',
   crabs: '🦐',
   smokedFish: '🐟',
+  sand: '⏳',
+  glass: '🍶',
+  windows: '🪟',
 };
 
 const BUILDING_ICONS: Record<string, string> = {
@@ -79,6 +82,9 @@ const BUILDING_ICONS: Record<string, string> = {
   fishFarm: '🐠',
   crabCutter: '🦐',
   smokehouse: '🔥',
+  sandPit: '🏜️',
+  glassworks: '🔥',
+  glazier: '🪟',
 };
 
 /** Jetty, quay wall, break-bulk terminal, container terminal. */

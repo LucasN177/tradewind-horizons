@@ -60,6 +60,9 @@ export const goods = {
   },
   crabs: { id: 'crabs', name: 'Krabben', refrigerated: true, spoilPercentPerDay: 15 },
   smokedFish: { id: 'smokedFish', name: 'Räucherfisch' },
+  sand: { id: 'sand', name: 'Quarzsand', bulk: true },
+  glass: { id: 'glass', name: 'Glas' },
+  windows: { id: 'windows', name: 'Fenster' },
 } as const satisfies Record<string, GoodDef>;
 
 export type KnownGoodId = keyof typeof goods;

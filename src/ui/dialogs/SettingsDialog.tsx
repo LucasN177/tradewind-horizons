@@ -187,6 +187,12 @@ const FEATURES: readonly {
     text: 'Ein Schiff unter 40 % Zustand kann im Sturm auf See havarieren. Ein Schlepper, der daneben ankert, macht es wieder flott; sonst schleppt es die Seenotrettung nach anderthalb Tagen für 3.000 € zur nächsten Insel. Aus: keine Havarien.',
   },
   {
+    feature: 'landPurchase',
+    icon: '🏗️',
+    label: 'Bauplätze kaufen',
+    text: 'Auf jeder Insel lassen sich bis zu zwei Bauplätze dazukaufen (8.000 € und 20.000 €), zusätzlich zu denen aus dem Wohlstand. Aus: Bauplätze gibt es nur durch Wohlstand; schon gekaufte bleiben.',
+  },
+  {
     feature: 'captains',
     icon: '🧑‍✈️',
     label: 'Kapitäne',

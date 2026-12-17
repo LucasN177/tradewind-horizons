@@ -2,10 +2,17 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.30.0 – 2026-12-17
+
+- 🪟 Neue Lieferkette Glas: Sandgrube → Quarzsand, Glashütte (Sand und Kohle) → Glas, Glaserei (Glas und Bretter) → Fenster. Im Smaragd-Archipel liegt die Sandgrube auf Waldeck, Glas kaufen Neuhaven und Kupferbucht, Fenster Neuhaven, Eisenfels und Ostkap. Dazu gibt es einen neuen Fenster-Vertrag nach Neuhaven
+- Laufende Spielstände im Smaragd-Archipel bekommen die Sandgrube und die neuen Märkte beim Laden
+- 🏗️ Bauplätze kaufen: Auf jeder Insel lassen sich bis zu zwei Bauplätze dazukaufen, für 8.000 € und dann 20.000 €. Den Knopf findest du im Baumenü. Abschaltbar unter Einstellungen → „Inhalte (dieses Spiel)“
+- Das Baumenü ist nicht mehr breiter als das Fenster, und im Changelog zu 0.29.0 stehen keine Sternchen mehr
+
 ## 0.29.0 – 2026-12-17
 
-- ⚓ Neues Gebäude **Werft**: Auf jeder Insel baubar. Dort kannst du Schiffe kaufen und nachrüsten, und Reparaturen kosten 30 % weniger, auch die automatische
-- 🛠️ Neues Gebäude **Trockendock**: Ein Schiff liegt einen Tag trocken und wird generalüberholt. Danach ist es wie neu und verschleißt 30 Tage lang nur halb so schnell. Den Knopf findest du im Schiffsmenü unter „Zustand“, sobald das Schiff an einer Insel mit Trockendock liegt
+- ⚓ Neues Gebäude Werft: Auf jeder Insel baubar. Dort kannst du Schiffe kaufen und nachrüsten, und Reparaturen kosten 30 % weniger, auch die automatische
+- 🛠️ Neues Gebäude Trockendock: Ein Schiff liegt einen Tag trocken und wird generalüberholt. Danach ist es wie neu und verschleißt 30 Tage lang nur halb so schnell. Den Knopf findest du im Schiffsmenü unter „Zustand“, sobald das Schiff an einer Insel mit Trockendock liegt
 - Beide Gebäude haben eigene 3D-Modelle: eine Helling mit Portalkran und ein gemauertes Becken mit Schleusentor
 - Die Inselübersicht zeigt, wo eine Werft oder ein Trockendock steht
 

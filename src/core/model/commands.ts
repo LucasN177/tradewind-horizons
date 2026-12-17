@@ -26,7 +26,8 @@ export type GameFeature =
   | 'refits'
   | 'seaFog'
   | 'hurricanes'
-  | 'havaries';
+  | 'havaries'
+  | 'landPurchase';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -58,6 +59,8 @@ export type Command =
   | { type: 'upgradePort'; islandId: IslandId }
   /** Adds STORAGE_UPGRADE_STEP units of capacity per good, up to STORAGE_MAX_CAPACITY. */
   | { type: 'upgradeStorage'; islandId: IslandId }
+  /** Clears land on the island for one more build slot (bought slots are limited). */
+  | { type: 'buyBuildSlot'; islandId: IslandId }
   | { type: 'repairShip'; shipId: ShipId }
   | { type: 'setAutoRepair'; shipId: ShipId; enabled: boolean }
   /** Armed security team on board (raid risk down, upkeep up). */

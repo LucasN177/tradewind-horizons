@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import {
+  buildSlotCost,
   constructionCost,
   constructionDiscount,
   countOnIsland,
@@ -37,8 +38,8 @@ function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
   if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
   if (def.guardRadius) parts.push(`🛡️ Keine Piraten im Umkreis von ${def.guardRadius} sm`);
   if (def.stormHarbour) parts.push('⛈️ Schiffe laufen auch im Sturm aus');
-  if (def.shipyard) parts.push('⚓ Schiffe kaufen und nachrüsten · Reparatur −30 %');
-  if (def.dryDock) parts.push('🛠️ Generalüberholung: wie neu, 30 Tage halber Verschleiß');
+  if (def.shipyard) parts.push('⚓ Schiffskauf · Reparatur −30 %');
+  if (def.dryDock) parts.push('🛠️ Generalüberholung');
   if (def.craneUnitsPerHour) parts.push(`🏗️ Hafen mind. ${def.craneUnitsPerHour} Einheiten/h`);
   if (def.coldStorage)
     parts.push(spoilageActive(game) ? '🧊 Kühlware verdirbt nicht' : '🧊 Verderb ist aus');
@@ -71,6 +72,7 @@ function BuildList({
   onBuilt: () => void;
 }) {
   const free = freeBuildSlots(game, island);
+  const slotCost = buildSlotCost(game, island);
   const discount = constructionDiscount(game, definitions);
   const all = Object.values(definitions.buildings);
   const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
@@ -85,10 +87,24 @@ function BuildList({
           💰 Kontostand {formatMoney(game.money)}
         </Chip>
         {discount > 0 ? <Chip>📐 −{discount} % Baukosten</Chip> : null}
+        {slotCost !== null ? (
+          <Button
+            variant="secondary"
+            className="ml-auto"
+            disabled={game.money < slotCost}
+            title="Land erschließen: ein Bauplatz mehr auf dieser Insel"
+            onClick={() => sendCommands([{ type: 'buyBuildSlot', islandId: island.id }])}
+          >
+            🏗️ +1 Bauplatz · {formatMoney(slotCost)}
+          </Button>
+        ) : null}
       </div>
       {free === 0 ? (
         <p className="rounded-lg bg-sun-400/15 px-3 py-2 text-sm text-sun-400">
-          ⚠️ Alle Bauplätze dieser Insel sind belegt. Verkaufe ein Gebäude, um Platz zu schaffen.
+          ⚠️ Alle Bauplätze dieser Insel sind belegt.{' '}
+          {slotCost !== null
+            ? 'Erschließe Land für einen weiteren Bauplatz oder verkaufe ein Gebäude.'
+            : 'Verkaufe ein Gebäude, um Platz zu schaffen; mehr Wohlstand bringt weitere Bauplätze.'}
         </p>
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">

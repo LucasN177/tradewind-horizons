@@ -23,7 +23,7 @@ export type RouteId = string;
 export type ContractId = string;
 export type EffectId = string;
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 export interface Position {
   readonly x: number;
@@ -73,6 +73,8 @@ export interface IslandState {
   prosperity?: number;
   /** Index into PROSPERITY_LEVELS; each level added a build slot. */
   prosperityLevel?: number;
+  /** Build slots bought with money (already counted in buildSlots). */
+  boughtSlots?: number;
   /** Land area for drawing (1 or missing = standard). */
   size?: number;
   /** Short description (generated islands; scenario islands take theirs from the scenario). */
@@ -318,6 +320,8 @@ export interface WorldState {
   hurricanes?: boolean;
   /** Player option: false means ships never break down for good at sea. */
   havaries?: boolean;
+  /** Player option: false means no build slots can be bought. */
+  landPurchase?: boolean;
   fogBanks?: FogBank[];
   storms?: Hurricane[];
   /** Options the world was generated with (endless games started with world settings). */

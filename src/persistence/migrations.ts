@@ -123,7 +123,7 @@ function v7ToV8(state: Json): Json {
  * New deposits and market goods of the scenario reach running games; what an island already has
  * stays untouched. Used by v8 → v9 (0.12.0, cement), v9 → v10 (0.13.0, textiles), v10 → v11
  * (0.14.0, sugar and rum), v11 → v12 (0.15.0, coffee and cocoa), v12 → v13 (0.18.0, fruit) and
- * v13 → v14 (0.21.0, fish farming).
+ * v13 → v14 (0.21.0, fish farming) and v14 → v15 (0.30.0, glass and windows).
  */
 function addScenarioContent(state: Json, schemaVersion: number): Json {
   const scenario = scenarios[String(state.scenarioId)];
@@ -173,6 +173,7 @@ const v10ToV11 = (state: Json): Json => addScenarioContent(state, 11);
 const v11ToV12 = (state: Json): Json => addScenarioContent(state, 12);
 const v12ToV13 = (state: Json): Json => addScenarioContent(state, 13);
 const v13ToV14 = (state: Json): Json => addScenarioContent(state, 14);
+const v14ToV15 = (state: Json): Json => addScenarioContent(state, 15);
 
 export const migrations: Readonly<Record<number, Migration>> = {
   1: v1ToV2,
@@ -188,4 +189,5 @@ export const migrations: Readonly<Record<number, Migration>> = {
   11: v11ToV12,
   12: v12ToV13,
   13: v13ToV14,
+  14: v14ToV15,
 };

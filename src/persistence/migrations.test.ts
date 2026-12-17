@@ -107,6 +107,26 @@ describe('save migrations', () => {
     expect(goods.filter((g) => g === 'crabs' || g === 'smokedFish')).toHaveLength(2);
   });
 
+  it('brings the sand pit, glass and window markets into 0.29 archipelago games', () => {
+    const game = createNewGame(definitions, archipelagoScenario, 9);
+    const wood = game.islands.woodend!;
+    const { sand: _s, ...woodMarket } = wood.market;
+    const haven = game.islands['new-haven']!;
+    const { glass: _g, windows: _w, ...havenMarket } = haven.market;
+    const islands = {
+      ...game.islands,
+      woodend: { ...wood, deposits: ['forestry'], market: woodMarket },
+      'new-haven': { ...haven, market: havenMarket },
+    };
+    const contractTemplates = game.world.contractTemplates.filter((t) => t.good !== 'windows');
+    const world = { ...game.world, contractTemplates };
+    const { state } = decodeSave(encode(14, { ...game, schemaVersion: 14, islands, world }));
+    expect(state.islands.woodend!.deposits).toEqual(['forestry', 'sandPit']);
+    expect(state.islands.woodend!.market.sand).toBeDefined();
+    expect(state.islands['new-haven']!.market.windows).toBeDefined();
+    expect(state.world.contractTemplates.filter((t) => t.good === 'windows')).toHaveLength(1);
+  });
+
   it('brings the orchard, fruit markets and their contracts into 0.15 archipelago games', () => {
     const game = createNewGame(definitions, archipelagoScenario, 8);
     const east = game.islands['east-cape']!;

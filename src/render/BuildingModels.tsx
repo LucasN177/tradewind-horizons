@@ -2238,6 +2238,102 @@ function heavyCrane(): BufferGeometry {
   return b.build();
 }
 
+/** Sand pit: pale dunes cut into terraces, a conveyor belt, a sieve and a loader. */
+function sandPit(): BufferGeometry {
+  const b = new Yard();
+  const sand = '#e2cf98';
+  const sandDark = '#cdb67a';
+  // Dunes and a cut terrace at the back.
+  for (const [x, z, s, h] of [
+    [-0.3, -0.28, 0.5, 0.22],
+    [0.05, -0.34, 0.44, 0.18],
+    [0.32, -0.22, 0.36, 0.14],
+    [-0.1, -0.08, 0.3, 0.08],
+  ] as const)
+    b.add('rock', sand, [x, 0.02, z], [s, h, s * 0.8]);
+  b.add('box', sandDark, [-0.05, 0.05, -0.12], [0.5, 0.1, 0.08]);
+  // Conveyor belt rising to a heap.
+  b.beam('#3e454d', [-0.3, 0.03, 0.1], [0.12, 0.28, 0.12], 0.035);
+  for (const t of [0.2, 0.55, 0.85])
+    b.add(
+      'box',
+      '#3e454d',
+      [-0.3 + 0.42 * t, 0.015 + 0.13 * t, 0.11],
+      [0.012, 0.03 + 0.26 * t, 0.012],
+    );
+  b.add('cone', sand, [0.2, 0.09, 0.14], [0.3, 0.18, 0.3]);
+  // Sieve box on legs.
+  for (const [x, z] of [
+    [-0.42, 0.24],
+    [-0.28, 0.24],
+    [-0.42, 0.36],
+    [-0.28, 0.36],
+  ] as const)
+    b.add('box', C.steelDark, [x, 0.07, z], [0.015, 0.14, 0.015]);
+  b.add('box', '#8a8f94', [-0.35, 0.16, 0.3], [0.18, 0.05, 0.16], [0.25, 0, 0]);
+  // A small yellow wheel loader.
+  b.add('box', '#e8b923', [0.36, 0.06, 0.36], [0.16, 0.06, 0.09]);
+  b.add('box', '#e8b923', [0.39, 0.12, 0.36], [0.07, 0.07, 0.08]);
+  b.add('box', C.glass, [0.39, 0.13, 0.401], [0.05, 0.04, 0.002]);
+  b.add('box', '#5d5d5d', [0.25, 0.04, 0.36], [0.04, 0.05, 0.11]);
+  for (const x of [0.32, 0.42])
+    for (const z of [0.31, 0.41])
+      b.add('cylinder', '#2b2b2b', [x, 0.03, z], [0.05, 0.02, 0.05], [Math.PI / 2, 0, 0]);
+  return b.build();
+}
+
+/** Glassworks: brick hall with a round melting furnace, tall chimney and crates of glass panes. */
+function glassworks(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.06], [1.08, 0.86], '#cfc8b8');
+  b.gable([-0.12, 0, -0.14], [0.56, 0.3, 0.38], { wall: C.brick, roof: C.slate, windows: 3 });
+  // Glass cone (the classic furnace house) behind the hall.
+  b.add('taper', C.brickDark, [0.3, 0.26, -0.2], [0.34, 0.52, 0.34]);
+  b.add('cylinder', C.brickDark, [0.3, 0.6, -0.2], [0.1, 0.18, 0.1]);
+  b.add('box', '#ff9a3c', [0.3, 0.08, -0.025], [0.1, 0.08, 0.01]);
+  b.chimney([-0.32, 0.3, -0.26], 0.38, 0.035, C.brickDark);
+  // Sand heap, coal pile and crates of panes in front.
+  b.add('cone', '#e2cf98', [-0.36, 0.05, 0.26], [0.22, 0.1, 0.22]);
+  b.add('cone', '#2f2f2f', [-0.12, 0.04, 0.3], [0.16, 0.08, 0.16]);
+  for (const [x, z] of [
+    [0.16, 0.24],
+    [0.32, 0.24],
+    [0.24, 0.36],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.05, z], [0.12, 0.1, 0.08]);
+    for (let i = 0; i < 3; i++)
+      b.add('box', '#9fd3e0', [x - 0.03 + i * 0.03, 0.12, z], [0.004, 0.08, 0.07]);
+  }
+  lamp(b, [0.46, 0, 0.4], 0.28);
+  return b.build();
+}
+
+/** Glazier's workshop: timber house with many windows, a rack of finished frames and a cart. */
+function glazier(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.06], [1.0, 0.8], '#d6ccb4');
+  b.gable([-0.06, 0, -0.16], [0.5, 0.28, 0.32], { wall: '#e9dcc0', roof: C.roof, windows: 4 });
+  for (const x of [-0.2, 0.08]) b.window([x, 0.3, -0.16 + 0.16], 'z', 0.06);
+  b.add('box', '#f4f1ea', [-0.06, 0.3, 0.005], [0.18, 0.04, 0.01]);
+  // Rack with window frames leaning against it.
+  b.add('box', C.woodDark, [0.34, 0.1, 0.18], [0.02, 0.2, 0.26]);
+  for (let i = 0; i < 4; i++) {
+    const z = 0.08 + i * 0.065;
+    b.add('box', '#f4f1ea', [0.31, 0.1, z], [0.012, 0.16, 0.055], [0, 0, 0.2]);
+    b.add('box', '#7fb6d6', [0.305, 0.1, z], [0.006, 0.13, 0.04], [0, 0, 0.2]);
+  }
+  // Hand cart with a crate of glass and stacked boards.
+  b.add('box', C.wood, [-0.3, 0.08, 0.26], [0.18, 0.03, 0.12]);
+  for (const z of [0.19, 0.33])
+    b.add('cylinder', C.woodDark, [-0.3, 0.05, z], [0.08, 0.01, 0.08], [Math.PI / 2, 0, 0]);
+  b.add('box', '#9fd3e0', [-0.3, 0.12, 0.26], [0.12, 0.05, 0.08]);
+  for (let i = 0; i < 3; i++)
+    b.add('box', C.woodLight, [0.02, 0.015 + i * 0.02, 0.3], [0.22, 0.015, 0.06]);
+  lamp(b, [-0.44, 0, 0.36]);
+  flowers(b, [0.14, 0, 0.02], 0.2);
+  return b.build();
+}
+
 /** A ship hull lying along z: red underwater body, dark topsides, bow cone, deckhouse and funnel. */
 function hullOnStocks(
   b: Yard,
@@ -2410,6 +2506,9 @@ const MODELS: Record<string, () => BufferGeometry> = {
   heavyCrane,
   shipyard,
   dryDock,
+  sandPit,
+  glassworks,
+  glazier,
   coldStore,
   orchard,
   juicePress,
@@ -2521,6 +2620,9 @@ export function BuildingModel({ type, status }: { type: string; status: Building
       {producing && type === 'housing' ? <Smoke position={[-0.25, 0.5, -0.26]} seed={13} /> : null}
       {producing && type === 'townhouses' ? (
         <Smoke position={[-0.11, 0.94, -0.26]} seed={15} />
+      ) : null}
+      {producing && type === 'glassworks' ? (
+        <Smoke position={[-0.32, 0.72, -0.26]} seed={17} />
       ) : null}
       {producing && type === 'bakery' ? <Smoke position={[0.18, 0.74, -0.1]} /> : null}
       {producing && type === 'cannery' ? <Smoke position={[0.38, 1.02, -0.22]} seed={3} /> : null}

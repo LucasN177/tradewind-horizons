@@ -14,6 +14,7 @@ const icons: Record<string, string> = {
   cocoaPlantation: '🌰',
   orchard: '🍑',
   crabCutter: '🦐',
+  sandPit: '🏜️',
 };
 
 export function depositIcon(deposit: string): string {

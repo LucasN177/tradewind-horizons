@@ -89,6 +89,22 @@ export function affectsMarket(def: BuildingDef): boolean {
   return Boolean(def.marketBonusPercent ?? def.demandBonusPercent);
 }
 
+/** Prices of the build slots that can be bought on one island, in order. */
+export const LAND_SLOT_PRICES: readonly number[] = [8_000_00, 20_000_00];
+
+export function landPurchaseActive(state: Readonly<GameState>): boolean {
+  return state.progress.mode === 'endless' && state.world.landPurchase !== false;
+}
+
+/** Price of the next build slot on the island; null when none can be bought there (any more). */
+export function buildSlotCost(
+  state: Readonly<GameState>,
+  island: Readonly<IslandState>,
+): number | null {
+  if (!landPurchaseActive(state) || !island.unlocked) return null;
+  return LAND_SLOT_PRICES[island.boughtSlots ?? 0] ?? null;
+}
+
 /** Adds prosperity; each new level brings a build slot and better prices. */
 export function addProsperity(ctx: SimContext, island: IslandState, points: number): void {
   island.prosperity = (island.prosperity ?? 0) + points;
