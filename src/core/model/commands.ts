@@ -66,6 +66,8 @@ export type Command =
   | { type: 'setPirates'; enabled: boolean }
   /** Player option: switch a content feature on or off in this game. */
   | { type: 'setFeature'; feature: GameFeature; enabled: boolean }
+  /** Speed of all ships in percent (one of SHIP_SPEED_PERCENT's values). */
+  | { type: 'setShipSpeed'; percent: number }
   /** Hires a new captain for a docked ship (replaces the old one). */
   | { type: 'hireCaptain'; shipId: ShipId }
   /** Fits a refit at a shipyard; needs a free slot and, for some, a blueprint. */

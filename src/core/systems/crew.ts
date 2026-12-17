@@ -133,7 +133,8 @@ export function effectiveShipDef(
     });
     for (const trait of ship.captain.traits) effects.push(TRAIT_EFFECTS[trait]);
   }
-  if (effects.length === 0) return base;
+  const speedFactor = state.world.shipSpeed ?? 100;
+  if (effects.length === 0 && speedFactor === 100) return base;
   const sum = (key: 'speedPercent' | 'fuelPercent' | 'wearPercent' | 'sightBonus') =>
     effects.reduce((total, e) => total + (e[key] ?? 0), 0);
   const gear = Math.max(
@@ -143,7 +144,10 @@ export function effectiveShipDef(
   const sight = sum('sightBonus');
   return {
     ...base,
-    speedPerDay: Math.max(1, Math.round((base.speedPerDay * (100 + sum('speedPercent'))) / 100)),
+    speedPerDay: Math.max(
+      1,
+      Math.round((base.speedPerDay * (100 + sum('speedPercent')) * speedFactor) / 10_000),
+    ),
     fuelPerDay: Math.max(0, Math.round((base.fuelPerDay * (100 + sum('fuelPercent'))) / 100)),
     wearPerDay: Math.max(0, (base.wearPerDay * (100 + sum('wearPercent'))) / 100),
     ...(gear > 0 ? { ownGearUnitsPerHour: gear } : {}),

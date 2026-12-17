@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.28.0 – 2026-12-17
+
+- 💨 Schiffstempo als Einstellung: Normal, ×1,5, ×2 oder ×3 für alle Schiffe. Beim neuen Spiel unter „Welt anpassen“ (Standard ist jetzt ×2), im laufenden Spiel jederzeit unter Einstellungen → „Schiffstempo (dieses Spiel)“
+- Treibstoff und Verschleiß zählen weiter pro Seetag, schnellere Schiffe machen eine Fahrt also auch günstiger
+- Laufende Spielstände fahren weiter mit normalem Tempo, bis du es in den Einstellungen änderst
+
 ## 0.27.2 – 2026-12-17
 
 - 🌫️ Der Kartennebel liegt jetzt auch in der 3D-Welt als Dunstdecke über der unbekannten See

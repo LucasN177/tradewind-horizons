@@ -117,6 +117,18 @@ export const worldOptions: WorldOption[] = [
     ],
   },
   {
+    key: 'shipSpeed',
+    icon: '💨',
+    label: 'Schiffstempo',
+    hint: 'Wie schnell alle Schiffe fahren. Lässt sich im Spiel in den Einstellungen ändern.',
+    choices: [
+      { value: 'normal', label: 'Normal' },
+      { value: 'fast', label: '×1,5' },
+      { value: 'faster', label: '×2' },
+      { value: 'fastest', label: '×3' },
+    ],
+  },
+  {
     key: 'islandPrices',
     icon: '🏝️',
     label: 'Inselpreise',

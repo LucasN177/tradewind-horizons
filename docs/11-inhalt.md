@@ -22,6 +22,8 @@ Alle Werte stehen in `src/data`. Geld in Euro; ein Produktionszyklus dauert 2 Sp
 
 ## Schiffe
 
+Die Tempowerte gelten bei Schiffstempo „Normal“. Die Einstellung „Schiffstempo“ (seit 0.28.0; neue Spiele ×2, wählbar ×1, ×1,5, ×2, ×3, im Spiel jederzeit änderbar) multipliziert sie für alle Schiffe; Treibstoff und Verschleiß bleiben pro Seetag gleich.
+
 | Stufe | Schiff                 | Preis   | Unterhalt/Tag | Ladung | Tempo (Einheiten/Tag) | Treibstoff/Tag | Besonderheit                          |
 | ----- | ---------------------- | ------- | ------------- | ------ | --------------------- | -------------- | ------------------------------------- |
 | 1     | Alter Holzkutter       | 4.000   | 50            | 40     | 440                   | 21             | Verschleißt schneller                 |

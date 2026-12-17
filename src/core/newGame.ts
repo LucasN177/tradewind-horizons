@@ -1,3 +1,4 @@
+import { SHIP_SPEED_PERCENT } from './worldGen.ts';
 import { placeBuilding } from './commands.ts';
 import { nextId } from './context.ts';
 import type { GameDefinitions, ScenarioDef } from './model/definitions.ts';
@@ -56,6 +57,9 @@ export function createNewGame(
       contractDeadlinePercent: 100,
       homeIslandId: homeIslandOf(scenario),
       ...(worldSettings ? { generation: { ...worldSettings } } : {}),
+      ...(worldSettings?.shipSpeed && worldSettings.shipSpeed !== 'normal'
+        ? { shipSpeed: SHIP_SPEED_PERCENT[worldSettings.shipSpeed] }
+        : {}),
     },
     progress: {
       mode: scenario.mode,

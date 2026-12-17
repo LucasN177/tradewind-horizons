@@ -1,4 +1,15 @@
-import { CONTRACT_DEADLINE_OPTIONS, type GameFeature } from '../../core/index.ts';
+import {
+  CONTRACT_DEADLINE_OPTIONS,
+  SHIP_SPEED_PERCENT,
+  type GameFeature,
+} from '../../core/index.ts';
+
+const SHIP_SPEED_TEXT: Record<number, { label: string; text: string }> = {
+  100: { label: 'Normal', text: 'Die Tempowerte der Schiffsklassen' },
+  150: { label: 'Schnell', text: 'Anderthalbfaches Tempo' },
+  200: { label: 'Sehr schnell', text: 'Doppeltes Tempo (Standard für neue Spiele)' },
+  300: { label: 'Rasant', text: 'Dreifaches Tempo' },
+};
 import { sendCommands, updateSettings } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Modal } from '../components/Modal.tsx';
@@ -279,6 +290,30 @@ export function SettingsDialog({
               </div>
               <p className={muted}>
                 Gilt sofort, auch für laufende Verträge, und wird mit dem Spielstand gespeichert.
+              </p>
+            </div>
+          </Card>
+        ) : null}
+        {inGame ? (
+          <Card>
+            <CardTitle icon="💨">Schiffstempo (dieses Spiel)</CardTitle>
+            <div className="space-y-2">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {Object.values(SHIP_SPEED_PERCENT).map((percent) => (
+                  <Choice
+                    key={percent}
+                    name="ship-speed"
+                    checked={(world?.shipSpeed ?? 100) === percent}
+                    onChange={() => sendCommands([{ type: 'setShipSpeed', percent }])}
+                    label={SHIP_SPEED_TEXT[percent]?.label ?? `${percent} %`}
+                    text={SHIP_SPEED_TEXT[percent]?.text ?? ''}
+                  />
+                ))}
+              </div>
+              <p className={muted}>
+                Gilt für alle Schiffe, auch auf laufender Fahrt ab dem nächsten Ablegen. Schneller
+                heißt mehr Fahrten pro Tag; Treibstoff und Verschleiß zählen pro Seetag, eine Fahrt
+                wird also auch billiger.
               </p>
             </div>
           </Card>

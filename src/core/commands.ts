@@ -1,3 +1,4 @@
+import { SHIP_SPEED_PERCENT } from './worldGen.ts';
 import { isStormy } from './systems/hazards.ts';
 import { hasBlueprint } from './systems/blueprints.ts';
 import {
@@ -593,6 +594,12 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!ship) return 'unknown_ship';
       if (!(ship.refits ?? []).includes(command.refit)) return 'not_fitted';
       ship.refits = (ship.refits ?? []).filter((r) => r !== command.refit);
+      return null;
+    }
+
+    case 'setShipSpeed': {
+      if (!Object.values(SHIP_SPEED_PERCENT).includes(command.percent)) return 'invalid_amount';
+      state.world.shipSpeed = command.percent;
       return null;
     }
 

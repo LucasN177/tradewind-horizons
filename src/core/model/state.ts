@@ -306,6 +306,8 @@ export interface WorldState {
   captains?: boolean;
   /** Player option: false switches refits and blueprints off. */
   refits?: boolean;
+  /** Player option: speed of all ships in percent of their class values (missing = 100). */
+  shipSpeed?: number;
   /** Player option: false clears the fog banks at sea. */
   seaFog?: boolean;
   /** Player option: false stops hurricanes. */

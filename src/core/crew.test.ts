@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameDefinitions } from './model/definitions.ts';
 import type { GameState } from './model/state.ts';
 import { createNewGame } from './newGame.ts';
+import { DEFAULT_WORLD_SETTINGS } from './worldGen.ts';
 import { advance, step } from './simulation.ts';
 import {
   CAPTAIN_HIRE_COST,
@@ -144,5 +145,25 @@ describe('refits', () => {
     firstShip(game).refits = ['hull'];
     game.world.refits = false;
     expect(effectiveShipDef(game, defs, firstShip(game))).toBe(defs.ships.boat);
+  });
+});
+
+describe('ship speed setting', () => {
+  it('speeds up every ship and can be changed during the game', () => {
+    const game = newGame();
+    expect(effectiveShipDef(game, defs, firstShip(game)).speedPerDay).toBe(1440);
+    const { state } = step(game, defs, [{ type: 'setShipSpeed', percent: 200 }]);
+    expect(effectiveShipDef(state, defs, firstShip(state)).speedPerDay).toBe(2880);
+    const odd = step(state, defs, [{ type: 'setShipSpeed', percent: 170 }]);
+    expect(odd.events).toContainEqual(expect.objectContaining({ type: 'commandRejected' }));
+  });
+
+  it('new games take it from the world settings', () => {
+    const game = createNewGame(defs, testScenario, 1, {
+      ...DEFAULT_WORLD_SETTINGS,
+      seed: 1,
+    });
+    expect(game.world.shipSpeed).toBe(200);
+    expect(createNewGame(defs, testScenario, 1).world.shipSpeed).toBeUndefined();
   });
 });

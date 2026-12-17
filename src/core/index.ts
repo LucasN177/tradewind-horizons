@@ -10,6 +10,8 @@ export {
   CLASSIC_WORLD_SETTINGS,
   DEFAULT_WORLD_SETTINGS,
   generateWorld,
+  SHIP_SPEED_PERCENT,
+  type ShipSpeed,
   mapScale,
   parseWorldSeed,
   type WorldOptionKey,

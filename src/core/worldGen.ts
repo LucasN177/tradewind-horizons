@@ -35,7 +35,18 @@ export interface WorldSettings {
   startMoney: 'low' | 'normal' | 'high';
   /** Price to develop new islands. */
   islandPrices: 'cheap' | 'normal' | 'expensive';
+  /** How fast all ships sail; can be changed during the game (world.shipSpeed). */
+  shipSpeed?: ShipSpeed;
 }
+
+export type ShipSpeed = 'normal' | 'fast' | 'faster' | 'fastest';
+/** Ship speed in percent of the ship classes' values. */
+export const SHIP_SPEED_PERCENT: Readonly<Record<ShipSpeed, number>> = {
+  normal: 100,
+  fast: 150,
+  faster: 200,
+  fastest: 300,
+};
 
 export type WorldOptionKey = Exclude<keyof WorldSettings, 'seed'>;
 
@@ -51,6 +62,7 @@ export const CLASSIC_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
   events: 'normal',
   startMoney: 'normal',
   islandPrices: 'normal',
+  shipSpeed: 'normal',
 };
 
 /** Preselected for new games: the archipelago as a big world with more and larger islands. */
@@ -65,6 +77,7 @@ export const DEFAULT_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
   events: 'normal',
   startMoney: 'normal',
   islandPrices: 'normal',
+  shipSpeed: 'faster',
 };
 
 const DISTANCE = { compact: 0.75, normal: 1, wide: 1.4, huge: 2 } as const;
