@@ -24,7 +24,7 @@ import { Materials } from '../components/Materials.tsx';
 import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney, harvestSeasons, seasonIcon } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
-import { inputsAvailable } from '../islandHelpers.ts';
+import { BUILD_STAGES, buildingStage, inputsAvailable, type BuildStage } from '../islandHelpers.ts';
 import { planMaterials } from '../materials.ts';
 import { unlockLock } from '../progress.ts';
 
@@ -82,6 +82,13 @@ function BuildList({
     ? buildable.filter((d) => inputsAvailable(game, island, d))
     : buildable;
   const hidden = buildable.length - possible.length;
+  const [chosen, setStage] = useState<BuildStage | null>(null);
+  const stage =
+    chosen ??
+    BUILD_STAGES.find((s) => possible.some((d) => buildingStage(d) === s.id))?.id ??
+    'raw';
+  const inStage = possible.filter((d) => buildingStage(d) === stage);
+  const stageInfo = BUILD_STAGES.find((s) => s.id === stage);
   const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
   return (
     <div className="space-y-4">
@@ -131,8 +138,46 @@ function BuildList({
             : 'Verkaufe ein Gebäude, um Platz zu schaffen; mehr Wohlstand bringt weitere Bauplätze.'}
         </p>
       ) : null}
+      <div
+        role="tablist"
+        aria-label="Verarbeitungsstufe"
+        className="grid grid-cols-4 gap-1 rounded-2xl bg-sea-950/70 p-1"
+      >
+        {BUILD_STAGES.map((s) => {
+          const selected = s.id === stage;
+          const count = possible.filter((d) => buildingStage(d) === s.id).length;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              title={s.text}
+              onClick={() => setStage(s.id)}
+              className={`flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sun-400 ${
+                selected ? 'bg-sun-400 text-sea-950 shadow' : 'text-sand-200/70 hover:bg-white/5'
+              }`}
+            >
+              <span aria-hidden className="text-lg leading-none">
+                {s.icon}
+              </span>
+              <span className="text-center leading-tight">
+                {s.label} ({count})
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {stageInfo ? <p className={muted}>{stageInfo.text}.</p> : null}
+      {inStage.length === 0 ? (
+        <p className={`${card} text-sm text-sand-200/70`}>
+          {onlySupplied
+            ? 'Hier lässt sich auf dieser Stufe nichts versorgen. Nimm den Haken oben heraus, um alles zu sehen.'
+            : 'Auf dieser Stufe gibt es hier nichts zu bauen.'}
+        </p>
+      ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
-        {possible.map((def) => {
+        {inStage.map((def) => {
           const plan = planMaterials(
             island,
             def.materials,
@@ -205,7 +250,7 @@ function BuildList({
           );
         })}
       </ul>
-      {elsewhere.length > 0 ? (
+      {stage === 'raw' && elsewhere.length > 0 ? (
         <Card>
           <CardTitle icon="🔒">Braucht ein Vorkommen, das es hier nicht gibt</CardTitle>
           <ul className="space-y-1.5 text-sm">

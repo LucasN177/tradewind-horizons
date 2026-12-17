@@ -26,3 +26,70 @@ export function inputsAvailable(game: GameState, island: IslandState, def: Build
     return market !== undefined && (market.stock > 0 || market.supplyPerDay > 0);
   });
 }
+
+export type BuildStage = 'raw' | 'first' | 'further' | 'service';
+
+/** Build menu tabs in order. */
+export const BUILD_STAGES: readonly {
+  id: BuildStage;
+  icon: string;
+  label: string;
+  text: string;
+}[] = [
+  { id: 'raw', icon: '🌾', label: 'Rohstoffe', text: 'Gewinnen Rohstoffe ohne Zutaten' },
+  {
+    id: 'first',
+    icon: '⚙️',
+    label: 'Verarbeitung',
+    text: 'Verarbeiten Rohstoffe zu ersten Waren',
+  },
+  {
+    id: 'further',
+    icon: '🏭',
+    label: 'Weiterverarbeitung',
+    text: 'Machen aus verarbeiteten Waren höherwertige',
+  },
+  {
+    id: 'service',
+    icon: '🏛️',
+    label: 'Stadt & Hafen',
+    text: 'Wohnen, Handel, Schutz und Hafen: produzieren keine Waren',
+  },
+];
+
+let goodStages: Map<string, number> | null = null;
+
+/** Processing stage of each good: 0 = raw material, 1 = made from raw materials, and so on. */
+function stagesOfGoods(): Map<string, number> {
+  if (goodStages) return goodStages;
+  const stages = new Map<string, number>();
+  const producers = Object.values(definitions.buildings).filter((b) => b.outputs.length > 0);
+  // Relax until nothing changes; each good takes its cheapest way of being made.
+  for (let round = 0; round < 20; round++) {
+    let changed = false;
+    for (const b of producers) {
+      const inputs = b.inputs.map((i) => stages.get(i.good));
+      if (inputs.some((s) => s === undefined)) continue;
+      const stage = inputs.length === 0 ? 0 : 1 + Math.max(...(inputs as number[]));
+      for (const { good } of b.outputs) {
+        const known = stages.get(good);
+        if (known === undefined || stage < known) {
+          stages.set(good, stage);
+          changed = true;
+        }
+      }
+    }
+    if (!changed) break;
+  }
+  goodStages = stages;
+  return stages;
+}
+
+/** Which build menu tab a building belongs to. */
+export function buildingStage(def: BuildingDef): BuildStage {
+  if (def.outputs.length === 0) return 'service';
+  if (def.inputs.length === 0) return 'raw';
+  const stages = stagesOfGoods();
+  const deepest = Math.max(...def.inputs.map((i) => stages.get(i.good) ?? 0));
+  return deepest === 0 ? 'first' : 'further';
+}

@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.30.2 – 2026-12-17
+
+- 🗂️ Das Baumenü hat Tabs nach Verarbeitungsstufe: Rohstoffe (Farmen, Minen, Plantagen), Verarbeitung (aus Rohstoffen, etwa Mühle, Sägewerk, Glashütte), Weiterverarbeitung (aus verarbeiteten Waren, etwa Bäckerei, Glaserei, Rumbrennerei) und Stadt & Hafen (Wohnen, Handel, Werft, Leuchtturm …). Jeder Tab zeigt, wie viele Gebäude darin stehen; geöffnet wird der erste mit Inhalt
+- 🗺️ Wählst du im Inselwechsler eine andere Insel, schwenkt die Karte auf sie
+
 ## 0.30.1 – 2026-12-17
 
 - 🏝️ Inselwechsler im Inselmenü: Unter dem Inselnamen springst du per Auswahlliste oder mit den Pfeilen ‹ › direkt zur nächsten Insel. Die Hauptinsel steht oben, dann deine Inseln, dann die noch gesperrten. Im Hafen-Blick fliegt die Kamera mit

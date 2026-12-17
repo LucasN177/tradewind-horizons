@@ -1,6 +1,7 @@
 import type { GameState, IslandState } from '../../core/index.ts';
 import { focusIsland, select } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
+import { minimapBridge } from '../../render/minimap.ts';
 import { Button } from '../components/Button.tsx';
 import { switcherIslands } from '../islandHelpers.ts';
 
@@ -10,7 +11,15 @@ export function IslandSwitcher({ game, island }: { game: GameState; island: Isla
   const islands = switcherIslands(game);
   if (islands.length < 2) return null;
   const index = islands.findIndex((i) => i.id === island.id);
-  const go = (id: string) => (portView ? focusIsland(id) : select({ kind: 'island', id }));
+  const go = (id: string) => {
+    if (portView) {
+      focusIsland(id);
+      return;
+    }
+    select({ kind: 'island', id });
+    const target = game.islands[id];
+    if (target) minimapBridge.lookAt?.(target.position.x, target.position.y);
+  };
   const step = (delta: number) => {
     const next = islands[(index + delta + islands.length) % islands.length];
     if (next) go(next.id);

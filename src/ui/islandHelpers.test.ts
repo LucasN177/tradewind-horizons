@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createNewGame } from '../core/index.ts';
 import { archipelagoScenario, definitions } from '../data/index.ts';
-import { inputsAvailable, switcherIslands } from './islandHelpers.ts';
+import { buildingStage, inputsAvailable, switcherIslands } from './islandHelpers.ts';
 
 function game() {
   return createNewGame(definitions, archipelagoScenario, 3);
@@ -29,5 +29,18 @@ describe('build filter', () => {
     home.storage.ore = 5;
     home.storage.coal = 5;
     expect(inputsAvailable(g, home, defs.steelworks!)).toBe(true);
+  });
+});
+
+describe('build stages', () => {
+  it('sorts buildings by how processed their inputs are', () => {
+    const defs = definitions.buildings;
+    expect(buildingStage(defs.farm!)).toBe('raw');
+    expect(buildingStage(defs.sandPit!)).toBe('raw');
+    expect(buildingStage(defs.mill!)).toBe('first');
+    expect(buildingStage(defs.glassworks!)).toBe('first');
+    expect(buildingStage(defs.bakery!)).toBe('further');
+    expect(buildingStage(defs.glazier!)).toBe('further');
+    expect(buildingStage(defs.lighthouse!)).toBe('service');
   });
 });
