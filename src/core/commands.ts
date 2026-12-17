@@ -1,3 +1,4 @@
+import { isDiscovered } from './systems/exploration.ts';
 import { iceBlocking } from './systems/ice.ts';
 import {
   addMoney,
@@ -572,6 +573,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const island = state.islands[command.islandId];
       if (!island) return 'unknown_island';
       if (island.unlocked) return 'already_unlocked';
+      if (!isDiscovered(state, island)) return 'undiscovered';
       if (state.money < island.unlockCost) return 'insufficient_funds';
       spendMoney(state, island.unlockCost, 'investments');
       island.unlocked = true;

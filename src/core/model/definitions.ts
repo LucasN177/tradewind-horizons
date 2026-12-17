@@ -114,6 +114,10 @@ export interface ShipDef {
   readonly patrol?: boolean;
   /** Icebreaker: sails through ice and keeps a frozen port open while docked there. */
   readonly icebreaker?: boolean;
+  /** Sight radius for discovering islands in the fog (default SHIP_SIGHT). */
+  readonly scoutRange?: number;
+  /** Salvage ship: raises wrecks while anchored next to them. */
+  readonly salvage?: boolean;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */

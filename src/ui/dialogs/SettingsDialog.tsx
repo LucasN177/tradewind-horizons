@@ -139,6 +139,18 @@ const FEATURES: readonly {
     text: 'Im Winter frieren die Häfen der Inseln im Norden zu: Kein Schiff kommt hinein oder hinaus, außer ein Eisbrecher liegt dort. Die Hauptinsel bleibt offen. Braucht die Jahreszeiten.',
     requires: 'seasons',
   },
+  {
+    feature: 'fog',
+    icon: '🌫️',
+    label: 'Kartennebel',
+    text: 'Neue Endlosspiele kennen nur die Inseln nahe der Hauptinsel. Schiffe entdecken, was in ihrer Sichtweite liegt, ein Forschungsschiff sieht besonders weit. Inseln im Nebel lassen sich nicht erschließen. Aus: alle Inseln sind bekannt.',
+  },
+  {
+    feature: 'wrecks',
+    icon: '🛳️',
+    label: 'Wracks und Treibgut',
+    text: 'Auf See tauchen für ein paar Tage Funde auf. Treibgut fischt jedes Schiff auf, das vorbeifährt; ein Wrack hebt ein Bergungsschiff, das daneben ankert. Aus: keine Funde.',
+  },
 ];
 
 export function SettingsDialog({

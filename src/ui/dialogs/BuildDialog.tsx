@@ -5,6 +5,7 @@ import {
   countOnIsland,
   freeBuildSlots,
   currentSeason,
+  isDiscovered,
   spoilageActive,
   type BuildingDef,
   type GameState,
@@ -165,7 +166,9 @@ function BuildList({
           <CardTitle icon="🔒">Braucht ein Vorkommen, das es hier nicht gibt</CardTitle>
           <ul className="space-y-1.5 text-sm">
             {elsewhere.map((d) => {
-              const where = Object.values(game.islands).filter((i) => i.deposits.includes(d.id));
+              const where = Object.values(game.islands).filter(
+                (i) => i.deposits.includes(d.id) && isDiscovered(game, i),
+              );
               return (
                 <li key={d.id} className="flex flex-wrap items-center gap-x-2">
                   <span aria-hidden>{buildingIcon(d.id)}</span>

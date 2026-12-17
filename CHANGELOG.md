@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.24.0 – 2026-12-17
+
+- 🌫️ Kartennebel: Neue Endlosspiele kennen nur die Inseln nahe der Hauptinsel. Jedes Schiff entdeckt, was in seiner Sichtweite liegt; die Seekarte zeigt die unbekannte See vernebelt. Inseln im Nebel lassen sich nicht erschließen. Laufende Spielstände kennen weiter alle Inseln
+- 🔭 Forschungsschiff (7.000 €, 10 Bretter): schnell und mit mehr als doppelter Sichtweite. Weiß mit blauem Streifen, Radarkuppel und A-Rahmen am Heck
+- 🛳️ Wracks und 📦 Treibgut tauchen für ein paar Tage auf See auf. Treibgut fischt jedes Schiff auf, das vorbeifährt (400–1.500 €); ein Wrack hebt ein Bergungsschiff, das daneben ankert, in 8 Stunden (4.000–12.000 € und seltene Ladung). Neuer Finanzposten „Bergung und Treibgut“
+- 🛟 Bergungsschiff (9.000 €, 20 Bretter): dunkelblau mit großem Kran, Taucherglocke und Arbeitsboot; das Schiffs-Menü zeigt, wie lange das Heben noch dauert
+- Zwei neue Schalter unter „Inhalte (dieses Spiel)“: „Kartennebel“ sowie „Wracks und Treibgut“
+
 ## 0.23.0 – 2026-12-17
 
 - ❄️ Eis im Winter: Die Häfen der Inseln im Norden frieren den ganzen Winter zu. Schiffe kommen weder hinein noch hinaus und warten („Wartet wegen Eis“), bis das Eis im Frühling schmilzt; Kurse dorthin werden abgelehnt. Die Hauptinsel bleibt offen

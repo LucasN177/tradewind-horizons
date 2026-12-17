@@ -8,6 +8,7 @@ import {
   type MarketGoodState,
 } from './model/state.ts';
 import { createRng } from './rng.ts';
+import { coverInFog } from './systems/exploration.ts';
 import { changeStock } from './systems/storage.ts';
 import { createWeather } from './systems/weather.ts';
 import { REPUTATION_START, timeLimitTick } from './systems/progress.ts';
@@ -131,5 +132,6 @@ export function createNewGame(
     };
   }
 
+  if (scenario.mode === 'endless') coverInFog(state);
   return state;
 }

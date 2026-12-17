@@ -2,6 +2,10 @@ import { useMemo, useState, type MouseEvent } from 'react';
 import {
   guardedAreas,
   isFrozen,
+  isDiscovered,
+  findsActive,
+  fogActive,
+  sightOf,
   piratesActive,
   shipPosition,
   zoneRadius,
@@ -26,12 +30,15 @@ const ISLAND_ENLARGE = 1.3;
 const SUN = '#f5b342';
 const SAND = '#f1e3c2';
 const NIGHT = '#0b1d30';
+/** Clear sea around a known island on the chart (game units). */
+const FOG_CLEAR_RADIUS = 260;
 
 /** Island hit by a click at this point, if any. */
 function islandAt(game: GameState, point: Position): string | null {
   let best: string | null = null;
   let bestDistance = HIT_RADIUS;
   for (const island of Object.values(game.islands)) {
+    if (!isDiscovered(game, island)) continue;
     const d = Math.hypot(island.position.x - point.x, island.position.y - point.y);
     if (d < bestDistance) {
       best = island.id;
@@ -122,7 +129,7 @@ function Chart({ game }: { game: GameState }) {
   const marker = SIZE.marker * unit;
   const grid = Math.max(bounds.width, bounds.height) / 6;
   const home = game.islands[game.world.homeIslandId];
-  const islands = Object.values(game.islands);
+  const islands = Object.values(game.islands).filter((i) => isDiscovered(game, i));
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     const matrix = event.currentTarget.getScreenCTM();
     if (!matrix) return;
@@ -183,6 +190,10 @@ function Chart({ game }: { game: GameState }) {
           }}
         >
           <defs>
+            <radialGradient id="minimap-fog-hole">
+              <stop offset="70%" stopColor="black" />
+              <stop offset="100%" stopColor="white" />
+            </radialGradient>
             <radialGradient id="minimap-sea" cx="50%" cy="45%" r="75%">
               <stop offset="0%" stopColor="#1f5a78" />
               <stop offset="60%" stopColor="#143e5a" />
@@ -420,6 +431,82 @@ function Chart({ game }: { game: GameState }) {
               </g>
             );
           })}
+
+          {/* Fog: dark sea except around known islands and in the ships' sight. */}
+          {fogActive(game) && Object.values(game.islands).some((i) => i.discovered === false) ? (
+            <g pointerEvents="none">
+              <mask id="minimap-fog-mask">
+                <rect
+                  x={bounds.x}
+                  y={bounds.y}
+                  width={bounds.width}
+                  height={bounds.height}
+                  fill="white"
+                />
+                {islands.map((island) => (
+                  <circle
+                    key={`fog-${island.id}`}
+                    cx={island.position.x}
+                    cy={island.position.y}
+                    r={FOG_CLEAR_RADIUS}
+                    fill="url(#minimap-fog-hole)"
+                  />
+                ))}
+                {Object.values(game.ships).map((ship) => {
+                  const p = shipPosition(game, ship);
+                  return (
+                    <circle
+                      key={`fog-${ship.id}`}
+                      cx={p.x}
+                      cy={p.y}
+                      r={sightOf(definitions, ship)}
+                      fill="url(#minimap-fog-hole)"
+                    />
+                  );
+                })}
+              </mask>
+              <rect
+                x={bounds.x}
+                y={bounds.y}
+                width={bounds.width}
+                height={bounds.height}
+                fill="#cfd8de"
+                fillOpacity="0.55"
+                mask="url(#minimap-fog-mask)"
+              />
+            </g>
+          ) : null}
+
+          {/* Wrecks and flotsam. */}
+          {findsActive(game)
+            ? (game.world.finds ?? []).map((find) => (
+                <g key={find.id} pointerEvents="none">
+                  <title>
+                    {find.kind === 'wreck'
+                      ? 'Wrack: Ein Bergungsschiff, das daneben ankert, hebt es'
+                      : 'Treibgut: Ein Schiff, das vorbeifährt, fischt es auf'}
+                  </title>
+                  <circle
+                    cx={find.position.x}
+                    cy={find.position.y}
+                    r={marker * 0.6}
+                    fill={NIGHT}
+                    fillOpacity="0.7"
+                    stroke={find.kind === 'wreck' ? SUN : '#8fdde0'}
+                    strokeWidth={line * 0.8}
+                  />
+                  <text
+                    x={find.position.x}
+                    y={find.position.y + marker * 0.25}
+                    textAnchor="middle"
+                    fontSize={marker * 0.7}
+                    aria-hidden
+                  >
+                    {find.kind === 'wreck' ? '🛳️' : '📦'}
+                  </text>
+                </g>
+              ))
+            : null}
 
           {(() => {
             // Destination of the selected ship's manual course.

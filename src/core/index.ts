@@ -47,6 +47,15 @@ export {
   isNorthern,
 } from './systems/ice.ts';
 export {
+  FIND_RADIUS,
+  findsActive,
+  fogActive,
+  isDiscovered,
+  salvageHoursLeft,
+  SHIP_SIGHT,
+  sightOf,
+} from './systems/exploration.ts';
+export {
   assistedPort,
   distanceBetween,
   ferryTrip,

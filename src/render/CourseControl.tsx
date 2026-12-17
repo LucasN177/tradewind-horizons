@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import { Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
@@ -36,6 +37,7 @@ function targetAt(
   let best: string | null = null;
   let bestRatio = ISLAND_HIT;
   for (const island of Object.values(game.islands)) {
+    if (!isDiscovered(game, island)) continue;
     const p = toWorld(island.position);
     const ratio =
       Math.hypot(p.x - hit.x, p.z - hit.z) / (ISLAND_RADIUS * islandScale(game, island.id));

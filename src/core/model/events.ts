@@ -81,6 +81,15 @@ export type GameEvent = { tick: number } & (
   | { type: 'portsFrozen'; islandIds: IslandId[] }
   | { type: 'portsThawed'; islandIds: IslandId[] }
   | { type: 'shipIcebound'; shipId: ShipId; islandId: IslandId }
+  | { type: 'islandDiscovered'; islandId: IslandId; shipId: ShipId }
+  | { type: 'findAppeared'; findId: string; kind: 'wreck' | 'flotsam' }
+  | { type: 'flotsamCollected'; shipId: ShipId; amount: number }
+  | {
+      type: 'wreckSalvaged';
+      shipId: ShipId;
+      amount: number;
+      goods: { good: GoodId; amount: number }[];
+    }
   /** Refrigerated goods lost in an island's storage today (no cold store there). */
   | { type: 'goodsSpoiled'; islandId: IslandId; lost: { good: GoodId; amount: number }[] }
   | { type: 'shipBrokeDown'; shipId: ShipId }

@@ -454,6 +454,75 @@ function icebreakerGeometry(worn: boolean): BufferGeometry {
   return b.build(hullGeometry(spec));
 }
 
+/** Research ship: slim white hull with a blue band, radar dome, survey mast and an A-frame aft. */
+function researchGeometry(worn: boolean): BufferGeometry {
+  const white = worn ? '#d9d4c8' : palette.hullWhite;
+  const spec: HullSpec = {
+    length: 1.3,
+    beam: 0.42,
+    freeboard: 0.2,
+    draft: 0.14,
+    sheer: 0.08,
+    fineness: 0.3,
+    bottom: '#8e2c23',
+    boot: '#1f4e79',
+    side: white,
+    rail: '#e6e6e6',
+    deck: '#7d858c',
+  };
+  const b = new ShipBuilder();
+  const deck = 0.18;
+  b.add('box', '#1f4e79', [0, 0.19, 0], [0.43, 0.03, 1.2]);
+  b.house(white, [0, deck + 0.08, 0.18], [0.32, 0.16, 0.46]);
+  b.house(white, [0, deck + 0.22, 0.24], [0.28, 0.12, 0.24]);
+  b.add('box', '#1d2b38', [0, deck + 0.24, 0.362], [0.24, 0.045, 0.006]);
+  // Radar dome and a survey mast with antennas.
+  b.add('ball', '#f4f1ea', [0, deck + 0.4, 0.2], [0.14, 0.14, 0.14]);
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.5, 0.32], [0.012, 0.36, 0.012]);
+  b.add('box', '#e6e6e6', [0, deck + 0.6, 0.32], [0.14, 0.01, 0.01]);
+  b.funnel(-0.06, deck + 0.02, '#1f4e79', 0.24);
+  // A-frame over the stern with a yellow survey buoy.
+  for (const x of [-0.16, 0.16])
+    b.add('box', '#f2c94c', [x, deck + 0.16, -0.5], [0.03, 0.32, 0.03]);
+  b.add('box', '#f2c94c', [0, deck + 0.32, -0.5], [0.35, 0.03, 0.03]);
+  b.add('ball', '#f2c94c', [0, deck + 0.08, -0.4], [0.1, 0.1, 0.1]);
+  return b.build(hullGeometry(spec));
+}
+
+/** Salvage ship: sturdy dark-blue workboat with a big crane, a diving bell and a work deck aft. */
+function salvageGeometry(worn: boolean): BufferGeometry {
+  const spec: HullSpec = {
+    length: 1.25,
+    beam: 0.5,
+    freeboard: 0.2,
+    draft: 0.16,
+    sheer: 0.06,
+    fineness: 0.15,
+    bottom: '#8e2c23',
+    boot: '#1d1d1d',
+    side: worn ? '#3b4a5c' : '#24405e',
+    rail: '#f2c94c',
+    deck: '#6c6f63',
+  };
+  const b = new ShipBuilder();
+  const deck = 0.18;
+  b.house(palette.hullWhite, [0, deck + 0.09, 0.32], [0.36, 0.18, 0.3]);
+  b.add('box', '#1d2b38', [0, deck + 0.13, 0.472], [0.3, 0.05, 0.006]);
+  b.add('box', '#d8dcde', [0, deck + 0.19, 0.32], [0.4, 0.02, 0.34]);
+  b.funnel(0.14, deck + 0.02, '#e67e22', 0.28);
+  // Crane: pedestal, slewing house and a long boom reaching over the side.
+  b.add('cylinder16', '#e67e22', [0.1, deck + 0.08, -0.1], [0.12, 0.16, 0.12]);
+  b.add('box', '#e67e22', [0.1, deck + 0.2, -0.1], [0.14, 0.1, 0.14]);
+  b.add('box', '#f2c94c', [0.2, deck + 0.38, -0.18], [0.05, 0.05, 0.7], [0.55, 0.5, 0]);
+  b.add('cylinder', '#2f3338', [0.36, deck + 0.3, -0.44], [0.008, 0.36, 0.008]);
+  // Diving bell, air tanks and a work boat on the after deck.
+  b.add('ball', '#f2c94c', [-0.12, deck + 0.08, -0.36], [0.16, 0.16, 0.16]);
+  for (const x of [-0.18, -0.1])
+    b.add('cylinder', '#c0392b', [x, deck + 0.06, -0.12], [0.05, 0.12, 0.05]);
+  b.add('box', '#e67e22', [-0.1, deck + 0.04, -0.52], [0.16, 0.06, 0.12]);
+  return b.build(hullGeometry(spec));
+}
+
 /** Passenger ferry: white hull, long superstructure with window rows, sun deck, two funnels, lifeboats. */
 function ferryGeometry(worn: boolean): BufferGeometry {
   const b = new ShipBuilder();
@@ -805,6 +874,10 @@ export function ShipModel({ type, condition }: { type: string; condition: number
         return tugGeometry(worn);
       case 'icebreaker':
         return icebreakerGeometry(worn);
+      case 'research':
+        return researchGeometry(worn);
+      case 'salvage':
+        return salvageGeometry(worn);
       case 'patrol':
         return patrolGeometry(worn);
       case 'ferry':
@@ -823,6 +896,8 @@ export function ShipModel({ type, condition }: { type: string; condition: number
       'megaBox',
       'tug',
       'icebreaker',
+      'research',
+      'salvage',
       'ferry',
       'patrol',
     ].includes(type)

@@ -104,9 +104,9 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 | **Ro-Ro-Schiff**                     | Fahrzeuge und Maschinen, sehr schnelle Abfertigung                                               | Autowerk gebaut             | S       |
 | **Großes Containerschiff** ✅ 0.19.0 | Nur zwischen Umschlaghubs, enorme Ladung                                                         | Forschung + zwei Hubs       | S       |
 | **Schlepper** ✅ 0.19.0              | Kein Frachter: hilft anderen Schiffen beim Anlegen, schleppt Havaristen heim (Abschleppen folgt) | Bauplan                     | M       |
-| **Bergungsschiff**                   | Hebt Wracks und Treibgut, findet seltene Teile                                                   | Entdeckung eines Wracks     | M       |
+| **Bergungsschiff** ✅ 0.24.0         | Hebt Wracks und Treibgut, findet seltene Teile                                                   | Entdeckung eines Wracks     | M       |
 | **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                                 | Wohnviertel auf zwei Inseln | M       |
-| **Forschungsschiff**                 | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
+| **Forschungsschiff** ✅ 0.24.0       | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
 | **Patrouillenboot** ✅ 0.20.0        | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
 | **Eisbrecher** ✅ 0.23.0             | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
 
@@ -200,15 +200,15 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 ## 9. Welt, Entdeckung und Ereignisse
 
-| Idee                     | Beschreibung                                                                                                                      | Aufwand |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Kartennebel**          | Nur bekannte Inseln sind sichtbar; Forschungsschiff oder Expeditionsverträge decken auf                                           | M       |
-| **Wracks und Treibgut**  | Auf der Karte auftauchende Fundstellen mit Ablaufzeit; Bergung bringt Geld, Baupläne, Schrott                                     | M       |
-| **Fischgründe**          | Wandernde Schwärme: Fischerei-Ausbeute hängt davon ab, ob der Schwarm in der Nähe ist                                             | M       |
-| **Mehrere Regionen**     | Zweites Meer (Nordmeer mit Eis, Tropen mit Hurrikans); später freischaltbar, mit eigenem Markt                                    | L       |
-| **Story-Ereignisse**     | Kleine Geschichten mit Entscheidung: „Ein Fischer bittet um Hilfe – 2 Stunden Umweg?“ Belohnung: Ansehen, Insel-Gunst             | S       |
-| **Saisonale Ereignisse** | Erntefest (Nachfrage nach Brot und Saft), Regatta (Schiffsrennen um Ansehen), Winterhandel                                        | S       |
-| **Großprojekte**         | Gemeinsamer Ausbau, etwa „Neuer Tiefwasserhafen“: Mengen vieler Waren über mehrere Wochen liefern, Belohnung für die ganze Region | M       |
+| Idee                                              | Beschreibung                                                                                                                      | Aufwand |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Kartennebel** ✅ 0.24.0                         | Nur bekannte Inseln sind sichtbar; Forschungsschiff oder Expeditionsverträge decken auf                                           | M       |
+| **Wracks und Treibgut** ✅ 0.24.0 (ohne Baupläne) | Auf der Karte auftauchende Fundstellen mit Ablaufzeit; Bergung bringt Geld, Baupläne, Schrott                                     | M       |
+| **Fischgründe**                                   | Wandernde Schwärme: Fischerei-Ausbeute hängt davon ab, ob der Schwarm in der Nähe ist                                             | M       |
+| **Mehrere Regionen**                              | Zweites Meer (Nordmeer mit Eis, Tropen mit Hurrikans); später freischaltbar, mit eigenem Markt                                    | L       |
+| **Story-Ereignisse**                              | Kleine Geschichten mit Entscheidung: „Ein Fischer bittet um Hilfe – 2 Stunden Umweg?“ Belohnung: Ansehen, Insel-Gunst             | S       |
+| **Saisonale Ereignisse**                          | Erntefest (Nachfrage nach Brot und Saft), Regatta (Schiffsrennen um Ansehen), Winterhandel                                        | S       |
+| **Großprojekte**                                  | Gemeinsamer Ausbau, etwa „Neuer Tiefwasserhafen“: Mengen vieler Waren über mehrere Wochen liefern, Belohnung für die ganze Region | M       |
 
 ---
 
@@ -238,7 +238,7 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 1. **„Mehr als Geld“, Teil 1:** Baukosten in Waren, Ansehen-Stufen, neue Bau-Kette (Steinbruch, Zement). Macht vorhandene Ketten sofort wertvoller.
 2. **Piraten und Sicherheit:** Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Konvoi, Versicherung. Neue Timing-Entscheidung „Umweg oder Risiko“, sichtbar auf der Seekarte.
 3. ✅ **Verderb und Kühlkette** (0.22.0): Kühlhaus, Obst-Kette, Jahreszeiten.
-4. **Entdeckung:** Kartennebel, Forschungsschiff, Wracks, Bergungsschiff, Baupläne.
+4. ✅ **Entdeckung** (0.24.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff. Baupläne fehlen noch.
 5. **Kapitäne und Nachrüstungen:** Langfristige Bindung an einzelne Schiffe.
 6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel.
 7. **Optional „Seemannsgarn“:** Erst wenn der realistische Kern rund ist.

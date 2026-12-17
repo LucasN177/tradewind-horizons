@@ -100,6 +100,8 @@ const SHIP_ICONS: Record<string, string> = {
   feeder: '🚢',
   tug: '⚓',
   icebreaker: '🧊',
+  research: '🔭',
+  salvage: '🛟',
   ferry: '⛴️',
   bulker: '⛏️',
   megaBox: '🏗️',

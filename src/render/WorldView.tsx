@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +45,7 @@ import { labelElements } from './labels.ts';
 import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
 import { IceFloes } from './IceFloes.tsx';
+import { SeaFinds } from './SeaFinds.tsx';
 import { PirateZones } from './PirateZones.tsx';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
@@ -197,6 +199,8 @@ const SHIP_LENGTH: Record<string, number> = {
   megaBox: 3.1,
   tug: 1.05,
   icebreaker: 1.45,
+  research: 1.3,
+  salvage: 1.25,
   ferry: 1.95,
   patrol: 1.35,
 };
@@ -524,6 +528,15 @@ export function WorldView({
       .sort()
       .join(','),
   );
+  const visibleKey = useGameStore((s) => {
+    const game = s.game;
+    if (!game) return '';
+    return Object.values(game.islands)
+      .filter((i) => isDiscovered(game, i))
+      .map((i) => i.id)
+      .sort()
+      .join(',');
+  });
   const shipKey = useGameStore((s) =>
     Object.keys(s.game?.ships ?? {})
       .sort()
@@ -538,13 +551,15 @@ export function WorldView({
   const calmSpots = useMemo(() => {
     const game = useGameStore.getState().game;
     return game
-      ? Object.values(game.islands).map((i) => ({
-          ...toWorld(i.position),
-          scale: islandScale(game, i.id),
-        }))
+      ? Object.values(game.islands)
+          .filter((i) => isDiscovered(game, i))
+          .map((i) => ({
+            ...toWorld(i.position),
+            scale: islandScale(game, i.id),
+          }))
       : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
-  }, [islandKey]);
+  }, [visibleKey]);
   const center = useMemo(() => {
     const game = useGameStore.getState().game;
     return game ? centroid(game) : { x: 0, z: 0 };
@@ -599,7 +614,7 @@ export function WorldView({
           calmSpots={calmSpots}
         />
       </group>
-      {islandKey
+      {visibleKey
         .split(',')
         .filter(Boolean)
         .map((id) => (
@@ -608,6 +623,7 @@ export function WorldView({
       <Routes />
       <PirateZones />
       <IceFloes />
+      <SeaFinds />
       {showcase ? null : <CourseMarker />}
       {showcase ? null : <CourseControl />}
       {shipKey

@@ -89,6 +89,15 @@ Nur im Endlosspiel mit Jahreszeiten; eigener Schalter „Eis im Winter“ unter 
 - **Eisbrecher** (ab Reederei, 16.000, 15 Stahl, 90 €/Tag, Tempo 600): fährt keine Waren und fährt selbst durchs Eis. Liegt er an einer Insel, bleibt ihr Hafen offen. Roter Rumpf mit Eisgürtel, weißer Aufbau, zwei gelbe Schornsteine, Hubschrauberdeck.
 - Auf der Seekarte liegt ein weißer Eisgürtel um zugefrorene Inseln, in der 3D-Welt Eisfläche und Eisschollen.
 
+## Entdeckung (seit 0.24.0)
+
+Nur im Endlosspiel. Zwei eigene Schalter unter „Inhalte (dieses Spiel)“: „Kartennebel“ sowie „Wracks und Treibgut“.
+
+- **Kartennebel:** Neue Endlosspiele kennen nur Inseln bis 420 Einheiten um die Hauptinsel und alle, die von Anfang an erschlossen sind. Der Rest liegt im Nebel: nicht in der 3D-Welt, nicht auf der Seekarte, nicht erschließbar. Jedes Schiff (auch im Hafen) entdeckt stündlich Inseln im Umkreis von 220 Einheiten, das Forschungsschiff im Umkreis von 520. Entdeckte Inseln bleiben bekannt. Auf der Seekarte ist die See außerhalb der bekannten Inseln und der Sichtweite der Schiffe vernebelt. Spielstände von vor 0.24.0 kennen alle Inseln.
+- **Wracks und Treibgut:** Mit 45 % am Tag erscheint ein Fund auf See (höchstens 4 gleichzeitig, mindestens 110 Einheiten von jeder Insel), zu 30 % ein Wrack. Treibgut bleibt 3 Tage, Wracks 6 Tage; auf der Seekarte 📦 und 🛳️, in der 3D-Welt Kisten und Fässer bzw. ein halb gesunkener Frachter. Treibgut fischt jedes Schiff auf See auf, das bis 45 Einheiten herankommt: 400–1.500 €. Ein Wrack hebt nur ein Bergungsschiff, das bis 45 Einheiten daneben ankert, in 8 Stunden: 4.000–12.000 € und 10–30 Stahl, Kupfer, Elektronik, Rum oder Kaffee (soweit Platz ist). Neuer Finanzposten „Bergung und Treibgut“.
+- **Forschungsschiff** (7.000, 10 Bretter, 45 €/Tag, Tempo 800): fährt keine Waren, sieht 520 Einheiten weit.
+- **Bergungsschiff** (9.000, 20 Bretter, 60 €/Tag, 40 Ladung, Tempo 520): hebt Wracks.
+
 ## Insel und Leben (seit 0.16.0)
 
 Wohnviertel, Stadtviertel und Hotels nehmen Waren aus dem Lager der Insel, zahlen dafür Geld (Finanzposten „Mieten und Gäste“) und bringen Wohlstand. Ohne Waren stehen sie still und zahlen nichts.

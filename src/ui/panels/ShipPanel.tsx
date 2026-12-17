@@ -6,6 +6,11 @@ import {
   SECURITY_TEAM_UPKEEP,
   shipNearbyIsland,
   iceActive,
+  FIND_RADIUS,
+  findsActive,
+  fogActive,
+  salvageHoursLeft,
+  SHIP_SIGHT,
   icyIslands,
   breakdownChance,
   repairCost,
@@ -74,6 +79,54 @@ export function AutoRepairToggle({
       />
       {compact ? 'Auto-Reparatur' : 'Automatisch im Hafen reparieren'}
     </label>
+  );
+}
+
+/* Research and salvage ships. */
+
+function Exploration({ game, ship }: { game: GameState; ship: ShipState }) {
+  const def = definitions.ships[ship.type];
+  if (def?.scoutRange && fogActive(game)) {
+    const hidden = Object.values(game.islands).filter((i) => i.discovered === false).length;
+    return (
+      <Card>
+        <CardTitle icon="🔭">Forschung</CardTitle>
+        <p className={muted}>
+          Entdeckt Inseln im Umkreis von {def.scoutRange} sm, andere Schiffe nur {SHIP_SIGHT} sm.
+          Setze einen Kurs in den Nebel auf der Seekarte.{' '}
+          {hidden > 0
+            ? `Noch ${hidden} ${hidden === 1 ? 'Insel liegt' : 'Inseln liegen'} im Nebel.`
+            : 'Alle Inseln sind entdeckt.'}
+        </p>
+      </Card>
+    );
+  }
+  if (!def?.salvage || !findsActive(game)) return null;
+  const at = ship.location.kind === 'anchored' ? ship.location.position : null;
+  const wreck = at
+    ? (game.world.finds ?? []).find(
+        (f) =>
+          f.kind === 'wreck' && Math.hypot(f.position.x - at.x, f.position.y - at.y) <= FIND_RADIUS,
+      )
+    : undefined;
+  const wrecks = (game.world.finds ?? []).filter((f) => f.kind === 'wreck').length;
+  return (
+    <Card>
+      <CardTitle icon="🛟">Bergung</CardTitle>
+      {wreck ? (
+        <p className="text-sm text-emerald-300">
+          🛳️ Hebt das Wrack: noch {salvageHoursLeft(wreck)} h
+        </p>
+      ) : (
+        <p className={muted}>
+          Setze einen Kurs genau auf ein Wrack (🛳️ auf der Seekarte) und ankere dort; nach einigen
+          Stunden bringt es Geld und seltene Ladung.{' '}
+          {wrecks > 0
+            ? `Gerade ${wrecks === 1 ? 'liegt ein Wrack' : `liegen ${wrecks} Wracks`} auf See.`
+            : 'Gerade liegt kein Wrack auf See.'}
+        </p>
+      )}
+    </Card>
   );
 }
 
@@ -479,6 +532,7 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Condition ship={ship} />
       <Security game={game} ship={ship} />
       <Icebreaker game={game} ship={ship} />
+      <Exploration game={game} ship={ship} />
       <Sell game={game} ship={ship} />
     </div>
   );

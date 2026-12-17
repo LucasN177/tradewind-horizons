@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import { shipPosition, type GameState } from '../core/index.ts';
 import { select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
@@ -25,7 +26,7 @@ export function MapView() {
   const selection = useGameStore((s) => s.selection);
   if (!game) return null;
 
-  const islands = Object.values(game.islands);
+  const islands = Object.values(game.islands).filter((i) => isDiscovered(game, i));
   const ships = Object.values(game.ships).sort((a, b) => a.id.localeCompare(b.id));
   const dockedIndex = new Map<string, number>();
 

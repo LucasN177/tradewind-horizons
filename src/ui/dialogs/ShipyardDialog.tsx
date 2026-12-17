@@ -132,6 +132,12 @@ export function ShipyardDialog({
                         {def.bulkOnly ? (
                           <Stat icon="⛏️" label="Nur Schüttgut" value="Schüttgut" />
                         ) : null}
+                        {def.scoutRange ? (
+                          <Stat icon="🔭" label="Sichtweite" value={`${def.scoutRange} sm`} />
+                        ) : null}
+                        {def.salvage ? (
+                          <Stat icon="🛟" label="Hebt Wracks" value="Bergung" />
+                        ) : null}
                         {def.icebreaker ? (
                           <Stat icon="🧊" label="Fährt durchs Eis" value="Eisbrecher" />
                         ) : null}

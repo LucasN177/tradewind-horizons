@@ -28,6 +28,8 @@ export function soundForEvent(event: GameEvent): SoundName | null {
     case 'goodsSpoiled':
     case 'iceWarning':
       return 'warning';
+    case 'islandDiscovered':
+    case 'wreckSalvaged':
     case 'goalCompleted':
     case 'rankReached':
     case 'islandGrew':

@@ -127,6 +127,7 @@ export const reasonText: Record<RejectionReason, string> = {
   no_cargo: 'Dieses Schiff transportiert keine Waren',
   invalid_target: 'Dorthin kann das Schiff nicht fahren',
   storm: 'Im Sturm läuft kein Schiff aus',
+  undiscovered: 'Die Insel liegt noch im Nebel – erkunde sie zuerst mit einem Schiff',
   frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
@@ -243,6 +244,16 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'seasonChanged':
       return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'islandDiscovered':
+      return `🔭 ${shipName(event.shipId)} hat ${islandName(state, event.islandId)} entdeckt`;
+    case 'findAppeared':
+      return event.kind === 'wreck'
+        ? '🛳️ Ein Wrack wurde gesichtet: Auf der Seekarte markiert, ein Bergungsschiff kann es heben'
+        : '📦 Treibgut gesichtet: Ein Schiff, das vorbeifährt, fischt es auf';
+    case 'flotsamCollected':
+      return `📦 ${shipName(event.shipId)} hat Treibgut aufgefischt: +${formatMoney(event.amount)}`;
+    case 'wreckSalvaged':
+      return `🛳️ ${shipName(event.shipId)} hat ein Wrack gehoben: +${formatMoney(event.amount)}${event.goods.map((g) => `, ${formatNumber(g.amount)} ${goodName(g.good)}`).join('')}`;
     case 'iceWarning':
       return `❄️ In ${event.days} Tagen frieren die Häfen von ${islandList(event.islandIds)} zu. Ein Eisbrecher hält sie offen`;
     case 'portsFrozen':

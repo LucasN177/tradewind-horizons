@@ -77,6 +77,8 @@ export interface IslandState {
   size?: number;
   /** Short description (generated islands; scenario islands take theirs from the scenario). */
   description?: string;
+  /** False while the island lies in the fog (endless games); missing = known. */
+  discovered?: boolean;
 }
 
 export type BuildingStatus =
@@ -210,6 +212,17 @@ export interface EffectState {
   endTick: number;
 }
 
+/** Something to salvage at sea: flotsam any ship picks up, wrecks need a salvage ship. */
+export interface SeaFind {
+  id: string;
+  kind: 'wreck' | 'flotsam';
+  position: Position;
+  /** Gone at this tick if nobody salvaged it. */
+  expiresTick: number;
+  /** Wrecks: ticks a salvage ship has worked on it. */
+  progress?: number;
+}
+
 /** A pirate hunting ground: drifts towards `target`, radius grows with strength (0–100). */
 export interface PirateZone {
   id: string;
@@ -241,6 +254,12 @@ export interface WorldState {
   spoilage?: boolean;
   /** Player option: false keeps the northern ports open in winter. */
   ice?: boolean;
+  /** Player option: false lifts the fog; every island is known. */
+  fog?: boolean;
+  /** Player option: false stops wrecks and flotsam from appearing. */
+  wrecks?: boolean;
+  /** Wrecks and flotsam at sea. */
+  finds?: SeaFind[];
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }
@@ -263,7 +282,9 @@ export type FinanceCategory =
   /** Rent from housing and money from hotel guests. */
   | 'rent'
   /** Fares paid by ferry passengers. */
-  | 'fares';
+  | 'fares'
+  /** Money from flotsam and raised wrecks. */
+  | 'salvage';
 
 export interface FinanceTotals {
   income: number;

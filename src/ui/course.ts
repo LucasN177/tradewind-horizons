@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import type { GameState, ShipTarget } from '../core/index.ts';
 import { setCourse } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
@@ -14,6 +15,7 @@ export function svgTarget(
   let best: string | null = null;
   let bestDistance = islandRadius;
   for (const island of Object.values(game.islands)) {
+    if (!isDiscovered(game, island)) continue;
     const d = Math.hypot(island.position.x - p.x, island.position.y - p.y);
     if (d < bestDistance) {
       best = island.id;

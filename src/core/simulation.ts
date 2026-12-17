@@ -12,6 +12,7 @@ import { checkPirates, updatePirateZones } from './systems/pirates.ts';
 import { updateFuelPrice } from './systems/fuel.ts';
 import { runProduction } from './systems/production.ts';
 import { announceIce } from './systems/ice.ts';
+import { discoverIslands, salvageFinds, updateFinds } from './systems/exploration.ts';
 import { announceSeason, spoilGoods } from './systems/seasons.ts';
 import { updateWeather } from './systems/weather.ts';
 import { checkBankruptcy, checkGoals, checkTimeLimit } from './systems/progress.ts';
@@ -45,6 +46,8 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
   if (ctx.state.tick % TICKS_PER_HOUR === 0) {
     runSellOrders(ctx);
     checkPirates(ctx);
+    discoverIslands(ctx);
+    salvageFinds(ctx);
     checkGoals(ctx);
   }
   if (isStartOfDay(ctx.state.tick)) {
@@ -57,6 +60,7 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
     updateFuelPrice(ctx);
     rollWorldEvent(ctx);
     updatePirateZones(ctx);
+    updateFinds(ctx);
     offerContracts(ctx);
   }
 }

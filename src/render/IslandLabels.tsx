@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import { useGameStore } from '../state/store.ts';
 import { depositIcons } from './deposits.ts';
 import { labelElements } from './labels.ts';
@@ -42,11 +43,15 @@ function Label({ id }: { id: string }) {
 
 /** DOM labels positioned by the 3D view's label projector. */
 export function IslandLabels() {
-  const ids = useGameStore((s) =>
-    Object.keys(s.game?.islands ?? {})
+  const ids = useGameStore((s) => {
+    const game = s.game;
+    if (!game) return '';
+    return Object.values(game.islands)
+      .filter((i) => isDiscovered(game, i))
+      .map((i) => i.id)
       .sort()
-      .join(','),
-  );
+      .join(',');
+  });
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {ids
