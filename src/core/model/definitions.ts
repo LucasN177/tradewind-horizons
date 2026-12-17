@@ -9,6 +9,12 @@ export type BuildingTypeId = string;
 export type ShipTypeId = string;
 export type ScenarioId = string;
 
+/** Seasons of the year (endless games with seasons switched on). */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+/** A value per season in percent of the normal value (100 = unchanged). */
+export type SeasonTable = Readonly<Record<Season, number>>;
+
 export interface GoodAmount {
   readonly good: GoodId;
   readonly amount: number;
@@ -21,6 +27,10 @@ export interface GoodDef {
   readonly refrigerated?: boolean;
   /** Loose bulk cargo (grain, ore, coal …): the only cargo bulk carriers take. */
   readonly bulk?: boolean;
+  /** Share of the island stock that spoils per day without a cold store (percent). */
+  readonly spoilPercentPerDay?: number;
+  /** Market demand per season (percent of normal); averages 100 over the year. */
+  readonly seasonalDemand?: SeasonTable;
 }
 
 export interface BuildingDef {
@@ -58,6 +68,10 @@ export interface BuildingDef {
   readonly costDiscountPercent?: number;
   /** Coast guard: no pirate raids within this distance of the island. */
   readonly guardRadius?: number;
+  /** Cold store: refrigerated goods in the island's storage do not spoil. */
+  readonly coldStorage?: boolean;
+  /** Harvest per season (percent of the outputs); 0 = no harvest, the building waits. */
+  readonly seasonalOutput?: SeasonTable;
 }
 
 export interface ShipDef {

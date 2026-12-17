@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.22.0 – 2026-12-17
+
+- 🍂 Jahreszeiten im Endlosspiel: Frühling, Sommer, Herbst und Winter mit je 10 Tagen; die obere Leiste zeigt die Jahreszeit und wie lange sie noch dauert
+- Ernte nach Jahreszeit: Obstplantagen ernten nur im Sommer und Herbst, dann doppelt so viel; Getreidefarmen bringen im Sommer und Herbst mehr, im Winter und Frühling weniger. Das Baumenü zeigt den aktuellen Ertrag
+- Nachfrage nach Jahreszeit: Saft und Früchte im Sommer, Kohle, Kleidung, Schokolade und Konfitüre im Winter. Im Herbst und Winter stürmt es öfter
+- 🦠 Verderb: Frischfisch, Früchte und Krabben verderben im Insellager jeden Tag ein Stück, im Sommer schneller; das Lager zeigt, wie viel. Auf dem Kühlschiff und beim Nachrechnen nach einer Pause verdirbt nichts
+- 🧊 Kühlhaus (4.500 €, 20 Bretter): Auf der Insel verdirbt keine Kühlware mehr. Weiße Kühlhalle mit Laderampe, drehenden Lüftern auf dem Dach und Kühlcontainer
+- Neu in den Einstellungen: „Inhalte (dieses Spiel)“ mit je einem Schalter für Piraten, Jahreszeiten sowie Verderb und Kühlkette. Laufende Endlosspiele haben beides gleich an und können es dort abschalten; die Kampagne bleibt ohne
+
 ## 0.21.0 – 2026-12-16
 
 - Fischerei, Stufe 2: 🐠 Fischfarm züchtet Frischfisch ohne Fischgründe (2 Getreide als Futter → 2 Frischfisch), 🦐 Krabbenkutter fängt Krabben, 🔥 Räucherei macht aus 3 Frischfisch und 1 Rundholz 2 Räucherfisch

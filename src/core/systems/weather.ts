@@ -2,6 +2,7 @@ import { emit, sortedKeys, type SimContext } from '../context.ts';
 import type { WeatherKind, WeatherState } from '../model/state.ts';
 import { nextInt, type RngState } from '../rng.ts';
 import { TICKS_PER_HOUR } from '../time.ts';
+import { seasonalPercent, STORM_BY_SEASON } from './seasons.ts';
 
 /** Weather changes in fixed periods; the forecast covers the next day. */
 export const WEATHER_PERIOD_TICKS = 6 * TICKS_PER_HOUR;
@@ -52,6 +53,7 @@ export function createWeather(
 export function updateWeather(ctx: SimContext): void {
   const { state } = ctx;
   if (state.tick % WEATHER_PERIOD_TICKS !== 0) return;
+  const stormPercent = seasonalPercent(state, STORM_BY_SEASON);
   for (const id of sortedKeys(state.islands)) {
     const island = state.islands[id];
     if (!island) continue;
@@ -59,7 +61,8 @@ export function updateWeather(ctx: SimContext): void {
     const before = weather.current;
     weather.current = weather.forecast.shift() ?? 'calm';
     const last = weather.forecast[weather.forecast.length - 1] ?? weather.current;
-    const [kind, next] = nextWeather(last, weather.windRisk, weather.stormRisk, state.rng);
+    const stormRisk = Math.round((weather.stormRisk * stormPercent) / 100);
+    const [kind, next] = nextWeather(last, weather.windRisk, stormRisk, state.rng);
     weather.forecast.push(kind);
     state.rng = next;
     if (weather.current === 'storm' && before !== 'storm') {

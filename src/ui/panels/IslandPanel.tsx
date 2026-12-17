@@ -18,6 +18,9 @@ import {
   portLevelDef,
   portQueue,
   sellPrice,
+  hasColdStore,
+  spoilageActive,
+  spoilPercent,
   STORAGE_MAX_CAPACITY,
   STORAGE_UPGRADE_STEP,
   storageUpgradeCost,
@@ -359,6 +362,12 @@ function Storage({ game, island }: { game: GameState; island: IslandState }) {
         {goods.map((good) => {
           const amount = island.storage[good] ?? 0;
           const full = amount >= island.storageCapacity;
+          const spoil = spoilPercent(game, definitions, island, good);
+          const chilled =
+            spoil === 0 &&
+            (definitions.goods[good]?.spoilPercentPerDay ?? 0) > 0 &&
+            spoilageActive(game) &&
+            hasColdStore(game, definitions, island);
           return (
             <li key={good} className="rounded-xl bg-sea-950/60 px-3 py-2">
               <div className="flex items-center gap-2">
@@ -374,6 +383,15 @@ function Storage({ game, island }: { game: GameState; island: IslandState }) {
                   </span>
                 </span>
               </div>
+              {spoil > 0 && amount > 0 ? (
+                <div
+                  className="mt-1 text-xs text-sun-400"
+                  title="Ein Kühlhaus hält Kühlware frisch"
+                >
+                  🦠 verdirbt {spoil} % am Tag
+                </div>
+              ) : null}
+              {chilled ? <div className={`mt-1 ${muted}`}>🧊 im Kühlhaus</div> : null}
               <div className="mt-1.5">
                 <ProgressBar value={amount / island.storageCapacity} />
               </div>
@@ -424,6 +442,7 @@ const STATUS_STYLE: Record<BuildingStatus, { icon: string; className: string }> 
   missing_input: { icon: '⚠️', className: 'bg-sun-400/15 text-sun-400' },
   output_blocked: { icon: '📦', className: 'bg-sun-400/15 text-sun-400' },
   paused: { icon: '⏸️', className: 'bg-white/10 text-sand-200/70' },
+  off_season: { icon: '🍂', className: 'bg-white/10 text-sand-200/70' },
 };
 
 function Buildings({ game, island }: { game: GameState; island: IslandState }) {

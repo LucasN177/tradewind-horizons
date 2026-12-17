@@ -1890,6 +1890,69 @@ function coastGuard(): BufferGeometry {
   return b.build();
 }
 
+/** Kühlhaus: insulated white hall with ribbed panels, cooling units on the roof, loading dock. */
+function coldStore(): BufferGeometry {
+  const b = new Yard();
+  const white = '#eef2f4';
+  const blue = '#2c6e9b';
+  const panel = '#d4dde2';
+  paving(b, [0, 0, 0.12], [1.08, 0.78], C.concrete);
+  // Hall with a flat roof, a blue band and vertical panel ribs on the front and sides.
+  b.add('box', white, [0, 0.2, -0.12], [0.86, 0.4, 0.5]);
+  b.add('box', '#c5ced3', [0, 0.41, -0.12], [0.9, 0.025, 0.54]);
+  b.add('box', blue, [0, 0.34, 0.131], [0.86, 0.05, 0.006]);
+  for (let i = 0; i < 9; i++) {
+    const x = -0.4 + i * 0.1;
+    b.add('box', panel, [x, 0.17, 0.132], [0.008, 0.28, 0.006]);
+  }
+  for (const side of [-1, 1])
+    for (let i = 0; i < 5; i++)
+      b.add('box', panel, [side * 0.432, 0.2, -0.32 + i * 0.1], [0.006, 0.36, 0.008]);
+  // Snowflake sign on the band.
+  b.add('box', white, [0.3, 0.34, 0.136], [0.05, 0.008, 0.004]);
+  b.add('box', white, [0.3, 0.34, 0.136], [0.05, 0.008, 0.004], [0, 0, Math.PI / 3]);
+  b.add('box', white, [0.3, 0.34, 0.136], [0.05, 0.008, 0.004], [0, 0, -Math.PI / 3]);
+  // Two roll-up doors behind a raised loading dock with yellow bumpers.
+  for (const x of [-0.24, 0.0]) {
+    b.add('box', '#9aa7ae', [x, 0.15, 0.134], [0.16, 0.2, 0.006]);
+    for (let k = 0; k < 4; k++)
+      b.add('box', '#7f8c93', [x, 0.08 + k * 0.045, 0.138], [0.16, 0.006, 0.004]);
+    b.add('box', '#f2c94c', [x - 0.09, 0.06, 0.25], [0.02, 0.04, 0.02]);
+    b.add('box', '#f2c94c', [x + 0.09, 0.06, 0.25], [0.02, 0.04, 0.02]);
+  }
+  b.add('box', C.concrete, [-0.12, 0.04, 0.2], [0.5, 0.08, 0.14]);
+  // Cooling units on the roof: boxes with dark fan grilles (the fans turn separately).
+  for (const x of [-0.26, 0.04]) {
+    b.add('box', '#b9c3c8', [x, 0.47, -0.16], [0.22, 0.1, 0.16]);
+    for (const dx of [-0.05, 0.05])
+      b.add('cylinder16', '#2f3338', [x + dx, 0.522, -0.16], [0.085, 0.006, 0.085]);
+  }
+  b.add('cylinder', C.steel, [0.3, 0.5, -0.3], [0.03, 0.18, 0.03]);
+  b.beam(C.steel, [0.3, 0.42, -0.3], [0.3, 0.42, -0.1], 0.012);
+  // Reefer container with its machinery end, pallets of fish boxes and fruit crates.
+  b.add('box', blue, [0.34, 0.1, 0.24], [0.2, 0.18, 0.4], [0, 0.08, 0]);
+  b.add('box', '#d4dde2', [0.36, 0.1, 0.45], [0.18, 0.16, 0.012], [0, 0.08, 0]);
+  for (const [x, z, c] of [
+    [-0.4, 0.32, '#e8eef2'],
+    [-0.4, 0.42, '#e8eef2'],
+    [-0.28, 0.38, '#d9822b'],
+  ] as const) {
+    b.add('box', C.woodLight, [x, 0.012, z], [0.09, 0.024, 0.08]);
+    b.add('box', c, [x, 0.05, z], [0.08, 0.05, 0.07]);
+  }
+  for (let i = 0; i < 3; i++)
+    b.add('ball', '#e8873a', [-0.3 + i * 0.022, 0.085, 0.38], [0.02, 0.02, 0.02]);
+  lamp(b, [0.14, 0, 0.42]);
+  return b.build();
+}
+
+function coolingFan(): BufferGeometry {
+  const b = new Yard();
+  for (let k = 0; k < 3; k++)
+    b.add('box', '#8a959b', [0, 0, 0], [0.07, 0.004, 0.014], [0, (k / 3) * Math.PI, 0]);
+  return b.build();
+}
+
 function radarAntenna(): BufferGeometry {
   const b = new Yard();
   b.add('box', '#e6e6e6', [0, 0, 0], [0.3, 0.03, 0.03]);
@@ -2107,6 +2170,7 @@ const MODELS: Record<string, () => BufferGeometry> = {
   shippingOffice,
   designOffice,
   coastGuard,
+  coldStore,
   orchard,
   juicePress,
   jamKitchen,
@@ -2171,6 +2235,20 @@ export function BuildingModel({ type, status }: { type: string; status: Building
             geometry={cachedGeometry('building-guard-flag', guardFlag)}
             position={[0.508, 0.66, 0.42]}
           />
+        </>
+      ) : null}
+      {type === 'coldStore' ? (
+        <>
+          {[-0.31, -0.21, -0.01, 0.09].map((x) => (
+            <Spinner
+              key={x}
+              geometry={cachedGeometry('building-cooling-fan', coolingFan)}
+              position={[x, 0.528, -0.16]}
+              axis="y"
+              speed={6}
+              active
+            />
+          ))}
         </>
       ) : null}
       {type === 'designOffice' ? (

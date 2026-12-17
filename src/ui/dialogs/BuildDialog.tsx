@@ -4,6 +4,8 @@ import {
   constructionDiscount,
   countOnIsland,
   freeBuildSlots,
+  currentSeason,
+  spoilageActive,
   type BuildingDef,
   type GameState,
   type IslandState,
@@ -18,13 +20,13 @@ import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { Materials } from '../components/Materials.tsx';
 import { Recipe } from '../components/Recipe.tsx';
-import { formatDuration, formatMoney } from '../format.ts';
+import { formatDuration, formatMoney, harvestSeasons, seasonIcon } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
 import { rankLock } from '../progress.ts';
 
 /** What a building without goods output does: rent, growth or a lasting bonus. */
-function Effects({ def }: { def: BuildingDef }) {
+function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
   const parts: string[] = [];
   if (def.incomePerCycle) parts.push(`💰 +${formatMoney(def.incomePerCycle)}`);
   if (def.growthPerCycle) parts.push(`🌇 +${def.growthPerCycle} Wohlstand`);
@@ -33,6 +35,14 @@ function Effects({ def }: { def: BuildingDef }) {
   if (def.headquarters) parts.push('⚓ Werft · +Ansehen');
   if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
   if (def.guardRadius) parts.push(`🛡️ Keine Piraten im Umkreis von ${def.guardRadius} sm`);
+  if (def.coldStorage)
+    parts.push(spoilageActive(game) ? '🧊 Kühlware verdirbt nicht' : '🧊 Verderb ist aus');
+  const season = currentSeason(game);
+  if (def.seasonalOutput && season) {
+    const table = def.seasonalOutput;
+    if (Object.values(table).some((p) => p === 0)) parts.push(`🧺 Ernte: ${harvestSeasons(table)}`);
+    if (table[season] !== 100) parts.push(`${seasonIcon[season]} jetzt ${table[season]} % Ertrag`);
+  }
   if (parts.length === 0) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-sun-400">
@@ -109,7 +119,7 @@ function BuildList({
               <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
                 <span className="inline-flex flex-wrap items-center gap-1.5">
                   <Recipe inputs={def.inputs} outputs={def.outputs} />
-                  <Effects def={def} />
+                  <Effects def={def} game={game} />
                 </span>
                 {def.inputs.length > 0 || def.outputs.length > 0 ? (
                   <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>

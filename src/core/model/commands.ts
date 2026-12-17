@@ -13,6 +13,9 @@ import type {
 export type ShipTarget =
   { kind: 'island'; islandId: IslandId } | { kind: 'point'; position: Position };
 
+/** Content that can be switched on and off per game (a flag in WorldState; missing = on). */
+export type GameFeature = 'pirates' | 'seasons' | 'spoilage';
+
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
   | { type: 'buildBuilding'; islandId: IslandId; buildingType: BuildingTypeId }
@@ -49,6 +52,8 @@ export type Command =
   | { type: 'setSecurityTeam'; shipId: ShipId; enabled: boolean }
   /** Player option: pirates on or off in this game. */
   | { type: 'setPirates'; enabled: boolean }
+  /** Player option: switch a content feature on or off in this game. */
+  | { type: 'setFeature'; feature: GameFeature; enabled: boolean }
   /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among ships. */
   | { type: 'renameShip'; shipId: ShipId; name: string }
   | { type: 'acceptContract'; contractId: ContractId }

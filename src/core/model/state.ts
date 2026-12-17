@@ -79,7 +79,13 @@ export interface IslandState {
   description?: string;
 }
 
-export type BuildingStatus = 'producing' | 'missing_input' | 'output_blocked' | 'paused';
+export type BuildingStatus =
+  | 'producing'
+  | 'missing_input'
+  | 'output_blocked'
+  | 'paused'
+  /** Harvest building outside its harvest season (seasons switched on). */
+  | 'off_season';
 
 export interface BuildingState {
   id: BuildingId;
@@ -228,6 +234,10 @@ export interface WorldState {
   pirateZones?: PirateZone[];
   /** Set once the first zones were placed; later ones appear one at a time. */
   pirateZonesSeeded?: boolean;
+  /** Player option: false switches seasons off (harvests, demand and storms by season). */
+  seasons?: boolean;
+  /** Player option: false switches spoilage of refrigerated goods in storage off. */
+  spoilage?: boolean;
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }

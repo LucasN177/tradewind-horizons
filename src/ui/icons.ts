@@ -68,6 +68,7 @@ const BUILDING_ICONS: Record<string, string> = {
   shippingOffice: '🏢',
   designOffice: '📐',
   coastGuard: '🗼',
+  coldStore: '🧊',
   orchard: '🍑',
   juicePress: '🧃',
   jamKitchen: '🍯',

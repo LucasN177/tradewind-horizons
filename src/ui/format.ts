@@ -13,6 +13,7 @@ import {
   type GoalDef,
   type LossReason,
   type RejectionReason,
+  type Season,
 } from '../core/index.ts';
 import { definitions } from '../data/index.ts';
 
@@ -65,7 +66,32 @@ export const buildingStatusText: Record<BuildingStatus, string> = {
   missing_input: 'Rohstoffe fehlen',
   output_blocked: 'Lager voll',
   paused: 'Pausiert',
+  off_season: 'Keine Erntezeit',
 };
+
+export const seasonName: Record<Season, string> = {
+  spring: 'Frühling',
+  summer: 'Sommer',
+  autumn: 'Herbst',
+  winter: 'Winter',
+};
+
+export const seasonIcon: Record<Season, string> = {
+  spring: '🌸',
+  summer: '☀️',
+  autumn: '🍂',
+  winter: '❄️',
+};
+
+/** "Sommer und Herbst": the seasons in which a table is above zero. */
+export function harvestSeasons(table: Readonly<Record<Season, number>>): string {
+  const names = (Object.keys(seasonName) as Season[])
+    .filter((s) => table[s] > 0)
+    .map((s) => seasonName[s]);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} und ${names[names.length - 1]}`
+    : (names[0] ?? '');
+}
 
 export const reasonText: Record<RejectionReason, string> = {
   unknown_island: 'Unbekannte Insel',
@@ -151,6 +177,13 @@ export function effectText(kind: EffectKind, good: string | null): string {
     : 'Hafenstreik: keine Abfertigung';
 }
 
+const SEASON_HINT: Record<Season, string> = {
+  spring: ': Felder wachsen wieder',
+  summer: ': Obsternte, Saft ist gefragt, Kühlware verdirbt schneller',
+  autumn: ': Obsternte, mehr Stürme',
+  winter: ': keine Obsternte, Kohle und Kleidung gefragt, mehr Stürme',
+};
+
 /** Human-readable text for the event log; null hides the event. */
 export function describeEvent(state: GameState, event: GameEvent): string | null {
   const contractLabel = (id: string) => {
@@ -205,6 +238,10 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${shipName(event.shipId)} wartet wegen Sturm in ${islandName(state, event.islandId)}`;
     case 'stormStarted':
       return `Sturm über ${islandName(state, event.islandId)}`;
+    case 'seasonChanged':
+      return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'goodsSpoiled':
+      return `🦠 ${islandName(state, event.islandId)}: ${event.lost.map((l) => `${formatNumber(l.amount)} ${goodName(l.good)}`).join(', ')} verdorben. Ein Kühlhaus hält Kühlware frisch`;
     case 'shipRaided':
       return event.ransom > 0
         ? `☠️ Piraten haben ${shipName(event.shipId)} geentert: ${formatMoney(event.ransom)} Lösegeld`

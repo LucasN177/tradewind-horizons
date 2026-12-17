@@ -2,6 +2,7 @@ import { emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import { demandMultiplier } from './effects.ts';
 import { updateMarketDaily } from './market.ts';
 import { securityUpkeep } from './pirates.ts';
+import { seasonalPercent } from './seasons.ts';
 import { portUpkeep } from './ports.ts';
 
 export function payUpkeep(ctx: SimContext): void {
@@ -25,14 +26,19 @@ export function payUpkeep(ctx: SimContext): void {
 }
 
 export function updateMarkets(ctx: SimContext): void {
-  const { state } = ctx;
+  const { state, defs } = ctx;
   for (const islandId of sortedKeys(state.islands)) {
     const island = state.islands[islandId];
     if (!island) continue;
     for (const good of sortedKeys(island.market)) {
       const market = island.market[good];
       if (market) {
-        state.rng = updateMarketDaily(market, state.rng, demandMultiplier(ctx, islandId, good));
+        const season = seasonalPercent(state, defs.goods[good]?.seasonalDemand) / 100;
+        state.rng = updateMarketDaily(
+          market,
+          state.rng,
+          demandMultiplier(ctx, islandId, good) * season,
+        );
       }
     }
   }

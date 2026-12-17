@@ -521,6 +521,11 @@ function apply(ctx: SimContext, command: Command): Result {
       return null;
     }
 
+    case 'setFeature': {
+      state.world[command.feature] = command.enabled;
+      return null;
+    }
+
     case 'setAutoRepair': {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';

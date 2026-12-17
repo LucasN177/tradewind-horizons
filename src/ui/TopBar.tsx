@@ -2,9 +2,9 @@ import { openMenu, setSpeed } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
-import { BANKRUPTCY_DAYS } from '../core/index.ts';
+import { BANKRUPTCY_DAYS, currentSeason, daysLeftInSeason } from '../core/index.ts';
 import { currentRank, daysLeft } from './progress.ts';
-import { formatClock, formatMoney } from './format.ts';
+import { formatClock, formatMoney, seasonIcon, seasonName } from './format.ts';
 import { useOnlineStatus } from './useOnlineStatus.ts';
 
 const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: '5×' };
@@ -28,6 +28,8 @@ export function TopBar({
   if (!game) return null;
   const offers = Object.values(game.contracts).filter((c) => c.status === 'offered').length;
   const { progress } = game;
+  const season = currentSeason(game);
+  const seasonDaysLeft = daysLeftInSeason(game.tick);
   const { rank } = currentRank(game);
   const left = daysLeft(game);
   const daysToBankruptcy = BANKRUPTCY_DAYS - progress.negativeDays;
@@ -45,6 +47,13 @@ export function TopBar({
         </button>
         <div className="text-xs text-sand-200/60 tabular-nums">
           {formatClock(game.tick)}
+          {season ? (
+            <span
+              title={`${seasonName[season]}: noch ${seasonDaysLeft} ${seasonDaysLeft === 1 ? 'Tag' : 'Tage'}`}
+            >
+              {` · ${seasonIcon[season]} ${seasonName[season]}`}
+            </span>
+          ) : null}
           {' · Treibstoff '}
           {formatMoney(game.world.fuelPrice)}
           {online ? '' : ' · offline'}

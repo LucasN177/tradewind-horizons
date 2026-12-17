@@ -1,4 +1,4 @@
-import { CONTRACT_DEADLINE_OPTIONS } from '../../core/index.ts';
+import { CONTRACT_DEADLINE_OPTIONS, type GameFeature } from '../../core/index.ts';
 import { sendCommands, updateSettings } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Modal } from '../components/Modal.tsx';
@@ -105,6 +105,28 @@ function Slider({
   );
 }
 
+/** Content that can be switched on and off per game. */
+const FEATURES: readonly { feature: GameFeature; icon: string; label: string; text: string }[] = [
+  {
+    feature: 'pirates',
+    icon: '☠️',
+    label: 'Piraten auf See',
+    text: 'Aus: keine Piratennester, keine Überfälle. Bestehende Nester verschwinden von der Karte, solange der Schalter aus ist.',
+  },
+  {
+    feature: 'seasons',
+    icon: '🍂',
+    label: 'Jahreszeiten',
+    text: 'Ein Jahr hat vier Jahreszeiten zu je 10 Tagen. Felder und Obstplantagen ernten je nach Jahreszeit, die Nachfrage nach Saft, Kohle oder Kleidung schwankt, im Herbst und Winter stürmt es öfter. Aus: jeder Tag ist gleich.',
+  },
+  {
+    feature: 'spoilage',
+    icon: '🧊',
+    label: 'Verderb und Kühlkette',
+    text: 'Frischfisch, Krabben und Früchte verderben im Insellager jeden Tag ein Stück, außer die Insel hat ein Kühlhaus. Auf dem Kühlschiff bleibt alles frisch. Aus: nichts verdirbt.',
+  },
+];
+
 export function SettingsDialog({
   open,
   onOpenChange,
@@ -115,7 +137,7 @@ export function SettingsDialog({
   const settings = useGameStore((s) => s.settings);
   const deadlinePercent = useGameStore((s) => s.game?.world.contractDeadlinePercent);
   const inGame = useGameStore((s) => s.screen === 'game' && s.game !== null);
-  const pirates = useGameStore((s) => s.game?.world.pirates !== false);
+  const world = useGameStore((s) => s.game?.world);
   const endless = useGameStore((s) => s.game?.progress.mode === 'endless');
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="⚙️ Einstellungen">
@@ -201,29 +223,33 @@ export function SettingsDialog({
         ) : null}
         {inGame ? (
           <Card>
-            <CardTitle icon="☠️">Piraten (dieses Spiel)</CardTitle>
+            <CardTitle icon="🧩">Inhalte (dieses Spiel)</CardTitle>
             <div className="space-y-2">
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-900/60 p-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={pirates}
-                  onChange={(e) =>
-                    sendCommands([{ type: 'setPirates', enabled: e.target.checked }])
-                  }
-                  className="accent-sun-400"
-                />
-                <span>
-                  Piraten auf See
-                  <span className="block text-xs text-sand-200/60">
-                    Aus: keine Piratennester, keine Überfälle. Bestehende Nester verschwinden von
-                    der Karte, solange der Schalter aus ist.
+              {FEATURES.map((f) => (
+                <label
+                  key={f.feature}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-900/60 p-3 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    checked={world?.[f.feature] !== false}
+                    onChange={(e) =>
+                      sendCommands([
+                        { type: 'setFeature', feature: f.feature, enabled: e.target.checked },
+                      ])
+                    }
+                    className="accent-sun-400"
+                  />
+                  <span>
+                    {f.icon} {f.label}
+                    <span className="block text-xs text-sand-200/60">{f.text}</span>
                   </span>
-                </span>
-              </label>
+                </label>
+              ))}
               <p className={muted}>
                 {endless
                   ? 'Gilt sofort und wird mit dem Spielstand gespeichert.'
-                  : 'In den Kampagnenkapiteln gibt es keine Piraten; der Schalter gilt, sobald du endlos weiterspielst.'}
+                  : 'Die Kampagnenkapitel spielen ohne diese Inhalte; die Schalter gelten, sobald du endlos weiterspielst.'}
               </p>
             </div>
           </Card>

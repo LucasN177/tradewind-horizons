@@ -1,4 +1,4 @@
-import type { BuildingTypeId, GoodId } from './definitions.ts';
+import type { BuildingTypeId, GoodId, Season } from './definitions.ts';
 import type { Command, RejectionReason } from './commands.ts';
 import type {
   BuildingId,
@@ -75,6 +75,9 @@ export type GameEvent = { tick: number } & (
   | { type: 'demurragePaid'; shipId: ShipId; islandId: IslandId; amount: number }
   | { type: 'shipStormbound'; shipId: ShipId; islandId: IslandId }
   | { type: 'stormStarted'; islandId: IslandId }
+  | { type: 'seasonChanged'; season: Season }
+  /** Refrigerated goods lost in an island's storage today (no cold store there). */
+  | { type: 'goodsSpoiled'; islandId: IslandId; lost: { good: GoodId; amount: number }[] }
   | { type: 'shipBrokeDown'; shipId: ShipId }
   | { type: 'shipRepaired'; shipId: ShipId; cost: number; auto?: boolean }
   | { type: 'homeIslandChanged'; islandId: IslandId }

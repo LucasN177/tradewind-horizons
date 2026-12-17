@@ -17,6 +17,8 @@ export const buildings = {
     cycleTicks: CYCLE,
     inputs: [],
     outputs: [{ good: 'grain', amount: 2 }],
+    // Grain grows in summer and autumn; in winter and spring the yield halves.
+    seasonalOutput: { spring: 50, summer: 150, autumn: 150, winter: 50 },
   },
   mill: {
     id: 'mill',
@@ -425,6 +427,8 @@ export const buildings = {
     inputs: [],
     outputs: [{ good: 'fruit', amount: 3 }],
     requiresDeposit: true,
+    // Harvest only in summer and autumn, twice as much then: the year's fruit in half the time.
+    seasonalOutput: { spring: 0, summer: 200, autumn: 200, winter: 0 },
   },
   juicePress: {
     id: 'juicePress',
@@ -466,6 +470,20 @@ export const buildings = {
     inputs: [],
     outputs: [],
     guardRadius: 260,
+  },
+  coldStore: {
+    id: 'coldStore',
+    name: 'Kühlhaus',
+    description:
+      'Gekühlte Halle am Kai: Frischfisch, Krabben und Früchte verderben im Lager der Insel nicht mehr.',
+    maxPerIsland: 1,
+    materials: [{ good: 'planks', amount: 20 }],
+    cost: 4_500_00,
+    upkeepPerDay: 45_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    coldStorage: true,
   },
   fishFarm: {
     id: 'fishFarm',

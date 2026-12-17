@@ -52,8 +52,8 @@ Heute gibt es 12 Waren in 5 Ketten. Neue Ketten sollten bestehende Waren wiederv
 
 Dazu passende **Warenregeln**:
 
-- **Verderb:** Kühlware verliert ohne Kühlhaus bzw. Kühlschiff Menge pro Tag. Das macht Timing direkt spürbar.
-- **Jahreszeiten:** Ernte und Nachfrage schwanken über ein Spieljahr, zum Beispiel mehr Brot im Winter und mehr Saft im Sommer.
+- **Verderb** ✅ 0.22.0**:** Kühlware verliert ohne Kühlhaus bzw. Kühlschiff Menge pro Tag. Das macht Timing direkt spürbar.
+- **Jahreszeiten** ✅ 0.22.0**:** Ernte und Nachfrage schwanken über ein Spieljahr, zum Beispiel mehr Brot im Winter und mehr Saft im Sommer.
 - **Qualität:** Manche Waren gibt es in zwei Qualitätsstufen; gelagerter Rum oder Kaffee aus guter Lage bringt mehr.
 - **Containerwaren:** Elektronik, Kleidung und Autoteile fahren nur in Containern. Dadurch wird der Container-Sprung noch wichtiger.
 
@@ -72,7 +72,7 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 | Gebäude                   | Wirkung                                                                                  | Aufwand |
 | ------------------------- | ---------------------------------------------------------------------------------------- | ------- |
-| **Kühlhaus**              | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager               | S       |
+| **Kühlhaus** ✅ 0.22.0    | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager               | S       |
 | **Tanklager**             | Lagert Diesel und Chemikalien; ermöglicht Bunkern im eigenen Hafen                       | S       |
 | **Werft (Insel)**         | Schiffe dort bauen und reparieren (heute nur auf der Hauptinsel); Reparatur günstiger    | M       |
 | **Trockendock**           | Großreparatur: setzt den Zustand dauerhaft hoch, Schiff liegt dafür einen Tag fest       | S       |
@@ -237,7 +237,7 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 1. **„Mehr als Geld“, Teil 1:** Baukosten in Waren, Ansehen-Stufen, neue Bau-Kette (Steinbruch, Zement). Macht vorhandene Ketten sofort wertvoller.
 2. **Piraten und Sicherheit:** Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Konvoi, Versicherung. Neue Timing-Entscheidung „Umweg oder Risiko“, sichtbar auf der Seekarte.
-3. **Verderb und Kühlkette:** Kühlhaus, Obst-Kette, Jahreszeiten.
+3. ✅ **Verderb und Kühlkette** (0.22.0): Kühlhaus, Obst-Kette, Jahreszeiten.
 4. **Entdeckung:** Kartennebel, Forschungsschiff, Wracks, Bergungsschiff, Baupläne.
 5. **Kapitäne und Nachrüstungen:** Langfristige Bindung an einzelne Schiffe.
 6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel.
@@ -246,5 +246,6 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 **Offene Fragen:**
 
 - ~~Sollen Piraten im normalen Spiel immer an sein oder als Schalter beim neuen Spiel?~~ Entschieden (0.20.0): im Endlosspiel an, abschaltbar in den Einstellungen je Spielstand.
+- ~~Sollen neue Inhalte immer an sein?~~ Entschieden (0.22.0): Jeder neue Inhalt bekommt einen eigenen Schalter unter „Inhalte (dieses Spiel)“ in den Einstellungen.
 - Wie weit soll das Militär gehen? Vorschlag oben: nur Schutz und Abwehr, keine eigenen Angriffe.
 - Lieber viele kleine Ketten (Breite) oder wenige tiefe (lange Ketten mit vielen Stufen)?

@@ -20,6 +20,13 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
 
   for (const [key, good] of Object.entries(defs.goods)) {
     if (good.id !== key) errors.push(`good ${key}: id mismatch`);
+    const spoil = good.spoilPercentPerDay;
+    if (spoil !== undefined && (!isPosInt(spoil) || spoil > 100)) {
+      errors.push(`good ${key}: spoilPercentPerDay must be 1–100`);
+    }
+    if (good.seasonalDemand && !Object.values(good.seasonalDemand).every(isNonNegInt)) {
+      errors.push(`good ${key}: seasonalDemand must be non-negative integers`);
+    }
   }
   for (const [key, b] of Object.entries(defs.buildings)) {
     if (b.id !== key) errors.push(`building ${key}: id mismatch`);
@@ -33,11 +40,15 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
       b.marketBonusPercent ??
       b.costDiscountPercent ??
       b.guardRadius ??
+      b.coldStorage ??
       b.headquarters;
     if (b.outputs.length === 0 && !service)
       errors.push(`building ${key}: needs at least one output`);
     checkAmounts(`building ${key} inputs`, b.inputs);
     checkAmounts(`building ${key} outputs`, b.outputs);
+    if (b.seasonalOutput && !Object.values(b.seasonalOutput).every(isNonNegInt)) {
+      errors.push(`building ${key}: seasonalOutput must be non-negative integers`);
+    }
   }
   for (const [key, s] of Object.entries(defs.ships)) {
     if (s.id !== key) errors.push(`ship ${key}: id mismatch`);

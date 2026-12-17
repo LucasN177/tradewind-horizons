@@ -68,6 +68,17 @@ Nur im Endlosspiel, und nur solange der Schalter „Piraten auf See“ in den Ei
 - **Küstenwachposten** (Gebäude, 9.000, 30 Bretter, 70 €/Tag, einer je Insel): Im Umkreis von 260 Einheiten gibt es keine Überfälle. Nester, die heranziehen, verlieren 1 Stärke pro Stunde. Auf der Seekarte grün gestrichelt.
 - Ein Nest mit 0 Stärke ist vertrieben.
 
+## Jahreszeiten und Kühlkette (seit 0.22.0)
+
+Nur im Endlosspiel. Beides hat einen eigenen Schalter in den Einstellungen unter „Inhalte (dieses Spiel)“ (gilt je Spielstand, sofort); die Kampagne spielt ohne.
+
+- **Jahreszeiten:** Ein Jahr hat vier Jahreszeiten zu je 10 Tagen, das Spiel beginnt im Frühling. Die obere Leiste zeigt die Jahreszeit, beim Wechsel gibt es eine Meldung.
+  - Ernte (Ertrag je Zyklus in Prozent, Frühling/Sommer/Herbst/Winter): Getreidefarm 50/150/150/50, Obstplantage 0/200/200/0. Ohne Ernte wartet die Plantage („Keine Erntezeit“) und kostet nur Unterhalt. Ein Zyklus, der in der Erntezeit begonnen hat, liefert normal.
+  - Nachfrage am Markt (gleiche Reihenfolge): Früchte 100/130/100/70, Saft 100/150/80/70, Konfitüre 90/80/100/130, Kleidung 90/70/110/130, Schokolade 90/70/110/130, Kohle 80/70/110/140. Über das Jahr gemittelt bleibt alles bei 100 %.
+  - Sturmrisiko der Inseln: 80/60/130/130 %.
+- **Verderb:** Kühlware verdirbt im Insellager täglich um einen Anteil (aufgerundet): Frischfisch 10 %, Früchte 8 %, Krabben 15 %. Mit Jahreszeiten im Sommer anderthalbmal so schnell, im Winter halb so schnell. Das Lager zeigt den Satz bei jeder betroffenen Ware. Auf dem Kühlschiff verdirbt nichts, ebenso nicht beim Nachrechnen nach einer Pause.
+- **Kühlhaus** (Gebäude, 4.500, 20 Bretter, 45 €/Tag, eines je Insel): Im Lager der Insel verdirbt keine Kühlware mehr. Weiße, gedämmte Halle mit Laderampe, Kühlaggregaten mit drehenden Lüftern und einem Kühlcontainer.
+
 ## Insel und Leben (seit 0.16.0)
 
 Wohnviertel, Stadtviertel und Hotels nehmen Waren aus dem Lager der Insel, zahlen dafür Geld (Finanzposten „Mieten und Gäste“) und bringen Wohlstand. Ohne Waren stehen sie still und zahlen nichts.
