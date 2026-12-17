@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { COAST_LIMIT } from '../core/index.ts';
 import type { IslandStyle } from './islandStyle.ts';
 import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
 
@@ -60,6 +61,12 @@ function angleDelta(a: number, b: number): number {
   return d;
 }
 
+/** Smooth minimum: pulls long capes back inside the footprint without a visible kink. */
+function softMin(a: number, b: number, k: number): number {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - (h * h * k) / 4;
+}
+
 /** Smooth maximum: keeps the coast clear of the building ring without a visible kink. */
 function softMax(a: number, b: number, k: number): number {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -89,7 +96,9 @@ export function coastRadius(style: IslandStyle, angle: number): number {
   const back = smooth(0.5, 1.7, Math.abs(angle));
   const factor = 1 + wobble * (0.25 + 0.75 * front) + shape * front;
   const grown = factor * (1 + (style.scale - 1) * back);
-  return ISLAND_RADIUS * softMax(grown, 0.8, 0.12);
+  // Never past the footprint ships sail round (core/systems/seaPaths.ts).
+  const capped = softMin(grown, COAST_LIMIT * style.scale - 0.02, 0.12);
+  return ISLAND_RADIUS * softMax(capped, 0.8, 0.12);
 }
 
 function hash(x: number, z: number): number {

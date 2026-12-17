@@ -1,3 +1,4 @@
+import { alongPath, islandPathLength, pathLength, seaPath, shipPath } from './seaPaths.ts';
 import { hasShipyard } from './islandLife.ts';
 import { isStormy, slowedBy } from './hazards.ts';
 import { effectiveShipDef, gainExperience } from './crew.ts';
@@ -47,18 +48,14 @@ export function positionOf(state: Readonly<GameState>, ship: Readonly<ShipState>
       return state.islands[location.islandId]?.position ?? { x: 0, y: 0 };
     case 'anchored':
       return location.position;
-    case 'voyage': {
-      const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
-      return {
-        x: location.from.x + (location.to.x - location.from.x) * t,
-        y: location.from.y + (location.to.y - location.from.y) * t,
-      };
-    }
+    case 'voyage':
     case 'sailing': {
-      const from = state.islands[location.fromIslandId]?.position ?? { x: 0, y: 0 };
-      const to = state.islands[location.toIslandId]?.position ?? from;
       const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
-      return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+      const path = shipPath(state, ship);
+      if (path) return alongPath(path, t).position;
+      return location.kind === 'voyage'
+        ? location.from
+        : (state.islands[location.fromIslandId]?.position ?? { x: 0, y: 0 });
     }
   }
 }
@@ -102,14 +99,9 @@ export function withinSea(state: Readonly<GameState>, p: Position): boolean {
 }
 
 /** Length of a leg (route leg between islands or manual voyage). */
-function legDistance(
-  state: Readonly<GameState>,
-  location: Extract<ShipState['location'], { kind: 'sailing' | 'voyage' }>,
-): number {
-  if (location.kind === 'voyage') return distance(location.from, location.to);
-  const a = state.islands[location.fromIslandId];
-  const b = state.islands[location.toIslandId];
-  return a && b ? distanceBetween(a, b) : 0;
+function legDistance(state: Readonly<GameState>, ship: Readonly<ShipState>): number {
+  const path = shipPath(state, ship);
+  return path ? pathLength(path) : 0;
 }
 
 /** A general overhaul: one day in the dry dock, then condition 100 and less wear for a while. */
@@ -134,9 +126,14 @@ export function distanceBetween(a: IslandState, b: IslandState): number {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-/** Travel time in calm weather. */
-export function travelTicks(a: IslandState, b: IslandState, ship: ShipDef): number {
-  return Math.max(1, Math.ceil((distanceBetween(a, b) * TICKS_PER_DAY) / ship.speedPerDay));
+/** Travel time in calm weather, along the course round the islands. */
+export function travelTicks(
+  state: Readonly<GameState>,
+  a: IslandState,
+  b: IslandState,
+  ship: ShipDef,
+): number {
+  return Math.max(1, Math.ceil((islandPathLength(state, a, b) * TICKS_PER_DAY) / ship.speedPerDay));
 }
 
 export function breakdownChance(condition: number): number {
@@ -298,9 +295,10 @@ export function setCourse(
   const windy =
     (here !== undefined && here.weather.current !== 'calm') ||
     (toIsland !== undefined && toIsland.weather.current !== 'calm');
+  const course = seaPath(state, from, to, here?.id ?? null, toIsland?.id ?? null);
   const calmTicks = Math.max(
     1,
-    Math.ceil((distance(from, to) * TICKS_PER_DAY) / shipDef.speedPerDay),
+    Math.ceil((pathLength(course) * TICKS_PER_DAY) / shipDef.speedPerDay),
   );
   const { ticks, fuelCost, brokeDown } = startLeg(ctx, ship, shipDef, calmTicks, windy);
 
@@ -338,7 +336,7 @@ function depart(
     ctx,
     ship,
     shipDef,
-    travelTicks(from, to, shipDef),
+    travelTicks(state, from, to, shipDef),
     windy,
   );
 
@@ -597,7 +595,7 @@ export function runFleet(ctx: SimContext): void {
     location.elapsedTicks += 1;
     if (location.elapsedTicks < location.totalTicks) continue;
     const arrivedAt = location.toIslandId;
-    gainExperience(ctx, ship, legDistance(state, location));
+    gainExperience(ctx, ship, legDistance(state, ship));
     ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
     if (arrivedAt === null) {
       ship.location = {

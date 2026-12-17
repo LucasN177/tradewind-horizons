@@ -10,6 +10,9 @@ import {
   fogActive,
   sightOf,
   piratesActive,
+  alongPath,
+  seaPath,
+  shipPath,
   shipPosition,
   zoneRadius,
   type GameState,
@@ -74,12 +77,13 @@ function squared(b: { x: number; y: number; width: number; height: number }) {
 /** Direction a ship points on the chart: towards its destination, otherwise up. */
 function shipHeading(game: GameState, ship: ShipState): number {
   const location = ship.location;
-  if (location.kind === 'voyage') {
-    return Math.atan2(location.to.y - location.from.y, location.to.x - location.from.x);
-  }
-  if (location.kind === 'sailing') {
-    const a = game.islands[location.fromIslandId]?.position;
-    const b = game.islands[location.toIslandId]?.position;
+  const path = shipPath(game, ship);
+  if (path && (location.kind === 'voyage' || location.kind === 'sailing')) {
+    // Along the leg of the course round the islands the ship is on now.
+    const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
+    const { segment } = alongPath(path, t);
+    const a = path[segment];
+    const b = path[segment + 1];
     if (a && b) return Math.atan2(b.y - a.y, b.x - a.x);
   }
   return -Math.PI / 2;
@@ -344,16 +348,15 @@ function Chart({ game }: { game: GameState }) {
           {Object.values(game.routes).map((route) =>
             route.stops.map((stop, i) => {
               const next = route.stops[(i + 1) % route.stops.length];
-              const a = game.islands[stop.islandId]?.position;
-              const b = next ? game.islands[next.islandId]?.position : undefined;
-              if (!a || !b) return null;
+              const a = game.islands[stop.islandId];
+              const b = next ? game.islands[next.islandId] : undefined;
+              if (!a || !b || a.id === b.id) return null;
+              const course = seaPath(game, a.position, b.position, a.id, b.id);
               return (
-                <line
+                <polyline
                   key={`${route.id}-${i}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
+                  points={course.map((p) => `${p.x},${p.y}`).join(' ')}
+                  fill="none"
                   stroke={SAND}
                   strokeOpacity="0.55"
                   strokeWidth={line}
@@ -589,15 +592,19 @@ function Chart({ game }: { game: GameState }) {
             // Destination of the selected ship's manual course.
             const ship = selection?.kind === 'ship' ? game.ships[selection.id] : undefined;
             if (ship?.location.kind !== 'voyage') return null;
-            const from = shipPosition(game, ship);
             const to = ship.location.to;
+            const path = shipPath(game, ship) ?? [shipPosition(game, ship), to];
+            const t =
+              ship.location.totalTicks > 0
+                ? ship.location.elapsedTicks / ship.location.totalTicks
+                : 1;
+            const here = alongPath(path, t);
+            const rest = [here.position, ...path.slice(here.segment + 1)];
             return (
               <g pointerEvents="none">
-                <line
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
+                <polyline
+                  points={rest.map((p) => `${p.x},${p.y}`).join(' ')}
+                  fill="none"
                   stroke={SUN}
                   strokeOpacity="0.8"
                   strokeWidth={line}

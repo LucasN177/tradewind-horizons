@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.30.3 – 2026-12-17
+
+- 🧭 Schiffe fahren nicht mehr durch Inseln hindurch, sondern auf dem kürzesten Weg außen herum. Das gilt für Routen und Kurse von Hand; die Fahrzeit richtet sich nach dem echten Weg, Routenlinien, Kursmarkierung und Seekarte zeigen ihn an
+- Die Küsten bleiben dafür innerhalb ihres Inselgebiets: Lange Landzungen ragen nicht mehr in die Fahrrinnen
+
 ## 0.30.2 – 2026-12-17
 
 - 🗂️ Das Baumenü hat Tabs nach Verarbeitungsstufe: Rohstoffe (Farmen, Minen, Plantagen), Verarbeitung (aus Rohstoffen, etwa Mühle, Sägewerk, Glashütte), Weiterverarbeitung (aus verarbeiteten Waren, etwa Bäckerei, Glaserei, Rumbrennerei) und Stadt & Hafen (Wohnen, Handel, Werft, Leuchtturm …). Jeder Tab zeigt, wie viele Gebäude darin stehen; geöffnet wird der erste mit Inhalt

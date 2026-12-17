@@ -28,7 +28,7 @@ describe('fleet', () => {
     const state = newTestGame();
     const [a, b] = [state.islands.a!, state.islands.b!];
     expect(distanceBetween(a, b)).toBe(50);
-    expect(travelTicks(a, b, testDefs.ships.boat!)).toBe(50);
+    expect(travelTicks(state, a, b, testDefs.ships.boat!)).toBe(50);
   });
 
   it('stays docked without a route', () => {

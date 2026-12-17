@@ -40,6 +40,7 @@ import {
   knownView,
   lerpAngle,
   portAngle,
+  islandCourse,
   portPoint,
   shipPlacement,
   toWorld,
@@ -331,24 +332,21 @@ function Routes() {
   const game = useGameStore.getState().game;
   if (!game || !key) return null;
   const center = centroid(game);
-  const segments: [Vec2, Vec2][] = [];
+  const segments: Vec2[][] = [];
   for (const route of Object.values(game.routes)) {
     route.stops.forEach((stop, i) => {
       const next = route.stops[(i + 1) % route.stops.length];
       const a = game.islands[stop.islandId];
       const b = next ? game.islands[next.islandId] : undefined;
-      if (a && b && a.id !== b.id) segments.push([portPoint(a, center), portPoint(b, center)]);
+      if (a && b && a.id !== b.id) segments.push(islandCourse(game, a, b, center));
     });
   }
   return (
     <>
-      {segments.map(([a, b], i) => (
+      {segments.map((course, i) => (
         <Line
           key={i}
-          points={[
-            [a.x, 0.12, a.z],
-            [b.x, 0.12, b.z],
-          ]}
+          points={course.map((p) => [p.x, 0.12, p.z] as [number, number, number])}
           color={palette.foam}
           lineWidth={2}
           dashed

@@ -1,4 +1,4 @@
-import { isDiscovered } from '../core/index.ts';
+import { isDiscovered, islandGrowth, MAX_ISLAND_GROWTH, seaPath, shipPath } from '../core/index.ts';
 import type { GameState, IslandState, Position, ShipState } from '../core/index.ts';
 
 /** Simulation units → scene units (1 sim unit = 0.1 m in the scene, roughly). */
@@ -94,7 +94,7 @@ export function worldExtent(game: GameState): number {
 }
 
 /** Largest growth of an island with plenty of open sea around it. */
-export const MAX_ISLAND_SCALE = 1.6;
+export const MAX_ISLAND_SCALE = MAX_ISLAND_GROWTH;
 
 /**
  * How much an island grows at its back and sides: islands close to a neighbour keep the
@@ -102,21 +102,8 @@ export const MAX_ISLAND_SCALE = 1.6;
  * size from the world settings). Decoration only.
  */
 export function islandScale(game: GameState, id: string): number {
-  const island = game.islands[id];
-  if (!island) return 1;
-  const here = toWorld(island.position);
-  let nearest = Infinity;
-  for (const other of Object.values(game.islands)) {
-    if (other.id === id) continue;
-    const p = toWorld(other.position);
-    nearest = Math.min(nearest, Math.hypot(p.x - here.x, p.z - here.z));
-  }
-  // Bigger islands (world settings) may grow further, smaller ones less.
-  const size = island.size ?? 1;
-  const limit = 1 + (MAX_ISLAND_SCALE - 1) * size ** 1.6;
-  if (!Number.isFinite(nearest)) return limit;
-  // Grown back and sides of both neighbours must still leave open water between them.
-  return 1 + Math.min(limit - 1, Math.max(0, (nearest - 20) / 13));
+  // The core owns it: ships sail round the footprint that this growth gives (core/systems/seaPaths.ts).
+  return islandGrowth(game, id);
 }
 
 /** The harbour faces the centre of the archipelago (towards the other islands). */
@@ -171,12 +158,88 @@ export function anchoragePlacement(island: IslandState, center: Vec2, index: num
   return { ...p, heading: angle + Math.PI };
 }
 
-/** A course starting at an island leaves from its harbour front, not its centre. */
-function seaPoint(game: GameState, p: Position, center: Vec2): Vec2 {
-  const island = Object.values(game.islands).find(
-    (i) => i.position.x === p.x && i.position.y === p.y,
-  );
-  return island ? portPoint(island, center) : toWorld(p);
+function islandAtPoint(game: GameState, p: Position): IslandState | undefined {
+  return Object.values(game.islands).find((i) => i.position.x === p.x && i.position.y === p.y);
+}
+
+/** A course in world coordinates; ends at islands start and stop at their harbour fronts. */
+function toWorldCourse(
+  path: readonly Position[],
+  from: IslandState | undefined,
+  to: IslandState | undefined,
+  center: Vec2,
+): Vec2[] {
+  const points = path.map(toWorld);
+  if (from && points.length > 0) points[0] = portPoint(from, center);
+  if (to && points.length > 0) points[points.length - 1] = portPoint(to, center);
+  return points;
+}
+
+/** The course between two islands round everything in the way, from harbour to harbour. */
+export function islandCourse(
+  game: GameState,
+  a: IslandState,
+  b: IslandState,
+  center: Vec2,
+): Vec2[] {
+  return toWorldCourse(seaPath(game, a.position, b.position, a.id, b.id), a, b, center);
+}
+
+/** The course of a ship under way in world coordinates (null when it is not under way). */
+export function shipCourse(game: GameState, ship: ShipState, center: Vec2): Vec2[] | null {
+  const path = shipPath(game, ship);
+  const location = ship.location;
+  if (!path) return null;
+  if (location.kind === 'sailing')
+    return toWorldCourse(
+      path,
+      game.islands[location.fromIslandId],
+      game.islands[location.toIslandId],
+      center,
+    );
+  if (location.kind === 'voyage')
+    return toWorldCourse(
+      path,
+      islandAtPoint(game, location.from),
+      location.toIslandId ? game.islands[location.toIslandId] : undefined,
+      center,
+    );
+  return null;
+}
+
+/** Point a fraction `t` of the way along a course, heading along its segment, and that segment. */
+export function alongCourse(
+  points: readonly Vec2[],
+  t: number,
+): { x: number; z: number; heading: number; segment: number } {
+  const first = points[0] ?? { x: 0, z: 0 };
+  if (points.length < 2) return { ...first, heading: 0, segment: 0 };
+  const lengths: number[] = [];
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1] ?? first;
+    const b = points[i] ?? first;
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    lengths.push(d);
+    total += d;
+  }
+  let left = total * Math.max(0, Math.min(1, t));
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1] ?? first;
+    const b = points[i] ?? first;
+    const d = lengths[i - 1] ?? 0;
+    if (left <= d || i === points.length - 1) {
+      const k = d > 0 ? Math.min(1, left / d) : 1;
+      return {
+        x: a.x + (b.x - a.x) * k,
+        z: a.z + (b.z - a.z) * k,
+        heading: headingBetween(a, b),
+        segment: i - 1,
+      };
+    }
+    left -= d;
+  }
+  return { ...first, heading: 0, segment: 0 };
 }
 
 function headingBetween(a: Vec2, b: Vec2): number {
@@ -194,28 +257,13 @@ export function shipPlacement(
   berths: number,
 ): Placement {
   const location = ship.location;
-  if (location.kind === 'sailing') {
-    const from = game.islands[location.fromIslandId];
-    const to = game.islands[location.toIslandId];
-    if (!from || !to) return { x: 0, z: 0, heading: 0 };
-    const a = portPoint(from, center);
-    const b = portPoint(to, center);
+  if (location.kind === 'sailing' || location.kind === 'voyage') {
+    const course = shipCourse(game, ship, center);
+    if (!course) return { x: 0, z: 0, heading: 0 };
     const t =
       location.totalTicks > 0 ? Math.min(1, location.elapsedTicks / location.totalTicks) : 1;
-    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: headingBetween(a, b) };
-  }
-
-  if (location.kind === 'voyage') {
-    const a = seaPoint(game, location.from, center);
-    const b = location.toIslandId
-      ? (() => {
-          const to = game.islands[location.toIslandId];
-          return to ? portPoint(to, center) : toWorld(location.to);
-        })()
-      : toWorld(location.to);
-    const t =
-      location.totalTicks > 0 ? Math.min(1, location.elapsedTicks / location.totalTicks) : 1;
-    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: headingBetween(a, b) };
+    const { x, z, heading } = alongCourse(course, t);
+    return { x, z, heading };
   }
   if (location.kind === 'anchored') {
     const p = toWorld(location.position);

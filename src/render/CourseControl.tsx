@@ -3,10 +3,18 @@ import { Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { Plane, Raycaster, Vector2, Vector3, type Group } from 'three';
-import { shipPosition, type GameState, type ShipTarget } from '../core/index.ts';
+import type { GameState, ShipTarget } from '../core/index.ts';
 import { select, setCourse } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
-import { centroid, ISLAND_RADIUS, islandScale, portPoint, toWorld, WORLD_SCALE } from './layout.ts';
+import {
+  alongCourse,
+  centroid,
+  ISLAND_RADIUS,
+  islandScale,
+  shipCourse,
+  toWorld,
+  WORLD_SCALE,
+} from './layout.ts';
 import { palette } from './palette.ts';
 
 /** Right-clicks that moved further than this (pixels) turned the camera instead. */
@@ -112,15 +120,14 @@ export function CourseMarker() {
     const ship = game.ships[s.selection.id];
     if (!ship || ship.location.kind !== 'voyage') return '';
     const location = ship.location;
-    let end: { x: number; z: number };
-    if (location.toIslandId) {
-      const island = game.islands[location.toIslandId];
-      end = island ? portPoint(island, centroid(game)) : toWorld(location.to);
-    } else {
-      end = toWorld(location.to);
-    }
-    const start = toWorld(shipPosition(game, ship));
-    return [start.x, start.z, end.x, end.z].map((v) => v.toFixed(2)).join(',');
+    const course = shipCourse(game, ship, centroid(game));
+    if (!course) return '';
+    const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
+    const here = alongCourse(course, t);
+    // The rest of the course, from where the ship is now.
+    return [here, ...course.slice(here.segment + 1)]
+      .map((p) => `${p.x.toFixed(2)},${p.z.toFixed(2)}`)
+      .join(';');
   });
   const buoy = useRef<Group>(null);
   useFrame(({ clock }) => {
@@ -130,14 +137,15 @@ export function CourseMarker() {
     g.rotation.y = clock.elapsedTime * 0.8;
   });
   if (!key) return null;
-  const [sx = 0, sz = 0, ex = 0, ez = 0] = key.split(',').map(Number);
+  const points = key.split(';').map((p) => {
+    const [x = 0, z = 0] = p.split(',').map(Number);
+    return [x, 0.15, z] as [number, number, number];
+  });
+  const [ex = 0, , ez = 0] = points[points.length - 1] ?? [];
   return (
     <group>
       <Line
-        points={[
-          [sx, 0.15, sz],
-          [ex, 0.15, ez],
-        ]}
+        points={points}
         color={palette.selected}
         lineWidth={2}
         dashed

@@ -110,6 +110,15 @@ export {
   TUG_HANDLING_PERCENT,
 } from './systems/fleet.ts';
 export { TICKS_PER_DAY, TICKS_PER_HOUR, dayOf } from './time.ts';
+export {
+  alongPath,
+  COAST_LIMIT,
+  footprintRadius,
+  islandGrowth,
+  MAX_ISLAND_GROWTH,
+  seaPath,
+  shipPath,
+} from './systems/seaPaths.ts';
 export { MAX_WAIT_TICKS } from './systems/fleet.ts';
 export {
   freeBuildSlots,
