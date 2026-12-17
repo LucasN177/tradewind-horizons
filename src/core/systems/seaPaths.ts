@@ -11,6 +11,10 @@ import { TICKS_PER_DAY } from '../time.ts';
  * Trade winds and currents (world.tradeWinds, endless games): a steady wind blows across the whole
  * map, and a few current bands run through the open water. Ships are faster with the wind and in a
  * current going their way, slower against them; courses take the fastest way, not the shortest.
+ *
+ * Canals (world.canals, endless games): a canal runs straight through its island, from beside the
+ * harbour to the back. A course may take it as a shortcut; ships go a little slower in it (locks,
+ * speed limit), hardly with pilots.
  */
 
 /** Standard island radius in game units (render: ISLAND_RADIUS 5.5 at WORLD_SCALE 0.1). */
@@ -114,6 +118,82 @@ function harbourExit(state: Readonly<GameState>, island: Readonly<IslandState>):
   return { x: island.position.x + dir.x * reach, y: island.position.y + dir.y * reach };
 }
 
+// ── Canals ────────────────────────────────────────────────────────────────────────────────────
+
+/** The canal runs from the harbour side to the back this far beside the centre, clear of the town. */
+export const CANAL_OFFSET = 42;
+/** Time per distance in a canal compared with open water: locks and a speed limit. */
+export const CANAL_SLOWDOWN = 1.1;
+/** The same with a pilot station on the island. */
+export const PILOTED_CANAL_SLOWDOWN = 1.02;
+
+export function canalsActive(state: Readonly<GameState>): boolean {
+  return state.progress.mode === 'endless' && state.world.canals !== false;
+}
+
+/** A canal as a course sees it: two mouths in open water on either side of the island. */
+export interface CanalPassage {
+  readonly islandId: string;
+  readonly a: Position;
+  readonly b: Position;
+  /** Time factor per distance between the mouths. */
+  readonly slowdown: number;
+}
+
+/** Where a canal across the island would run (also before it is built: the build menu shows it). */
+export function canalLine(
+  state: Readonly<GameState>,
+  island: Readonly<IslandState>,
+): { a: Position; b: Position; length: number } {
+  const h = harbourDirection(state, island);
+  const ring = (footprintRadius(state, island.id) + SEA_CLEARANCE) * RING_FACTOR;
+  const half = Math.sqrt(Math.max(0, ring * ring - CANAL_OFFSET * CANAL_OFFSET));
+  const side = canalSide(island.id) * CANAL_OFFSET;
+  // Beside the town, parallel to the way out of the harbour: a is in front, b at the back.
+  const mid = { x: island.position.x + h.y * side, y: island.position.y - h.x * side };
+  const a = { x: mid.x + h.x * half, y: mid.y + h.y * half };
+  const b = { x: mid.x - h.x * half, y: mid.y - h.y * half };
+  return { a, b, length: 2 * half };
+}
+
+/**
+ * Which side of the town the canal passes: +1 or −1 (render: local +x or −x, seen from the
+ * harbour). Fixed per island, so a rebuilt canal lies where the old one did.
+ */
+export function canalSide(islandId: string): 1 | -1 {
+  let h = 0;
+  for (let i = 0; i < islandId.length; i++) h = (h * 31 + islandId.charCodeAt(i)) | 0;
+  return (h & 1) === 0 ? 1 : -1;
+}
+
+/** The canals ships may take (none while canals are switched off). */
+export function canalPassages(state: Readonly<GameState>): CanalPassage[] {
+  if (!canalsActive(state)) return [];
+  const passages: CanalPassage[] = [];
+  for (const id of Object.keys(state.islands).sort()) {
+    const island = state.islands[id] as IslandState;
+    if (!island.canal) continue;
+    const { a, b } = canalLine(state, island);
+    const slowdown = island.pilotStation ? PILOTED_CANAL_SLOWDOWN : CANAL_SLOWDOWN;
+    passages.push({ islandId: id, a, b, slowdown });
+  }
+  return passages;
+}
+
+function canalKey(passages: readonly CanalPassage[]): string {
+  return passages.map((p) => `${p.islandId}${p.slowdown}`).join(',');
+}
+
+/** Time factor of the leg p–q when it runs through a canal, otherwise null. */
+function canalLeg(passages: readonly CanalPassage[], p: Position, q: Position): number | null {
+  for (const c of passages) {
+    const forward = c.a.x === p.x && c.a.y === p.y && c.b.x === q.x && c.b.y === q.y;
+    const back = c.b.x === p.x && c.b.y === p.y && c.a.x === q.x && c.a.y === q.y;
+    if (forward || back) return c.slowdown;
+  }
+  return null;
+}
+
 interface Circle {
   x: number;
   y: number;
@@ -146,6 +226,7 @@ function around(
   b: Position,
   circles: readonly Circle[],
   flow: Flow | null,
+  canals: readonly CanalPassage[],
 ): Position[] {
   if (!flow && clear(a, b, circles)) return [a, b];
   const open = (p: Position) =>
@@ -157,6 +238,15 @@ function around(
       const p = { x: c.x + ux * ring, y: c.y + uy * ring };
       if (open(p)) nodes.push(p);
     }
+  }
+  // Canal mouths, each linked to the other: the only way through a footprint.
+  const partner = new Map<number, { other: number; slowdown: number }>();
+  for (const canal of canals) {
+    if (!open(canal.a) || !open(canal.b)) continue;
+    const i = nodes.push(canal.a) - 1;
+    const j = nodes.push(canal.b) - 1;
+    partner.set(i, { other: j, slowdown: canal.slowdown });
+    partner.set(j, { other: i, slowdown: canal.slowdown });
   }
   if (flow) {
     // Waypoints along each current, so a course can ride it.
@@ -194,6 +284,15 @@ function around(
     if (current === 1) break;
     done[current] = true;
     const from = nodes[current] as Position;
+    const link = partner.get(current);
+    if (link && !done[link.other]) {
+      const through =
+        (best[current] as number) + dist(from, nodes[link.other] as Position) * link.slowdown;
+      if (through < (best[link.other] as number)) {
+        best[link.other] = through;
+        previous[link.other] = current;
+      }
+    }
     for (let i = 0; i < n; i++) {
       if (done[i] || i === current) continue;
       const to = nodes[i] as Position;
@@ -239,7 +338,8 @@ export function seaPath(
   toIslandId: string | null,
 ): Position[] {
   const flow = flowOf(state);
-  const key = `${worldKey(state)}|${flow ? 'w' : '-'}|${from.x},${from.y},${fromIslandId}|${to.x},${to.y},${toIslandId}`;
+  const canals = canalPassages(state);
+  const key = `${worldKey(state)}|${flow ? 'w' : '-'}|${canalKey(canals)}|${from.x},${from.y},${fromIslandId}|${to.x},${to.y},${toIslandId}`;
   const known = cache.get(key);
   if (known) return known;
   const fromIsland = fromIslandId ? state.islands[fromIslandId] : undefined;
@@ -260,7 +360,7 @@ export function seaPath(
   const middle =
     fromIsland && toIsland && fromIsland.id === toIsland.id
       ? [start]
-      : around(start, end, circles, flow);
+      : around(start, end, circles, flow, canals);
   const path = [from, ...middle, to].filter(
     (p, i, all) => i === 0 || dist(p, all[i - 1] as Position) > 1e-6,
   );
@@ -377,10 +477,12 @@ export function courseProgress(
   if (!path) return null;
   const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
   const flow = flowOf(state);
-  // With wind and currents a ship spends longer on the slow stretches.
-  const weights = flow
-    ? path.slice(1).map((p, i) => legTime(flow, path[i] as Position, p, PLAN_WINDAGE))
-    : undefined;
+  const canals = canalPassages(state);
+  // With wind and currents, and in canals, a ship spends longer on the slow stretches.
+  const weights =
+    flow || canals.length > 0
+      ? path.slice(1).map((p, i) => legCost(flow, canals, path[i] as Position, p, PLAN_WINDAGE))
+      : undefined;
   return { path, ...alongPath(path, t, weights) };
 }
 
@@ -532,6 +634,19 @@ function push(strength: number, along: number): number {
   return 1 + strength * (along >= 0 ? along : along * HEADWIND_SHARE);
 }
 
+/** Time of a leg in "distance at normal speed": canal, wind and currents, or plain length. */
+function legCost(
+  flow: Flow | null,
+  canals: readonly CanalPassage[],
+  a: Position,
+  b: Position,
+  windage: number,
+): number {
+  const slowdown = canalLeg(canals, a, b);
+  if (slowdown !== null) return dist(a, b) * slowdown;
+  return flow ? legTime(flow, a, b, windage) : dist(a, b);
+}
+
 /** Sailing time of a straight leg in "distance at normal speed" (length when there is no flow). */
 function legTime(flow: Flow, a: Position, b: Position, windage: number): number {
   const length = dist(a, b);
@@ -576,12 +691,10 @@ export function pathTicks(
   def: Readonly<ShipDef>,
 ): number {
   const flow = flowOf(state);
+  const canals = canalPassages(state);
   let distance = 0;
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1] as Position;
-    const b = path[i] as Position;
-    distance += flow ? legTime(flow, a, b, windageOf(def)) : dist(a, b);
-  }
+  for (let i = 1; i < path.length; i++)
+    distance += legCost(flow, canals, path[i - 1] as Position, path[i] as Position, windageOf(def));
   return Math.max(1, Math.ceil((distance * TICKS_PER_DAY) / def.speedPerDay));
 }
 

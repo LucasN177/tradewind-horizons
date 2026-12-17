@@ -73,17 +73,17 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Logistik und Hafen
 
-| Gebäude                              | Wirkung                                                                                                                                                                                      | Aufwand |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Kühlhaus** ✅ 0.22.0               | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager                                                                                                                   | S       |
-| **Tanklager**                        | Lagert Diesel und Chemikalien; ermöglicht Bunkern im eigenen Hafen                                                                                                                           | S       |
-| ✅ **Werft (Insel)**                 | Seit 0.29.0: Werft-Gebäude auf jeder Insel, Schiffe kaufen und nachrüsten, Reparatur 30 % günstiger. Dazu das Reedereikontor (0.16.0) als zweite Werft                                       | M       |
-| ✅ **Trockendock**                   | Seit 0.29.0: Generalüberholung, ein Tag im Dock, danach 100 % und 30 Tage halber Verschleiß                                                                                                  | S       |
-| **Lotsenstation**                    | Schiffe fahren schneller in den Hafen ein; weniger Wartezeit in der Schlange. Ähnlich wirkt schon der Schlepper (0.19.0)                                                                     | S       |
-| **Schwerlastkran „Riese“** ✅ 0.25.0 | Hafen der Insel schlägt mindestens 250 Einheiten pro Stunde um, auch als Holzsteg; braucht einen Bauplan                                                                                     | S       |
-| **Hafenbahn / Lkw-Depot**            | Verbindet zwei Gebäude auf derselben Insel ohne Lager dazwischen; Zwischenlager entfällt                                                                                                     | M       |
-| **Umschlaghub**                      | Große Insel als Drehkreuz: Feeder bringen Container hin, Großfrachter holen sie ab                                                                                                           | L       |
-| **Leuchtturm** ✅ 0.25.0             | Senkt das Unfall- und Pannenrisiko im Umkreis, erlaubt Nachtfahrt ohne Tempoverlust. Umgesetzt anders: Schiffe laufen von dieser Insel auch im Sturm und Hurrikan aus; braucht einen Bauplan | S       |
+| Gebäude                              | Wirkung                                                                                                                                                                                        | Aufwand |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Kühlhaus** ✅ 0.22.0               | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager                                                                                                                     | S       |
+| **Tanklager**                        | Lagert Diesel und Chemikalien; ermöglicht Bunkern im eigenen Hafen                                                                                                                             | S       |
+| ✅ **Werft (Insel)**                 | Seit 0.29.0: Werft-Gebäude auf jeder Insel, Schiffe kaufen und nachrüsten, Reparatur 30 % günstiger. Dazu das Reedereikontor (0.16.0) als zweite Werft                                         | M       |
+| ✅ **Trockendock**                   | Seit 0.29.0: Generalüberholung, ein Tag im Dock, danach 100 % und 30 Tage halber Verschleiß                                                                                                    | S       |
+| **Lotsenstation** ✅ 0.33.0          | Schiffe fahren schneller in den Hafen ein; weniger Wartezeit in der Schlange. Umgesetzt: halbe Anlegezeit, halbes Liegegeld, zügiger durch den Kanal; dazu der Kanal durch eine Insel mit Maut | S       |
+| **Schwerlastkran „Riese“** ✅ 0.25.0 | Hafen der Insel schlägt mindestens 250 Einheiten pro Stunde um, auch als Holzsteg; braucht einen Bauplan                                                                                       | S       |
+| **Hafenbahn / Lkw-Depot**            | Verbindet zwei Gebäude auf derselben Insel ohne Lager dazwischen; Zwischenlager entfällt                                                                                                       | M       |
+| **Umschlaghub**                      | Große Insel als Drehkreuz: Feeder bringen Container hin, Großfrachter holen sie ab                                                                                                             | L       |
+| **Leuchtturm** ✅ 0.25.0             | Senkt das Unfall- und Pannenrisiko im Umkreis, erlaubt Nachtfahrt ohne Tempoverlust. Umgesetzt anders: Schiffe laufen von dieser Insel auch im Sturm und Hurrikan aus; braucht einen Bauplan   | S       |
 
 ### Insel und Leben
 

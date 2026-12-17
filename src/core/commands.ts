@@ -1,3 +1,5 @@
+import { syncWaterways } from './systems/canals.ts';
+import { canalsActive } from './systems/seaPaths.ts';
 import { buildSlotCost, landPurchaseActive } from './systems/islandLife.ts';
 import { hasDryDock } from './systems/islandLife.ts';
 import { OVERHAUL_TICKS, overhaulCost } from './systems/fleet.ts';
@@ -223,6 +225,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
       if (!hasBlueprint(state, defs, def.id)) return 'no_blueprint';
+      if ((def.canal || def.pilotStation) && !canalsActive(state)) return 'feature_off';
       if (
         def.maxPerIsland !== undefined &&
         countOnIsland(state, island.id, def.id) >= def.maxPerIsland
@@ -236,6 +239,7 @@ function apply(ctx: SimContext, command: Command): Result {
       consumeMaterials(island, def.materials);
       const buildingId = placeBuilding(state, island.id, def.id, def.inputs.length > 0);
       if (affectsMarket(def)) applyIslandBonus(state, defs, island);
+      syncWaterways(state, defs, island.id);
       emit(ctx, { type: 'buildingBuilt', buildingId, buildingType: def.id, cost });
       return null;
     }
@@ -311,6 +315,7 @@ function apply(ctx: SimContext, command: Command): Result {
       removeKey(state.buildings, building.id);
       const soldFrom = state.islands[building.islandId];
       if (soldFrom && affectsMarket(def)) applyIslandBonus(state, defs, soldFrom);
+      syncWaterways(state, defs, building.islandId);
       emit(ctx, {
         type: 'buildingSold',
         buildingId: building.id,

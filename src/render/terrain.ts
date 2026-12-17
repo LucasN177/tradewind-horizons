@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { COAST_LIMIT } from '../core/index.ts';
+import { CANAL_OFFSET, COAST_LIMIT } from '../core/index.ts';
 import type { IslandStyle } from './islandStyle.ts';
-import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
+import { decorationRandom, GROUND_Y, ISLAND_RADIUS, WORLD_SCALE } from './layout.ts';
 
 /**
  * Island relief in local coordinates (harbour at +z): a flat plateau for the buildings and
@@ -19,6 +19,29 @@ const SHELF_DEPTH = -1.1;
 /** Outermost ring of the terrain mesh (relative to the coast), deep under the water. */
 export const SKIRT = 2.4;
 const SKIRT_DEPTH = -1.8;
+
+/** The canal's centre line (local x, times the side), its water and the top of its banks. */
+export const CANAL_X = CANAL_OFFSET * WORLD_SCALE;
+export const CANAL_WATER = 0.55;
+export const CANAL_BANK = 1.05;
+const CANAL_FLOOR = -0.8;
+/** Bank slope: from the canal floor up to the plateau over the bank, steeper cuts through hills. */
+const CANAL_SLOPE = (GROUND_Y - CANAL_FLOOR) / (CANAL_BANK - CANAL_WATER);
+
+/** Distance from the canal's centre line (Infinity on islands without a canal). */
+export function canalDistance(style: IslandStyle, x: number): number {
+  return style.canal === 0 ? Infinity : Math.abs(x - style.canal * CANAL_X);
+}
+
+/** Whether a point lies in the canal or on its banks, plus a margin. */
+export function inCanal(shape: TerrainShape, x: number, margin = 0): boolean {
+  return canalDistance(shape.style, x) < CANAL_BANK + margin;
+}
+
+/** Beyond the canal, seen from the town: no plots or paths there (there is no bridge). */
+export function beyondCanal(shape: TerrainShape, x: number): boolean {
+  return shape.style.canal !== 0 && x * shape.style.canal > CANAL_X;
+}
 
 export interface Bump {
   x: number;
@@ -200,8 +223,9 @@ export function terrainShape(style: IslandStyle, seed: number): TerrainShape {
   }
   let pond: Pond | null = null;
   if (style.pond) {
-    // Beside the village, clear of the building ring and on the plateau.
-    const side = random() < 0.5 ? -1 : 1;
+    // Beside the village, clear of the building ring and on the plateau; away from a canal.
+    const flip = random() < 0.5 ? -1 : 1;
+    const side = style.canal !== 0 ? -style.canal : flip;
     const angle = side * (1.05 + random() * 0.15);
     const radius = 0.6 + random() * 0.2;
     const r = Math.min(ISLAND_RADIUS * 0.55, coastRadius(style, angle) * PLATEAU - radius * 1.3);
@@ -264,6 +288,9 @@ export function terrainHeight(shape: TerrainShape, x: number, z: number): number
     const d = Math.hypot(x - shape.pond.x, z - shape.pond.z) / shape.pond.radius;
     if (d < 1.3) h = Math.min(h, GROUND_Y - 0.28 * (1 - smooth(0.6, 1.3, d)));
   }
+  // The canal: a straight cut with steep banks, through hills as well.
+  const canal = canalDistance(shape.style, x);
+  if (canal < 4) h = Math.min(h, CANAL_FLOOR + Math.max(0, canal - CANAL_WATER) * CANAL_SLOPE);
   return h;
 }
 
@@ -354,9 +381,12 @@ export function terrainGeometry(
   colors: GroundPalette,
   segments: number,
 ): BufferGeometry {
-  // Ring positions relative to the coast: coarse inland, fine around the beach.
+  // Ring positions relative to the coast: coarse inland, fine around the beach. A canal needs a
+  // finer mesh so its banks stay straight.
+  const canal = shape.style.canal !== 0;
+  if (canal) segments = Math.max(segments, 240);
   const rings: number[] = [];
-  for (let t = 0.08; t < 0.7; t += 0.08) rings.push(t);
+  for (let t = 0.08; t < 0.7; t += canal ? 0.03 : 0.08) rings.push(t);
   for (let t = 0.7; t < 1.2; t += 0.035) rings.push(t);
   rings.push(1.28, 1.38, SHELF, 1.75, 2.05, SKIRT);
 
@@ -446,7 +476,9 @@ export function surfGeometry(
       const r = coastRadius(shape.style, angle) * t;
       const x = Math.sin(angle) * r;
       const z = Math.cos(angle) * r;
-      positions.push(x, Math.max(terrainHeight(shape, x, z), waterLevel) + 0.015, z);
+      // No surf across the canal mouth: the strip dips under the water there.
+      const ground = Math.max(terrainHeight(shape, x, z), waterLevel);
+      positions.push(x, (inCanal(shape, x, 0.1) ? waterLevel - 0.4 : ground) + 0.015, z);
       edge.push(k / (rings.length - 1));
       angles.push(angle);
     }

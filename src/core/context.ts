@@ -48,6 +48,7 @@ const INCOME_CATEGORIES: readonly FinanceCategory[] = [
   'rent',
   'fares',
   'salvage',
+  'tolls',
 ];
 
 export function isIncomeCategory(category: FinanceCategory): boolean {

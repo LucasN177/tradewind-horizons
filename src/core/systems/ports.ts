@@ -1,3 +1,4 @@
+import { pilotsAt, PILOTED_DEMURRAGE_PERCENT } from './canals.ts';
 import { emit, spendMoney, type SimContext } from '../context.ts';
 import type { GameDefinitions, PortLevelDef } from '../model/definitions.ts';
 import type { GameState, IslandState, ShipState } from '../model/state.ts';
@@ -63,8 +64,10 @@ export function handlingTicksFor(port: PortLevelDef, units: number, ownGear = 0)
 /** Charges the waiting time in the queue when the ship finally gets a berth. */
 export function chargeDemurrage(ctx: SimContext, ship: ShipState, island: IslandState): void {
   const waited = ctx.state.tick - ship.port.since;
+  // Pilots bring waiting ships in at once when a berth frees up: half the demurrage.
+  const share = pilotsAt(ctx.state, island) ? PILOTED_DEMURRAGE_PERCENT : 100;
   const amount = Math.floor(
-    (waited * portLevelDef(ctx.defs, island).demurragePerHour) / TICKS_PER_HOUR,
+    (waited * portLevelDef(ctx.defs, island).demurragePerHour * share) / (TICKS_PER_HOUR * 100),
   );
   if (amount <= 0) return;
   spendMoney(ctx.state, amount, 'port', ship.id);

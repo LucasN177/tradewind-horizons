@@ -80,6 +80,16 @@ Die Stufen unter „Welt anpassen“ sind seit 0.32.0 deutlich größer: Die kle
 
 Wie weit eine Insel tatsächlich wächst, begrenzt der Abstand zur Nachbarinsel: Zwischen den Inselgebieten bleiben immer mindestens 68 sm offenes Wasser (2 × 14 Abstand plus 40 Fahrrinne). Spielstände merken sich ihren Kartenmaßstab (`generation.scale`); ältere Welten rechnen Sichtweiten weiter mit den alten Faktoren.
 
+## Kanäle und Lotsen (seit 0.33.0)
+
+Schalter „Kanäle und Lotsen“ unter „Inhalte (dieses Spiel)“, nur im Endlosspiel.
+
+- **Kanal** (Stadt & Hafen, ab Rang Handelshaus, 45.000 € + 100 Zement + 50 Stahl, 200 €/Tag, einer je Insel): ein gerader Durchstich vom Hafen bis zur Rückseite, 42 sm neben der Inselmitte (die Seite hängt fest an der Insel). Die Kursplanung kennt die beiden Mündungen als verbundenes Paar; im Kanal brauchen Schiffe 10 % länger als auf offener See (Schleusen, Tempolimit), mit Lotsen 2 %. Wind und Strömung wirken im Kanal nicht. Der Kanal lohnt sich vor allem für Ziele hinter der Insel: Ohne ihn umrundet jedes auslaufende Schiff die ganze Insel. Kurse an der Insel vorbei nehmen ihn nur, wenn er schneller ist.
+- **Maut**: jeden Morgen 0,60 € je Seemeile Kanallänge, mit Lotsenstation 25 % mehr (Finanzen: „Kanalmaut“). Ein Kanal durch eine große Insel bringt so etwa 400–1.000 € am Tag.
+- **Lotsenstation** (6.000 € + 20 Bretter + 10 Stahl, 50 €/Tag): halbe feste Anlegezeit (wirkt zusätzlich zum Schlepper), halbes Liegegeld in der Warteschlange, Kanal fast ohne Tempoverlust.
+- **Darstellung**: Der Kanal ist ins Gelände geschnitten (steile Ufer, auch durch Hügel); Häuser, Bauplätze und Wege bleiben diesseits, jenseits wachsen nur Bäume. Auf der Seekarte ist er eine blaue Linie.
+- **Aus**: Kanäle sind gesperrt, Maut und Lotsen ruhen, beide Gebäude sind im Baumenü ausgeblendet; gebaute bleiben stehen und kosten Unterhalt.
+
 ## Seewege, Passatwinde und Strömungen (seit 0.30.3 / 0.31.0)
 
 - **Seewege:** Jede Insel hat ein kreisförmiges Inselgebiet (Grundradius 55 × 1,4 × Wachstum der Insel), das keine Küste überschreitet. Kurse beginnen und enden vor dem Hafen und führen um alle Inselgebiete herum (A* über Wegpunkte im Ring um jede Insel, 14 sm Abstand). Fahrzeit, Erfahrung, 3D-Schiffe, Routenlinien und Seekarte folgen demselben Weg (`core/systems/seaPaths.ts`).

@@ -2468,7 +2468,76 @@ function heavyCraneTop(): BufferGeometry {
   return b.build();
 }
 
+/** Kanalamt: brick office with a clock gable, toll barrier, signal mast and spare lock gate. */
+function canalOffice(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.1], [1.1, 0.8], '#c9c2b2');
+  // Brick office with a slate roof and a small clock in the gable.
+  b.gable([-0.12, 0, -0.16], [0.56, 0.32, 0.34], {
+    wall: C.brick,
+    roof: C.slate,
+    windows: 3,
+  });
+  b.add('cylinder16', '#f4f1ea', [-0.12, 0.44, 0.015], [0.09, 0.012, 0.09], [Math.PI / 2, 0, 0]);
+  b.add('box', '#2b2f33', [-0.12, 0.45, 0.022], [0.006, 0.04, 0.004]);
+  b.chimney([0.06, 0.38, -0.24], 0.12, 0.026, C.brickDark);
+  // Toll barrier in red and white on its post, with a ticket booth.
+  b.add('box', C.steelDark, [0.32, 0.09, 0.26], [0.04, 0.18, 0.04]);
+  for (let i = 0; i < 5; i++)
+    b.add(
+      'box',
+      i % 2 ? '#f4f1ea' : '#c0392b',
+      [0.26 - i * 0.08, 0.17, 0.26],
+      [0.08, 0.025, 0.025],
+    );
+  b.gable([0.38, 0, 0.02], [0.16, 0.2, 0.16], { wall: '#f4f1ea', roof: C.roof, windows: 1 });
+  // Signal mast with the red and green lights for the lock.
+  b.add('cylinder', C.steel, [0.36, 0.45, -0.24], [0.025, 0.9, 0.025]);
+  b.add('box', C.steelDark, [0.36, 0.82, -0.24], [0.18, 0.02, 0.02]);
+  b.add('ball', '#e74c3c', [0.29, 0.77, -0.24], [0.05, 0.05, 0.05]);
+  b.add('ball', '#2ecc71', [0.43, 0.77, -0.24], [0.05, 0.05, 0.05]);
+  // A spare lock gate leaning on trestles: timber leaf with steel bands.
+  b.add('box', C.woodDark, [-0.36, 0.12, 0.3], [0.3, 0.22, 0.05], [0, 0, 0.1]);
+  for (const y of [0.06, 0.18])
+    b.add('box', C.steelDark, [-0.36, y + 0.01, 0.33], [0.31, 0.02, 0.01], [0, 0, 0.1]);
+  lamp(b, [0.05, 0, 0.36]);
+  flowers(b, [-0.12, 0, 0.08], 0.3);
+  return b.build();
+}
+
+/** Lotsenstation: lookout tower with radar, pilots' house, flag mast and a pilot boat on its cradle. */
+function pilotStation(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.08], [1.04, 0.84], '#cfc8b8');
+  // Lookout tower: white shaft, glazed watch room with a dark roof and a radar on top.
+  const x = -0.26;
+  const z = -0.2;
+  b.add('box', '#f4f1ea', [x, 0.4, z], [0.2, 0.8, 0.2]);
+  for (const y of [0.3, 0.55]) b.window([x, y, z + 0.101], 'z', 0.05);
+  b.add('box', '#2b2f33', [x, 0.86, z], [0.3, 0.12, 0.3]);
+  b.add('box', C.glass, [x, 0.86, z], [0.31, 0.08, 0.31]);
+  b.add('box', '#2b2f33', [x, 0.94, z], [0.34, 0.03, 0.34]);
+  b.add('cylinder', C.steelDark, [x, 1.0, z], [0.02, 0.1, 0.02]);
+  b.add('box', '#e8e8e8', [x, 1.06, z], [0.24, 0.03, 0.04]);
+  // Pilots' house in red with a white roof band, the pilot flag (red over white) on a mast.
+  b.gable([0.18, 0, -0.18], [0.4, 0.26, 0.3], { wall: '#b03a2e', roof: C.slate, windows: 2 });
+  b.add('cylinder', C.steel, [0.44, 0.38, 0.0], [0.015, 0.76, 0.015]);
+  b.add('box', '#c0392b', [0.5, 0.7, 0.0], [0.11, 0.04, 0.008]);
+  b.add('box', '#f4f1ea', [0.5, 0.66, 0.0], [0.11, 0.04, 0.008]);
+  // Pilot boat on its cradle: orange hull, white wheelhouse, "LOTSE" stripe.
+  b.add('box', C.woodDark, [0.06, 0.04, 0.3], [0.04, 0.08, 0.16]);
+  b.add('box', C.woodDark, [0.3, 0.04, 0.3], [0.04, 0.08, 0.16]);
+  b.add('box', '#e67e22', [0.18, 0.13, 0.3], [0.44, 0.1, 0.16]);
+  b.add('box', '#2b2f33', [0.18, 0.17, 0.3], [0.45, 0.02, 0.165]);
+  b.add('box', '#f4f1ea', [0.14, 0.23, 0.3], [0.16, 0.1, 0.12]);
+  b.add('box', C.glass, [0.14, 0.25, 0.361], [0.12, 0.04, 0.004]);
+  lamp(b, [-0.42, 0, 0.3]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
+  canal: canalOffice,
+  pilotStation,
   farm,
   mill,
   bakery,

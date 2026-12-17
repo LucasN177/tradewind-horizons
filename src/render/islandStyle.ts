@@ -24,6 +24,8 @@ export interface IslandStyle {
   stretchAxis: number;
   /** Peninsulas (positive) and bays (negative) on the back and sides. */
   capes: { angle: number; width: number; amount: number }[];
+  /** Canal through the island: on its +x (1) or −x (−1) side, 0 = none (core canalSide). */
+  canal: -1 | 0 | 1;
 }
 
 const MINES = new Set(['ironMine', 'coalMine', 'copperMine']);
@@ -45,7 +47,12 @@ const LOOKS: Record<
   meadow: { grassRatio: 0.82, grass: '#79aa52', sand: '#e4d29e', treeFactor: 1.6 },
 };
 
-export function islandStyle(deposits: readonly string[], seed: number, scale = 1): IslandStyle {
+export function islandStyle(
+  deposits: readonly string[],
+  seed: number,
+  scale = 1,
+  canal: -1 | 0 | 1 = 0,
+): IslandStyle {
   const random = decorationRandom(seed ^ 0x5bd1e995);
   const biome = islandBiome(deposits, seed);
   const side = () => (random() < 0.5 ? -1 : 1);
@@ -66,6 +73,7 @@ export function islandStyle(deposits: readonly string[], seed: number, scale = 1
     });
   return {
     scale,
+    canal,
     stretch: 0.1 + random() * 0.35,
     stretchAxis: random() * Math.PI,
     capes,

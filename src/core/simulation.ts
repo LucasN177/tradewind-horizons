@@ -12,6 +12,7 @@ import type { GameEvent } from './model/events.ts';
 import type { GameState } from './model/state.ts';
 import { checkContractDeadlines, offerContracts } from './systems/contracts.ts';
 import { payUpkeep, updateMarkets } from './systems/daily.ts';
+import { collectTolls } from './systems/canals.ts';
 import { endExpiredEffects, rollWorldEvent } from './systems/effects.ts';
 import { runFleet } from './systems/fleet.ts';
 import { checkPirates, updatePirateZones } from './systems/pirates.ts';
@@ -61,6 +62,7 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
   if (isStartOfDay(ctx.state.tick)) {
     checkBankruptcy(ctx);
     payUpkeep(ctx);
+    collectTolls(ctx);
     announceSeason(ctx);
     announceIce(ctx);
     spoilGoods(ctx);

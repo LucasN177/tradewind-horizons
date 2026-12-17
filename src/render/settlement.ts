@@ -1,6 +1,8 @@
 import { decorationRandom, GROUND_Y, ISLAND_RADIUS, PORT_DISTANCE, type Vec2 } from './layout.ts';
 import {
+  beyondCanal,
   coastRadius,
+  inCanal,
   islandAngle,
   MARKET_SPOT,
   PLATEAU,
@@ -105,6 +107,7 @@ export function villagePlan(
     const x = Math.sin(angle) * r;
     const z = Math.cos(angle) * r;
     if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.95)) continue;
+    if (inCanal(shape, x, 0.7) || beyondCanal(shape, x)) continue;
     if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.6)
       continue;
     const y = terrainHeight(shape, x, z);
@@ -260,6 +263,7 @@ class Planner {
         if (Math.hypot(p.x - plot.x, p.z - plot.z) < BUILDING_RADIUS + 0.1) cost += 1.5;
       }
       if (!road && coastFraction(this.shape, p.x, p.z) > PLATEAU) cost += 2;
+      if (inCanal(this.shape, p.x, 0.1)) cost += 3;
       if (terrainUp(this.shape, p.x, p.z) < 0.85) cost += 1;
     }
     return cost;
@@ -351,6 +355,7 @@ class Planner {
     const radius = Math.max(BUILDING_RADIUS * tier.spacing, tier.scale * FOOTPRINT_HALF);
     // Cheap distance checks first: most spots fail them, and sampling the terrain is costly.
     if (Math.abs(x) < 1.3 && z > PORT_DISTANCE - 2.7) return null;
+    if (inCanal(shape, x, radius + 0.15) || beyondCanal(shape, x)) return null;
     const pond = shape.pond;
     if (pond && Math.hypot(x - pond.x, z - pond.z) < pond.radius * 1.3 + radius) return null;
     for (const h of this.houses)
@@ -400,6 +405,7 @@ class Planner {
       for (let tries = 0; tries < 400; tries++) {
         const { x, z } = sample();
         if (Math.abs(x) < 1.3 && z > PORT_DISTANCE - 2.7) continue;
+        if (inCanal(this.shape, x, BUILDING_RADIUS * 0.8) || beyondCanal(this.shape, x)) continue;
         const ground = this.ground(x, z, BUILDING_RADIUS * 0.8);
         if (!ground || Math.abs(ground.low - GROUND_Y) > 0.05 || ground.high - ground.low > 0.3)
           continue;

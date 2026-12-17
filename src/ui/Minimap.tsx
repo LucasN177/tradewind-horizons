@@ -12,6 +12,7 @@ import {
   piratesActive,
   courseProgress,
   seaCurrents,
+  canalPassages,
   tradeWindsActive,
   windDirection,
   seaPath,
@@ -113,6 +114,7 @@ function Chart({ game }: { game: GameState }) {
   const selection = useGameStore((s) => s.selection);
   const [open, setOpen] = useState(true);
   const outlines = useOutlines(game);
+  const canals = new Map(canalPassages(game).map((c) => [c.islandId, c]));
 
   if (!open) {
     return (
@@ -436,6 +438,18 @@ function Chart({ game }: { game: GameState }) {
                   />
                   <path d={outline.grass} fill={island.unlocked ? outline.grassColor : '#7d8a76'} />
                 </g>
+                {canals.get(island.id) ? (
+                  <line
+                    x1={canals.get(island.id)?.a.x}
+                    y1={canals.get(island.id)?.a.y}
+                    x2={canals.get(island.id)?.b.x}
+                    y2={canals.get(island.id)?.b.y}
+                    stroke="#3a8fb7"
+                    strokeWidth={2.4 * line}
+                    strokeLinecap="round"
+                    pointerEvents="none"
+                  />
+                ) : null}
                 {isHome ? (
                   <g pointerEvents="none">
                     <circle

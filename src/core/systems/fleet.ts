@@ -1,3 +1,4 @@
+import { pilotsAt } from './canals.ts';
 import { courseProgress, pathLength, pathTicks, seaPath, shipPath } from './seaPaths.ts';
 import { hasShipyard } from './islandLife.ts';
 import { isStormy, slowedBy } from './hazards.ts';
@@ -489,8 +490,12 @@ export function assistedPort(
 ): PortLevelDef {
   const base = portLevelDef(ctx.defs, island);
   const crane = craneUnitsPerHour(ctx.state, ctx.defs, island.id);
-  const port =
+  const cranes =
     crane > base.unitsPerHour && base.unitsPerHour > 0 ? { ...base, unitsPerHour: crane } : base;
+  // Pilots bring ships alongside: half the fixed mooring time.
+  const port = pilotsAt(ctx.state, island)
+    ? { ...cranes, baseHandlingTicks: Math.floor(cranes.baseHandlingTicks / 2) }
+    : cranes;
   if (!hasTug(ctx.state, ctx.defs, island.id)) return port;
   return {
     ...port,

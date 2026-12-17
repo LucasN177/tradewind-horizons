@@ -30,6 +30,7 @@ import { palette } from './palette.ts';
 import {
   coastRadius,
   groundPalette,
+  inCanal,
   islandAngle,
   noise,
   POND_LEVEL,
@@ -169,6 +170,7 @@ function spots(shape: TerrainShape, random: () => number, taken: Spot[]) {
       if (z > ISLAND_RADIUS * 0.2 && Math.abs(x) < 3.4) continue;
       if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.25)
         continue;
+      if (inCanal(shape, x, 0.2)) continue;
       const t = r / coastRadius(style, islandAngle(x, z));
       const h = terrainHeight(shape, x, z);
       const up = terrainUp(shape, x, z);
@@ -418,6 +420,7 @@ function decorations(
           const z = g.z + (random() - 0.5) * 1.2;
           const t = Math.hypot(x, z) / coastRadius(style, islandAngle(x, z));
           if (t > style.grassRatio - 0.04 || terrainUp(shape, x, z) < 0.8) continue;
+          if (inCanal(shape, x, 0.2)) continue;
           if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.3)) continue;
           const spot = { x, z, y: terrainHeight(shape, x, z) };
           taken.push(spot);
@@ -575,6 +578,7 @@ export function Terrain({
   marketGoods = null,
   ways = null,
   plots = NO_PLOTS,
+  canal = 0,
 }: {
   seed: number;
   trees: number;
@@ -597,13 +601,20 @@ export function Terrain({
   ways?: Way[] | null;
   /** Building plots in use: decoration keeps off them. */
   plots?: readonly Vec2[];
+  /** Canal through the island (see IslandStyle.canal). */
+  canal?: -1 | 0 | 1;
 }) {
   const depositKey = deposits.join(',');
   // Eased towards the weather's wind in the frame loop (a uniform, not React state).
   const [wind] = useState(() => ({ value: WIND[weather] }));
   const material = useMemo(() => swayMaterial(wind), [wind]);
   const { shape, ground, surf, outline, pond, store } = useMemo(() => {
-    const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed, scale);
+    const style: IslandStyle = islandStyle(
+      depositKey ? depositKey.split(',') : [],
+      seed,
+      scale,
+      canal,
+    );
     const shape = terrainShape(style, seed);
     return {
       shape,
@@ -620,7 +631,7 @@ export function Terrain({
         y: terrainHeight(shape, storageSpot(shape).x, storageSpot(shape).z),
       },
     };
-  }, [seed, depositKey, muted, segments, scale]);
+  }, [seed, depositKey, muted, segments, scale, canal]);
   const { decor, path } = useMemo(() => {
     const clear: Clearing[] = plots.map((p) => ({ x: p.x, z: p.z, r: BUILDING_RADIUS + 0.12 }));
     for (const way of ways ?? [])

@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.33.0 – 2026-12-17
+
+- 🚧 Kanäle: Ab dem Rang Handelshaus lässt sich ein Kanal durch eine Insel bauen (45.000 €, 100 Zement, 50 Stahl). Er führt vom Hafen an der Stadt vorbei zur Rückseite: Schiffe zu Inseln dahinter umrunden nicht mehr die ganze Insel, und fremde Schiffe zahlen jeden Tag Maut, je länger der Kanal, desto mehr. Im Kanal fahren Schiffe etwas langsamer als auf offener See
+- 🧭 Lotsenstation: Schiffe legen doppelt so schnell an, wartende zahlen nur halbes Liegegeld, durch einen Kanal geht es fast ohne Tempoverlust, und die Maut steigt um ein Viertel
+- Der Kanal ist in die Insel geschnitten und auf der Seekarte als Linie eingezeichnet; Kanalamt und Lotsenstation haben eigene Modelle
+- Schalter „Kanäle und Lotsen“ unter Einstellungen → Inhalte (dieses Spiel)
+
 ## 0.32.2 – 2026-12-17
 
 - Behoben: Beim Zoomen sprang das Bild manchmal zur Übersicht und zurück. Die automatische Grafikqualität baute beim Herunterschalten die ganze 3D-Ansicht neu auf und schaltete danach wieder hoch. Jetzt bleibt die Ansicht, wo sie ist, und die Qualität wechselt nicht mehr hin und her

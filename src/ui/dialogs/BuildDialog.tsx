@@ -1,6 +1,8 @@
 import { Fragment, useState } from 'react';
 import {
   buildSlotCost,
+  canalsActive,
+  canalToll,
   constructionCost,
   constructionDiscount,
   countOnIsland,
@@ -29,7 +31,15 @@ import { planMaterials } from '../materials.ts';
 import { unlockLock } from '../progress.ts';
 
 /** What a building without goods output does: rent, growth or a lasting bonus. */
-function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
+function Effects({
+  def,
+  game,
+  island,
+}: {
+  def: BuildingDef;
+  game: GameState;
+  island: IslandState;
+}) {
   const parts: string[] = [];
   if (def.incomePerCycle) parts.push(`💰 +${formatMoney(def.incomePerCycle)}`);
   if (def.growthPerCycle) parts.push(`🌇 +${def.growthPerCycle} Wohlstand`);
@@ -42,6 +52,12 @@ function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
   if (def.shipyard) parts.push('⚓ Schiffskauf · Reparatur −30 %');
   if (def.dryDock) parts.push('🛠️ Generalüberholung');
   if (def.craneUnitsPerHour) parts.push(`🏗️ Hafen mind. ${def.craneUnitsPerHour} Einheiten/h`);
+  if (def.canal)
+    parts.push(
+      '🚧 Abkürzung durch die Insel',
+      `🪙 Maut ${formatMoney(canalToll(game, island))}/Tag`,
+    );
+  if (def.pilotStation) parts.push('🧭 Anlegen ×2 schneller · Liegegeld −50 % · Kanal zügiger');
   if (def.coldStorage)
     parts.push(spoilageActive(game) ? '🧊 Kühlware verdirbt nicht' : '🧊 Verderb ist aus');
   const season = currentSeason(game);
@@ -77,7 +93,12 @@ function BuildList({
   const discount = constructionDiscount(game, definitions);
   const all = Object.values(definitions.buildings);
   const [onlySupplied, setOnlySupplied] = useState(true);
-  const buildable = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
+  const canals = canalsActive(game);
+  const buildable = all.filter(
+    (d) =>
+      (!d.requiresDeposit || island.deposits.includes(d.id)) &&
+      (canals || (!d.canal && !d.pilotStation)),
+  );
   const possible = onlySupplied
     ? buildable.filter((d) => inputsAvailable(game, island, d))
     : buildable;
@@ -209,7 +230,7 @@ function BuildList({
               <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
                 <span className="inline-flex flex-wrap items-center gap-1.5">
                   <Recipe inputs={def.inputs} outputs={def.outputs} />
-                  <Effects def={def} game={game} />
+                  <Effects def={def} game={game} island={island} />
                 </span>
                 {def.inputs.length > 0 || def.outputs.length > 0 ? (
                   <span className={muted}>⏱ {formatDuration(def.cycleTicks)}</span>

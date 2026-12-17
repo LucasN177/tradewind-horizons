@@ -193,6 +193,12 @@ const FEATURES: readonly {
     text: 'Ein beständiger Passat weht übers Meer (die Richtung steht oben in der Leiste und am Kompass der Seekarte), dazu fließen drei Strömungen durchs offene Wasser. Mit dem Wind und in einer Strömung fahren Schiffe schneller, dagegen etwas langsamer; Kurse nehmen den schnellsten Weg. Der Holzkutter mit Segel spürt den Wind am stärksten. Aus: ruhige See, Kurse nehmen den kürzesten Weg.',
   },
   {
+    feature: 'canals',
+    icon: '🚧',
+    label: 'Kanäle und Lotsen',
+    text: 'Ab dem Rang Handelshaus lässt sich ein Kanal durch eine Insel bauen: vom Hafen an der Stadt vorbei zur Rückseite. Kurse zu Inseln dahinter sparen die Fahrt um die ganze Insel, und fremde Schiffe zahlen jeden Tag Maut. Die Lotsenstation lässt Schiffe doppelt so schnell anlegen, halbiert das Liegegeld in der Warteschlange und bringt Schiffe zügig durch den Kanal. Aus: Kanäle sind gesperrt, Lotsen und Maut ruhen; die Gebäude bleiben stehen.',
+  },
+  {
     feature: 'landPurchase',
     icon: '🏗️',
     label: 'Bauplätze kaufen',

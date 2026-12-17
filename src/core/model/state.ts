@@ -81,6 +81,10 @@ export interface IslandState {
   description?: string;
   /** False while the island lies in the fog (endless games); missing = known. */
   discovered?: boolean;
+  /** A canal runs across the island (kept in step with its buildings). */
+  canal?: boolean;
+  /** A pilot station stands on the island (kept in step with its buildings). */
+  pilotStation?: boolean;
 }
 
 export type BuildingStatus =
@@ -324,6 +328,8 @@ export interface WorldState {
   landPurchase?: boolean;
   /** Player option: false calms the trade winds and stops the sea currents. */
   tradeWinds?: boolean;
+  /** Player option: false closes the canals and sends the pilots home. */
+  canals?: boolean;
   fogBanks?: FogBank[];
   storms?: Hurricane[];
   /** Options the world was generated with (endless games started with world settings). */
@@ -358,7 +364,9 @@ export type FinanceCategory =
   /** Sea rescue towing a disabled ship. */
   | 'rescue'
   /** General overhauls in the dry dock. */
-  | 'overhaul';
+  | 'overhaul'
+  /** Tolls foreign ships pay for the player's canals. */
+  | 'tolls';
 
 export interface FinanceTotals {
   income: number;

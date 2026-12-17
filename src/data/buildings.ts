@@ -561,6 +561,41 @@ export const buildings = {
     outputs: [],
     dryDock: true,
   },
+  canal: {
+    id: 'canal',
+    name: 'Kanal',
+    description:
+      'Ein Durchstich vom Hafen an der Stadt vorbei bis zur Rückseite der Insel, mit Schleusen und Kanalamt: Zu Inseln dahinter nehmen deine Schiffe die Abkürzung, statt die ganze Insel zu umrunden, und fremde Schiffe zahlen jeden Tag Maut. Je länger der Kanal, desto mehr Maut.',
+    maxPerIsland: 1,
+    requiresRank: 2,
+    materials: [
+      { good: 'cement', amount: 100 },
+      { good: 'steel', amount: 50 },
+    ],
+    cost: 45_000_00,
+    upkeepPerDay: 200_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    canal: true,
+  },
+  pilotStation: {
+    id: 'pilotStation',
+    name: 'Lotsenstation',
+    description:
+      'Lotsen gehen an Bord und bringen die Schiffe sicher an die Pier: Das Anlegen geht doppelt so schnell, wartende Schiffe zahlen nur halbes Liegegeld, und durch einen Kanal auf der Insel geht es fast ohne Tempoverlust.',
+    maxPerIsland: 1,
+    materials: [
+      { good: 'planks', amount: 20 },
+      { good: 'steel', amount: 10 },
+    ],
+    cost: 6_000_00,
+    upkeepPerDay: 50_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    pilotStation: true,
+  },
   coastGuard: {
     id: 'coastGuard',
     name: 'Küstenwachposten',

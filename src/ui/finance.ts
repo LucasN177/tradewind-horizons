@@ -25,6 +25,7 @@ export const categoryText: Record<FinanceCategory, string> = {
   refits: 'Nachrüstungen',
   rescue: 'Seenotrettung',
   overhaul: 'Generalüberholungen',
+  tolls: 'Kanalmaut',
 };
 
 export const categoryIcon: Record<FinanceCategory, string> = {
@@ -46,6 +47,7 @@ export const categoryIcon: Record<FinanceCategory, string> = {
   refits: '🛠️',
   rescue: '🆘',
   overhaul: '🛠️',
+  tolls: '🚧',
 };
 
 /** Display order: income first, then running costs, then investments. */
@@ -55,6 +57,7 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'rent',
   'fares',
   'salvage',
+  'tolls',
   'upkeep',
   'fuel',
   'port',

@@ -1,4 +1,4 @@
-import { isDiscovered, weatherAt } from '../core/index.ts';
+import { canalsActive, canalSide, isDiscovered, weatherAt } from '../core/index.ts';
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -119,7 +119,14 @@ function placementsFor(game: GameState): Map<string, Placement> {
 const plotMemory = new Map<string, Map<string, number>>();
 
 /** Roads, plots and paths of an island's settlement for its current buildings. */
-function useSettlement(id: string, seed: number, scale: number, deposits: string, ids: string) {
+function useSettlement(
+  id: string,
+  seed: number,
+  scale: number,
+  deposits: string,
+  ids: string,
+  canal: -1 | 0 | 1,
+) {
   const assigned = useMemo(() => {
     const result = assignPlots(ids ? ids.split(',') : [], plotMemory.get(id));
     plotMemory.set(id, result);
@@ -127,9 +134,9 @@ function useSettlement(id: string, seed: number, scale: number, deposits: string
   }, [id, ids]);
   const count = Math.max(0, ...[...assigned.values()].map((i) => i + 1));
   const settlement = useMemo(() => {
-    const shape = terrainShape(islandStyle(deposits ? deposits.split(',') : [], seed, scale), seed);
-    return planSettlement(shape, seed, count);
-  }, [seed, scale, deposits, count]);
+    const style = islandStyle(deposits ? deposits.split(',') : [], seed, scale, canal);
+    return planSettlement(terrainShape(style, seed), seed, count);
+  }, [seed, scale, deposits, count, canal]);
   const scene = useMemo(() => {
     const used = [...assigned.values()];
     const ways: Way[] = [
@@ -167,7 +174,10 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
       .sort()
       .join(','),
   );
-  const town = useSettlement(id, seed, scale, island?.deposits.join(',') ?? '', buildingIds);
+  const canal = useGameStore((s) =>
+    s.game && canalsActive(s.game) && s.game.islands[id]?.canal ? canalSide(id) : 0,
+  );
+  const town = useSettlement(id, seed, scale, island?.deposits.join(',') ?? '', buildingIds, canal);
   if (!game || !island || !key) return null;
 
   const position = toWorld(island.position);
@@ -205,6 +215,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           marketGoods={island.unlocked ? Object.keys(island.market).join(',') : null}
           ways={island.unlocked ? town.ways : null}
           plots={town.plots}
+          canal={canal}
         />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />

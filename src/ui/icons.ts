@@ -72,6 +72,8 @@ const BUILDING_ICONS: Record<string, string> = {
   designOffice: '📐',
   coastGuard: '🛡️',
   lighthouse: '🗼',
+  canal: '🚧',
+  pilotStation: '🧭',
   shipyard: '⚓',
   dryDock: '🛠️',
   heavyCrane: '🏗️',

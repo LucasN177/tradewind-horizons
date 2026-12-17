@@ -28,7 +28,8 @@ export type GameFeature =
   | 'hurricanes'
   | 'havaries'
   | 'landPurchase'
-  | 'tradeWinds';
+  | 'tradeWinds'
+  | 'canals';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =

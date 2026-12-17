@@ -126,7 +126,21 @@ export {
   MAX_ISLAND_GROWTH,
   seaPath,
   shipPath,
+  CANAL_OFFSET,
+  CANAL_SLOWDOWN,
+  PILOTED_CANAL_SLOWDOWN,
+  canalLine,
+  canalPassages,
+  canalsActive,
+  canalSide,
+  type CanalPassage,
 } from './systems/seaPaths.ts';
+export {
+  canalToll,
+  pilotsAt,
+  PILOTED_DEMURRAGE_PERCENT,
+  PILOTED_TOLL_PERCENT,
+} from './systems/canals.ts';
 export { MAX_WAIT_TICKS } from './systems/fleet.ts';
 export {
   freeBuildSlots,

@@ -80,6 +80,10 @@ export interface BuildingDef {
   readonly dryDock?: boolean;
   /** Heavy crane: the island's port handles at least this many units per hour. */
   readonly craneUnitsPerHour?: number;
+  /** Canal across the island: courses take the shortcut, foreign ships pay toll. */
+  readonly canal?: boolean;
+  /** Pilot station: quicker mooring, half the demurrage, faster through the island's canal. */
+  readonly pilotStation?: boolean;
   /** Needs a blueprint (endless games with blueprints switched on). */
   readonly blueprint?: boolean;
 }
