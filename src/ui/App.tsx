@@ -29,6 +29,7 @@ import { MainMenu } from './MainMenu.tsx';
 import { TutorialCard } from './TutorialCard.tsx';
 import { Scene } from './Scene.tsx';
 import { IslandPanel } from './panels/IslandPanel.tsx';
+import { IslandSwitcher } from './panels/IslandSwitcher.tsx';
 import { ShipPanel } from './panels/ShipPanel.tsx';
 import { EditableTitle } from './EditableTitle.tsx';
 import { TopBar } from './TopBar.tsx';
@@ -64,6 +65,7 @@ function DetailPanel() {
           ×
         </Button>
       </div>
+      {island ? <IslandSwitcher game={game} island={island} /> : null}
       {island ? <IslandPanel game={game} island={island} /> : null}
       {ship ? <ShipPanel game={game} ship={ship} /> : null}
     </aside>

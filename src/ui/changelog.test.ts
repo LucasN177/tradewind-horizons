@@ -18,6 +18,7 @@ describe('changelog', () => {
 
   it('lists what is new since a version', () => {
     expect(releasesSince('0.4.0').map((r) => r.version)).toEqual([
+      '0.30.1',
       '0.30.0',
       '0.29.0',
       '0.28.1',

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import {
   buildSlotCost,
   constructionCost,
@@ -24,6 +24,7 @@ import { Materials } from '../components/Materials.tsx';
 import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney, harvestSeasons, seasonIcon } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
+import { inputsAvailable } from '../islandHelpers.ts';
 import { planMaterials } from '../materials.ts';
 import { unlockLock } from '../progress.ts';
 
@@ -75,7 +76,12 @@ function BuildList({
   const slotCost = buildSlotCost(game, island);
   const discount = constructionDiscount(game, definitions);
   const all = Object.values(definitions.buildings);
-  const possible = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
+  const [onlySupplied, setOnlySupplied] = useState(true);
+  const buildable = all.filter((d) => !d.requiresDeposit || island.deposits.includes(d.id));
+  const possible = onlySupplied
+    ? buildable.filter((d) => inputsAvailable(game, island, d))
+    : buildable;
+  const hidden = buildable.length - possible.length;
   const elsewhere = all.filter((d) => d.requiresDeposit && !island.deposits.includes(d.id));
   return (
     <div className="space-y-4">
@@ -99,6 +105,24 @@ function BuildList({
           </Button>
         ) : null}
       </div>
+      <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={onlySupplied}
+          onChange={(e) => setOnlySupplied(e.target.checked)}
+          className="accent-sun-400"
+        />
+        <span>
+          Nur Gebäude, deren Rohstoffe es hier gibt
+          <span className={`block ${muted}`}>
+            {onlySupplied
+              ? hidden > 0
+                ? `${hidden} ausgeblendet: Ihre Rohstoffe liegen nicht im Lager, der Markt hat sie nicht und kein Gebäude hier stellt sie her.`
+                : 'Alle Gebäude lassen sich hier versorgen.'
+              : 'Zeigt alles, was hier gebaut werden darf; Rohstoffe müssen dann per Schiff kommen.'}
+          </span>
+        </span>
+      </label>
       {free === 0 ? (
         <p className="rounded-lg bg-sun-400/15 px-3 py-2 text-sm text-sun-400">
           ⚠️ Alle Bauplätze dieser Insel sind belegt.{' '}

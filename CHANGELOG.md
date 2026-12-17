@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.30.1 – 2026-12-17
+
+- 🏝️ Inselwechsler im Inselmenü: Unter dem Inselnamen springst du per Auswahlliste oder mit den Pfeilen ‹ › direkt zur nächsten Insel. Die Hauptinsel steht oben, dann deine Inseln, dann die noch gesperrten. Im Hafen-Blick fliegt die Kamera mit
+- 🔎 Das Baumenü zeigt zuerst nur Gebäude, deren Rohstoffe es auf der Insel gibt: im Lager, am Markt oder von einem Gebäude dort hergestellt. Wie viele ausgeblendet sind, steht darunter; ein Haken zeigt wieder alles
+
 ## 0.30.0 – 2026-12-17
 
 - 🪟 Neue Lieferkette Glas: Sandgrube → Quarzsand, Glashütte (Sand und Kohle) → Glas, Glaserei (Glas und Bretter) → Fenster. Im Smaragd-Archipel liegt die Sandgrube auf Waldeck, Glas kaufen Neuhaven und Kupferbucht, Fenster Neuhaven, Eisenfels und Ostkap. Dazu gibt es einen neuen Fenster-Vertrag nach Neuhaven
