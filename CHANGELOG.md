@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.30.4 – 2026-12-17
+
+- 🧊 Ist „Verderb und Kühlkette“ ausgeschaltet (oder in Kampagnen), darf jedes Schiff Frischfisch, Krabben und Früchte laden; ein Kühlschiff braucht es nur, solange die Ware sonst verderben würde
+
 ## 0.30.3 – 2026-12-17
 
 - 🧭 Schiffe fahren nicht mehr durch Inseln hindurch, sondern auf dem kürzesten Weg außen herum. Das gilt für Routen und Kurse von Hand; die Fahrzeit richtet sich nach dem echten Weg, Routenlinien, Kursmarkierung und Seekarte zeigen ihn an

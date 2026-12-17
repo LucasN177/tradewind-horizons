@@ -193,8 +193,8 @@ function performAction(
       return amount;
     }
     case 'load': {
-      // Safety net: assignRoute already refuses such routes for ships without refrigeration.
-      if (!canCarry(ctx.defs, ship.type, action.good)) return 0;
+      // Safety net: assignRoute already refuses such routes (refrigeration, bulk holds).
+      if (!canCarry(ctx.state, ctx.defs, ship.type, action.good)) return 0;
       const amount = limit(
         action.amount,
         Math.min(stockOf(island.storage, action.good), shipDef.capacity - cargoTotal(ship)),

@@ -5,7 +5,7 @@ import { advance, step } from '../simulation.ts';
 import { newTestGame, testDefs, testScenario } from '../testing/fixtures.ts';
 import { firstShip, oreAtoB, withRoute } from '../testing/helpers.ts';
 import { TICKS_PER_DAY, TICKS_PER_HOUR } from '../time.ts';
-import { BANKRUPTCY_DAYS, goalProgress, REPUTATION_START } from './progress.ts';
+import { BANKRUPTCY_DAYS, cargoRefusal, goalProgress, REPUTATION_START } from './progress.ts';
 
 const campaign: ScenarioDef = {
   ...testScenario,
@@ -235,6 +235,14 @@ describe('islands and prerequisites', () => {
     ).toMatchObject({
       type: 'routeAssigned',
     });
+  });
+
+  it('lets any hold carry refrigerated goods while spoilage is off', () => {
+    const game = createNewGame(extendedDefs, testScenario, 1);
+    const ship = firstShip(game);
+    expect(cargoRefusal(game, extendedDefs, ship.type, 'fish')).toBe('needs_reefer');
+    game.world.spoilage = false;
+    expect(cargoRefusal(game, extendedDefs, ship.type, 'fish')).toBeNull();
   });
 
   it('handles cargo faster with own cranes', () => {

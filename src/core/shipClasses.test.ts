@@ -60,10 +60,11 @@ function rejection(events: readonly GameEvent[]): string | undefined {
 
 describe('ship classes', () => {
   it('bulk carriers only take bulk goods, tugs take nothing', () => {
-    expect(cargoRefusal(defs, 'bulker', 'ore')).toBeNull();
-    expect(cargoRefusal(defs, 'bulker', 'metal')).toBe('bulk_only');
-    expect(cargoRefusal(defs, 'tug', 'ore')).toBe('no_cargo');
-    expect(cargoRefusal(defs, 'boat', 'metal')).toBeNull();
+    const world = gameWith('bulker');
+    expect(cargoRefusal(world, defs, 'bulker', 'ore')).toBeNull();
+    expect(cargoRefusal(world, defs, 'bulker', 'metal')).toBe('bulk_only');
+    expect(cargoRefusal(world, defs, 'tug', 'ore')).toBe('no_cargo');
+    expect(cargoRefusal(world, defs, 'boat', 'metal')).toBeNull();
 
     const game = gameWith('bulker');
     game.islands.a!.storage = { ore: 10, metal: 10 };

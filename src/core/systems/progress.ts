@@ -3,6 +3,7 @@ import { grantRandomBlueprint } from './blueprints.ts';
 import type { GameDefinitions, GoalDef } from '../model/definitions.ts';
 import type { GameState, LossReason } from '../model/state.ts';
 import { TICKS_PER_DAY } from '../time.ts';
+import { spoilageActive } from './seasons.ts';
 
 export const REPUTATION_START = 50;
 export const REPUTATION_PER_CONTRACT = 5;
@@ -145,6 +146,7 @@ export function timeLimitTick(timeLimitDays: number | undefined): number | null 
 
 /** Why a ship type may not load a good, or null if it may. */
 export function cargoRefusal(
+  state: Readonly<GameState>,
   defs: GameDefinitions,
   shipType: string,
   good: string,
@@ -152,11 +154,18 @@ export function cargoRefusal(
   const ship = defs.ships[shipType];
   if (ship?.noCargo) return 'no_cargo';
   if (ship?.bulkOnly && defs.goods[good]?.bulk !== true) return 'bulk_only';
-  if (defs.goods[good]?.refrigerated === true && ship?.reefer !== true) return 'needs_reefer';
+  // Without spoilage (the cold chain switched off) any hold keeps chilled goods fresh enough.
+  if (defs.goods[good]?.refrigerated === true && ship?.reefer !== true && spoilageActive(state))
+    return 'needs_reefer';
   return null;
 }
 
 /** Whether the ship type may load the good (reefer cargo, bulk-only holds, tugs). */
-export function canCarry(defs: GameDefinitions, shipType: string, good: string): boolean {
-  return cargoRefusal(defs, shipType, good) === null;
+export function canCarry(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  shipType: string,
+  good: string,
+): boolean {
+  return cargoRefusal(state, defs, shipType, good) === null;
 }

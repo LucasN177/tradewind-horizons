@@ -141,7 +141,7 @@ const FEATURES: readonly {
     feature: 'spoilage',
     icon: '🧊',
     label: 'Verderb und Kühlkette',
-    text: 'Frischfisch, Krabben und Früchte verderben im Insellager jeden Tag ein Stück, außer die Insel hat ein Kühlhaus. Auf dem Kühlschiff bleibt alles frisch. Aus: nichts verdirbt.',
+    text: 'Frischfisch, Krabben und Früchte verderben im Insellager jeden Tag ein Stück, außer die Insel hat ein Kühlhaus. Auf dem Kühlschiff bleibt alles frisch, und nur Kühlschiffe dürfen Kühlware laden. Aus: nichts verdirbt, und jedes Schiff darf Kühlware laden.',
   },
   {
     feature: 'ice',

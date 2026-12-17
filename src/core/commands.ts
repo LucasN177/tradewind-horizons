@@ -194,7 +194,7 @@ export function routeFitsShip(
     if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
     for (const action of stop.actions) {
       if (action.type !== 'load') continue;
-      const refusal = cargoRefusal(ctx.defs, shipType, action.good);
+      const refusal = cargoRefusal(ctx.state, ctx.defs, shipType, action.good);
       if (refusal) return refusal;
     }
   }
@@ -420,7 +420,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const good = command.good;
       let amount: number;
       if (command.direction === 'load') {
-        const refusal = cargoRefusal(defs, ship.type, good);
+        const refusal = cargoRefusal(state, defs, ship.type, good);
         if (refusal) return refusal;
         const available = stockOf(island.storage, good);
         if (available <= 0) return 'insufficient_goods';

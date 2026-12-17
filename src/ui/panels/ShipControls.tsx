@@ -114,7 +114,7 @@ export function Handling({ game, ship }: { game: GameState; ship: ShipState }) {
           {goods.map((good) => {
             const stored = island.storage[good] ?? 0;
             const aboard = ship.cargo[good] ?? 0;
-            const carriable = canCarry(definitions, ship.type, good);
+            const carriable = canCarry(game, definitions, ship.type, good);
             return (
               <li
                 key={good}
