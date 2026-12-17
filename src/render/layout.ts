@@ -1,3 +1,4 @@
+import { isDiscovered } from '../core/index.ts';
 import type { GameState, IslandState, Position, ShipState } from '../core/index.ts';
 
 /** Simulation units → scene units (1 sim unit = 0.1 m in the scene, roughly). */
@@ -58,6 +59,27 @@ export function centroid(game: GameState): Vec2 {
   return { x: x / islands.length, z: z / islands.length };
 }
 
+/** Middle and size of the known islands (fog of war): what the overview camera frames. */
+export function knownView(game: GameState): { center: Vec2; extent: number } {
+  const points = Object.values(game.islands)
+    .filter((i) => isDiscovered(game, i))
+    .map((i) => toWorld(i.position));
+  if (points.length === 0) return { center: centroid(game), extent: worldExtent(game) };
+  const xs = points.map((p) => p.x);
+  const zs = points.map((p) => p.z);
+  return {
+    center: {
+      x: (Math.max(...xs) + Math.min(...xs)) / 2,
+      z: (Math.max(...zs) + Math.min(...zs)) / 2,
+    },
+    extent: Math.max(
+      Math.max(...xs) - Math.min(...xs),
+      Math.max(...zs) - Math.min(...zs),
+      2 * ISLAND_RADIUS,
+    ),
+  };
+}
+
 /** Bounding size of all islands in scene units (at least one island diameter). */
 export function worldExtent(game: GameState): number {
   const points = Object.values(game.islands).map((i) => toWorld(i.position));
@@ -91,10 +113,10 @@ export function islandScale(game: GameState, id: string): number {
   }
   // Bigger islands (world settings) may grow further, smaller ones less.
   const size = island.size ?? 1;
-  const limit = 1 + (MAX_ISLAND_SCALE - 1) * size;
+  const limit = 1 + (MAX_ISLAND_SCALE - 1) * size ** 1.6;
   if (!Number.isFinite(nearest)) return limit;
   // Grown back and sides of both neighbours must still leave open water between them.
-  return 1 + Math.min(limit - 1, Math.max(0, (nearest - 24) / 22));
+  return 1 + Math.min(limit - 1, Math.max(0, (nearest - 20) / 13));
 }
 
 /** The harbour faces the centre of the archipelago (towards the other islands). */

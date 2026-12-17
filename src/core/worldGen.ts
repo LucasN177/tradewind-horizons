@@ -68,6 +68,11 @@ export const DEFAULT_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
 };
 
 const DISTANCE = { compact: 0.75, normal: 1, wide: 1.4, huge: 2 } as const;
+
+/** How much the map size stretches distances (1 for games without world settings). */
+export function mapScale(settings: Pick<WorldSettings, 'mapSize'> | undefined): number {
+  return settings ? DISTANCE[settings.mapSize] : 1;
+}
 /** Island size factor (drawn size), extra build slots and storage factor. */
 const ISLAND_SIZE = {
   small: { size: 0.6, slots: -1, storage: 0.8 },

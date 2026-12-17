@@ -31,6 +31,7 @@ import {
   ISLAND_RADIUS,
   hashString,
   islandScale,
+  knownView,
   lerpAngle,
   portAngle,
   portPoint,
@@ -423,11 +424,12 @@ function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) 
       position = target.clone().add(lookOffset(camera, controls.target));
       free.current = true;
     } else {
-      // Fit all islands (plus their harbours and some sea) into the current viewport.
+      // Fit the known islands (plus their harbours and some sea) into the current viewport.
+      const view = knownView(game);
       const aspect = size.width / Math.max(1, size.height);
-      const distance = fitDistance(extent + 4 * ISLAND_RADIUS, 40, aspect) * 1.05;
-      target = new Vector3(center.x, 0, center.z);
-      position = new Vector3(center.x, distance * 0.85, center.z + distance * 0.5);
+      const distance = fitDistance(view.extent + 12 * ISLAND_RADIUS, 40, aspect) * 1.05;
+      target = new Vector3(view.center.x, 0, view.center.z);
+      position = new Vector3(view.center.x, distance * 0.85, view.center.z + distance * 0.5);
     }
     if (first.current) {
       controls.target.copy(target);

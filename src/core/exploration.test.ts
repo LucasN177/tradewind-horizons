@@ -25,11 +25,25 @@ const defs: GameDefinitions = {
   },
 };
 
-/** A at (0,0) is home, B nearby; C far away (1000,0) and developable for money. */
+/** A at (0,0) is home, B and three more nearby; C far away (1000,0) and developable for money. */
 const scenario: ScenarioDef = {
   ...testScenario,
   islands: [
     ...testScenario.islands,
+    // Three more close neighbours: together with B the four islands known from the start.
+    ...[
+      [-60, 0],
+      [0, -60],
+      [-60, -60],
+    ].map(([x, y], i) => ({
+      id: `n${i}`,
+      name: `N${i}`,
+      position: { x: x!, y: y! },
+      buildSlots: 1,
+      storageCapacity: 20,
+      unlockCost: 100,
+      market: [],
+    })),
     {
       id: 'c',
       name: 'C',
@@ -96,6 +110,15 @@ describe('fog', () => {
     expect(island(far, 'c').discovered).toBe(false);
     const scout = advance(anchorAt(newGame(), 500, 0, 'scout'), defs, TICKS_PER_HOUR).state;
     expect(island(scout, 'c').discovered).toBe(true);
+  });
+
+  it('always knows the four nearest islands', () => {
+    const lonely = createNewGame(
+      defs,
+      { ...scenario, islands: scenario.islands.filter((i) => !i.id.startsWith('n')) },
+      1,
+    );
+    expect(island(lonely, 'c').discovered).toBeUndefined();
   });
 
   it('can be switched off: every island is known again', () => {

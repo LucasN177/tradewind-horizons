@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.27.1 – 2026-12-17
+
+- Große Welten: Der Kartennebel wächst mit der Kartengröße mit, auch die Sichtweite der Schiffe. Außerdem sind die vier nächsten Inseln immer von Anfang an bekannt. Bisher blieben auf einer riesigen Karte nur drei Inseln sichtbar, obwohl alle erzeugt wurden
+- Große und riesige Inseln werden deutlich größer gezeichnet, wenn um sie herum genug Platz ist
+- Die Übersicht rahmt nur die bekannten Inseln ein statt der ganzen Karte, die Inseln wirken dadurch nicht mehr winzig
+
 ## 0.27.0 – 2026-12-17
 
 - 🌁 Nebelbänke auf See: Ab und zu liegt Nebel auf dem Meer. Schiffe darin fahren mit halber Kraft, außer sie haben Radar oder sind ein Forschungsschiff

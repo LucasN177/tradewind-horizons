@@ -11,6 +11,8 @@ import {
   fogActive,
   salvageHoursLeft,
   SHIP_SIGHT,
+  mapScale,
+  sightOf,
   icyIslands,
   breakdownChance,
   HAVARIE_CONDITION,
@@ -99,8 +101,9 @@ function Exploration({ game, ship }: { game: GameState; ship: ShipState }) {
       <Card>
         <CardTitle icon="🔭">Forschung</CardTitle>
         <p className={muted}>
-          Entdeckt Inseln im Umkreis von {def.scoutRange} sm, andere Schiffe nur {SHIP_SIGHT} sm.
-          Setze einen Kurs in den Nebel auf der Seekarte.{' '}
+          Entdeckt Inseln im Umkreis von {sightOf(game, definitions, ship)} sm, andere Schiffe nur{' '}
+          {Math.round(SHIP_SIGHT * mapScale(game.world.generation))} sm. Setze einen Kurs in den
+          Nebel auf der Seekarte.{' '}
           {hidden > 0
             ? `Noch ${hidden} ${hidden === 1 ? 'Insel liegt' : 'Inseln liegen'} im Nebel.`
             : 'Alle Inseln sind entdeckt.'}

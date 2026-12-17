@@ -10,6 +10,7 @@ export {
   CLASSIC_WORLD_SETTINGS,
   DEFAULT_WORLD_SETTINGS,
   generateWorld,
+  mapScale,
   parseWorldSeed,
   type WorldOptionKey,
   type WorldSettings,

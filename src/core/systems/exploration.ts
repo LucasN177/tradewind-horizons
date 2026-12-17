@@ -1,3 +1,4 @@
+import { mapScale } from '../worldGen.ts';
 import { effectiveShipDef } from './crew.ts';
 import { addMoney, emit, nextId, sortedKeys, type SimContext } from '../context.ts';
 import { wreckBlueprint } from './blueprints.ts';
@@ -20,8 +21,11 @@ import { cargoTotal } from './storage.ts';
  */
 
 /** Islands within this distance of the main island are known from the start. */
+/** Sight radii on a normal-sized map; they grow with the map size. */
 export const START_SIGHT = 420;
 export const SHIP_SIGHT = 220;
+/** At least this many islands besides the home island are known from the start. */
+export const START_KNOWN_ISLANDS = 4;
 
 export const MAX_FINDS = 4;
 export const FIND_CHANCE_PERCENT = 45;
@@ -57,10 +61,19 @@ export function isDiscovered(state: Readonly<GameState>, island: Readonly<Island
 export function coverInFog(state: GameState): void {
   const home = state.islands[state.world.homeIslandId];
   if (!home) return;
+  const sight = START_SIGHT * mapScale(state.world.generation);
+  const nearest = new Set(
+    sortedKeys(state.islands)
+      .filter((id) => id !== home.id)
+      .map((id) => ({ id, d: dist(state.islands[id]?.position ?? home.position, home.position) }))
+      .sort((a, b) => a.d - b.d || a.id.localeCompare(b.id))
+      .map((e) => e.id)
+      .slice(0, START_KNOWN_ISLANDS),
+  );
   for (const id of sortedKeys(state.islands)) {
     const island = state.islands[id];
-    if (!island || island.unlocked) continue;
-    if (dist(island.position, home.position) > START_SIGHT) island.discovered = false;
+    if (!island || island.unlocked || nearest.has(id)) continue;
+    if (dist(island.position, home.position) > sight) island.discovered = false;
   }
 }
 
@@ -69,7 +82,8 @@ export function sightOf(
   defs: GameDefinitions,
   ship: Readonly<ShipState>,
 ): number {
-  return effectiveShipDef(state, defs, ship).scoutRange ?? SHIP_SIGHT;
+  const range = effectiveShipDef(state, defs, ship).scoutRange ?? SHIP_SIGHT;
+  return Math.round(range * mapScale(state.world.generation));
 }
 
 /** Every hour: ships discover the islands in their sight. */
