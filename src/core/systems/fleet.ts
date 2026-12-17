@@ -1,3 +1,4 @@
+import { effectiveShipDef, gainExperience } from './crew.ts';
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import { iceBlocking } from './ice.ts';
 import type { GameDefinitions, PortLevelDef, ShipDef } from '../model/definitions.ts';
@@ -96,6 +97,17 @@ export function withinSea(state: Readonly<GameState>, p: Position): boolean {
     p.y >= Math.min(...ys) - COURSE_MARGIN &&
     p.y <= Math.max(...ys) + COURSE_MARGIN
   );
+}
+
+/** Length of a leg (route leg between islands or manual voyage). */
+function legDistance(
+  state: Readonly<GameState>,
+  location: Extract<ShipState['location'], { kind: 'sailing' | 'voyage' }>,
+): number {
+  if (location.kind === 'voyage') return distance(location.from, location.to);
+  const a = state.islands[location.fromIslandId];
+  const b = state.islands[location.toIslandId];
+  return a && b ? distanceBetween(a, b) : 0;
 }
 
 export function distanceBetween(a: IslandState, b: IslandState): number {
@@ -333,7 +345,11 @@ function tryDepart(
 ): void {
   const target = ctx.state.islands[targetId];
   if (!target || target.id === here.id) return;
-  if (here.weather.current === 'storm' && !hasStormHarbour(ctx.state, ctx.defs, here.id)) {
+  if (
+    here.weather.current === 'storm' &&
+    !shipDef.stormproof &&
+    !hasStormHarbour(ctx.state, ctx.defs, here.id)
+  ) {
     if (ship.port.status !== 'stormbound') {
       ship.port = { status: 'stormbound', since: ctx.state.tick, handlingTicks: 0 };
       emit(ctx, { type: 'shipStormbound', shipId: ship.id, islandId: here.id });
@@ -520,8 +536,7 @@ export function runFleet(ctx: SimContext): void {
   for (const id of sortedKeys(state.ships)) {
     const ship = state.ships[id];
     if (!ship) continue;
-    const shipDef = defs.ships[ship.type];
-    if (!shipDef) throw new Error(`Ship ${id} has unknown type ${ship.type}`);
+    const shipDef = effectiveShipDef(state, defs, ship);
 
     const location = ship.location;
     if (location.kind === 'docked') {
@@ -544,6 +559,7 @@ export function runFleet(ctx: SimContext): void {
     location.elapsedTicks += 1;
     if (location.elapsedTicks < location.totalTicks) continue;
     const arrivedAt = location.toIslandId;
+    gainExperience(ctx, ship, legDistance(state, location));
     ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
     if (arrivedAt === null) {
       ship.location = {

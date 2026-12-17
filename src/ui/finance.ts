@@ -21,6 +21,8 @@ export const categoryText: Record<FinanceCategory, string> = {
   penalties: 'Vertragsstrafen',
   piracy: 'Lösegeld an Piraten',
   assetSales: 'Verkauf von Schiffen und Gebäuden',
+  crew: 'Kapitäne',
+  refits: 'Nachrüstungen',
 };
 
 export const categoryIcon: Record<FinanceCategory, string> = {
@@ -38,6 +40,8 @@ export const categoryIcon: Record<FinanceCategory, string> = {
   penalties: '⚖️',
   piracy: '☠️',
   assetSales: '🏷️',
+  crew: '🧑‍✈️',
+  refits: '🛠️',
 };
 
 /** Display order: income first, then running costs, then investments. */
@@ -51,10 +55,12 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'fuel',
   'port',
   'repairs',
+  'crew',
   'purchases',
   'penalties',
   'piracy',
   'investments',
+  'refits',
   'assetSales',
 ];
 

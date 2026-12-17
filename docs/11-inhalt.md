@@ -57,6 +57,26 @@ Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreicht
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
+## Kapitäne und Nachrüstungen (seit 0.26.0)
+
+Nur im Endlosspiel, je mit eigenem Schalter („Kapitäne“, „Nachrüstungen“). Ausgeschaltet wirken sie nicht und Kapitäne kosten keinen Lohn.
+
+- **Kapitäne:** im Hafen einstellen für 1.500 €, Lohn 15 € pro Tag und Stufe (Finanzposten „Kapitäne“). Erfahrung = gefahrene Strecke; Stufen bei 0 / 1.500 / 4.000 / 9.000 / 18.000 sm. Je Stufe über 1: +2 % Tempo, −2 % Treibstoff. Eine Eigenschaft von Anfang an, eine zweite ab Stufe 3: Sparsam (−15 % Treibstoff), Draufgänger (+8 % Tempo), Sorgfältig (−40 % Verschleiß), Sturmerprobt (läuft im Sturm aus), Schnelllader (lädt mit mindestens 40 Einheiten pro Stunde). Neu einstellen ersetzt den alten Kapitän.
+- **Nachrüstungen:** Einbau nur in einer Werft (Hauptinsel oder Niederlassung). Plätze je Schiff: Stufe 1 → 1, Stufe 2 → 2, ab Stufe 3 → 3. Ausbauen geht überall, ohne Geld zurück.
+
+| Nachrüstung       | Preis | Wirkung                                          | Bauplan |
+| ----------------- | ----: | ------------------------------------------------ | ------- |
+| Kupferbeschlag    | 2.500 | +8 % Tempo                                       |         |
+| Sparmotor         | 3.000 | −20 % Treibstoff                                 |         |
+| Bordkran          | 4.000 | eigener Kran, mindestens 60 Einheiten pro Stunde |         |
+| Verstärkter Rumpf | 3.500 | −50 % Verschleiß, −3 % Tempo                     |         |
+| Radar             | 4.500 | +250 sm Sichtweite im Nebel                      | ja      |
+| Stabilisatoren    | 6.000 | läuft im Sturm aus                               | ja      |
+| Turbolader        | 7.000 | +15 % Tempo, +10 % Treibstoff                    | ja      |
+| Hybridantrieb     | 8.000 | −40 % Treibstoff                                 | ja      |
+
+Die Nachrüstungen mit Bauplan kommen in denselben Topf wie Schlepper, Leuchtturm und Schwerlastkran (Wracks, Bauplan-Verträge, Etappenziele).
+
 ## Piraten und Verteidigung (seit 0.20.0)
 
 Nur im Endlosspiel, und nur solange der Schalter „Piraten auf See“ in den Einstellungen an ist (gilt je Spielstand, sofort). Die Kampagne bleibt piratenfrei.

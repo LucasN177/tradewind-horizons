@@ -15,7 +15,15 @@ export type ShipTarget =
 
 /** Content that can be switched on and off per game (a flag in WorldState; missing = on). */
 export type GameFeature =
-  'pirates' | 'seasons' | 'spoilage' | 'ice' | 'fog' | 'wrecks' | 'blueprints';
+  | 'pirates'
+  | 'seasons'
+  | 'spoilage'
+  | 'ice'
+  | 'fog'
+  | 'wrecks'
+  | 'blueprints'
+  | 'captains'
+  | 'refits';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -55,6 +63,12 @@ export type Command =
   | { type: 'setPirates'; enabled: boolean }
   /** Player option: switch a content feature on or off in this game. */
   | { type: 'setFeature'; feature: GameFeature; enabled: boolean }
+  /** Hires a new captain for a docked ship (replaces the old one). */
+  | { type: 'hireCaptain'; shipId: ShipId }
+  /** Fits a refit at a shipyard; needs a free slot and, for some, a blueprint. */
+  | { type: 'installRefit'; shipId: ShipId; refit: string }
+  /** Takes a refit out again (no money back). */
+  | { type: 'removeRefit'; shipId: ShipId; refit: string }
   /** Name is trimmed; 1–MAX_NAME_LENGTH characters, unique among ships. */
   | { type: 'renameShip'; shipId: ShipId; name: string }
   | { type: 'acceptContract'; contractId: ContractId }
@@ -116,4 +130,10 @@ export type RejectionReason =
   | 'undiscovered'
   /** Needs a blueprint the company does not have. */
   | 'no_blueprint'
+  /** The content is switched off in this game. */
+  | 'feature_off'
+  | 'unknown_refit'
+  | 'no_refit_slot'
+  | 'already_fitted'
+  | 'not_fitted'
   | 'not_near_port';

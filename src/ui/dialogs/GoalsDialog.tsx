@@ -31,8 +31,8 @@ function Blueprints() {
         ))}
       </ul>
       <p className={`mt-2 ${muted}`}>
-        Diese Schiffe und Gebäude gibt es nicht für Geld allein. Baupläne stecken in gehobenen
-        Wracks, in seltenen Bauplan-Verträgen (ab Ansehen 40) und in Etappenzielen mit 📐.
+        Diese Schiffe, Gebäude und Nachrüstungen gibt es nicht für Geld allein. Baupläne stecken in
+        gehobenen Wracks, in seltenen Bauplan-Verträgen (ab Ansehen 40) und in Etappenzielen mit 📐.
       </p>
     </Card>
   );

@@ -157,6 +157,18 @@ const FEATURES: readonly {
     label: 'Baupläne',
     text: 'Schlepper, Leuchtturm und Schwerlastkran „Riese“ brauchen einen Bauplan. Den gibt es in gehobenen Wracks, in seltenen Bauplan-Verträgen und für einige Etappenziele. Was du schon besitzt, darfst du weiter bauen. Aus: alles ist ohne Bauplan zu haben.',
   },
+  {
+    feature: 'captains',
+    icon: '🧑‍✈️',
+    label: 'Kapitäne',
+    text: 'Jedes Schiff kann einen Kapitän bekommen (Einstellung und Tageslohn). Er sammelt mit jeder Seemeile Erfahrung, wird mit jeder Stufe schneller und sparsamer und bringt Eigenschaften wie „Sturmerprobt“ mit. Aus: Kapitäne bleiben an Land, kosten nichts und wirken nicht.',
+  },
+  {
+    feature: 'refits',
+    icon: '🛠️',
+    label: 'Nachrüstungen',
+    text: 'In der Werft lassen sich Schiffe nachrüsten: Kupferbeschlag, Sparmotor, Bordkran, Radar und mehr. Je nach Schiffsklasse 1–3 Plätze. Aus: Nachrüstungen wirken nicht.',
+  },
 ];
 
 export function SettingsDialog({

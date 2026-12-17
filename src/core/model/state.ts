@@ -157,6 +157,10 @@ export interface ShipState {
   securityTeam?: boolean;
   /** Tick of the last pirate raid; raided ships are left alone for a day. */
   lastRaidTick?: number;
+  /** Hired captain; missing = none. */
+  captain?: CaptainState;
+  /** Installed refits (ids into GameDefinitions.refits). */
+  refits?: string[];
   port: ShipPortState;
 }
 
@@ -214,6 +218,15 @@ export interface EffectState {
   endTick: number;
 }
 
+export type CaptainTrait = 'thrifty' | 'swift' | 'careful' | 'stormproof' | 'quickhands';
+
+export interface CaptainState {
+  name: string;
+  /** Distance sailed under this captain; sets the level. */
+  experience: number;
+  traits: CaptainTrait[];
+}
+
 /** Something to salvage at sea: flotsam any ship picks up, wrecks need a salvage ship. */
 export interface SeaFind {
   id: string;
@@ -266,6 +279,10 @@ export interface WorldState {
   knownBlueprints?: string[];
   /** Wrecks and flotsam at sea. */
   finds?: SeaFind[];
+  /** Player option: false sends the captains ashore (no bonuses, no wages). */
+  captains?: boolean;
+  /** Player option: false switches refits and blueprints off. */
+  refits?: boolean;
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }
@@ -290,7 +307,11 @@ export type FinanceCategory =
   /** Fares paid by ferry passengers. */
   | 'fares'
   /** Money from flotsam and raised wrecks. */
-  | 'salvage';
+  | 'salvage'
+  /** Captains' hiring fees and wages. */
+  | 'crew'
+  /** Refits fitted at a shipyard. */
+  | 'refits';
 
 export interface FinanceTotals {
   income: number;

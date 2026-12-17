@@ -47,6 +47,20 @@ export {
   isNorthern,
 } from './systems/ice.ts';
 export {
+  CAPTAIN_HIRE_COST,
+  CAPTAIN_LEVELS,
+  CAPTAIN_WAGE_PER_LEVEL,
+  captainLevel,
+  captainsActive,
+  captainWage,
+  effectiveShipDef,
+  experienceToNextLevel,
+  refitSlots,
+  refitsActive,
+  SECOND_TRAIT_LEVEL,
+  TRAIT_EFFECTS,
+} from './systems/crew.ts';
+export {
   FIND_RADIUS,
   findsActive,
   fogActive,

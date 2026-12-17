@@ -13,6 +13,7 @@ import {
   SHIP_SIGHT,
   icyIslands,
   breakdownChance,
+  effectiveShipDef,
   repairCost,
   shipCapacity,
   shipCargoTotal,
@@ -38,6 +39,7 @@ import {
   shipTypeName,
 } from '../format.ts';
 import { actionIcon, goodIcon, shipIcon } from '../icons.ts';
+import { Captain, Refits } from './ShipCrew.tsx';
 import { Course, Handling } from './ShipControls.tsx';
 
 const PORT_ICONS: Record<PortStatus, string> = {
@@ -222,7 +224,7 @@ function Header({ game, ship }: { game: GameState; ship: ShipState }) {
 }
 
 function Stats({ game, ship }: { game: GameState; ship: ShipState }) {
-  const def = definitions.ships[ship.type];
+  const def = effectiveShipDef(game, definitions, ship);
   const totals = game.finances.ships[ship.id];
   const result = totals ? totals.income - totals.expenses : 0;
   if (!def) return null;
@@ -446,8 +448,8 @@ function Route({ game, ship }: { game: GameState; ship: ShipState }) {
 
 /* Condition and repairs. */
 
-function Condition({ ship }: { ship: ShipState }) {
-  const def = definitions.ships[ship.type];
+function Condition({ game, ship }: { game: GameState; ship: ShipState }) {
+  const def = effectiveShipDef(game, definitions, ship);
   const missing = 100 - ship.condition;
   const cost = repairCost(definitions, ship);
   const risk = breakdownChance(ship.condition);
@@ -468,7 +470,7 @@ function Condition({ ship }: { ship: ShipState }) {
       <ProgressBar value={ship.condition / 100} />
       <p className={`mt-2 ${muted}`}>
         {risk > 0 ? `⚠️ Pannenrisiko pro Fahrt: ${risk} %` : '✅ Kein erhöhtes Pannenrisiko'}
-        {def ? ` · Verschleiß ca. ${def.wearPerDay} % pro Seetag` : ''}
+        {` · Verschleiß ca. ${formatNumber(Math.round(def.wearPerDay * 10) / 10)} % pro Seetag`}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <AutoRepairToggle ship={ship} />
@@ -529,7 +531,9 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Handling game={game} ship={ship} />
       <Course game={game} ship={ship} />
       <Route game={game} ship={ship} />
-      <Condition ship={ship} />
+      <Captain game={game} ship={ship} />
+      <Refits game={game} ship={ship} />
+      <Condition game={game} ship={ship} />
       <Security game={game} ship={ship} />
       <Icebreaker game={game} ship={ship} />
       <Exploration game={game} ship={ship} />

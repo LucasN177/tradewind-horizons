@@ -126,6 +126,30 @@ export interface ShipDef {
   readonly salvage?: boolean;
   /** Needs a blueprint (endless games with blueprints switched on). */
   readonly blueprint?: boolean;
+  /** May leave port in a storm (captain trait or stabilisers; not set on ship classes). */
+  readonly stormproof?: boolean;
+}
+
+export type RefitId = string;
+
+/** Equipment fitted to a single ship at a shipyard; each takes one of the ship's slots. */
+export interface RefitDef {
+  readonly id: RefitId;
+  readonly name: string;
+  readonly description: string;
+  readonly cost: number;
+  /** Needs a blueprint (endless games with blueprints switched on). */
+  readonly blueprint?: boolean;
+  /** Changes in percent of the ship class's value. */
+  readonly speedPercent?: number;
+  readonly fuelPercent?: number;
+  readonly wearPercent?: number;
+  /** Own cranes: at least this many units per hour (the better of class and refit counts). */
+  readonly ownGearUnitsPerHour?: number;
+  /** Extra sight for discovering islands in the fog. */
+  readonly sightBonus?: number;
+  /** May leave port in a storm. */
+  readonly stormproof?: boolean;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */
@@ -197,6 +221,8 @@ export interface GameDefinitions {
   readonly ports: readonly PortLevelDef[];
   /** Company ranks from lowest to highest; without ranks nothing is locked by rank. */
   readonly ranks?: readonly RankDef[];
+  /** Ship refits; without them ships cannot be refitted. */
+  readonly refits?: Readonly<Record<RefitId, RefitDef>>;
 }
 
 export interface MarketGoodSetup {

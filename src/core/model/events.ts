@@ -82,6 +82,9 @@ export type GameEvent = { tick: number } & (
   | { type: 'portsThawed'; islandIds: IslandId[] }
   | { type: 'shipIcebound'; shipId: ShipId; islandId: IslandId }
   | { type: 'islandDiscovered'; islandId: IslandId; shipId: ShipId }
+  | { type: 'captainHired'; shipId: ShipId; name: string; cost: number }
+  | { type: 'captainPromoted'; shipId: ShipId; name: string; level: number }
+  | { type: 'refitInstalled'; shipId: ShipId; refit: string; cost: number }
   | { type: 'findAppeared'; findId: string; kind: 'wreck' | 'flotsam' }
   | { type: 'flotsamCollected'; shipId: ShipId; amount: number }
   | {

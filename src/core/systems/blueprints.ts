@@ -23,22 +23,28 @@ export function blueprintsActive(state: Readonly<GameState>): boolean {
   return state.progress.mode === 'endless' && state.world.blueprints !== false;
 }
 
-/** Every ship and building type that needs a blueprint, in a stable order. */
+/** Every ship type, building type and refit that needs a blueprint, in a stable order. */
 export function blueprintIds(defs: GameDefinitions): string[] {
+  const refits = defs.refits ?? {};
   return [
     ...sortedKeys(defs.ships).filter((id) => defs.ships[id]?.blueprint === true),
     ...sortedKeys(defs.buildings).filter((id) => defs.buildings[id]?.blueprint === true),
+    ...sortedKeys(refits).filter((id) => refits[id]?.blueprint === true),
   ];
 }
 
 function needsBlueprint(defs: GameDefinitions, id: string): boolean {
-  return defs.ships[id]?.blueprint === true || defs.buildings[id]?.blueprint === true;
+  return (
+    defs.ships[id]?.blueprint === true ||
+    defs.buildings[id]?.blueprint === true ||
+    defs.refits?.[id]?.blueprint === true
+  );
 }
 
 /** Owning one counts as knowing its blueprint (games from before blueprints). */
 function ownsOne(state: Readonly<GameState>, id: string): boolean {
   return (
-    Object.values(state.ships).some((s) => s.type === id) ||
+    Object.values(state.ships).some((s) => s.type === id || (s.refits ?? []).includes(id)) ||
     Object.values(state.buildings).some((b) => b.type === id)
   );
 }

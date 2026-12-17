@@ -24,7 +24,7 @@ Bisher schaltet fast alles Geld frei, dazu Hafenstufe, Vorkommen und Ansehen. Au
 | **Forschung / Technologien**         | Ein Konstruktionsbüro erzeugt Forschungspunkte. Dazu kommen Punkte aus erfüllten Verträgen und Expeditionen. Freigeschaltet wird über einen kleinen Technologiebaum.    | Schnellere Kräne, sparsame Motoren, Kühlcontainer, Radar   | L       |
 | **Baupläne als Belohnung** ✅ 0.25.0 | Seltene Verträge, Bergungsfunde oder Etappenziele geben einen Bauplan statt Geld.                                                                                       | Einzelstücke: Schlepper, Hafenkran Typ „Riese“, Leuchtturm | S       |
 | **Entdeckung**                       | Die Karte startet teilweise im Nebel. Erkundungsfahrten decken neue Inseln, Vorkommen, Wracks und Fischgründe auf.                                                      | Neue Inseln, Vorkommen, Handelspartner                     | M       |
-| **Kapitäne mit Erfahrung**           | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                      | M       |
+| **Kapitäne mit Erfahrung** ✅ 0.26.0 | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                      | M       |
 | **Lizenzen und Genehmigungen**       | Manche Dinge brauchen eine Lizenz, die man über eine Bedingung erwirbt (z. B. 50 Kühlwaren pünktlich geliefert → Lebensmittellizenz).                                   | Kühlhäuser, Tankerverkehr, Gefahrgut                       | S       |
 | **Erfolge und Chronik**              | Erfolge wie „100 Lieferungen ohne Verspätung“ oder „Sturm überstanden“ schalten Kosmetik frei (Schiffsfarben, Flaggen, Hafendeko) und gelegentlich kleine Boni.         | Lackierungen, Flaggen, Titel                               | S       |
 
@@ -114,7 +114,7 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 | Idee                            | Wirkung                                                                                                               | Aufwand |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Nachrüstungen**               | Je Schiff 1–3 Slots: Kühlcontainer, Eigenkran, sparsamer Motor, Radar, Sicherheitsteam, Zusatztank                    | M       |
+| **Nachrüstungen** ✅ 0.26.0     | Je Schiff 1–3 Slots: Kühlcontainer, Eigenkran, sparsamer Motor, Radar, Sicherheitsteam, Zusatztank                    | M       |
 | **Lackierung und Namen**        | Kosmetisch, als Belohnung aus Erfolgen                                                                                | S       |
 | **Konvois**                     | Mehrere Schiffe fahren zusammen: langsamer, aber sicherer vor Piraten und bei Sturm                                   | M       |
 | **Fahrzeuge auf Inseln**        | Lkw oder Inselbahn als sichtbare Animation zwischen Gebäuden und Hafen; spielerisch über die „Hafenbahn“ (siehe oben) | M       |
@@ -177,13 +177,13 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 ## 7. Personal
 
-| Idee                 | Wirkung                                                                                                 | Aufwand |
-| -------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
-| **Kapitäne**         | Je Schiff ein Kapitän mit Stufe und 1–2 Eigenschaften; Anwerbung in der Hafenkneipe                     | M       |
-| **Hafenmeister**     | Pro Insel: schnellere Abfertigung oder günstigeres Liegegeld                                            | S       |
-| **Ingenieure**       | Senken den Verschleiß der Flotte                                                                        | S       |
-| **Händler / Makler** | Bessere Preise beim Verkauf; Vorhersage von Preisspitzen                                                | S       |
-| **Zufriedenheit**    | Zu viele Überstunden (lange Wartezeiten, Sturmfahrten) machen unzufrieden; Folge: Streik oder Kündigung | M       |
+| Idee                   | Wirkung                                                                                                 | Aufwand |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
+| **Kapitäne** ✅ 0.26.0 | Je Schiff ein Kapitän mit Stufe und 1–2 Eigenschaften; Anwerbung in der Hafenkneipe                     | M       |
+| **Hafenmeister**       | Pro Insel: schnellere Abfertigung oder günstigeres Liegegeld                                            | S       |
+| **Ingenieure**         | Senken den Verschleiß der Flotte                                                                        | S       |
+| **Händler / Makler**   | Bessere Preise beim Verkauf; Vorhersage von Preisspitzen                                                | S       |
+| **Zufriedenheit**      | Zu viele Überstunden (lange Wartezeiten, Sturmfahrten) machen unzufrieden; Folge: Streik oder Kündigung | M       |
 
 ---
 
@@ -239,7 +239,7 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 2. **Piraten und Sicherheit:** Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Konvoi, Versicherung. Neue Timing-Entscheidung „Umweg oder Risiko“, sichtbar auf der Seekarte.
 3. ✅ **Verderb und Kühlkette** (0.22.0): Kühlhaus, Obst-Kette, Jahreszeiten.
 4. ✅ **Entdeckung** (0.24.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff; Baupläne folgen in 0.25.0.
-5. **Kapitäne und Nachrüstungen:** Langfristige Bindung an einzelne Schiffe.
+5. ✅ **Kapitäne und Nachrüstungen** (0.26.0): Langfristige Bindung an einzelne Schiffe.
 6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel.
 7. **Optional „Seemannsgarn“:** Erst wenn der realistische Kern rund ist.
 

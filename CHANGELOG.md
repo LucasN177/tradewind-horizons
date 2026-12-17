@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.26.0 – 2026-12-17
+
+- 🧑‍✈️ Kapitäne: Jedes Schiff kann im Hafen einen Kapitän einstellen (1.500 €, 15 € Lohn pro Tag und Stufe). Er sammelt mit jeder Seemeile Erfahrung und steigt bis Stufe 5 auf; jede Stufe macht das Schiff schneller und sparsamer
+- Jeder Kapitän bringt eine Eigenschaft mit, ab Stufe 3 eine zweite: Sparsam, Draufgänger, Sorgfältig, Sturmerprobt (läuft im Sturm aus) oder Schnelllader
+- 🛠️ Nachrüstungen in der Werft: Kupferbeschlag, Sparmotor, Bordkran und Verstärkter Rumpf; je nach Schiffsklasse 1–3 Plätze. Radar, Stabilisatoren, Turbolader und Hybridantrieb brauchen einen Bauplan
+- Das Schiffs-Menü zeigt Kapitän und Nachrüstungen; Tempo, Treibstoff und Verschleiß dort rechnen beides schon ein. Neue Finanzposten „Kapitäne“ und „Nachrüstungen“
+- Zwei neue Schalter unter „Inhalte (dieses Spiel)“: „Kapitäne“ und „Nachrüstungen“
+
 ## 0.25.0 – 2026-12-17
 
 - 📐 Baupläne im Endlosspiel: Schlepper, Leuchtturm und Schwerlastkran „Riese“ gibt es nicht mehr für Geld allein. Baupläne stecken in gehobenen Wracks, in seltenen Bauplan-Verträgen (ab Ansehen 40, zahlen den Bauplan statt der Prämie) und in den Etappenzielen „5 Inseln“ und „15 Verträge“

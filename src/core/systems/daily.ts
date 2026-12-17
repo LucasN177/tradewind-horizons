@@ -1,3 +1,4 @@
+import { captainWage } from './crew.ts';
 import { emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import { demandMultiplier } from './effects.ts';
 import { updateMarketDaily } from './market.ts';
@@ -21,6 +22,14 @@ export function payUpkeep(ctx: SimContext): void {
   for (const id of sortedKeys(state.ships)) {
     const ship = state.ships[id];
     if (ship) pay((defs.ships[ship.type]?.upkeepPerDay ?? 0) + securityUpkeep(ship), id);
+  }
+  for (const id of sortedKeys(state.ships)) {
+    const ship = state.ships[id];
+    const wage = ship ? captainWage(state, ship) : 0;
+    if (wage > 0) {
+      spendMoney(state, wage, 'crew', id);
+      total += wage;
+    }
   }
   if (total > 0) emit(ctx, { type: 'upkeepPaid', amount: total });
 }

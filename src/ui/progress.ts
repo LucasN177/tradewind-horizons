@@ -1,4 +1,5 @@
 import {
+  refitsActive,
   blueprintsActive,
   companyRank,
   hasBlueprint,
@@ -62,6 +63,9 @@ export function blueprintList(game: GameState): { id: string; label: string; kno
     ...Object.values(definitions.buildings)
       .filter((d) => d.blueprint)
       .map((d) => ({ id: d.id, label: `${buildingIcon(d.id)} ${d.name}` })),
+    ...(refitsActive(game) ? Object.values(definitions.refits ?? {}) : [])
+      .filter((d) => d.blueprint)
+      .map((d) => ({ id: d.id, label: `🛠️ ${d.name}` })),
   ].map((b) => ({ ...b, known: hasBlueprint(game, definitions, b.id) }));
 }
 

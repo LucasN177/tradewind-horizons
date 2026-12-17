@@ -1,4 +1,12 @@
 import { hasBlueprint } from './systems/blueprints.ts';
+import {
+  CAPTAIN_HIRE_COST,
+  captainsActive,
+  effectiveShipDef,
+  newCaptain,
+  refitSlots,
+  refitsActive,
+} from './systems/crew.ts';
 import { isDiscovered } from './systems/exploration.ts';
 import { iceBlocking } from './systems/ice.ts';
 import {
@@ -366,8 +374,8 @@ function apply(ctx: SimContext, command: Command): Result {
     case 'moveShip': {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';
-      const def = defs.ships[ship.type];
-      if (!def) return 'unknown_ship_type';
+      if (!defs.ships[ship.type]) return 'unknown_ship_type';
+      const def = effectiveShipDef(state, defs, ship);
       const target = command.target;
       if (target.kind === 'island') {
         const island = state.islands[target.islandId];
@@ -379,7 +387,11 @@ function apply(ctx: SimContext, command: Command): Result {
         return 'invalid_target';
       }
       const here = ship.location.kind === 'docked' ? state.islands[ship.location.islandId] : null;
-      if (here?.weather.current === 'storm' && !hasStormHarbour(state, defs, here.id))
+      if (
+        here?.weather.current === 'storm' &&
+        !def.stormproof &&
+        !hasStormHarbour(state, defs, here.id)
+      )
         return 'storm';
       const destination = target.kind === 'island' ? state.islands[target.islandId] : null;
       if (iceBlocking(state, defs, def, here ?? null, destination ?? null)) return 'frozen';
@@ -532,6 +544,52 @@ function apply(ctx: SimContext, command: Command): Result {
 
     case 'setPirates': {
       state.world.pirates = command.enabled;
+      return null;
+    }
+
+    case 'hireCaptain': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      if (!captainsActive(state)) return 'feature_off';
+      if (ship.location.kind !== 'docked') return 'not_docked';
+      if (state.money < CAPTAIN_HIRE_COST) return 'insufficient_funds';
+      spendMoney(state, CAPTAIN_HIRE_COST, 'crew', ship.id);
+      ship.captain = newCaptain(state);
+      emit(ctx, {
+        type: 'captainHired',
+        shipId: ship.id,
+        name: ship.captain.name,
+        cost: CAPTAIN_HIRE_COST,
+      });
+      return null;
+    }
+
+    case 'installRefit': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      const def = defs.ships[ship.type];
+      if (!def) return 'unknown_ship_type';
+      if (!refitsActive(state)) return 'feature_off';
+      const refit = defs.refits?.[command.refit];
+      if (!refit) return 'unknown_refit';
+      if (!hasBlueprint(state, defs, refit.id)) return 'no_blueprint';
+      const fitted = ship.refits ?? [];
+      if (fitted.includes(refit.id)) return 'already_fitted';
+      if (fitted.length >= refitSlots(def)) return 'no_refit_slot';
+      if (ship.location.kind !== 'docked') return 'not_docked';
+      if (!shipyardIslands(state, defs).includes(ship.location.islandId)) return 'not_a_shipyard';
+      if (state.money < refit.cost) return 'insufficient_funds';
+      spendMoney(state, refit.cost, 'refits', ship.id);
+      ship.refits = [...fitted, refit.id];
+      emit(ctx, { type: 'refitInstalled', shipId: ship.id, refit: refit.id, cost: refit.cost });
+      return null;
+    }
+
+    case 'removeRefit': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      if (!(ship.refits ?? []).includes(command.refit)) return 'not_fitted';
+      ship.refits = (ship.refits ?? []).filter((r) => r !== command.refit);
       return null;
     }
 

@@ -4,6 +4,7 @@ import {
   hasBlueprint,
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
+  type CaptainTrait,
   type BuildingStatus,
   type ContractState,
   type EffectKind,
@@ -48,10 +49,22 @@ export function formatDuration(ticks: number): string {
 }
 
 export const goodName = (id: string): string => definitions.goods[id]?.name ?? id;
+export const refitName = (id: string): string => definitions.refits?.[id]?.name ?? id;
+
+export const traitText: Record<CaptainTrait, { name: string; effect: string }> = {
+  thrifty: { name: 'Sparsam', effect: '15 % weniger Treibstoff' },
+  swift: { name: 'Draufgänger', effect: '8 % schneller' },
+  careful: { name: 'Sorgfältig', effect: '40 % weniger Verschleiß' },
+  stormproof: { name: 'Sturmerprobt', effect: 'läuft auch im Sturm aus' },
+  quickhands: { name: 'Schnelllader', effect: 'lädt mit 40 Einheiten pro Stunde' },
+};
 export const buildingName = (id: string): string => definitions.buildings[id]?.name ?? id;
 /** Name of the ship or building a blueprint is for. */
 export const blueprintName = (id: string): string =>
-  definitions.ships[id]?.name ?? definitions.buildings[id]?.name ?? id;
+  definitions.ships[id]?.name ??
+  definitions.buildings[id]?.name ??
+  definitions.refits?.[id]?.name ??
+  id;
 
 /** The blueprint a contract still pays with, or null when it pays money. */
 export function contractBlueprint(game: GameState, contract: ContractState): string | null {
@@ -139,6 +152,11 @@ export const reasonText: Record<RejectionReason, string> = {
   storm: 'Im Sturm läuft kein Schiff aus',
   undiscovered: 'Die Insel liegt noch im Nebel – erkunde sie zuerst mit einem Schiff',
   no_blueprint: 'Dafür fehlt der Reederei noch der Bauplan',
+  feature_off: 'Dieser Inhalt ist in diesem Spiel ausgeschaltet',
+  unknown_refit: 'Unbekannte Nachrüstung',
+  no_refit_slot: 'Alle Plätze für Nachrüstungen sind belegt',
+  already_fitted: 'Das Schiff hat diese Nachrüstung schon',
+  not_fitted: 'Das Schiff hat diese Nachrüstung nicht',
   frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
@@ -261,6 +279,12 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'seasonChanged':
       return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'captainHired':
+      return `🧑‍✈️ ${event.name} führt jetzt die ${shipName(event.shipId)} (−${formatMoney(event.cost)})`;
+    case 'captainPromoted':
+      return `🎖️ ${event.name} (${shipName(event.shipId)}) ist jetzt Kapitän Stufe ${event.level}`;
+    case 'refitInstalled':
+      return `🛠️ ${shipName(event.shipId)}: ${refitName(event.refit)} eingebaut (−${formatMoney(event.cost)})`;
     case 'islandDiscovered':
       return `🔭 ${shipName(event.shipId)} hat ${islandName(state, event.islandId)} entdeckt`;
     case 'findAppeared':
@@ -308,7 +332,7 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
         ? `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): 📐 Bauplan ${blueprintName(event.blueprint)}`
         : `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): +${formatMoney(event.reward)}`;
     case 'blueprintFound':
-      return `📐 Bauplan gefunden: ${blueprintName(event.blueprint)}${blueprintSourceText[event.source]} – jetzt im ${definitions.ships[event.blueprint] ? 'Werftmenü' : 'Baumenü'}`;
+      return `📐 Bauplan gefunden: ${blueprintName(event.blueprint)}${blueprintSourceText[event.source]} – jetzt ${definitions.ships[event.blueprint] ? 'im Werftmenü' : definitions.refits?.[event.blueprint] ? 'als Nachrüstung in der Werft' : 'im Baumenü'}`;
     case 'contractFailed':
       return `Vertrag verpasst (${goodName(event.good)} → ${islandName(state, event.islandId)}): −${formatMoney(event.penalty)}`;
     case 'effectStarted':

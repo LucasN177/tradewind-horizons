@@ -1,3 +1,4 @@
+import { effectiveShipDef } from './crew.ts';
 import { addMoney, emit, nextId, sortedKeys, type SimContext } from '../context.ts';
 import { wreckBlueprint } from './blueprints.ts';
 import type { GameDefinitions } from '../model/definitions.ts';
@@ -63,8 +64,12 @@ export function coverInFog(state: GameState): void {
   }
 }
 
-export function sightOf(defs: GameDefinitions, ship: Readonly<ShipState>): number {
-  return defs.ships[ship.type]?.scoutRange ?? SHIP_SIGHT;
+export function sightOf(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  ship: Readonly<ShipState>,
+): number {
+  return effectiveShipDef(state, defs, ship).scoutRange ?? SHIP_SIGHT;
 }
 
 /** Every hour: ships discover the islands in their sight. */
@@ -79,7 +84,7 @@ export function discoverIslands(ctx: SimContext): void {
     const ship = state.ships[shipId];
     if (!ship) continue;
     const at = positionOf(state, ship);
-    const sight = sightOf(defs, ship);
+    const sight = sightOf(state, defs, ship);
     for (const island of hidden) {
       if (island.discovered !== false || dist(at, island.position) > sight) continue;
       island.discovered = true;

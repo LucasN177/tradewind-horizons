@@ -459,7 +459,7 @@ function Chart({ game }: { game: GameState }) {
                       key={`fog-${ship.id}`}
                       cx={p.x}
                       cy={p.y}
-                      r={sightOf(definitions, ship)}
+                      r={sightOf(game, definitions, ship)}
                       fill="url(#minimap-fog-hole)"
                     />
                   );
