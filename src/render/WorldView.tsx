@@ -433,6 +433,15 @@ function CameraRig({ extent, showcase }: { extent: number; showcase: boolean }) 
   const focus = useGameStore((s) => s.focusIslandId);
   const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
   const first = useRef(true);
+
+  useFrame(({ camera: view }) => {
+    // Zoomed all the way out over a giant map, the far side must still be drawn.
+    const far = Math.max(2000, extent * 8 + 400);
+    if (view.far !== far) {
+      view.far = far;
+      view.updateProjectionMatrix();
+    }
+  });
   /** The player moved the view (dragging, minimap): a resize then keeps it instead of refitting. */
   const free = useRef(false);
   const shown = useRef({ focus, showcase });
@@ -568,8 +577,10 @@ export function WorldView({
   showcase = false,
 }: WorldViewProps) {
   const touchRotate = useGameStore((s) => s.settings.touchRotate);
+  // Positions too: a new game can have islands with the same ids in other places.
   const islandKey = useGameStore((s) =>
-    Object.keys(s.game?.islands ?? {})
+    Object.values(s.game?.islands ?? {})
+      .map((i) => `${i.id}:${i.position.x}:${i.position.y}`)
       .sort()
       .join(','),
   );
@@ -579,6 +590,16 @@ export function WorldView({
     return Object.values(game.islands)
       .filter((i) => isDiscovered(game, i))
       .map((i) => i.id)
+      .sort()
+      .join(',');
+  });
+  // Positions too: a new game can have islands with the same ids in other places.
+  const calmKey = useGameStore((s) => {
+    const game = s.game;
+    if (!game) return '';
+    return Object.values(game.islands)
+      .filter((i) => isDiscovered(game, i))
+      .map((i) => `${i.id}:${i.position.x}:${i.position.y}:${i.size ?? 1}`)
       .sort()
       .join(',');
   });
@@ -600,11 +621,12 @@ export function WorldView({
           .filter((i) => isDiscovered(game, i))
           .map((i) => ({
             ...toWorld(i.position),
-            scale: islandScale(game, i.id),
+            // The lagoon grows slower than the island, or big islands drown the sea in shallows.
+            scale: 1 + (islandScale(game, i.id) - 1) * 0.6,
           }))
       : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
-  }, [visibleKey]);
+  }, [calmKey]);
   const center = useMemo(() => {
     const game = useGameStore.getState().game;
     return game ? centroid(game) : { x: 0, z: 0 };

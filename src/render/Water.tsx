@@ -5,7 +5,7 @@ import { ISLAND_RADIUS, type Vec2 } from './layout.ts';
 import { palette } from './palette.ts';
 
 /** Islands whose surroundings get calm, shallow water (shader array size). */
-export const MAX_CALM_SPOTS = 16;
+export const MAX_CALM_SPOTS = 48;
 
 const R = ISLAND_RADIUS.toFixed(1);
 

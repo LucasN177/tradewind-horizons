@@ -56,9 +56,9 @@ export const worldOptions: WorldOption[] = [
     hint: 'Neue Inseln am Rand der Karte mit zufälligen Vorkommen, Märkten und Verträgen.',
     choices: [
       { value: 'none', label: 'Keine' },
-      { value: 'few', label: '+3' },
-      { value: 'many', label: '+6' },
-      { value: 'lots', label: '+10' },
+      { value: 'few', label: '+10' },
+      { value: 'many', label: '+18' },
+      { value: 'lots', label: '+28' },
     ],
   },
   {

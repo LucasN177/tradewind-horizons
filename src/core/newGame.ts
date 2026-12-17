@@ -1,4 +1,4 @@
-import { SHIP_SPEED_PERCENT } from './worldGen.ts';
+import { newMapScale, SHIP_SPEED_PERCENT } from './worldGen.ts';
 import { placeBuilding } from './commands.ts';
 import { nextId } from './context.ts';
 import type { GameDefinitions, ScenarioDef } from './model/definitions.ts';
@@ -56,7 +56,9 @@ export function createNewGame(
       contractTemplates: structuredClone([...scenario.contractTemplates]),
       contractDeadlinePercent: 100,
       homeIslandId: homeIslandOf(scenario),
-      ...(worldSettings ? { generation: { ...worldSettings } } : {}),
+      ...(worldSettings
+        ? { generation: { ...worldSettings, scale: newMapScale(worldSettings.mapSize) } }
+        : {}),
       ...(worldSettings?.shipSpeed && worldSettings.shipSpeed !== 'normal'
         ? { shipSpeed: SHIP_SPEED_PERCENT[worldSettings.shipSpeed] }
         : {}),

@@ -37,6 +37,11 @@ export interface WorldSettings {
   islandPrices: 'cheap' | 'normal' | 'expensive';
   /** How fast all ships sail; can be changed during the game (world.shipSpeed). */
   shipSpeed?: ShipSpeed;
+  /**
+   * Distance factor the world was generated with (stored by createNewGame). Worlds from before
+   * 0.32.0 lack it and keep the old, smaller factors (LEGACY_DISTANCE).
+   */
+  scale?: number;
 }
 
 export type ShipSpeed = 'normal' | 'fast' | 'faster' | 'fastest';
@@ -50,7 +55,7 @@ export const SHIP_SPEED_PERCENT: Readonly<Record<ShipSpeed, number>> = {
 
 export type WorldOptionKey = Exclude<keyof WorldSettings, 'seed'>;
 
-/** The scenario exactly as designed: the hand-made archipelago. */
+/** The hand-made archipelago layout at normal size (since 0.32.0 normal is bigger than the template). */
 export const CLASSIC_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
   layout: 'classic',
   mapSize: 'normal',
@@ -80,20 +85,37 @@ export const DEFAULT_WORLD_SETTINGS: Omit<WorldSettings, 'seed'> = {
   shipSpeed: 'faster',
 };
 
-const DISTANCE = { compact: 0.75, normal: 1, wide: 1.4, huge: 2 } as const;
+/** Since 0.32.0 the smallest map is the old largest one, the largest twice that. */
+const DISTANCE = { compact: 2, normal: 2.6, wide: 3.2, huge: 4 } as const;
+/** Factors of worlds generated before 0.32.0 (their islands already lie that far apart). */
+const LEGACY_DISTANCE = { compact: 0.75, normal: 1, wide: 1.4, huge: 2 } as const;
 
 /** How much the map size stretches distances (1 for games without world settings). */
-export function mapScale(settings: Pick<WorldSettings, 'mapSize'> | undefined): number {
-  return settings ? DISTANCE[settings.mapSize] : 1;
+export function mapScale(settings: Pick<WorldSettings, 'mapSize' | 'scale'> | undefined): number {
+  if (!settings) return 1;
+  return settings.scale ?? LEGACY_DISTANCE[settings.mapSize];
 }
-/** Island size factor (drawn size), extra build slots and storage factor. */
+
+/** The distance factor new worlds get for this map size. */
+export function newMapScale(mapSize: WorldSettings['mapSize']): number {
+  return DISTANCE[mapSize];
+}
+/**
+ * Island size factor (drawn size), extra build slots and storage factor. Since 0.32.0 the smallest
+ * islands are the old largest ones, the largest twice that.
+ */
 const ISLAND_SIZE = {
-  small: { size: 0.6, slots: -1, storage: 0.8 },
-  normal: { size: 1, slots: 0, storage: 1 },
-  large: { size: 1.5, slots: 1, storage: 1.25 },
-  huge: { size: 2.1, slots: 2, storage: 1.5 },
+  small: { size: 2.1, slots: 2, storage: 1.5 },
+  normal: { size: 2.8, slots: 2, storage: 1.75 },
+  large: { size: 3.5, slots: 3, storage: 2 },
+  huge: { size: 4.2, slots: 3, storage: 2.5 },
 } as const;
-const EXTRA_ISLANDS = { none: 0, few: 3, many: 6, lots: 10 } as const;
+/** Since 0.32.0 the fewest extra islands are the old most, the most well over twice that. */
+const EXTRA_ISLANDS = { none: 0, few: 10, many: 18, lots: 28 } as const;
+/** Extra islands for each option, for the new-game dialog. */
+export function extraIslandCount(option: WorldSettings['extraIslands']): number {
+  return EXTRA_ISLANDS[option];
+}
 /** Spread of the per-island random factors. */
 const VARIATION = { none: 0, low: 0.15, high: 0.35 } as const;
 const WEATHER = { calm: 0.4, normal: 1, stormy: 1.8 } as const;
@@ -109,7 +131,7 @@ const MIN_BUILD_SLOTS = 2;
 /** More slots would not fit the building ring of the 3D island. */
 export const MAX_BUILD_SLOTS = 8;
 export const MIN_ISLAND_SIZE = 0.5;
-export const MAX_ISLAND_SIZE = 2.6;
+export const MAX_ISLAND_SIZE = 6;
 
 const NAME_STARTS = [
   'Möwen',
@@ -389,7 +411,9 @@ export function generateWorld(
   const extras: IslandSetup[] = [];
   const contracts: ContractTemplate[] = [];
   for (let i = 0; i < EXTRA_ISLANDS[settings.extraIslands]; i++) {
-    const spot = placeOnRing(positions, reach * (0.75 + extraDice.roll() * 0.55), extraDice);
+    // Rings further out the more islands there are, so the outskirts do not get crowded.
+    const ring = reach * (0.75 + extraDice.roll() * 0.55 + i * 0.05);
+    const spot = placeOnRing(positions, ring, extraDice);
     if (!spot) continue;
     const { island, contract } = extraIsland(i, spot, defs, prices, usedNames, extraDice);
     positions.set(island.id, spot);
@@ -421,13 +445,10 @@ export function generateWorld(
         minSlots,
         Math.max(minSlots, MAX_BUILD_SLOTS),
       ),
-      storageCapacity:
-        area.storage === 1
-          ? island.storageCapacity
-          : Math.max(
-              roundTo(island.storageCapacity * area.storage, 10),
-              ...(island.storage ?? []).map((s) => s.amount),
-            ),
+      storageCapacity: Math.max(
+        roundTo(island.storageCapacity * area.storage, 10),
+        ...(island.storage ?? []).map((s) => s.amount),
+      ),
       ...scaleRisk(island.windRisk ?? 0, island.stormRisk ?? 0, weather),
       ...(island.unlockCost === undefined
         ? {}

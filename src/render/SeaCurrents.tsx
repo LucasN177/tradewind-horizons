@@ -30,17 +30,27 @@ interface Lane {
   current: SeaCurrent;
   /** Offset across the current (game units). */
   side: number;
+  /** Stretches along the lane (from–to, game units) that cross an island: no chevrons there. */
+  land: [number, number][];
 }
 
-/** Whether a point lies in open water, clear of every island's footprint. */
-function openWater(game: GameState, x: number, y: number): boolean {
+/** Where a lane crosses island footprints, as stretches along it (worked out once per world). */
+function landOnLane(game: GameState, current: SeaCurrent, side: number): [number, number][] {
+  const { dir, from } = current;
+  const startX = from.x - dir.y * side;
+  const startY = from.y + dir.x * side;
+  const land: [number, number][] = [];
   for (const island of Object.values(game.islands)) {
     const r = footprintRadius(game, island.id) + 10;
-    const dx = island.position.x - x;
-    const dy = island.position.y - y;
-    if (dx * dx + dy * dy < r * r) return false;
+    const dx = island.position.x - startX;
+    const dy = island.position.y - startY;
+    const along = dx * dir.x + dy * dir.y;
+    const across = dx * -dir.y + dy * dir.x;
+    if (Math.abs(across) >= r) continue;
+    const half = Math.sqrt(r * r - across * across);
+    land.push([along - half, along + half]);
   }
-  return true;
+  return land;
 }
 
 function CurrentChevrons({ game, currents }: { game: GameState; currents: readonly SeaCurrent[] }) {
@@ -49,8 +59,13 @@ function CurrentChevrons({ game, currents }: { game: GameState; currents: readon
   const lanes = useMemo<Lane[]>(
     () =>
       currents.flatMap((current) =>
-        [-0.45, 0, 0.45].map((k) => ({ current, side: k * current.halfWidth })),
+        [-0.45, 0, 0.45].map((k) => {
+          const side = k * current.halfWidth;
+          return { current, side, land: landOnLane(game, current, side) };
+        }),
       ),
+    // The currents only change with the islands, and so does the land on them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [currents],
   );
   const capacity = useMemo(
@@ -58,30 +73,52 @@ function CurrentChevrons({ game, currents }: { game: GameState; currents: readon
     [lanes],
   );
   const matrix = useMemo(() => new Matrix4(), []);
-  const rotation = useMemo(() => new Matrix4(), []);
   const scale = useMemo(() => new Vector3(), []);
+  // Each lane's chevrons all point the same way: lie flat, then turn along the current.
+  const turns = useMemo(
+    () =>
+      lanes.map(({ current }) =>
+        new Matrix4()
+          .makeRotationY(-Math.atan2(current.dir.y, current.dir.x))
+          .multiply(new Matrix4().makeRotationX(-Math.PI / 2)),
+      ),
+    [lanes],
+  );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const m = mesh.current;
     if (!m) return;
     let count = 0;
     const drift = (clock.elapsedTime * DRIFT) % SPACING;
-    for (const [index, { current, side }] of lanes.entries()) {
+    // Only around the camera: far away they are too small to see (giant maps have thousands).
+    const cx = camera.position.x / WORLD_SCALE;
+    const cy = camera.position.z / WORLD_SCALE;
+    const reach = (camera.position.y * 3 + 80) / WORLD_SCALE;
+    for (const [index, { current, side, land }] of lanes.entries()) {
       const { dir, from, length } = current;
+      const startX = from.x - dir.y * side;
+      const startY = from.y + dir.x * side;
+      const along = (cx - startX) * dir.x + (cy - startY) * dir.y;
+      const across = (cx - startX) * -dir.y + (cy - startY) * dir.x;
+      if (Math.abs(across) >= reach) continue;
+      const half = Math.sqrt(reach * reach - across * across);
       // Lanes start staggered so the rows do not line up.
-      const start = drift + ((index % 3) * SPACING) / 3;
-      const angle = Math.atan2(dir.y, dir.x);
-      for (let s = start; s < length; s += SPACING) {
-        const x = from.x + dir.x * s - dir.y * side;
-        const y = from.y + dir.y * s + dir.x * side;
-        if (!openWater(game, x, y)) continue;
+      const offset = drift + ((index % 3) * SPACING) / 3;
+      const first = offset + Math.max(0, Math.ceil((along - half - offset) / SPACING)) * SPACING;
+      const last = Math.min(length, along + half);
+      const turn = turns[index];
+      if (!turn) continue;
+      for (let s = first; s < last && count < capacity; s += SPACING) {
+        if (land.some(([a, b]) => s > a && s < b)) continue;
         // Fade in and out at both ends of the current.
         const edge = Math.min(1, s / 120, (length - s) / 120);
         const size = 2.4 * Math.max(0.2, edge);
-        rotation.makeRotationX(-Math.PI / 2);
-        matrix.makeRotationY(-angle).multiply(rotation);
-        matrix.scale(scale.set(size, size, 1));
-        matrix.setPosition(x * WORLD_SCALE, 0.09, y * WORLD_SCALE);
+        matrix.copy(turn).scale(scale.set(size, size, 1));
+        matrix.setPosition(
+          (startX + dir.x * s) * WORLD_SCALE,
+          0.09,
+          (startY + dir.y * s) * WORLD_SCALE,
+        );
         m.setMatrixAt(count++, matrix);
       }
     }

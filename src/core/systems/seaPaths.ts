@@ -21,6 +21,8 @@ export const MAX_ISLAND_GROWTH = 1.6;
 export const COAST_LIMIT = 1.4;
 /** Ships keep this much water between them and a footprint. */
 export const SEA_CLEARANCE = 14;
+/** Open water kept between the footprints of two neighbours (beyond their clearance). */
+const CHANNEL = 40;
 /** The harbour lies this far from the island's centre (render: PORT_DISTANCE 6.1). */
 export const HARBOUR_DISTANCE = 61;
 
@@ -69,7 +71,10 @@ export function islandGrowth(state: Readonly<GameState>, id: string): number {
   const limit = 1 + (MAX_ISLAND_GROWTH - 1) * size ** 1.6;
   if (!Number.isFinite(nearest)) return limit;
   // In world units (a tenth of game units): 20 apart keeps the standard size.
-  return 1 + Math.min(limit - 1, Math.max(0, (nearest / 10 - 20) / 13));
+  const grown = 1 + Math.min(limit - 1, Math.max(0, (nearest / 10 - 20) / 13));
+  // Both neighbours' footprints plus a channel of open water must fit between them.
+  const room = (nearest - 2 * SEA_CLEARANCE - CHANNEL) / (2 * ISLAND_BASE_RADIUS * COAST_LIMIT);
+  return Math.max(1, Math.min(grown, room));
 }
 
 /** Radius of the island's footprint in game units: no coast reaches beyond it. */

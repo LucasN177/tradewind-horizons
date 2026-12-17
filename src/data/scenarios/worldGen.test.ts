@@ -24,8 +24,18 @@ function minDistance(world: ReturnType<typeof generateWorld>): number {
 }
 
 describe('world generation', () => {
-  it('keeps the template unchanged with classic settings', () => {
-    expect(generateWorld(definitions, archipelagoScenario, base)).toEqual(archipelagoScenario);
+  it('keeps the template layout with classic settings, at the bigger normal size', () => {
+    const world = generateWorld(definitions, archipelagoScenario, base);
+    expect(world.islands.map((i) => i.id)).toEqual(archipelagoScenario.islands.map((i) => i.id));
+    for (const [i, island] of world.islands.entries()) {
+      const template = archipelagoScenario.islands[i]!;
+      expect(island.name).toBe(template.name);
+      expect(island.position).toEqual({
+        x: Math.round(template.position.x * 2.6),
+        y: Math.round(template.position.y * 2.6),
+      });
+      expect(island.size).toBe(Math.round((template.size ?? 1) * 2.8 * 100) / 100);
+    }
   });
 
   it('preselects a big world with more and larger islands', () => {
@@ -35,7 +45,7 @@ describe('world generation', () => {
         seed,
       });
       expect(validateScenario(definitions, world)).toEqual([]);
-      expect(world.islands).toHaveLength(archipelagoScenario.islands.length + 6);
+      expect(world.islands).toHaveLength(archipelagoScenario.islands.length + 18);
       expect(minDistance(world)).toBeGreaterThan(300);
       // Same seed with normal islands: every island is at least as big, and clearly bigger overall.
       const normal = generateWorld(definitions, archipelagoScenario, {
@@ -47,7 +57,7 @@ describe('world generation', () => {
       for (const island of world.islands)
         expect(island.size ?? 1).toBeGreaterThanOrEqual(sizeOf(normal, island.id));
       const total = (w: typeof world) => w.islands.reduce((sum, i) => sum + (i.size ?? 1), 0);
-      expect(total(world)).toBeGreaterThan(total(normal) * 1.3);
+      expect(total(world)).toBeGreaterThan(total(normal) * 1.2);
     }
   });
 
@@ -99,7 +109,7 @@ describe('world generation', () => {
     const template = archipelagoScenario.islands.find((i) => i.id === 'storm-reef')!;
     expect(reef.position.y).toBeGreaterThan(template.position.y);
     expect(reef.stormRisk).toBeGreaterThan(template.stormRisk!);
-    expect(reef.buildSlots).toBe(template.buildSlots + 1);
+    expect(reef.buildSlots).toBe(Math.min(8, template.buildSlots + 3));
     expect(reef.unlockCost).toBeLessThan(template.unlockCost!);
     expect(wide.startMoney).toBeGreaterThan(archipelagoScenario.startMoney);
   });
@@ -107,7 +117,7 @@ describe('world generation', () => {
   it('starts a playable game and records the settings', () => {
     const settings: WorldSettings = { ...base, layout: 'random', weather: 'stormy' };
     const state = createNewGame(definitions, archipelagoScenario, settings.seed, settings);
-    expect(state.world.generation).toEqual(settings);
+    expect(state.world.generation).toEqual({ ...settings, scale: 2.6 });
     expect(() => advance(state, definitions, 3 * TICKS_PER_DAY, [])).not.toThrow();
   });
 
@@ -120,9 +130,9 @@ describe('world generation', () => {
         extraIslands: 'lots',
       });
       const extras = world.islands.filter((i) => i.id.startsWith('isle-'));
-      expect(extras).toHaveLength(10);
+      expect(extras).toHaveLength(28);
       expect(new Set(world.islands.map((i) => i.name)).size).toBe(world.islands.length);
-      expect(minDistance(world)).toBeGreaterThanOrEqual(259);
+      expect(minDistance(world)).toBeGreaterThanOrEqual(259 * 2.6);
       for (const island of extras) {
         expect(island.unlockCost).toBeGreaterThan(0);
         expect(island.deposits?.length).toBeGreaterThan(0);
@@ -143,8 +153,8 @@ describe('world generation', () => {
     });
     for (const [i, island] of big.islands.entries()) {
       const template = archipelagoScenario.islands[i]!;
-      expect(island.size).toBe(2.1);
-      expect(island.buildSlots).toBe(Math.min(8, template.buildSlots + 2));
+      expect(island.size).toBe(Math.round((template.size ?? 1) * 4.2 * 100) / 100);
+      expect(island.buildSlots).toBe(Math.min(8, template.buildSlots + 3));
       expect(island.storageCapacity).toBeGreaterThan(template.storageCapacity);
     }
     const varied = generateWorld(definitions, archipelagoScenario, { ...base, variation: 'high' });
@@ -161,8 +171,8 @@ describe('world generation', () => {
   it('keeps sizes and descriptions of generated islands in the game', () => {
     const settings: WorldSettings = { ...base, islandSize: 'large', extraIslands: 'few' };
     const state = createNewGame(definitions, archipelagoScenario, settings.seed, settings);
-    expect(Object.keys(state.islands)).toHaveLength(archipelagoScenario.islands.length + 3);
-    expect(state.islands['west-bay']?.size).toBe(1.5);
+    expect(Object.keys(state.islands)).toHaveLength(archipelagoScenario.islands.length + 10);
+    expect(state.islands['west-bay']?.size).toBe(3.5);
     expect(state.islands['west-bay']?.description).toBeUndefined();
     expect(state.islands['isle-1']?.description).toBeTruthy();
     expect(() => advance(state, definitions, 5 * TICKS_PER_DAY, [])).not.toThrow();

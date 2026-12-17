@@ -245,7 +245,8 @@ function Chart({ game }: { game: GameState }) {
             fill="url(#minimap-grid)"
           />
 
-          {/* Sea currents: a pale band with dashes drifting the way the water flows. */}
+          {/* Sea currents: a pale band with arrows the way the water flows (static: animating the
+              chart repaints it every frame). */}
           {seaCurrents(game).map((current, i) => (
             <g key={`current-${i}`} pointerEvents="none">
               <line
@@ -258,25 +259,28 @@ function Chart({ game }: { game: GameState }) {
                 strokeWidth={current.halfWidth * 2}
                 strokeLinecap="round"
               />
-              <line
-                x1={current.from.x}
-                y1={current.from.y}
-                x2={current.to.x}
-                y2={current.to.y}
-                stroke="#a9e9f2"
-                strokeOpacity="0.45"
-                strokeWidth={line * 1.2}
-                strokeDasharray={`${8 * line} ${10 * line}`}
-                strokeLinecap="round"
-              >
-                <animate
-                  attributeName="stroke-dashoffset"
-                  from={18 * line}
-                  to="0"
-                  dur="1.6s"
-                  repeatCount="indefinite"
-                />
-              </line>
+              {Array.from(
+                { length: Math.max(1, Math.floor(current.length / (40 * line))) },
+                (_, k) => {
+                  const s = (k + 0.5) * 40 * line;
+                  const x = current.from.x + current.dir.x * s;
+                  const y = current.from.y + current.dir.y * s;
+                  const angle = (Math.atan2(current.dir.y, current.dir.x) * 180) / Math.PI;
+                  const a = 3 * line;
+                  return (
+                    <path
+                      key={k}
+                      d={`M ${a} 0 L ${-a} ${-a} M ${a} 0 L ${-a} ${a}`}
+                      transform={`translate(${x} ${y}) rotate(${angle})`}
+                      fill="none"
+                      stroke="#a9e9f2"
+                      strokeOpacity="0.5"
+                      strokeWidth={line * 1.1}
+                      strokeLinecap="round"
+                    />
+                  );
+                },
+              )}
             </g>
           ))}
 

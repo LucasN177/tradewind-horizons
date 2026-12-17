@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.32.0 – 2026-12-17
+
+- 🌍 Viel größere Welten: Die kleinste Stufe unter „Welt anpassen“ ist jetzt so groß wie bisher die größte, „Riesig“ ist doppelt so groß. Kartengröße: Abstände ×2 bis ×4 (bisher bis ×2). Inselgröße: ×2,1 bis ×4,2 (bisher bis ×2,1), mit mehr Bauplätzen und Lager. Zusatzinseln: +10, +18 oder +28 (bisher höchstens +10)
+- Große Inseln wachsen nur so weit, dass zur Nachbarinsel immer eine Fahrrinne frei bleibt
+- Laufende Spiele behalten ihre Welt; die neuen Größen gelten für neue Spiele
+- Behoben: Nach einem neuen Spiel lagen die hellen Lagunen manchmal noch dort, wo die Inseln im vorigen Spiel waren, und die Häfen zeigten in die alte Richtung
+- Die Lagunen um sehr große Inseln wachsen langsamer mit, damit das Meer dazwischen nicht ganz flach wirkt; auf großen Karten wird beim Herauszoomen auch der ferne Rand gezeichnet
+- Strömungen auf der Seekarte haben jetzt feste Pfeile statt laufender Striche: Das war auf großen Karten spürbar langsamer
+
 ## 0.31.0 – 2026-12-17
 
 - 🌬️ Passatwinde: Über jedes Endlosspiel weht ein beständiger Passat, irgendwo zwischen Nordost und Südost. Mit Rückenwind fahren Schiffe schneller, gegen den Wind etwas langsamer; eine Hin- und Rückfahrt ist unterm Strich schneller als bei ruhiger See. Der Alte Holzkutter mit seinem Segel spürt den Wind am stärksten. Die Richtung steht oben in der Leiste und als Pfeil am Kompass der Seekarte

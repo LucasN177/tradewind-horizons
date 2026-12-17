@@ -68,6 +68,18 @@ Nur im Endlosspiel, drei eigene Schalter: „Nebelbänke auf See“, „Hurrikan
 - **Hurrikane:** Im Herbst mit 35 % am Tag (ohne Jahreszeiten 6 % an jedem Tag), höchstens einer zugleich. Er wird 12 Stunden vorher angekündigt (gestrichelt auf der Seekarte, mit Zugbahn), kommt von Osten oder Westen und zieht mit 15 sm pro Stunde übers Meer (höchstens 4 Tage). Radius 170. Inseln darunter haben Sturm: kein Auslaufen ohne Leuchtturm, Stabilisatoren oder sturmerprobten Kapitän. Schiffe darin fahren mit halber Kraft. 3D: drehende Wolkenspirale.
 - **Havarien:** Ein Schiff unter 40 % Zustand auf See im Sturm (Hurrikan oder Insel mit Sturm im Umkreis von 250) havariert mit 1 % pro Stunde, bis 9 % bei 0 % Zustand. Es treibt dann vor Anker und nimmt keinen Kurs an. Ein Schlepper, der bis 45 sm daneben ankert, macht es sofort wieder flott; sonst schleppt die Seenotrettung es nach 36 Stunden für 3.000 € zur nächsten erschlossenen Insel (Finanzposten „Seenotrettung“). Nicht im Offline-Nachholen.
 
+## Weltgröße (seit 0.32.0)
+
+Die Stufen unter „Welt anpassen“ sind seit 0.32.0 deutlich größer: Die kleinste Stufe entspricht der früheren größten, die größte ist mindestens doppelt so groß.
+
+| Einstellung  | Klein / Kompakt / +              | Normal            | Groß / Weit    | Riesig           |
+| ------------ | -------------------------------- | ----------------- | -------------- | ---------------- |
+| Kartengröße  | Abstände × 2                     | × 2,6             | × 3,2          | × 4              |
+| Inselgröße   | × 2,1, +2 Bauplätze, Lager × 1,5 | × 2,8, +2, × 1,75 | × 3,5, +3, × 2 | × 4,2, +3, × 2,5 |
+| Zusatzinseln | +10                              | +18 (viele)       |                | +28              |
+
+Wie weit eine Insel tatsächlich wächst, begrenzt der Abstand zur Nachbarinsel: Zwischen den Inselgebieten bleiben immer mindestens 68 sm offenes Wasser (2 × 14 Abstand plus 40 Fahrrinne). Spielstände merken sich ihren Kartenmaßstab (`generation.scale`); ältere Welten rechnen Sichtweiten weiter mit den alten Faktoren.
+
 ## Seewege, Passatwinde und Strömungen (seit 0.30.3 / 0.31.0)
 
 - **Seewege:** Jede Insel hat ein kreisförmiges Inselgebiet (Grundradius 55 × 1,4 × Wachstum der Insel), das keine Küste überschreitet. Kurse beginnen und enden vor dem Hafen und führen um alle Inselgebiete herum (A* über Wegpunkte im Ring um jede Insel, 14 sm Abstand). Fahrzeit, Erfahrung, 3D-Schiffe, Routenlinien und Seekarte folgen demselben Weg (`core/systems/seaPaths.ts`).
@@ -149,7 +161,7 @@ Nur im Endlosspiel mit Jahreszeiten; eigener Schalter „Eis im Winter“ unter 
 
 Nur im Endlosspiel. Zwei eigene Schalter unter „Inhalte (dieses Spiel)“: „Kartennebel“ sowie „Wracks und Treibgut“.
 
-- **Kartennebel:** Neue Endlosspiele kennen nur Inseln bis 420 Einheiten um die Hauptinsel (mal Kartengröße: kompakt 0,75, weit 1,4, riesig 2), die vier nächsten Inseln und alle, die von Anfang an erschlossen sind. Der Rest liegt im Nebel: nicht in der 3D-Welt, nicht auf der Seekarte, nicht erschließbar. Jedes Schiff (auch im Hafen) entdeckt stündlich Inseln im Umkreis von 220 Einheiten, das Forschungsschiff im Umkreis von 520 (beides mal Kartengröße). Entdeckte Inseln bleiben bekannt. Was ein Schiff gesehen hat, bleibt aufgedeckt (Raster aus Feldern von 80 Einheiten, stündlich aktualisiert); die übrige See liegt auf der Seekarte und in der 3D-Welt unter einer Dunstdecke. Spielstände von vor 0.24.0 kennen alle Inseln.
+- **Kartennebel:** Neue Endlosspiele kennen nur Inseln bis 420 Einheiten um die Hauptinsel (mal Kartengröße: seit 0.32.0 kompakt 2, normal 2,6, weit 3,2, riesig 4; ältere Welten behalten 0,75 / 1 / 1,4 / 2), die vier nächsten Inseln und alle, die von Anfang an erschlossen sind. Der Rest liegt im Nebel: nicht in der 3D-Welt, nicht auf der Seekarte, nicht erschließbar. Jedes Schiff (auch im Hafen) entdeckt stündlich Inseln im Umkreis von 220 Einheiten, das Forschungsschiff im Umkreis von 520 (beides mal Kartengröße). Entdeckte Inseln bleiben bekannt. Was ein Schiff gesehen hat, bleibt aufgedeckt (Raster aus Feldern von 80 Einheiten, stündlich aktualisiert); die übrige See liegt auf der Seekarte und in der 3D-Welt unter einer Dunstdecke. Spielstände von vor 0.24.0 kennen alle Inseln.
 - **Wracks und Treibgut:** Mit 45 % am Tag erscheint ein Fund auf See (höchstens 4 gleichzeitig, mindestens 110 Einheiten von jeder Insel), zu 30 % ein Wrack. Treibgut bleibt 3 Tage, Wracks 6 Tage; auf der Seekarte 📦 und 🛳️, in der 3D-Welt Kisten und Fässer bzw. ein halb gesunkener Frachter. Treibgut fischt jedes Schiff auf See auf, das bis 45 Einheiten herankommt: 400–1.500 €. Ein Wrack hebt nur ein Bergungsschiff, das bis 45 Einheiten daneben ankert, in 8 Stunden: 4.000–12.000 € und 10–30 Stahl, Kupfer, Elektronik, Rum oder Kaffee (soweit Platz ist). Neuer Finanzposten „Bergung und Treibgut“.
 - **Forschungsschiff** (7.000, 10 Bretter, 45 €/Tag, Tempo 800): fährt keine Waren, sieht 520 Einheiten weit.
 - **Bergungsschiff** (9.000, 20 Bretter, 60 €/Tag, 40 Ladung, Tempo 520): hebt Wracks.
