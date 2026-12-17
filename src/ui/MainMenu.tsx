@@ -68,6 +68,9 @@ export function MainMenu({
             Horizons
           </h1>
           <p className="mt-3 text-sm text-sand-200/70">
+            By Lucas Nagelsmann
+          </p>
+          <p className="mt-3 text-sm text-sand-200/70">
             Vom klapprigen Holzkutter zum Containerterminal: Baue Lieferketten zwischen Inseln auf
             und bring deine Waren pünktlich ans Ziel.
           </p>
