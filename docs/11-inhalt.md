@@ -48,12 +48,12 @@ Neue Schiffsklassen (seit 0.19.0):
 
 Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreichte Stufe bleibt, auch wenn das Ansehen später sinkt. Ansehen startet bei 50 und steigt um 5 je erfülltem Vertrag (−10 je verpasstem).
 
-| Stufe          | Ab Ansehen | Schaltet frei                                                                                                                                             |
-| -------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                                                              |
-| ⚓ Reederei    | 60         | Mehrzweckfrachter, Massengutfrachter, Schlepper, Fähre, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
-| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro                                               |
-| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                         |
+| Stufe          | Ab Ansehen | Schaltet frei                                                                                                                                                         |
+| -------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🛶 Kleinreeder | 0          | Alles Übrige                                                                                                                                                          |
+| ⚓ Reederei    | 60         | Mehrzweckfrachter, Massengutfrachter, Schlepper, Eisbrecher, Fähre, Stückgut-Terminal, Zementwerk, Weberei, Rumbrennerei, Konfitürenküche, Markthalle, Reedereikontor |
+| 🏛️ Handelshaus | 75         | Stahlwerk, Kupfermine, Kühlschiff, Kleiderfabrik, Schokoladenfabrik, Stadtviertel, Hotel, Konstruktionsbüro                                                           |
+| 👑 Konzern     | 85         | Elektronikwerk, Feeder-Containerschiff, Großes Containerschiff, Containerterminal                                                                                     |
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
@@ -78,6 +78,16 @@ Nur im Endlosspiel. Beides hat einen eigenen Schalter in den Einstellungen unter
   - Sturmrisiko der Inseln: 80/60/130/130 %.
 - **Verderb:** Kühlware verdirbt im Insellager täglich um einen Anteil (aufgerundet): Frischfisch 10 %, Früchte 8 %, Krabben 15 %. Mit Jahreszeiten im Sommer anderthalbmal so schnell, im Winter halb so schnell. Das Lager zeigt den Satz bei jeder betroffenen Ware. Auf dem Kühlschiff verdirbt nichts, ebenso nicht beim Nachrechnen nach einer Pause.
 - **Kühlhaus** (Gebäude, 4.500, 20 Bretter, 45 €/Tag, eines je Insel): Im Lager der Insel verdirbt keine Kühlware mehr. Weiße, gedämmte Halle mit Laderampe, Kühlaggregaten mit drehenden Lüftern und einem Kühlcontainer.
+
+## Eis im Winter (seit 0.23.0)
+
+Nur im Endlosspiel mit Jahreszeiten; eigener Schalter „Eis im Winter“ unter „Inhalte (dieses Spiel)“ (ausgegraut, solange die Jahreszeiten aus sind).
+
+- **Nordhäfen:** Inseln im nördlichsten Drittel der Karte (30 % der Nord-Süd-Ausdehnung) frieren den ganzen Winter zu. Die Hauptinsel bleibt immer offen. Die Insel zeigt „❄️ Friert im Winter zu“, im Winter „🧊 Hafen zugefroren“.
+- **Folgen:** Schiffe fahren weder aus einem zugefrorenen Hafen ab noch zu einem hin; sie warten im Hafen („Wartet wegen Eis“) und fahren weiter, sobald das Eis schmilzt. Manuelle Kurse dorthin werden abgelehnt. Schiffe, die schon unterwegs sind, kommen noch an.
+- **Meldungen:** 3 Tage vor Winterbeginn eine Warnung mit den betroffenen Inseln, zum Winter „zugefroren“, zum Frühling „wieder offen“.
+- **Eisbrecher** (ab Reederei, 16.000, 15 Stahl, 90 €/Tag, Tempo 600): fährt keine Waren und fährt selbst durchs Eis. Liegt er an einer Insel, bleibt ihr Hafen offen. Roter Rumpf mit Eisgürtel, weißer Aufbau, zwei gelbe Schornsteine, Hubschrauberdeck.
+- Auf der Seekarte liegt ein weißer Eisgürtel um zugefrorene Inseln, in der 3D-Welt Eisfläche und Eisschollen.
 
 ## Insel und Leben (seit 0.16.0)
 

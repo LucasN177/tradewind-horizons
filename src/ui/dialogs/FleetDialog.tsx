@@ -25,6 +25,7 @@ const PORT_ICONS: Record<PortStatus, string> = {
   queued: '⏳',
   berthed: '🏗️',
   stormbound: '⛈️',
+  icebound: '🧊',
 };
 
 function Whereabouts({ game, ship }: { game: GameState; ship: ShipState }) {

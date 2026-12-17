@@ -19,6 +19,10 @@ import {
   portQueue,
   sellPrice,
   hasColdStore,
+  currentSeason,
+  iceActive,
+  isFrozen,
+  isNorthern,
   spoilageActive,
   spoilPercent,
   STORAGE_MAX_CAPACITY,
@@ -91,11 +95,17 @@ function Header({ game, island }: { game: GameState; island: IslandState }) {
     scenarios[game.scenarioId]?.islands.find((i) => i.id === island.id)?.description ??
     island.description;
   const home = game.world.homeIslandId === island.id;
+  const icy = iceActive(game) && isNorthern(game, island);
+  const frozen = icy && isFrozen(game, definitions, island);
+  const iceKept = icy && currentSeason(game) === 'winter' && !frozen;
   return (
     <div className="space-y-2">
       {description ? <p className="text-sm text-sand-200/80 italic">{description}</p> : null}
       <div className="flex flex-wrap gap-1.5">
         {home ? <Chip tone="sun">⚓ Hauptinsel</Chip> : null}
+        {frozen ? <Chip tone="sun">🧊 Hafen zugefroren</Chip> : null}
+        {iceKept ? <Chip>🧊 Eisbrecher hält den Hafen offen</Chip> : null}
+        {icy && !frozen && !iceKept ? <Chip>❄️ Friert im Winter zu</Chip> : null}
         <Chip>
           {weatherIcon[island.weather.current]} {weatherText[island.weather.current].split(' (')[0]}
         </Chip>

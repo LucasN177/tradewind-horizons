@@ -112,6 +112,8 @@ export interface ShipDef {
   readonly passengers?: number;
   /** Patrol boat: protects ships nearby and pushes pirate zones back. */
   readonly patrol?: boolean;
+  /** Icebreaker: sails through ice and keeps a frozen port open while docked there. */
+  readonly icebreaker?: boolean;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */

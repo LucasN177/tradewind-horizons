@@ -39,6 +39,14 @@ export {
   spoilPercent,
 } from './systems/seasons.ts';
 export {
+  hasIcebreaker,
+  ICE_WARNING_DAYS,
+  iceActive,
+  icyIslands,
+  isFrozen,
+  isNorthern,
+} from './systems/ice.ts';
+export {
   assistedPort,
   distanceBetween,
   ferryTrip,

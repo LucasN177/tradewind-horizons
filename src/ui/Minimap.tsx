@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 import {
   guardedAreas,
+  isFrozen,
   piratesActive,
   shipPosition,
   zoneRadius,
@@ -251,6 +252,28 @@ function Chart({ game }: { game: GameState }) {
               </g>
             );
           })}
+
+          {/* Frozen ports in winter: a broad band of ice along the coast. */}
+          {islands
+            .filter((island) => isFrozen(game, definitions, island))
+            .map((island) => {
+              const outline = outlines[island.id];
+              if (!outline) return null;
+              return (
+                <path
+                  key={`ice-${island.id}`}
+                  d={outline.coast}
+                  fill="none"
+                  stroke="#eaf6fc"
+                  strokeOpacity="0.8"
+                  strokeWidth={18 * line}
+                  strokeLinejoin="round"
+                  pointerEvents="none"
+                >
+                  <title>Hafen zugefroren</title>
+                </path>
+              );
+            })}
 
           {/* Pirate hunting grounds: red hatching with a dashed rim; guarded waters in green. */}
           {piratesActive(game)

@@ -132,6 +132,9 @@ export function ShipyardDialog({
                         {def.bulkOnly ? (
                           <Stat icon="⛏️" label="Nur Schüttgut" value="Schüttgut" />
                         ) : null}
+                        {def.icebreaker ? (
+                          <Stat icon="🧊" label="Fährt durchs Eis" value="Eisbrecher" />
+                        ) : null}
                         {def.tug ? (
                           <Stat icon="🪢" label="Hilft beim Anlegen" value="Anlegehilfe" />
                         ) : null}

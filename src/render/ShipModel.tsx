@@ -159,10 +159,10 @@ class ShipBuilder extends Builder {
     return this;
   }
 
-  funnel(z: number, deck: number, band: string, height = 0.2): this {
-    this.add('cylinder', '#3a3f45', [0, deck + height / 2, z], [0.09, height, 0.12]);
-    this.add('cylinder', band, [0, deck + height * 0.68, z], [0.095, height * 0.22, 0.125]);
-    this.add('cylinder', '#1c1c1c', [0, deck + height + 0.01, z], [0.096, 0.03, 0.126]);
+  funnel(z: number, deck: number, band: string, height = 0.2, x = 0): this {
+    this.add('cylinder', '#3a3f45', [x, deck + height / 2, z], [0.09, height, 0.12]);
+    this.add('cylinder', band, [x, deck + height * 0.68, z], [0.095, height * 0.22, 0.125]);
+    this.add('cylinder', '#1c1c1c', [x, deck + height + 0.01, z], [0.096, 0.03, 0.126]);
     return this;
   }
 
@@ -398,6 +398,59 @@ function tugGeometry(worn: boolean): BufferGeometry {
       b.add('cylinder', '#1c1c1c', [side * 0.235, 0.1, z], [0.07, 0.04, 0.07], [0, 0, Math.PI / 2]);
   b.add('cylinder16', '#1c1c1c', [0, 0.16, 0.56], [0.1, 0.22, 0.1], [0, 0, Math.PI / 2]);
   b.add('box', '#1c1c1c', [0, 0.08, -0.53], [0.36, 0.08, 0.05]);
+  return b.build(hullGeometry(spec));
+}
+
+/** Icebreaker: red, beamy hull with a raked ice bow, tall white superstructure, two funnels, helideck. */
+function icebreakerGeometry(worn: boolean): BufferGeometry {
+  const hull = worn ? '#8a3a32' : '#c8281e';
+  const spec: HullSpec = {
+    length: 1.45,
+    beam: 0.58,
+    freeboard: 0.22,
+    draft: 0.2,
+    sheer: 0.1,
+    fineness: 0.22,
+    bottom: '#2b2f33',
+    boot: '#1d1d1d',
+    side: hull,
+    rail: worn ? '#6b4436' : '#f0f0ec',
+    deck: '#5d6268',
+  };
+  const b = new ShipBuilder();
+  const deck = 0.2;
+  const white = worn ? '#d9d4c8' : palette.hullWhite;
+  // Ice belt along the waterline and a reinforced bow plate.
+  for (const side of [-1, 1])
+    b.add('box', '#2b2f33', [side * 0.285, 0.13, 0.05], [0.02, 0.05, 1.15]);
+  b.add('box', '#2b2f33', [0, 0.14, 0.66], [0.3, 0.07, 0.05], [0.5, 0, 0]);
+  // Superstructure: three white decks stepped back, bridge with a wide window band.
+  b.house(white, [0, deck + 0.09, 0.02], [0.44, 0.18, 0.42]);
+  b.house(white, [0, deck + 0.25, 0.06], [0.4, 0.14, 0.3]);
+  b.house(white, [0, deck + 0.38, 0.1], [0.46, 0.12, 0.18]);
+  b.add('box', '#1d2b38', [0, deck + 0.39, 0.192], [0.42, 0.05, 0.006]);
+  for (const side of [-1, 1])
+    b.add('box', '#1d2b38', [side * 0.232, deck + 0.39, 0.1], [0.006, 0.05, 0.14]);
+  b.add('box', '#d8dcde', [0, deck + 0.45, 0.1], [0.5, 0.02, 0.22]);
+  // Mast with radar and a searchlight.
+  b.add('cylinder', '#e6e6e6', [0, deck + 0.58, 0.08], [0.014, 0.26, 0.014]);
+  b.add('box', '#e6e6e6', [0, deck + 0.62, 0.08], [0.16, 0.012, 0.012]);
+  b.add('box', '#2f3338', [0, deck + 0.68, 0.08], [0.12, 0.02, 0.03]);
+  b.add('ball', '#ffe3a0', [0, deck + 0.52, 0.2], [0.04, 0.04, 0.04]);
+  // Twin funnels in yellow with black tops.
+  for (const x of [-0.1, 0.1]) b.funnel(-0.2, deck + 0.02, '#f2c94c', 0.3, x);
+  // Helideck aft with an H.
+  b.add('box', '#4a5056', [0, deck + 0.05, -0.5], [0.46, 0.02, 0.34]);
+  b.add('box', '#f2c94c', [0, deck + 0.062, -0.5], [0.02, 0.004, 0.14]);
+  for (const x of [-0.04, 0.04])
+    b.add('box', '#f2c94c', [x, deck + 0.062, -0.5], [0.014, 0.004, 0.14], [0, Math.PI / 2, 0]);
+  // Ice crusted on the bow.
+  for (const [x, z] of [
+    [-0.12, 0.6],
+    [0.1, 0.58],
+    [0, 0.66],
+  ] as const)
+    b.add('box', '#eaf6fc', [x, deck + 0.02, z], [0.12, 0.03, 0.08], [0, x * 4, 0]);
   return b.build(hullGeometry(spec));
 }
 
@@ -750,6 +803,8 @@ export function ShipModel({ type, condition }: { type: string; condition: number
         );
       case 'tug':
         return tugGeometry(worn);
+      case 'icebreaker':
+        return icebreakerGeometry(worn);
       case 'patrol':
         return patrolGeometry(worn);
       case 'ferry':
@@ -767,6 +822,7 @@ export function ShipModel({ type, condition }: { type: string; condition: number
       'bulker',
       'megaBox',
       'tug',
+      'icebreaker',
       'ferry',
       'patrol',
     ].includes(type)

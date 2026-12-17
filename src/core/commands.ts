@@ -1,3 +1,4 @@
+import { iceBlocking } from './systems/ice.ts';
 import {
   addMoney,
   emit,
@@ -366,9 +367,10 @@ function apply(ctx: SimContext, command: Command): Result {
       } else if (!withinSea(state, target.position)) {
         return 'invalid_target';
       }
-      if (ship.location.kind === 'docked') {
-        if (state.islands[ship.location.islandId]?.weather.current === 'storm') return 'storm';
-      }
+      const here = ship.location.kind === 'docked' ? state.islands[ship.location.islandId] : null;
+      if (here?.weather.current === 'storm') return 'storm';
+      const destination = target.kind === 'island' ? state.islands[target.islandId] : null;
+      if (iceBlocking(state, defs, def, here ?? null, destination ?? null)) return 'frozen';
       setCourse(ctx, ship, def, target);
       return null;
     }

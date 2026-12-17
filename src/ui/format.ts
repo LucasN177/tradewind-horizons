@@ -127,6 +127,7 @@ export const reasonText: Record<RejectionReason, string> = {
   no_cargo: 'Dieses Schiff transportiert keine Waren',
   invalid_target: 'Dorthin kann das Schiff nicht fahren',
   storm: 'Im Sturm läuft kein Schiff aus',
+  frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
   not_won: 'Nur nach gewonnener Kampagne möglich',
@@ -169,6 +170,7 @@ export const portStatusText: Record<PortStatus, string> = {
   queued: 'Wartet auf freien Liegeplatz',
   berthed: 'Wird abgefertigt',
   stormbound: 'Wartet wegen Sturm',
+  icebound: 'Wartet wegen Eis',
 };
 
 export function effectText(kind: EffectKind, good: string | null): string {
@@ -191,6 +193,7 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
     return c ? `${c.amount} ${goodName(c.good)} → ${islandName(state, c.islandId)}` : 'Vertrag';
   };
   const shipName = (id: string) => state.ships[id]?.name ?? id;
+  const islandList = (ids: readonly string[]) => ids.map((id) => islandName(state, id)).join(', ');
   switch (event.type) {
     case 'commandRejected':
       return `Abgelehnt: ${reasonText[event.reason]}`;
@@ -240,6 +243,14 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'seasonChanged':
       return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'iceWarning':
+      return `❄️ In ${event.days} Tagen frieren die Häfen von ${islandList(event.islandIds)} zu. Ein Eisbrecher hält sie offen`;
+    case 'portsFrozen':
+      return `🧊 Zugefroren: ${islandList(event.islandIds)}. Schiffe warten bis zum Frühling, außer ein Eisbrecher liegt dort`;
+    case 'portsThawed':
+      return `🌊 Das Eis ist geschmolzen: ${islandList(event.islandIds)} sind wieder offen`;
+    case 'shipIcebound':
+      return `🧊 ${shipName(event.shipId)} wartet: Der Hafen von ${islandName(state, event.islandId)} ist zugefroren`;
     case 'goodsSpoiled':
       return `🦠 ${islandName(state, event.islandId)}: ${event.lost.map((l) => `${formatNumber(l.amount)} ${goodName(l.good)}`).join(', ')} verdorben. Ein Kühlhaus hält Kühlware frisch`;
     case 'shipRaided':

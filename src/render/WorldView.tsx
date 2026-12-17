@@ -43,6 +43,7 @@ import {
 import { labelElements } from './labels.ts';
 import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
+import { IceFloes } from './IceFloes.tsx';
 import { PirateZones } from './PirateZones.tsx';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
@@ -195,6 +196,7 @@ const SHIP_LENGTH: Record<string, number> = {
   bulker: 2.3,
   megaBox: 3.1,
   tug: 1.05,
+  icebreaker: 1.45,
   ferry: 1.95,
   patrol: 1.35,
 };
@@ -605,6 +607,7 @@ export function WorldView({
         ))}
       <Routes />
       <PirateZones />
+      <IceFloes />
       {showcase ? null : <CourseMarker />}
       {showcase ? null : <CourseControl />}
       {shipKey

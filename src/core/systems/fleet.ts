@@ -1,4 +1,5 @@
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
+import { iceBlocking } from './ice.ts';
 import type { GameDefinitions, PortLevelDef, ShipDef } from '../model/definitions.ts';
 import type { ShipTarget } from '../model/commands.ts';
 import type {
@@ -322,7 +323,7 @@ function depart(
   if (brokeDown) emit(ctx, { type: 'shipBrokeDown', shipId: ship.id });
 }
 
-/** Leaves for the target unless a storm holds the ship in port. */
+/** Leaves for the target unless a storm or ice holds the ship in port. */
 function tryDepart(
   ctx: SimContext,
   ship: ShipState,
@@ -336,6 +337,14 @@ function tryDepart(
     if (ship.port.status !== 'stormbound') {
       ship.port = { status: 'stormbound', since: ctx.state.tick, handlingTicks: 0 };
       emit(ctx, { type: 'shipStormbound', shipId: ship.id, islandId: here.id });
+    }
+    return;
+  }
+  const frozen = iceBlocking(ctx.state, ctx.defs, shipDef, here, target);
+  if (frozen) {
+    if (ship.port.status !== 'icebound') {
+      ship.port = { status: 'icebound', since: ctx.state.tick, handlingTicks: 0 };
+      emit(ctx, { type: 'shipIcebound', shipId: ship.id, islandId: frozen.id });
     }
     return;
   }
@@ -358,7 +367,11 @@ function handleDocked(ctx: SimContext, ship: ShipState, shipDef: ShipDef, here: 
   }
 
   const port = assistedPort(ctx, here);
-  if (ship.port.status === 'idle' || ship.port.status === 'stormbound') {
+  if (
+    ship.port.status === 'idle' ||
+    ship.port.status === 'stormbound' ||
+    ship.port.status === 'icebound'
+  ) {
     ship.port = { status: 'queued', since: state.tick, handlingTicks: 0 };
   }
 

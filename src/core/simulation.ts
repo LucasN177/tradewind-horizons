@@ -11,6 +11,7 @@ import { runFleet } from './systems/fleet.ts';
 import { checkPirates, updatePirateZones } from './systems/pirates.ts';
 import { updateFuelPrice } from './systems/fuel.ts';
 import { runProduction } from './systems/production.ts';
+import { announceIce } from './systems/ice.ts';
 import { announceSeason, spoilGoods } from './systems/seasons.ts';
 import { updateWeather } from './systems/weather.ts';
 import { checkBankruptcy, checkGoals, checkTimeLimit } from './systems/progress.ts';
@@ -50,6 +51,7 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
     checkBankruptcy(ctx);
     payUpkeep(ctx);
     announceSeason(ctx);
+    announceIce(ctx);
     spoilGoods(ctx);
     updateMarkets(ctx);
     updateFuelPrice(ctx);

@@ -123,9 +123,10 @@ export type ShipLocation =
 
 /**
  * idle: not handling a route stop · queued: waiting for a free berth ·
- * berthed: being loaded/unloaded · stormbound: ready to leave but held by a storm
+ * berthed: being loaded/unloaded · stormbound: ready to leave but held by a storm ·
+ * icebound: ready to leave but the port here or at the destination is frozen
  */
-export type PortStatus = 'idle' | 'queued' | 'berthed' | 'stormbound';
+export type PortStatus = 'idle' | 'queued' | 'berthed' | 'stormbound' | 'icebound';
 
 export interface ShipPortState {
   status: PortStatus;
@@ -238,6 +239,8 @@ export interface WorldState {
   seasons?: boolean;
   /** Player option: false switches spoilage of refrigerated goods in storage off. */
   spoilage?: boolean;
+  /** Player option: false keeps the northern ports open in winter. */
+  ice?: boolean;
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }

@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.23.0 – 2026-12-17
+
+- ❄️ Eis im Winter: Die Häfen der Inseln im Norden frieren den ganzen Winter zu. Schiffe kommen weder hinein noch hinaus und warten („Wartet wegen Eis“), bis das Eis im Frühling schmilzt; Kurse dorthin werden abgelehnt. Die Hauptinsel bleibt offen
+- Drei Tage vor dem Winter kommt eine Warnung, welche Häfen zufrieren; die Insel zeigt schon vorher „Friert im Winter zu“
+- 🧊 Eisbrecher (ab Reederei, 16.000 €, 15 Stahl): fährt durchs Eis, und solange er an einer Insel liegt, bleibt ihr Hafen offen. Roter Rumpf mit Eisgürtel, weißer Aufbau, zwei gelbe Schornsteine und Hubschrauberdeck
+- Zugefrorene Häfen sieht man auf der Seekarte als weißen Eisgürtel und in der 3D-Welt als Eisfläche mit Schollen
+- Eigener Schalter „Eis im Winter“ unter „Inhalte (dieses Spiel)“; er wirkt nur mit Jahreszeiten
+
 ## 0.22.0 – 2026-12-17
 
 - 🍂 Jahreszeiten im Endlosspiel: Frühling, Sommer, Herbst und Winter mit je 10 Tagen; die obere Leiste zeigt die Jahreszeit und wie lange sie noch dauert

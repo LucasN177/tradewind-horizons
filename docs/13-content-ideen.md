@@ -108,7 +108,7 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 | **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                                 | Wohnviertel auf zwei Inseln | M       |
 | **Forschungsschiff**                 | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
 | **Patrouillenboot** ✅ 0.20.0        | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
-| **Eisbrecher**                       | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
+| **Eisbrecher** ✅ 0.23.0             | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
 
 ### Schiffs-Ausbau
 
@@ -136,14 +136,14 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Natur und See
 
-| Gefahr                 | Wirkung                                                                                      | Aufwand |
-| ---------------------- | -------------------------------------------------------------------------------------------- | ------- |
-| **Riffe und Untiefen** | Feste Gefahrenstellen; große Schiffe müssen außen herum, kleine kommen durch                 | M       |
-| **Nebel**              | Langsamere Fahrt; mit Radar kein Verlust                                                     | S       |
-| **Hurrikan-Saison**    | Wandernde Sturmzentren mit Vorhersage; Schiffe auf See müssen ausweichen                     | M       |
-| **Eis im Winter**      | Nördliche Häfen frieren zu; Eisbrecher hält sie offen                                        | M       |
-| **Vulkan / Erdbeben**  | Seltenes Ereignis: Insel-Gebäude beschädigt, Bau-Nachfrage explodiert                        | S       |
-| **Havarie**            | Bei schlechtem Zustand im Sturm kann ein Schiff liegen bleiben; Schlepper oder Bergung nötig | M       |
+| Gefahr                      | Wirkung                                                                                      | Aufwand |
+| --------------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| **Riffe und Untiefen**      | Feste Gefahrenstellen; große Schiffe müssen außen herum, kleine kommen durch                 | M       |
+| **Nebel**                   | Langsamere Fahrt; mit Radar kein Verlust                                                     | S       |
+| **Hurrikan-Saison**         | Wandernde Sturmzentren mit Vorhersage; Schiffe auf See müssen ausweichen                     | M       |
+| **Eis im Winter** ✅ 0.23.0 | Nördliche Häfen frieren zu; Eisbrecher hält sie offen                                        | M       |
+| **Vulkan / Erdbeben**       | Seltenes Ereignis: Insel-Gebäude beschädigt, Bau-Nachfrage explodiert                        | S       |
+| **Havarie**                 | Bei schlechtem Zustand im Sturm kann ein Schiff liegen bleiben; Schlepper oder Bergung nötig | M       |
 
 ### Optionaler Modus „Seemannsgarn“ (Fantasy)
 

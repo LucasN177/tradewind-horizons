@@ -5,6 +5,8 @@ import {
   SECURITY_TEAM_RISK_PERCENT,
   SECURITY_TEAM_UPKEEP,
   shipNearbyIsland,
+  iceActive,
+  icyIslands,
   breakdownChance,
   repairCost,
   shipCapacity,
@@ -38,6 +40,7 @@ const PORT_ICONS: Record<PortStatus, string> = {
   queued: '⏳',
   berthed: '🏗️',
   stormbound: '⛈️',
+  icebound: '🧊',
 };
 
 const ACTION_TEXT: Record<StopActionType, string> = {
@@ -71,6 +74,29 @@ export function AutoRepairToggle({
       />
       {compact ? 'Auto-Reparatur' : 'Automatisch im Hafen reparieren'}
     </label>
+  );
+}
+
+/* Icebreaker: which northern ports it can keep open. */
+
+function Icebreaker({ game, ship }: { game: GameState; ship: ShipState }) {
+  if (definitions.ships[ship.type]?.icebreaker !== true || !iceActive(game)) return null;
+  const islands = icyIslands(game).filter((i) => i.unlocked);
+  const here = ship.location.kind === 'docked' ? ship.location.islandId : null;
+  return (
+    <Card>
+      <CardTitle icon="🧊">Eisbrecher</CardTitle>
+      <p className={muted}>
+        Liegt der Eisbrecher im Winter an einer Insel im Norden, bleibt ihr Hafen offen. Er selbst
+        fährt durchs Eis.
+        {islands.length > 0
+          ? ` Häfen, die zufrieren: ${islands.map((i) => i.name).join(', ')}.`
+          : ' Noch hast du keine Insel im Norden erschlossen.'}
+      </p>
+      {here && islands.some((i) => i.id === here) ? (
+        <p className="mt-2 text-xs text-emerald-300">✅ Hält den Hafen hier offen</p>
+      ) : null}
+    </Card>
   );
 }
 
@@ -452,6 +478,7 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
       <Route game={game} ship={ship} />
       <Condition ship={ship} />
       <Security game={game} ship={ship} />
+      <Icebreaker game={game} ship={ship} />
       <Sell game={game} ship={ship} />
     </div>
   );

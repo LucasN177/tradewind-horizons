@@ -106,7 +106,14 @@ function Slider({
 }
 
 /** Content that can be switched on and off per game. */
-const FEATURES: readonly { feature: GameFeature; icon: string; label: string; text: string }[] = [
+const FEATURES: readonly {
+  feature: GameFeature;
+  icon: string;
+  label: string;
+  text: string;
+  /** Only has an effect while this feature is on. */
+  requires?: GameFeature;
+}[] = [
   {
     feature: 'pirates',
     icon: '☠️',
@@ -124,6 +131,13 @@ const FEATURES: readonly { feature: GameFeature; icon: string; label: string; te
     icon: '🧊',
     label: 'Verderb und Kühlkette',
     text: 'Frischfisch, Krabben und Früchte verderben im Insellager jeden Tag ein Stück, außer die Insel hat ein Kühlhaus. Auf dem Kühlschiff bleibt alles frisch. Aus: nichts verdirbt.',
+  },
+  {
+    feature: 'ice',
+    icon: '❄️',
+    label: 'Eis im Winter',
+    text: 'Im Winter frieren die Häfen der Inseln im Norden zu: Kein Schiff kommt hinein oder hinaus, außer ein Eisbrecher liegt dort. Die Hauptinsel bleibt offen. Braucht die Jahreszeiten.',
+    requires: 'seasons',
   },
 ];
 
@@ -228,11 +242,12 @@ export function SettingsDialog({
               {FEATURES.map((f) => (
                 <label
                   key={f.feature}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg bg-sea-900/60 p-3 text-sm"
+                  className={`flex items-center gap-3 rounded-lg bg-sea-900/60 p-3 text-sm ${f.requires !== undefined && world?.[f.requires] === false ? 'opacity-50' : 'cursor-pointer'}`}
                 >
                   <input
                     type="checkbox"
                     checked={world?.[f.feature] !== false}
+                    disabled={f.requires !== undefined && world?.[f.requires] === false}
                     onChange={(e) =>
                       sendCommands([
                         { type: 'setFeature', feature: f.feature, enabled: e.target.checked },

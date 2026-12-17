@@ -76,6 +76,11 @@ export type GameEvent = { tick: number } & (
   | { type: 'shipStormbound'; shipId: ShipId; islandId: IslandId }
   | { type: 'stormStarted'; islandId: IslandId }
   | { type: 'seasonChanged'; season: Season }
+  /** Winter is coming: these ports freeze in `days` days. */
+  | { type: 'iceWarning'; islandIds: IslandId[]; days: number }
+  | { type: 'portsFrozen'; islandIds: IslandId[] }
+  | { type: 'portsThawed'; islandIds: IslandId[] }
+  | { type: 'shipIcebound'; shipId: ShipId; islandId: IslandId }
   /** Refrigerated goods lost in an island's storage today (no cold store there). */
   | { type: 'goodsSpoiled'; islandId: IslandId; lost: { good: GoodId; amount: number }[] }
   | { type: 'shipBrokeDown'; shipId: ShipId }
