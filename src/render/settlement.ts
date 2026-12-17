@@ -349,12 +349,8 @@ class Planner {
     const tier = TIERS[relax] ?? (TIERS[TIERS.length - 1] as (typeof TIERS)[number]);
     // Never closer than the model itself is wide.
     const radius = Math.max(BUILDING_RADIUS * tier.spacing, tier.scale * FOOTPRINT_HALF);
+    // Cheap distance checks first: most spots fail them, and sampling the terrain is costly.
     if (Math.abs(x) < 1.3 && z > PORT_DISTANCE - 2.7) return null;
-    if (tier.level && terrainUp(shape, x, z) < 0.95) return null;
-    const ground = this.ground(x, z, BUILDING_RADIUS * tier.reach);
-    if (!ground) return null;
-    // On the plateau's level, at most leaning into the foot of a hill.
-    if (Math.abs(ground.low - GROUND_Y) > 0.05 || ground.high - ground.low > tier.rise) return null;
     const pond = shape.pond;
     if (pond && Math.hypot(x - pond.x, z - pond.z) < pond.radius * 1.3 + radius) return null;
     for (const h of this.houses)
@@ -368,6 +364,11 @@ class Planner {
       if (gap < (p.scale + tier.scale) * FOOTPRINT_HALF + 0.05) return null;
     }
     if (nearest(this.network, x, z).distance < radius + tier.road) return null;
+    if (tier.level && terrainUp(shape, x, z) < 0.95) return null;
+    const ground = this.ground(x, z, BUILDING_RADIUS * tier.reach);
+    if (!ground) return null;
+    // On the plateau's level, at most leaning into the foot of a hill.
+    if (Math.abs(ground.low - GROUND_Y) > 0.05 || ground.high - ground.low > tier.rise) return null;
     return { y: ground.low };
   }
 

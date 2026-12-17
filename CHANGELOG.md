@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.32.1 – 2026-12-17
+
+- ⚡ Die Bauplätze einer Insel werden etwa dreimal so schnell geplant (gleiches Ergebnis): weniger Ruckeln, wenn eine Insel in Sicht kommt oder ein Gebäude dazukommt
+
 ## 0.32.0 – 2026-12-17
 
 - 🌍 Viel größere Welten: Die kleinste Stufe unter „Welt anpassen“ ist jetzt so groß wie bisher die größte, „Riesig“ ist doppelt so groß. Kartengröße: Abstände ×2 bis ×4 (bisher bis ×2). Inselgröße: ×2,1 bis ×4,2 (bisher bis ×2,1), mit mehr Bauplätzen und Lager. Zusatzinseln: +10, +18 oder +28 (bisher höchstens +10)

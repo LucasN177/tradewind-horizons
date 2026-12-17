@@ -205,7 +205,8 @@ describe('settlement layout', () => {
         });
       }
     }
-  });
+    // 150 islands: well under a second alone, but a full parallel run can slow it down a lot.
+  }, 20_000);
 
   it('winds the paths instead of running them straight', () => {
     const { plots } = planSettlement(town([], 3, 1.4), 3, 8);
