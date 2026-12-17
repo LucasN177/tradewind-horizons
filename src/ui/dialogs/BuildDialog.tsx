@@ -24,7 +24,7 @@ import { Recipe } from '../components/Recipe.tsx';
 import { formatDuration, formatMoney, harvestSeasons, seasonIcon } from '../format.ts';
 import { buildingIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
-import { rankLock } from '../progress.ts';
+import { unlockLock } from '../progress.ts';
 
 /** What a building without goods output does: rent, growth or a lasting bonus. */
 function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
@@ -36,6 +36,8 @@ function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
   if (def.headquarters) parts.push('⚓ Werft · +Ansehen');
   if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
   if (def.guardRadius) parts.push(`🛡️ Keine Piraten im Umkreis von ${def.guardRadius} sm`);
+  if (def.stormHarbour) parts.push('⛈️ Schiffe laufen auch im Sturm aus');
+  if (def.craneUnitsPerHour) parts.push(`🏗️ Hafen mind. ${def.craneUnitsPerHour} Einheiten/h`);
   if (def.coldStorage)
     parts.push(spoilageActive(game) ? '🧊 Kühlware verdirbt nicht' : '🧊 Verderb ist aus');
   const season = currentSeason(game);
@@ -94,7 +96,7 @@ function BuildList({
             def.materials,
             constructionCost(game, definitions, def.cost),
           );
-          const lock = rankLock(game, def.requiresRank);
+          const lock = unlockLock(game, def.id, def.requiresRank);
           const atLimit =
             def.maxPerIsland !== undefined &&
             countOnIsland(game, island.id, def.id) >= def.maxPerIsland;

@@ -1,4 +1,4 @@
-import { BANKRUPTCY_DAYS, goalProgress, type GoalDef } from '../../core/index.ts';
+import { BANKRUPTCY_DAYS, blueprintsActive, goalProgress, type GoalDef } from '../../core/index.ts';
 import { definitions, scenarios } from '../../data/index.ts';
 import { useGameStore } from '../../state/store.ts';
 import { Card, CardTitle, Chip, Tile } from '../components/Cards.tsx';
@@ -6,7 +6,37 @@ import { muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { ProgressBar } from '../components/Section.tsx';
 import { formatMoney, formatNumber, goalLabel, lossText } from '../format.ts';
-import { currentRank, daysLeft, rankUnlocks, reputationLabel } from '../progress.ts';
+import { blueprintList, currentRank, daysLeft, rankUnlocks, reputationLabel } from '../progress.ts';
+
+function Blueprints() {
+  const game = useGameStore((s) => s.game);
+  if (!game) return null;
+  const list = blueprintList(game);
+  if (list.length === 0) return null;
+  const known = list.filter((b) => b.known).length;
+  return (
+    <Card>
+      <CardTitle icon="📐" aside={<Chip>{`${known}/${list.length}`}</Chip>}>
+        Baupläne
+      </CardTitle>
+      <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
+        {list.map((b) => (
+          <li
+            key={b.id}
+            className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 ${b.known ? 'bg-emerald-400/10 text-emerald-300' : 'bg-sea-900/60 text-sand-200/60'}`}
+          >
+            <span>{b.label}</span>
+            <span className="text-xs">{b.known ? '✅ vorhanden' : '🔒 fehlt'}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={`mt-2 ${muted}`}>
+        Diese Schiffe und Gebäude gibt es nicht für Geld allein. Baupläne stecken in gehobenen
+        Wracks, in seltenen Bauplan-Verträgen (ab Ansehen 40) und in Etappenzielen mit 📐.
+      </p>
+    </Card>
+  );
+}
 
 function RankLadder() {
   const game = useGameStore((s) => s.game);
@@ -148,7 +178,12 @@ export function GoalsDialog({
                   </span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap justify-between gap-x-2">
-                      <span className={finished ? 'text-emerald-300' : ''}>{goalLabel(goal)}</span>
+                      <span className={finished ? 'text-emerald-300' : ''}>
+                        {goalLabel(goal)}
+                        {goal.blueprint && blueprintsActive(game) ? (
+                          <span className="ml-1.5 text-xs text-sun-400">📐 + Bauplan</span>
+                        ) : null}
+                      </span>
                       {finished ? (
                         <span className="text-xs text-emerald-300">Geschafft</span>
                       ) : (
@@ -177,6 +212,8 @@ export function GoalsDialog({
             bestimmt die Stufe der Reederei – eine erreichte Stufe bleibt.
           </p>
         </Card>
+
+        <Blueprints />
 
         <RankLadder />
 

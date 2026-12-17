@@ -1,5 +1,7 @@
 import {
+  blueprintsActive,
   companyRank,
+  hasBlueprint,
   hasRank,
   TICKS_PER_DAY,
   type GameState,
@@ -33,6 +35,34 @@ export function rankLock(game: GameState, required: number | undefined): string 
   if (hasRank(game, definitions, required)) return null;
   const rank = definitions.ranks?.[required ?? 0];
   return rank ? `🔒 Ab Stufe ${rank.icon} ${rank.name} (Ansehen ${rank.minReputation})` : null;
+}
+
+/** "📐 Braucht einen Bauplan …", or null when the company has it (or blueprints are off). */
+export function blueprintLock(game: GameState, id: string): string | null {
+  if (hasBlueprint(game, definitions, id)) return null;
+  return '📐 Braucht einen Bauplan: aus einem Wrack, einem Bauplan-Vertrag oder einem Etappenziel';
+}
+
+/** Rank first, then blueprint: the first reason something cannot be bought yet. */
+export function unlockLock(
+  game: GameState,
+  id: string,
+  requiredRank: number | undefined,
+): string | null {
+  return rankLock(game, requiredRank) ?? blueprintLock(game, id);
+}
+
+/** Ships and buildings that need a blueprint, with whether the company has it. */
+export function blueprintList(game: GameState): { id: string; label: string; known: boolean }[] {
+  if (!blueprintsActive(game)) return [];
+  return [
+    ...Object.values(definitions.ships)
+      .filter((d) => d.blueprint)
+      .map((d) => ({ id: d.id, label: `${shipIcon(d.id)} ${d.name}` })),
+    ...Object.values(definitions.buildings)
+      .filter((d) => d.blueprint)
+      .map((d) => ({ id: d.id, label: `${buildingIcon(d.id)} ${d.name}` })),
+  ].map((b) => ({ ...b, known: hasBlueprint(game, definitions, b.id) }));
 }
 
 /** What each rank unlocks: buildings, ships and port levels that need exactly that rank. */

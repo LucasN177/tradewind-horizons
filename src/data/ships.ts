@@ -114,6 +114,7 @@ export const ships = {
   tug: {
     id: 'tug',
     requiresRank: 1,
+    blueprint: true,
     materials: [{ good: 'steel', amount: 10 }],
     name: 'Schlepper',
     tier: 3,

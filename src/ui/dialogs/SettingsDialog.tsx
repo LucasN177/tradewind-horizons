@@ -151,6 +151,12 @@ const FEATURES: readonly {
     label: 'Wracks und Treibgut',
     text: 'Auf See tauchen für ein paar Tage Funde auf. Treibgut fischt jedes Schiff auf, das vorbeifährt; ein Wrack hebt ein Bergungsschiff, das daneben ankert. Aus: keine Funde.',
   },
+  {
+    feature: 'blueprints',
+    icon: '📐',
+    label: 'Baupläne',
+    text: 'Schlepper, Leuchtturm und Schwerlastkran „Riese“ brauchen einen Bauplan. Den gibt es in gehobenen Wracks, in seltenen Bauplan-Verträgen und für einige Etappenziele. Was du schon besitzt, darfst du weiter bauen. Aus: alles ist ohne Bauplan zu haben.',
+  },
 ];
 
 export function SettingsDialog({

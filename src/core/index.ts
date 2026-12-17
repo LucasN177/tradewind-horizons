@@ -56,9 +56,20 @@ export {
   sightOf,
 } from './systems/exploration.ts';
 export {
+  BLUEPRINT_CONTRACT_PERCENT,
+  BLUEPRINT_CONTRACT_REPUTATION,
+  blueprintIds,
+  blueprintsActive,
+  hasBlueprint,
+  missingBlueprints,
+  WRECK_BLUEPRINT_PERCENT,
+} from './systems/blueprints.ts';
+export {
   assistedPort,
+  craneUnitsPerHour,
   distanceBetween,
   ferryTrip,
+  hasStormHarbour,
   hasTug,
   travelTicks,
   travellers,

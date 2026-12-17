@@ -2136,6 +2136,140 @@ function smokehouse(): BufferGeometry {
   return b.build();
 }
 
+/** Leuchtturm: red and white tower on a rock with lantern room, gallery and keeper's cottage. */
+function lighthouse(): BufferGeometry {
+  const b = new Yard();
+  const red = '#c0392b';
+  const white = '#f4f1ea';
+  paving(b, [0, 0, 0.12], [1.08, 0.8], '#cfc8b8');
+  // Rocky base the tower stands on.
+  for (const [x, z, s] of [
+    [-0.12, -0.2, 0.36],
+    [0.08, -0.3, 0.26],
+    [-0.3, -0.06, 0.22],
+    [0.1, -0.06, 0.18],
+  ] as const)
+    b.add('rock', C.stone, [x, 0.04, z], [s, s * 0.45, s]);
+  // Tower in red and white bands, tapering upwards.
+  const x = -0.08;
+  const z = -0.2;
+  b.add('cylinder16', C.stoneLight, [x, 0.1, z], [0.34, 0.12, 0.34]);
+  for (let i = 0; i < 6; i++)
+    b.add(
+      'taper',
+      i % 2 ? white : red,
+      [x, 0.24 + i * 0.18, z],
+      [0.28 - i * 0.025, 0.18, 0.28 - i * 0.025],
+    );
+  for (const y of [0.4, 0.76]) b.window([x, y, z + 0.115 - (y - 0.4) * 0.03], 'z', 0.045);
+  b.add('box', C.woodDark, [x, 0.22, z + 0.14], [0.06, 0.12, 0.01]);
+  // Gallery with railing, glazed lantern room and red dome with a vane.
+  b.add('cylinder16', '#2b2f33', [x, 1.34, z], [0.3, 0.025, 0.3]);
+  b.add('ring', '#2b2f33', [x, 1.39, z], [0.29, 0.29, 0.29], [Math.PI / 2, 0, 0]);
+  b.add('cylinder16', '#fff3b0', [x, 1.44, z], [0.15, 0.16, 0.15]);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    b.add(
+      'box',
+      '#2b2f33',
+      [x + Math.cos(a) * 0.075, 1.44, z + Math.sin(a) * 0.075],
+      [0.01, 0.16, 0.01],
+    );
+  }
+  b.add('cone', red, [x, 1.57, z], [0.2, 0.1, 0.2]);
+  b.add('ball', '#2b2f33', [x, 1.63, z], [0.03, 0.03, 0.03]);
+  b.add('cylinder', '#2b2f33', [x, 1.68, z], [0.008, 0.08, 0.008]);
+  // Keeper's cottage with a red roof, fence and a lamp.
+  b.gable([0.3, 0, -0.18], [0.34, 0.22, 0.28], { wall: white, roof: red, windows: 2 });
+  b.chimney([0.38, 0.3, -0.24], 0.1, 0.025, C.brick);
+  b.fence([-0.48, 0.42], [0.48, 0.42], white);
+  lamp(b, [0.38, 0, 0.24]);
+  flowers(b, [0.3, 0, 0.0], 0.3);
+  return b.build();
+}
+
+/** Two light beams that sweep round in the lantern room. */
+function lighthouseBeam(): BufferGeometry {
+  const b = new Yard();
+  b.add('box', '#ffe680', [0.16, 0, 0], [0.32, 0.03, 0.03]);
+  b.add('box', '#ffe680', [-0.16, 0, 0], [0.32, 0.03, 0.03]);
+  b.add('ball', '#fff6c8', [0, 0, 0], [0.07, 0.07, 0.07]);
+  return b.build();
+}
+
+/** Schwerlastkran „Riese": portal crane on rails at the quay edge, with a container stack. */
+function heavyCrane(): BufferGeometry {
+  const b = new Yard();
+  const yellow = '#e8b923';
+  paving(b, [0, 0, 0.06], [1.1, 0.92], C.concrete);
+  // Rails along the quay edge and a yellow-black safety line.
+  for (const z of [-0.16, 0.16]) b.add('box', C.steelDark, [0, 0.012, z], [1.08, 0.012, 0.02]);
+  for (let i = 0; i < 11; i++)
+    b.add('box', i % 2 ? '#2b2b2b' : yellow, [-0.5 + i * 0.1, 0.008, 0.46], [0.1, 0.008, 0.03]);
+  // Portal: four legs on bogies, cross beams.
+  for (const lx of [-0.16, 0.16])
+    for (const lz of [-0.16, 0.16]) {
+      b.add('box', C.steelDark, [lx, 0.03, lz], [0.12, 0.05, 0.06]);
+      b.beam(yellow, [lx, 0.05, lz], [lx * 0.6, 0.46, lz * 0.6], 0.04);
+    }
+  b.add('box', yellow, [0, 0.47, 0], [0.26, 0.04, 0.26]);
+  b.beam(yellow, [-0.14, 0.18, -0.14], [0.14, 0.18, -0.14], 0.025);
+  b.beam(yellow, [-0.14, 0.18, 0.14], [0.14, 0.18, 0.14], 0.025);
+  b.add('cylinder16', C.steelDark, [0, 0.5, 0], [0.22, 0.03, 0.22]);
+  // Container stack beside the crane and a few crates.
+  const boxes = [
+    [-0.4, 0, -0.3, '#c0392b'],
+    [-0.4, 1, -0.3, '#1f6fb2'],
+    [-0.4, 0, -0.06, '#2e8b57'],
+    [0.4, 0, -0.3, '#d9822b'],
+    [0.4, 1, -0.3, '#8e44ad'],
+    [0.4, 0, -0.06, '#1f6fb2'],
+  ] as const;
+  for (const [bx, level, bz, color] of boxes) {
+    b.add('box', color, [bx, 0.06 + level * 0.11, bz], [0.22, 0.1, 0.2]);
+    b.add('box', '#3a3a3a', [bx + 0.07, 0.06 + level * 0.11, bz + 0.101], [0.012, 0.08, 0.002]);
+  }
+  for (const [bx, bz] of [
+    [0.36, 0.26],
+    [0.44, 0.3],
+  ] as const)
+    b.add('box', C.woodLight, [bx, 0.04, bz], [0.07, 0.07, 0.07]);
+  lamp(b, [-0.46, 0, 0.3], 0.34);
+  return b.build();
+}
+
+/** The turning top of the heavy crane: machine house, cab, counterweight and long jib. */
+function heavyCraneTop(): BufferGeometry {
+  const b = new Yard();
+  const yellow = '#e8b923';
+  // Machine house with a red stripe and the driver's cab in front.
+  b.add('box', yellow, [-0.02, 0.09, 0], [0.24, 0.16, 0.18]);
+  b.add('box', '#c0392b', [-0.02, 0.13, 0.0], [0.245, 0.02, 0.185]);
+  b.add('box', '#f4f1ea', [0.12, 0.08, 0.07], [0.08, 0.1, 0.07]);
+  b.add('box', C.glass, [0.161, 0.09, 0.07], [0.004, 0.06, 0.06]);
+  // Counterweight at the back.
+  b.add('box', '#5d5d5d', [-0.18, 0.1, 0], [0.1, 0.12, 0.16]);
+  // A-frame and the long lattice jib reaching out over the water (+z).
+  b.beam(yellow, [-0.06, 0.17, -0.05], [0.0, 0.42, 0], 0.025);
+  b.beam(yellow, [-0.06, 0.17, 0.05], [0.0, 0.42, 0], 0.025);
+  b.beam(yellow, [0.06, 0.12, -0.04], [0.02, 0.62, 0.5], 0.03);
+  b.beam(yellow, [0.06, 0.12, 0.04], [0.02, 0.62, 0.5], 0.03);
+  for (let i = 1; i < 6; i++) {
+    const t = i / 6;
+    b.beam(
+      yellow,
+      [0.05, 0.12 + 0.5 * t, -0.04 + 0.54 * t],
+      [0.05, 0.12 + 0.5 * t, 0.04 + 0.5 * t],
+      0.012,
+    );
+  }
+  b.beam(C.steelDark, [0.0, 0.42, 0], [0.02, 0.62, 0.5], 0.008);
+  // Hook block hanging from the jib tip.
+  b.beam(C.steelDark, [0.02, 0.6, 0.5], [0.02, 0.32, 0.5], 0.006);
+  b.add('box', '#2b2f33', [0.02, 0.3, 0.5], [0.05, 0.04, 0.03]);
+  return b.build();
+}
+
 const MODELS: Record<string, () => BufferGeometry> = {
   farm,
   mill,
@@ -2170,6 +2304,8 @@ const MODELS: Record<string, () => BufferGeometry> = {
   shippingOffice,
   designOffice,
   coastGuard,
+  lighthouse,
+  heavyCrane,
   coldStore,
   orchard,
   juicePress,
@@ -2236,6 +2372,24 @@ export function BuildingModel({ type, status }: { type: string; status: Building
             position={[0.508, 0.66, 0.42]}
           />
         </>
+      ) : null}
+      {type === 'lighthouse' ? (
+        <Spinner
+          geometry={cachedGeometry('building-lighthouse-beam', lighthouseBeam)}
+          position={[-0.08, 1.44, -0.2]}
+          axis="y"
+          speed={1.6}
+          active
+        />
+      ) : null}
+      {type === 'heavyCrane' ? (
+        <Spinner
+          geometry={cachedGeometry('building-heavy-crane-top', heavyCraneTop)}
+          position={[0, 0.515, 0]}
+          axis="y"
+          speed={0.35}
+          active
+        />
       ) : null}
       {type === 'coldStore' ? (
         <>

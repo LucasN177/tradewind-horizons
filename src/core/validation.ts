@@ -41,6 +41,8 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
       b.costDiscountPercent ??
       b.guardRadius ??
       b.coldStorage ??
+      b.stormHarbour ??
+      b.craneUnitsPerHour ??
       b.headquarters;
     if (b.outputs.length === 0 && !service)
       errors.push(`building ${key}: needs at least one output`);

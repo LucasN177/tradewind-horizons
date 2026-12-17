@@ -1,4 +1,5 @@
 import { addMoney, emit, nextId, sortedKeys, type SimContext } from '../context.ts';
+import { wreckBlueprint } from './blueprints.ts';
 import type { GameDefinitions } from '../model/definitions.ts';
 import type { GameState, IslandState, Position, SeaFind, ShipState } from '../model/state.ts';
 import { nextInt } from '../rng.ts';
@@ -189,6 +190,7 @@ export function salvageFinds(ctx: SimContext): void {
       }
     }
     emit(ctx, { type: 'wreckSalvaged', shipId: ship.id, amount, goods });
+    wreckBlueprint(ctx);
     taken.add(find.id);
   }
   if (taken.size > 0) state.world.finds = finds.filter((f) => !taken.has(f.id));

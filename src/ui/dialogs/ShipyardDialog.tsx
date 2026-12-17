@@ -11,7 +11,7 @@ import { Modal } from '../components/Modal.tsx';
 import { formatMoney, islandName } from '../format.ts';
 import { portIcon, shipIcon } from '../icons.ts';
 import { planMaterials } from '../materials.ts';
-import { rankLock } from '../progress.ts';
+import { unlockLock } from '../progress.ts';
 
 /** "Küstenmotorschiff 2", counting up until no ship has that name yet. */
 function newShipName(game: GameState, def: ShipDef): string {
@@ -104,7 +104,7 @@ export function ShipyardDialog({
             .sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0))
             .map((def) => {
               const needsPort = (def.requiresPortLevel ?? 0) > portLevel;
-              const lock = rankLock(game, def.requiresRank);
+              const lock = unlockLock(game, def.id, def.requiresRank);
               const count = owned(def.id);
               const plan = home ? planMaterials(home, def.materials, def.cost) : null;
               return (

@@ -98,6 +98,17 @@ Nur im Endlosspiel. Zwei eigene Schalter unter „Inhalte (dieses Spiel)“: „
 - **Forschungsschiff** (7.000, 10 Bretter, 45 €/Tag, Tempo 800): fährt keine Waren, sieht 520 Einheiten weit.
 - **Bergungsschiff** (9.000, 20 Bretter, 60 €/Tag, 40 Ladung, Tempo 520): hebt Wracks.
 
+## Baupläne (seit 0.25.0)
+
+Nur im Endlosspiel; eigener Schalter „Baupläne“ unter „Inhalte (dieses Spiel)“. Aus: Alles ist ohne Bauplan zu haben, wie in der Kampagne.
+
+- **Was einen Bauplan braucht** (`blueprint` in den Definitionen): Schlepper, Leuchtturm, Schwerlastkran „Riese“. Rang und Material gelten weiter. Wer schon ein Stück davon besitzt (Spielstände von vor 0.25.0), darf weitere kaufen oder bauen.
+- **Woher:** Ein gehobenes Wrack enthält zu 40 % einen Bauplan. Ab Ansehen 40 ist ein neues Vertragsangebot zu 15 % ein Bauplan-Vertrag: Er zahlt einen fehlenden Bauplan statt der Prämie (die Strafe bleibt wie gewohnt); ist der Bauplan bei Erfüllung schon bekannt, gibt es die Prämie. Nie zwei offene Verträge für denselben Bauplan. Die Etappenziele „5 Inseln erschlossen“ und „15 Verträge erfüllt“ geben je einen Bauplan (nur neue Spiele ab 0.25.0).
+- Welcher Bauplan kommt, entscheidet der Seed unter den noch fehlenden. Sind alle gefunden, gibt es keine Bauplan-Verträge mehr.
+- Das Ziele-Menü zeigt unter „Baupläne“, welche vorhanden sind; Bau- und Werftmenü zeigen „📐 Braucht einen Bauplan“.
+- **Leuchtturm** (8.000, 20 Bretter + 20 Zement, 40 €/Tag, einer je Insel): Schiffe laufen hier auch im Sturm aus (auch manuelle Kurse). Rot-weiß geringelter Turm auf Felsen mit Laternenhaus, umlaufendem Lichtstrahl und Wärterhaus.
+- **Schwerlastkran „Riese“** (18.000, 40 Stahl, 120 €/Tag, einer je Insel): Der Hafen der Insel schlägt mindestens 250 Einheiten pro Stunde um (ein Schlepper legt noch 50 % drauf). Gelber Portalkran auf Schienen mit langsam drehendem Ausleger und Containerstapeln.
+
 ## Insel und Leben (seit 0.16.0)
 
 Wohnviertel, Stadtviertel und Hotels nehmen Waren aus dem Lager der Insel, zahlen dafür Geld (Finanzposten „Mieten und Gäste“) und bringen Wohlstand. Ohne Waren stehen sie still und zahlen nichts.

@@ -43,6 +43,8 @@ import { card, muted } from '../components/cardStyles.ts';
 import { ProgressBar } from '../components/Section.tsx';
 import { Materials } from '../components/Materials.tsx';
 import {
+  blueprintName,
+  contractBlueprint,
   buildingName,
   buildingStatusText,
   deadlineText,
@@ -342,7 +344,11 @@ function Contracts({ game, island }: { game: GameState; island: IslandState }) {
                 <span aria-hidden>{goodIcon(c.good)}</span>
                 {formatNumber(c.delivered)} / {formatNumber(c.amount)} {goodName(c.good)}
               </span>
-              <span className="text-sun-400 tabular-nums">{formatMoney(c.reward)}</span>
+              <span className="text-sun-400 tabular-nums">
+                {contractBlueprint(game, c) === null
+                  ? formatMoney(c.reward)
+                  : `📐 ${blueprintName(contractBlueprint(game, c) ?? '')}`}
+              </span>
             </div>
             <ProgressBar value={c.delivered / c.amount} />
             <div className="flex items-center justify-between gap-2">

@@ -1,6 +1,7 @@
 import {
   contractDeadline,
   dayOf,
+  hasBlueprint,
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
   type BuildingStatus,
@@ -48,6 +49,15 @@ export function formatDuration(ticks: number): string {
 
 export const goodName = (id: string): string => definitions.goods[id]?.name ?? id;
 export const buildingName = (id: string): string => definitions.buildings[id]?.name ?? id;
+/** Name of the ship or building a blueprint is for. */
+export const blueprintName = (id: string): string =>
+  definitions.ships[id]?.name ?? definitions.buildings[id]?.name ?? id;
+
+/** The blueprint a contract still pays with, or null when it pays money. */
+export function contractBlueprint(game: GameState, contract: ContractState): string | null {
+  const id = contract.blueprint;
+  return id !== undefined && !hasBlueprint(game, definitions, id) ? id : null;
+}
 /** "2 Getreide → 1 Mehl", or "→ 3 Rundholz" without inputs. */
 export function recipe(
   inputs: readonly { good: string; amount: number }[],
@@ -128,6 +138,7 @@ export const reasonText: Record<RejectionReason, string> = {
   invalid_target: 'Dorthin kann das Schiff nicht fahren',
   storm: 'Im Sturm läuft kein Schiff aus',
   undiscovered: 'Die Insel liegt noch im Nebel – erkunde sie zuerst mit einem Schiff',
+  no_blueprint: 'Dafür fehlt der Reederei noch der Bauplan',
   frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
@@ -185,6 +196,12 @@ const SEASON_HINT: Record<Season, string> = {
   summer: ': Obsternte, Saft ist gefragt, Kühlware verdirbt schneller',
   autumn: ': Obsternte, mehr Stürme',
   winter: ': keine Obsternte, Kohle und Kleidung gefragt, mehr Stürme',
+};
+
+const blueprintSourceText: Record<'wreck' | 'contract' | 'milestone', string> = {
+  wreck: ' im Wrack',
+  contract: ' als Vertragslohn',
+  milestone: ' fürs Etappenziel',
 };
 
 /** Human-readable text for the event log; null hides the event. */
@@ -287,7 +304,11 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
     case 'contractDelivered':
       return null;
     case 'contractCompleted':
-      return `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): +${formatMoney(event.reward)}`;
+      return event.blueprint
+        ? `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): 📐 Bauplan ${blueprintName(event.blueprint)}`
+        : `Vertrag erfüllt (${goodName(event.good)} → ${islandName(state, event.islandId)}): +${formatMoney(event.reward)}`;
+    case 'blueprintFound':
+      return `📐 Bauplan gefunden: ${blueprintName(event.blueprint)}${blueprintSourceText[event.source]} – jetzt im ${definitions.ships[event.blueprint] ? 'Werftmenü' : 'Baumenü'}`;
     case 'contractFailed':
       return `Vertrag verpasst (${goodName(event.good)} → ${islandName(state, event.islandId)}): −${formatMoney(event.penalty)}`;
     case 'effectStarted':

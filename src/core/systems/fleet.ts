@@ -333,7 +333,7 @@ function tryDepart(
 ): void {
   const target = ctx.state.islands[targetId];
   if (!target || target.id === here.id) return;
-  if (here.weather.current === 'storm') {
+  if (here.weather.current === 'storm' && !hasStormHarbour(ctx.state, ctx.defs, here.id)) {
     if (ship.port.status !== 'stormbound') {
       ship.port = { status: 'stormbound', since: ctx.state.tick, handlingTicks: 0 };
       emit(ctx, { type: 'shipStormbound', shipId: ship.id, islandId: here.id });
@@ -421,12 +421,40 @@ export function hasTug(
   );
 }
 
-/** The island's port level, improved while a tug lies there. */
+/** A lighthouse on the island: ships leave its port even in a storm. */
+export function hasStormHarbour(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  islandId: string,
+): boolean {
+  return Object.values(state.buildings).some(
+    (b) => b.islandId === islandId && defs.buildings[b.type]?.stormHarbour === true,
+  );
+}
+
+/** Units per hour a heavy crane on the island handles at least (0 without one). */
+export function craneUnitsPerHour(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  islandId: string,
+): number {
+  let best = 0;
+  for (const b of Object.values(state.buildings)) {
+    if (b.islandId !== islandId) continue;
+    best = Math.max(best, defs.buildings[b.type]?.craneUnitsPerHour ?? 0);
+  }
+  return best;
+}
+
+/** The island's port level, improved by a heavy crane and while a tug lies there. */
 export function assistedPort(
   ctx: Pick<SimContext, 'state' | 'defs'>,
   island: IslandState,
 ): PortLevelDef {
-  const port = portLevelDef(ctx.defs, island);
+  const base = portLevelDef(ctx.defs, island);
+  const crane = craneUnitsPerHour(ctx.state, ctx.defs, island.id);
+  const port =
+    crane > base.unitsPerHour && base.unitsPerHour > 0 ? { ...base, unitsPerHour: crane } : base;
   if (!hasTug(ctx.state, ctx.defs, island.id)) return port;
   return {
     ...port,

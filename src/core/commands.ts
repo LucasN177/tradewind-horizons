@@ -1,3 +1,4 @@
+import { hasBlueprint } from './systems/blueprints.ts';
 import { isDiscovered } from './systems/exploration.ts';
 import { iceBlocking } from './systems/ice.ts';
 import {
@@ -14,7 +15,14 @@ import type { Command, RejectionReason } from './model/commands.ts';
 import type { BuildingTypeId, GoodAmount } from './model/definitions.ts';
 import type { BuildingId, GameState, IslandId, IslandState, RouteStop } from './model/state.ts';
 import { buyFromMarket, quoteBuy, sellToMarket } from './systems/market.ts';
-import { nearbyIsland, repairCost, repairShip, setCourse, withinSea } from './systems/fleet.ts';
+import {
+  hasStormHarbour,
+  nearbyIsland,
+  repairCost,
+  repairShip,
+  setCourse,
+  withinSea,
+} from './systems/fleet.ts';
 import {
   affectsMarket,
   applyIslandBonus,
@@ -201,6 +209,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!def) return 'unknown_building_type';
       if (def.requiresDeposit && !island.deposits.includes(def.id)) return 'no_deposit';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
+      if (!hasBlueprint(state, defs, def.id)) return 'no_blueprint';
       if (
         def.maxPerIsland !== undefined &&
         countOnIsland(state, island.id, def.id) >= def.maxPerIsland
@@ -233,6 +242,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const def = defs.ships[command.shipType];
       if (!def) return 'unknown_ship_type';
       if (!hasRank(state, defs, def.requiresRank)) return 'rank_too_low';
+      if (!hasBlueprint(state, defs, def.id)) return 'no_blueprint';
       if (island.portLevel < (def.requiresPortLevel ?? 0)) return 'port_too_small';
       if (state.money < def.cost) return 'insufficient_funds';
       if (!hasMaterials(island, def.materials)) return 'missing_materials';
@@ -369,7 +379,8 @@ function apply(ctx: SimContext, command: Command): Result {
         return 'invalid_target';
       }
       const here = ship.location.kind === 'docked' ? state.islands[ship.location.islandId] : null;
-      if (here?.weather.current === 'storm') return 'storm';
+      if (here?.weather.current === 'storm' && !hasStormHarbour(state, defs, here.id))
+        return 'storm';
       const destination = target.kind === 'island' ? state.islands[target.islandId] : null;
       if (iceBlocking(state, defs, def, here ?? null, destination ?? null)) return 'frozen';
       setCourse(ctx, ship, def, target);

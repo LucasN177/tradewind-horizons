@@ -8,6 +8,7 @@ import {
   type SimContext,
 } from '../context.ts';
 import type { ContractState, GameState } from '../model/state.ts';
+import { contractBlueprint, grantBlueprint } from './blueprints.ts';
 import { HEADQUARTERS_REPUTATION_BONUS, hasHeadquarters } from './islandLife.ts';
 import { changeReputation, REPUTATION_PER_CONTRACT, REPUTATION_PER_FAILURE } from './progress.ts';
 import { nextInt } from '../rng.ts';
@@ -56,7 +57,13 @@ export function deliverToContract(
   contract.delivered += taken;
   emit(ctx, { type: 'contractDelivered', contractId: contract.id, amount: taken });
   if (remaining(contract) === 0) {
-    addMoney(ctx.state, contract.reward, 'contracts');
+    // A blueprint contract pays with its blueprint; if that is known by now, with money.
+    const blueprint =
+      contract.blueprint !== undefined && grantBlueprint(ctx, contract.blueprint, 'contract')
+        ? contract.blueprint
+        : undefined;
+    const reward = blueprint === undefined ? contract.reward : 0;
+    if (reward > 0) addMoney(ctx.state, reward, 'contracts');
     removeKey(ctx.state.contracts, contract.id);
     ctx.state.progress.contractsCompleted += 1;
     const office = hasHeadquarters(ctx.state, ctx.defs, contract.islandId);
@@ -64,7 +71,8 @@ export function deliverToContract(
     emit(ctx, {
       type: 'contractCompleted',
       contractId: contract.id,
-      reward: contract.reward,
+      reward,
+      ...(blueprint === undefined ? {} : { blueprint }),
       good: contract.good,
       islandId: contract.islandId,
     });
@@ -135,6 +143,7 @@ export function offerContracts(ctx: SimContext): void {
 
   const basePrice = state.islands[template.islandId]?.market[template.good]?.basePrice ?? 0;
   const reward = Math.floor((amount * basePrice * (100 + template.premiumPercent)) / 100);
+  const blueprint = contractBlueprint(ctx);
   const id = nextId(state, 'contract');
   state.contracts[id] = {
     id,
@@ -148,6 +157,7 @@ export function offerContracts(ctx: SimContext): void {
     offerExpiresTick: state.tick + OFFER_LIFETIME_TICKS,
     durationTicks: template.durationDays * TICKS_PER_DAY,
     deadlineTick: 0,
+    ...(blueprint === undefined ? {} : { blueprint }),
   };
   emit(ctx, { type: 'contractOffered', contractId: id });
 }

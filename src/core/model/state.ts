@@ -200,6 +200,8 @@ export interface ContractState {
   durationTicks: number;
   /** Set when accepted, at 100 % duration; see contractDeadline() for the effective deadline. */
   deadlineTick: number;
+  /** Pays with this blueprint instead of the reward (the reward if it is known by then). */
+  blueprint?: string;
 }
 
 export type EffectKind = 'demandBoom' | 'portStrike';
@@ -258,6 +260,10 @@ export interface WorldState {
   fog?: boolean;
   /** Player option: false stops wrecks and flotsam from appearing. */
   wrecks?: boolean;
+  /** Player option: false makes blueprint ships and buildings available without blueprint. */
+  blueprints?: boolean;
+  /** Blueprints the company found (ship and building type ids). */
+  knownBlueprints?: string[];
   /** Wrecks and flotsam at sea. */
   finds?: SeaFind[];
   /** Options the world was generated with (endless games started with world settings). */

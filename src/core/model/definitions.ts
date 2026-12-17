@@ -72,6 +72,12 @@ export interface BuildingDef {
   readonly coldStorage?: boolean;
   /** Harvest per season (percent of the outputs); 0 = no harvest, the building waits. */
   readonly seasonalOutput?: SeasonTable;
+  /** Lighthouse: ships leave and enter this island's port even in a storm. */
+  readonly stormHarbour?: boolean;
+  /** Heavy crane: the island's port handles at least this many units per hour. */
+  readonly craneUnitsPerHour?: number;
+  /** Needs a blueprint (endless games with blueprints switched on). */
+  readonly blueprint?: boolean;
 }
 
 export interface ShipDef {
@@ -118,6 +124,8 @@ export interface ShipDef {
   readonly scoutRange?: number;
   /** Salvage ship: raises wrecks while anchored next to them. */
   readonly salvage?: boolean;
+  /** Needs a blueprint (endless games with blueprints switched on). */
+  readonly blueprint?: boolean;
 }
 
 /** One stage of port development; islands start at a level and can be upgraded. */
@@ -156,7 +164,10 @@ export interface ContractTemplate {
 export type GameMode = 'endless' | 'campaign';
 
 /** Milestones (endless) or objectives that must all be met in time (campaign). */
-export type GoalDef =
+export type GoalDef = {
+  /** Endless milestones: reaching it hands out a blueprint (blueprints switched on). */
+  readonly blueprint?: boolean;
+} & (
   | { readonly id: string; readonly kind: 'money'; readonly amount: number }
   | { readonly id: string; readonly kind: 'portLevel'; readonly level: number }
   | { readonly id: string; readonly kind: 'ownShip'; readonly shipType: ShipTypeId }
@@ -167,7 +178,8 @@ export type GoalDef =
       readonly kind: 'building';
       readonly buildingType: BuildingTypeId;
       readonly count: number;
-    };
+    }
+);
 
 /** A named stage of the company's standing, reached with the best reputation so far. */
 export interface RankDef {

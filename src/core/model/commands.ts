@@ -14,7 +14,8 @@ export type ShipTarget =
   { kind: 'island'; islandId: IslandId } | { kind: 'point'; position: Position };
 
 /** Content that can be switched on and off per game (a flag in WorldState; missing = on). */
-export type GameFeature = 'pirates' | 'seasons' | 'spoilage' | 'ice' | 'fog' | 'wrecks';
+export type GameFeature =
+  'pirates' | 'seasons' | 'spoilage' | 'ice' | 'fog' | 'wrecks' | 'blueprints';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -113,4 +114,6 @@ export type RejectionReason =
   | 'frozen'
   /** The island still lies in the fog. */
   | 'undiscovered'
+  /** Needs a blueprint the company does not have. */
+  | 'no_blueprint'
   | 'not_near_port';

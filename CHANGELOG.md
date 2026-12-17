@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.25.0 – 2026-12-17
+
+- 📐 Baupläne im Endlosspiel: Schlepper, Leuchtturm und Schwerlastkran „Riese“ gibt es nicht mehr für Geld allein. Baupläne stecken in gehobenen Wracks, in seltenen Bauplan-Verträgen (ab Ansehen 40, zahlen den Bauplan statt der Prämie) und in den Etappenzielen „5 Inseln“ und „15 Verträge“
+- Das Ziele-Menü zeigt, welche Baupläne du schon hast; Bau- und Werftmenü zeigen, was noch einen Bauplan braucht. Was du schon besitzt, darfst du weiter bauen
+- 🗼 Leuchtturm (8.000 €, 20 Bretter, 20 Zement): Schiffe laufen hier auch im Sturm aus. Rot-weißer Turm auf Felsen mit kreisendem Lichtstrahl und Wärterhaus
+- 🏗️ Schwerlastkran „Riese“ (18.000 €, 40 Stahl): Der Hafen der Insel schlägt mindestens 250 Einheiten pro Stunde um, auch als Holzsteg. Gelber Portalkran mit drehendem Ausleger
+- Neuer Schalter „Baupläne“ unter „Inhalte (dieses Spiel)“; aus ist alles ohne Bauplan zu haben
+
 ## 0.24.0 – 2026-12-17
 
 - 🌫️ Kartennebel: Neue Endlosspiele kennen nur die Inseln nahe der Hauptinsel. Jedes Schiff entdeckt, was in seiner Sichtweite liegt; die Seekarte zeigt die unbekannte See vernebelt. Inseln im Nebel lassen sich nicht erschließen. Laufende Spielstände kennen weiter alle Inseln

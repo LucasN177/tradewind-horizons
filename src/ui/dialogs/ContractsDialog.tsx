@@ -13,7 +13,15 @@ import { Card, CardTitle, Chip, Tile } from '../components/Cards.tsx';
 import { card, muted } from '../components/cardStyles.ts';
 import { Modal } from '../components/Modal.tsx';
 import { ProgressBar } from '../components/Section.tsx';
-import { formatDuration, formatMoney, formatNumber, goodName, islandName } from '../format.ts';
+import {
+  blueprintName,
+  contractBlueprint,
+  formatDuration,
+  formatMoney,
+  formatNumber,
+  goodName,
+  islandName,
+} from '../format.ts';
 import { goodIcon } from '../icons.ts';
 
 /** Less than a day left: shown in warning colour. */
@@ -75,7 +83,10 @@ export function ContractsDialog({
     return deadline === null ? null : deadline - game.tick;
   };
   const close = () => onOpenChange(false);
-  const pending = active.reduce((sum, c) => sum + c.reward, 0);
+  const pending = active.reduce(
+    (sum, c) => sum + (contractBlueprint(game, c) === null ? c.reward : 0),
+    0,
+  );
 
   return (
     <Modal
@@ -116,7 +127,9 @@ export function ContractsDialog({
                           <IslandLink game={game} contract={c} onClose={close} />
                         </span>
                         <span className="font-semibold text-emerald-300 tabular-nums">
-                          {formatMoney(c.reward)}
+                          {contractBlueprint(game, c) === null
+                            ? formatMoney(c.reward)
+                            : `📐 ${blueprintName(contractBlueprint(game, c) ?? '')}`}
                         </span>
                       </div>
                       <ProgressBar value={c.amount ? c.delivered / c.amount : 0} />
@@ -162,7 +175,14 @@ export function ContractsDialog({
                         <IslandLink game={game} contract={c} onClose={close} />
                       </div>
                       <div className="flex flex-wrap gap-1.5 text-xs">
-                        <Chip>💰 {formatMoney(c.reward)}</Chip>
+                        {contractBlueprint(game, c) === null ? (
+                          <Chip>💰 {formatMoney(c.reward)}</Chip>
+                        ) : (
+                          <Chip tone="sun">
+                            📐 Bauplan {blueprintName(contractBlueprint(game, c) ?? '')} statt{' '}
+                            {formatMoney(c.reward)}
+                          </Chip>
+                        )}
                         {noDeadlines ? null : <Chip tone="sun">⚖️ {formatMoney(c.penalty)}</Chip>}
                         <Chip>
                           {duration === null ? '♾️ ohne Frist' : `⏱ ${formatDuration(duration)}`}
@@ -185,7 +205,8 @@ export function ContractsDialog({
             </ul>
           )}
           <p className={`mt-2 ${muted}`}>
-            💰 Prämie · ⚖️ Strafe bei Verspätung · ⏱ Frist ab Annahme · 📨 so lange gilt das Angebot
+            💰 Prämie · 📐 Bauplan statt Prämie · ⚖️ Strafe bei Verspätung · ⏱ Frist ab Annahme · 📨
+            so lange gilt das Angebot
           </p>
         </Card>
       </div>

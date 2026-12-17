@@ -1,4 +1,5 @@
 import { emit, type SimContext } from '../context.ts';
+import { grantRandomBlueprint } from './blueprints.ts';
 import type { GameDefinitions, GoalDef } from '../model/definitions.ts';
 import type { GameState, LossReason } from '../model/state.ts';
 import { TICKS_PER_DAY } from '../time.ts';
@@ -104,6 +105,7 @@ export function checkGoals(ctx: SimContext): void {
     if (!isGoalReached(ctx.state, goal)) continue;
     progress.completedGoals.push(goal.id);
     emit(ctx, { type: 'goalCompleted', goalId: goal.id });
+    if (goal.blueprint && progress.mode === 'endless') grantRandomBlueprint(ctx, 'milestone');
   }
   if (
     progress.mode === 'campaign' &&

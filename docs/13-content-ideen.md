@@ -16,17 +16,17 @@ Sammlung von Ideen für mehr Inhalt, Stand 0.9.1. Nichts davon ist beschlossen. 
 
 Bisher schaltet fast alles Geld frei, dazu Hafenstufe, Vorkommen und Ansehen. Auf Dauer braucht es mehrere Wege, die sich gegenseitig verstärken. Vorschlag: **Jede Freischaltung kostet Geld _und_ etwas anderes.**
 
-| Mechanik                         | Wie es funktioniert                                                                                                                                                     | Was es freischaltet                                        | Aufwand |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| **Baukosten in Waren** ✅ 0.10.0 | Gebäude, Hafenstufen und Schiffe kosten neben Geld auch Waren, die vor Ort im Lager liegen müssen (z. B. Kaimauer: 40 Bretter + 20 Stahl; Küstenmotorschiff: 60 Stahl). | Alles Bauen bekommt eine eigene Lieferkette                | M       |
-| **Ansehen in Stufen** ✅ 0.11.0  | Ansehen gibt es schon (0–100). Stufen mit Namen (Kleinreeder → Reederei → Konzern) schalten Gebäude, Schiffe und größere Verträge frei.                                 | Großfrachter, Elektronikwerk, Verträge mit hoher Prämie    | S       |
-| **Insel-Gunst**                  | Jede Insel merkt sich, wie viel du dorthin geliefert hast. Ab bestimmten Mengen bietet sie Sonderbaupläne, Rabatte oder exklusive Verträge.                             | Inseltypische Gebäude (Weinkellerei nur auf Sonnenhang …)  | M       |
-| **Forschung / Technologien**     | Ein Konstruktionsbüro erzeugt Forschungspunkte. Dazu kommen Punkte aus erfüllten Verträgen und Expeditionen. Freigeschaltet wird über einen kleinen Technologiebaum.    | Schnellere Kräne, sparsame Motoren, Kühlcontainer, Radar   | L       |
-| **Baupläne als Belohnung**       | Seltene Verträge, Bergungsfunde oder Etappenziele geben einen Bauplan statt Geld.                                                                                       | Einzelstücke: Schlepper, Hafenkran Typ „Riese“, Leuchtturm | S       |
-| **Entdeckung**                   | Die Karte startet teilweise im Nebel. Erkundungsfahrten decken neue Inseln, Vorkommen, Wracks und Fischgründe auf.                                                      | Neue Inseln, Vorkommen, Handelspartner                     | M       |
-| **Kapitäne mit Erfahrung**       | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                      | M       |
-| **Lizenzen und Genehmigungen**   | Manche Dinge brauchen eine Lizenz, die man über eine Bedingung erwirbt (z. B. 50 Kühlwaren pünktlich geliefert → Lebensmittellizenz).                                   | Kühlhäuser, Tankerverkehr, Gefahrgut                       | S       |
-| **Erfolge und Chronik**          | Erfolge wie „100 Lieferungen ohne Verspätung“ oder „Sturm überstanden“ schalten Kosmetik frei (Schiffsfarben, Flaggen, Hafendeko) und gelegentlich kleine Boni.         | Lackierungen, Flaggen, Titel                               | S       |
+| Mechanik                             | Wie es funktioniert                                                                                                                                                     | Was es freischaltet                                        | Aufwand |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
+| **Baukosten in Waren** ✅ 0.10.0     | Gebäude, Hafenstufen und Schiffe kosten neben Geld auch Waren, die vor Ort im Lager liegen müssen (z. B. Kaimauer: 40 Bretter + 20 Stahl; Küstenmotorschiff: 60 Stahl). | Alles Bauen bekommt eine eigene Lieferkette                | M       |
+| **Ansehen in Stufen** ✅ 0.11.0      | Ansehen gibt es schon (0–100). Stufen mit Namen (Kleinreeder → Reederei → Konzern) schalten Gebäude, Schiffe und größere Verträge frei.                                 | Großfrachter, Elektronikwerk, Verträge mit hoher Prämie    | S       |
+| **Insel-Gunst**                      | Jede Insel merkt sich, wie viel du dorthin geliefert hast. Ab bestimmten Mengen bietet sie Sonderbaupläne, Rabatte oder exklusive Verträge.                             | Inseltypische Gebäude (Weinkellerei nur auf Sonnenhang …)  | M       |
+| **Forschung / Technologien**         | Ein Konstruktionsbüro erzeugt Forschungspunkte. Dazu kommen Punkte aus erfüllten Verträgen und Expeditionen. Freigeschaltet wird über einen kleinen Technologiebaum.    | Schnellere Kräne, sparsame Motoren, Kühlcontainer, Radar   | L       |
+| **Baupläne als Belohnung** ✅ 0.25.0 | Seltene Verträge, Bergungsfunde oder Etappenziele geben einen Bauplan statt Geld.                                                                                       | Einzelstücke: Schlepper, Hafenkran Typ „Riese“, Leuchtturm | S       |
+| **Entdeckung**                       | Die Karte startet teilweise im Nebel. Erkundungsfahrten decken neue Inseln, Vorkommen, Wracks und Fischgründe auf.                                                      | Neue Inseln, Vorkommen, Handelspartner                     | M       |
+| **Kapitäne mit Erfahrung**           | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                      | M       |
+| **Lizenzen und Genehmigungen**       | Manche Dinge brauchen eine Lizenz, die man über eine Bedingung erwirbt (z. B. 50 Kühlwaren pünktlich geliefert → Lebensmittellizenz).                                   | Kühlhäuser, Tankerverkehr, Gefahrgut                       | S       |
+| **Erfolge und Chronik**              | Erfolge wie „100 Lieferungen ohne Verspätung“ oder „Sturm überstanden“ schalten Kosmetik frei (Schiffsfarben, Flaggen, Hafendeko) und gelegentlich kleine Boni.         | Lackierungen, Flaggen, Titel                               | S       |
 
 **Empfehlung:** Mit **Baukosten in Waren** und **Ansehen-Stufen** anfangen. Beides nutzt vorhandene Systeme und macht die eigenen Lieferketten sofort wichtiger. Danach kommen **Entdeckung** und **Forschung** als langfristige Motivation.
 
@@ -200,15 +200,15 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 ## 9. Welt, Entdeckung und Ereignisse
 
-| Idee                                              | Beschreibung                                                                                                                      | Aufwand |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Kartennebel** ✅ 0.24.0                         | Nur bekannte Inseln sind sichtbar; Forschungsschiff oder Expeditionsverträge decken auf                                           | M       |
-| **Wracks und Treibgut** ✅ 0.24.0 (ohne Baupläne) | Auf der Karte auftauchende Fundstellen mit Ablaufzeit; Bergung bringt Geld, Baupläne, Schrott                                     | M       |
-| **Fischgründe**                                   | Wandernde Schwärme: Fischerei-Ausbeute hängt davon ab, ob der Schwarm in der Nähe ist                                             | M       |
-| **Mehrere Regionen**                              | Zweites Meer (Nordmeer mit Eis, Tropen mit Hurrikans); später freischaltbar, mit eigenem Markt                                    | L       |
-| **Story-Ereignisse**                              | Kleine Geschichten mit Entscheidung: „Ein Fischer bittet um Hilfe – 2 Stunden Umweg?“ Belohnung: Ansehen, Insel-Gunst             | S       |
-| **Saisonale Ereignisse**                          | Erntefest (Nachfrage nach Brot und Saft), Regatta (Schiffsrennen um Ansehen), Winterhandel                                        | S       |
-| **Großprojekte**                                  | Gemeinsamer Ausbau, etwa „Neuer Tiefwasserhafen“: Mengen vieler Waren über mehrere Wochen liefern, Belohnung für die ganze Region | M       |
+| Idee                              | Beschreibung                                                                                                                      | Aufwand |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Kartennebel** ✅ 0.24.0         | Nur bekannte Inseln sind sichtbar; Forschungsschiff oder Expeditionsverträge decken auf                                           | M       |
+| **Wracks und Treibgut** ✅ 0.24.0 | Auf der Karte auftauchende Fundstellen mit Ablaufzeit; Bergung bringt Geld, Baupläne, Schrott                                     | M       |
+| **Fischgründe**                   | Wandernde Schwärme: Fischerei-Ausbeute hängt davon ab, ob der Schwarm in der Nähe ist                                             | M       |
+| **Mehrere Regionen**              | Zweites Meer (Nordmeer mit Eis, Tropen mit Hurrikans); später freischaltbar, mit eigenem Markt                                    | L       |
+| **Story-Ereignisse**              | Kleine Geschichten mit Entscheidung: „Ein Fischer bittet um Hilfe – 2 Stunden Umweg?“ Belohnung: Ansehen, Insel-Gunst             | S       |
+| **Saisonale Ereignisse**          | Erntefest (Nachfrage nach Brot und Saft), Regatta (Schiffsrennen um Ansehen), Winterhandel                                        | S       |
+| **Großprojekte**                  | Gemeinsamer Ausbau, etwa „Neuer Tiefwasserhafen“: Mengen vieler Waren über mehrere Wochen liefern, Belohnung für die ganze Region | M       |
 
 ---
 
@@ -238,7 +238,7 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 1. **„Mehr als Geld“, Teil 1:** Baukosten in Waren, Ansehen-Stufen, neue Bau-Kette (Steinbruch, Zement). Macht vorhandene Ketten sofort wertvoller.
 2. **Piraten und Sicherheit:** Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Konvoi, Versicherung. Neue Timing-Entscheidung „Umweg oder Risiko“, sichtbar auf der Seekarte.
 3. ✅ **Verderb und Kühlkette** (0.22.0): Kühlhaus, Obst-Kette, Jahreszeiten.
-4. ✅ **Entdeckung** (0.24.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff. Baupläne fehlen noch.
+4. ✅ **Entdeckung** (0.24.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff; Baupläne folgen in 0.25.0.
 5. **Kapitäne und Nachrüstungen:** Langfristige Bindung an einzelne Schiffe.
 6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel.
 7. **Optional „Seemannsgarn“:** Erst wenn der realistische Kern rund ist.

@@ -90,6 +90,12 @@ export type GameEvent = { tick: number } & (
       amount: number;
       goods: { good: GoodId; amount: number }[];
     }
+  | {
+      type: 'blueprintFound';
+      /** Ship or building type id. */
+      blueprint: string;
+      source: 'wreck' | 'contract' | 'milestone';
+    }
   /** Refrigerated goods lost in an island's storage today (no cold store there). */
   | { type: 'goodsSpoiled'; islandId: IslandId; lost: { good: GoodId; amount: number }[] }
   | { type: 'shipBrokeDown'; shipId: ShipId }
@@ -102,7 +108,10 @@ export type GameEvent = { tick: number } & (
   | {
       type: 'contractCompleted';
       contractId: ContractId;
+      /** Money paid (0 when the contract paid with a blueprint). */
       reward: number;
+      /** Blueprint handed over instead of money. */
+      blueprint?: string;
       good: GoodId;
       islandId: IslandId;
     }
