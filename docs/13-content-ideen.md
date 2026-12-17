@@ -1,6 +1,8 @@
 # Content-Ideen
 
-Sammlung von Ideen für mehr Inhalt, Stand 0.9.1. Nichts davon ist beschlossen. Die Liste soll zeigen, was ins Spiel passt, und als Grundlage für die nächsten Meilensteine dienen.
+Sammlung von Ideen für mehr Inhalt, angelegt mit Stand 0.9.1, abgeglichen mit 0.27.2. Was nicht abgehakt ist, ist nicht beschlossen. Die Liste soll zeigen, was ins Spiel passt, und als Grundlage für die nächsten Meilensteine dienen.
+
+**✅ Version** heißt: im Spiel, seit dieser Version. Weicht die Umsetzung von der Idee ab, steht das dabei. Seit 0.22.0 hat jeder neue Inhalt einen eigenen Schalter unter „Inhalte (dieses Spiel)“.
 
 **Leitplanken** aus [01-spielidee.md](01-spielidee.md):
 
@@ -16,25 +18,25 @@ Sammlung von Ideen für mehr Inhalt, Stand 0.9.1. Nichts davon ist beschlossen. 
 
 Bisher schaltet fast alles Geld frei, dazu Hafenstufe, Vorkommen und Ansehen. Auf Dauer braucht es mehrere Wege, die sich gegenseitig verstärken. Vorschlag: **Jede Freischaltung kostet Geld _und_ etwas anderes.**
 
-| Mechanik                             | Wie es funktioniert                                                                                                                                                     | Was es freischaltet                                        | Aufwand |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| **Baukosten in Waren** ✅ 0.10.0     | Gebäude, Hafenstufen und Schiffe kosten neben Geld auch Waren, die vor Ort im Lager liegen müssen (z. B. Kaimauer: 40 Bretter + 20 Stahl; Küstenmotorschiff: 60 Stahl). | Alles Bauen bekommt eine eigene Lieferkette                | M       |
-| **Ansehen in Stufen** ✅ 0.11.0      | Ansehen gibt es schon (0–100). Stufen mit Namen (Kleinreeder → Reederei → Konzern) schalten Gebäude, Schiffe und größere Verträge frei.                                 | Großfrachter, Elektronikwerk, Verträge mit hoher Prämie    | S       |
-| **Insel-Gunst**                      | Jede Insel merkt sich, wie viel du dorthin geliefert hast. Ab bestimmten Mengen bietet sie Sonderbaupläne, Rabatte oder exklusive Verträge.                             | Inseltypische Gebäude (Weinkellerei nur auf Sonnenhang …)  | M       |
-| **Forschung / Technologien**         | Ein Konstruktionsbüro erzeugt Forschungspunkte. Dazu kommen Punkte aus erfüllten Verträgen und Expeditionen. Freigeschaltet wird über einen kleinen Technologiebaum.    | Schnellere Kräne, sparsame Motoren, Kühlcontainer, Radar   | L       |
-| **Baupläne als Belohnung** ✅ 0.25.0 | Seltene Verträge, Bergungsfunde oder Etappenziele geben einen Bauplan statt Geld.                                                                                       | Einzelstücke: Schlepper, Hafenkran Typ „Riese“, Leuchtturm | S       |
-| **Entdeckung**                       | Die Karte startet teilweise im Nebel. Erkundungsfahrten decken neue Inseln, Vorkommen, Wracks und Fischgründe auf.                                                      | Neue Inseln, Vorkommen, Handelspartner                     | M       |
-| **Kapitäne mit Erfahrung** ✅ 0.26.0 | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                      | M       |
-| **Lizenzen und Genehmigungen**       | Manche Dinge brauchen eine Lizenz, die man über eine Bedingung erwirbt (z. B. 50 Kühlwaren pünktlich geliefert → Lebensmittellizenz).                                   | Kühlhäuser, Tankerverkehr, Gefahrgut                       | S       |
-| **Erfolge und Chronik**              | Erfolge wie „100 Lieferungen ohne Verspätung“ oder „Sturm überstanden“ schalten Kosmetik frei (Schiffsfarben, Flaggen, Hafendeko) und gelegentlich kleine Boni.         | Lackierungen, Flaggen, Titel                               | S       |
+| Mechanik                             | Wie es funktioniert                                                                                                                                                                                                                                     | Was es freischaltet                                                                                                                | Aufwand |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Baukosten in Waren** ✅ 0.10.0     | Gebäude, Hafenstufen und Schiffe kosten neben Geld auch Waren, die vor Ort im Lager liegen müssen (z. B. Kaimauer: 40 Bretter + 20 Stahl; Küstenmotorschiff: 60 Stahl).                                                                                 | Alles Bauen bekommt eine eigene Lieferkette                                                                                        | M       |
+| **Ansehen in Stufen** ✅ 0.11.0      | Ansehen gibt es schon (0–100). Stufen mit Namen (Kleinreeder → Reederei → Konzern) schalten Gebäude, Schiffe und größere Verträge frei.                                                                                                                 | Großfrachter, Elektronikwerk, Verträge mit hoher Prämie                                                                            | S       |
+| **Insel-Gunst**                      | Jede Insel merkt sich, wie viel du dorthin geliefert hast. Ab bestimmten Mengen bietet sie Sonderbaupläne, Rabatte oder exklusive Verträge.                                                                                                             | Inseltypische Gebäude (Weinkellerei nur auf Sonnenhang …)                                                                          | M       |
+| **Forschung / Technologien**         | Ein Konstruktionsbüro erzeugt Forschungspunkte. Dazu kommen Punkte aus erfüllten Verträgen und Expeditionen. Freigeschaltet wird über einen kleinen Technologiebaum.                                                                                    | Schnellere Kräne, sparsame Motoren, Kühlcontainer, Radar                                                                           | L       |
+| **Baupläne als Belohnung** ✅ 0.25.0 | Seltene Verträge, Bergungsfunde oder Etappenziele geben einen Bauplan statt Geld. Umgesetzt: Wracks (40 %), Bauplan-Verträge ab Ansehen 40, Etappenziele „5 Inseln“ und „15 Verträge“.                                                                  | Schlepper, Schwerlastkran „Riese“, Leuchtturm; seit 0.26.0 auch die Nachrüstungen Radar, Stabilisatoren, Turbolader, Hybridantrieb | S       |
+| **Entdeckung** ✅ 0.24.0             | Die Karte startet teilweise im Nebel. Erkundungsfahrten decken neue Inseln, Vorkommen, Wracks und Fischgründe auf. Umgesetzt: Inseln im Nebel (seit 0.27.2 bleibt erkundete See aufgedeckt), Wracks und Treibgut; Vorkommen und Fischgründe noch nicht. | Neue Inseln, Vorkommen, Handelspartner                                                                                             | M       |
+| **Kapitäne mit Erfahrung** ✅ 0.26.0 | Schiffe bekommen Kapitäne, die mit Seemeilen Stufen sammeln und Eigenschaften lernen (Sturmerfahren, Sparsam, Schnelllader).                                                                                                                            | Sturmfahrt, Nachtfahrt, Konvoiführung                                                                                              | M       |
+| **Lizenzen und Genehmigungen**       | Manche Dinge brauchen eine Lizenz, die man über eine Bedingung erwirbt (z. B. 50 Kühlwaren pünktlich geliefert → Lebensmittellizenz).                                                                                                                   | Kühlhäuser, Tankerverkehr, Gefahrgut                                                                                               | S       |
+| **Erfolge und Chronik**              | Erfolge wie „100 Lieferungen ohne Verspätung“ oder „Sturm überstanden“ schalten Kosmetik frei (Schiffsfarben, Flaggen, Hafendeko) und gelegentlich kleine Boni.                                                                                         | Lackierungen, Flaggen, Titel                                                                                                       | S       |
 
-**Empfehlung:** Mit **Baukosten in Waren** und **Ansehen-Stufen** anfangen. Beides nutzt vorhandene Systeme und macht die eigenen Lieferketten sofort wichtiger. Danach kommen **Entdeckung** und **Forschung** als langfristige Motivation.
+**Empfehlung:** Mit **Baukosten in Waren** und **Ansehen-Stufen** anfangen. Beides nutzt vorhandene Systeme und macht die eigenen Lieferketten sofort wichtiger. Danach kommen **Entdeckung** und **Forschung** als langfristige Motivation. _Stand 0.27.2: alles bis auf Forschung umgesetzt; offen sind noch Insel-Gunst, Forschung, Lizenzen und Erfolge._
 
 ---
 
 ## 2. Waren und Lieferketten
 
-Heute gibt es 12 Waren in 5 Ketten. Neue Ketten sollten bestehende Waren wiederverwenden, damit sich Netze bilden statt nebeneinander laufender Linien.
+Mit Stand 0.9.1 gab es 12 Waren in 5 Ketten, mit 0.27.2 sind es 31 Waren (dazugekommen sind die abgehakten Ketten unten). Neue Ketten sollten bestehende Waren wiederverwenden, damit sich Netze bilden statt nebeneinander laufender Linien.
 
 | Kette                            | Ablauf                                                                       | Besonderheit                                                                       | Timing-Haken                                           | Aufwand |
 | -------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | ------- |
@@ -70,16 +72,17 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Logistik und Hafen
 
-| Gebäude                   | Wirkung                                                                                  | Aufwand |
-| ------------------------- | ---------------------------------------------------------------------------------------- | ------- |
-| **Kühlhaus** ✅ 0.22.0    | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager               | S       |
-| **Tanklager**             | Lagert Diesel und Chemikalien; ermöglicht Bunkern im eigenen Hafen                       | S       |
-| **Werft (Insel)**         | Schiffe dort bauen und reparieren (heute nur auf der Hauptinsel); Reparatur günstiger    | M       |
-| **Trockendock**           | Großreparatur: setzt den Zustand dauerhaft hoch, Schiff liegt dafür einen Tag fest       | S       |
-| **Lotsenstation**         | Schiffe fahren schneller in den Hafen ein; weniger Wartezeit in der Schlange             | S       |
-| **Hafenbahn / Lkw-Depot** | Verbindet zwei Gebäude auf derselben Insel ohne Lager dazwischen; Zwischenlager entfällt | M       |
-| **Umschlaghub**           | Große Insel als Drehkreuz: Feeder bringen Container hin, Großfrachter holen sie ab       | L       |
-| **Leuchtturm**            | Senkt das Unfall- und Pannenrisiko im Umkreis, erlaubt Nachtfahrt ohne Tempoverlust      | S       |
+| Gebäude                              | Wirkung                                                                                                                                                                                      | Aufwand |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **Kühlhaus** ✅ 0.22.0               | Kühlware verdirbt dort nicht; Pflicht für Obst, Fisch und Fleisch im Lager                                                                                                                   | S       |
+| **Tanklager**                        | Lagert Diesel und Chemikalien; ermöglicht Bunkern im eigenen Hafen                                                                                                                           | S       |
+| **Werft (Insel)**                    | Schiffe dort bauen und reparieren (heute nur auf der Hauptinsel); Reparatur günstiger. Teilweise: Das Reedereikontor (0.16.0) ist eine zweite Werft, die Hauptinsel lässt sich verlegen      | M       |
+| **Trockendock**                      | Großreparatur: setzt den Zustand dauerhaft hoch, Schiff liegt dafür einen Tag fest                                                                                                           | S       |
+| **Lotsenstation**                    | Schiffe fahren schneller in den Hafen ein; weniger Wartezeit in der Schlange. Ähnlich wirkt schon der Schlepper (0.19.0)                                                                     | S       |
+| **Schwerlastkran „Riese“** ✅ 0.25.0 | Hafen der Insel schlägt mindestens 250 Einheiten pro Stunde um, auch als Holzsteg; braucht einen Bauplan                                                                                     | S       |
+| **Hafenbahn / Lkw-Depot**            | Verbindet zwei Gebäude auf derselben Insel ohne Lager dazwischen; Zwischenlager entfällt                                                                                                     | M       |
+| **Umschlaghub**                      | Große Insel als Drehkreuz: Feeder bringen Container hin, Großfrachter holen sie ab                                                                                                           | L       |
+| **Leuchtturm** ✅ 0.25.0             | Senkt das Unfall- und Pannenrisiko im Umkreis, erlaubt Nachtfahrt ohne Tempoverlust. Umgesetzt anders: Schiffe laufen von dieser Insel auch im Sturm und Hurrikan aus; braucht einen Bauplan | S       |
 
 ### Insel und Leben
 
@@ -97,28 +100,28 @@ Siehe die Ketten oben. Dazu kommen **Verbesserungen für bestehende Gebäude** (
 
 ### Neue Schiffsklassen
 
-| Schiff                               | Rolle                                                                                            | Freischalten über           | Aufwand |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------- | ------- |
-| **Massengutfrachter** ✅ 0.19.0      | Riesige Ladung nur für Schüttgut (Getreide, Erz, Kohle), langsam                                 | Ansehen „Reederei“          | S       |
-| **Tanker**                           | Diesel und Chemikalien; braucht Tanklager                                                        | Tanker-Lizenz               | S       |
-| **Ro-Ro-Schiff**                     | Fahrzeuge und Maschinen, sehr schnelle Abfertigung                                               | Autowerk gebaut             | S       |
-| **Großes Containerschiff** ✅ 0.19.0 | Nur zwischen Umschlaghubs, enorme Ladung                                                         | Forschung + zwei Hubs       | S       |
-| **Schlepper** ✅ 0.19.0              | Kein Frachter: hilft anderen Schiffen beim Anlegen, schleppt Havaristen heim (Abschleppen folgt) | Bauplan                     | M       |
-| **Bergungsschiff** ✅ 0.24.0         | Hebt Wracks und Treibgut, findet seltene Teile                                                   | Entdeckung eines Wracks     | M       |
-| **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                                 | Wohnviertel auf zwei Inseln | M       |
-| **Forschungsschiff** ✅ 0.24.0       | Erkundet den Nebel, findet Vorkommen und Fischgründe                                             | Startfreischaltung          | M       |
-| **Patrouillenboot** ✅ 0.20.0        | Schutz vor Piraten (siehe Verteidigung)                                                          | Ansehen + Küstenwachposten  | M       |
-| **Eisbrecher** ✅ 0.23.0             | Hält im Winter Routen im Norden offen                                                            | Jahreszeiten aktiv          | S       |
+| Schiff                               | Rolle                                                                                         | Freischalten über           | Aufwand |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------- | ------- |
+| **Massengutfrachter** ✅ 0.19.0      | Riesige Ladung nur für Schüttgut (Getreide, Erz, Kohle), langsam                              | Ansehen „Reederei“          | S       |
+| **Tanker**                           | Diesel und Chemikalien; braucht Tanklager                                                     | Tanker-Lizenz               | S       |
+| **Ro-Ro-Schiff**                     | Fahrzeuge und Maschinen, sehr schnelle Abfertigung                                            | Autowerk gebaut             | S       |
+| **Großes Containerschiff** ✅ 0.19.0 | Nur zwischen Umschlaghubs, enorme Ladung                                                      | Forschung + zwei Hubs       | S       |
+| **Schlepper** ✅ 0.19.0              | Kein Frachter: hilft anderen Schiffen beim Anlegen; macht seit 0.27.0 Havaristen wieder flott | Bauplan (seit 0.25.0)       | M       |
+| **Bergungsschiff** ✅ 0.24.0         | Hebt Wracks und Treibgut, findet seltene Teile                                                | Entdeckung eines Wracks     | M       |
+| **Fähre** ✅ 0.19.0                  | Transportiert Passagiere zwischen Inseln, regelmäßiges Einkommen                              | Wohnviertel auf zwei Inseln | M       |
+| **Forschungsschiff** ✅ 0.24.0       | Erkundet den Nebel, findet Vorkommen und Fischgründe                                          | Startfreischaltung          | M       |
+| **Patrouillenboot** ✅ 0.20.0        | Schutz vor Piraten (siehe Verteidigung)                                                       | Ansehen + Küstenwachposten  | M       |
+| **Eisbrecher** ✅ 0.23.0             | Hält im Winter Routen im Norden offen                                                         | Jahreszeiten aktiv          | S       |
 
 ### Schiffs-Ausbau
 
-| Idee                            | Wirkung                                                                                                               | Aufwand |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------- |
-| **Nachrüstungen** ✅ 0.26.0     | Je Schiff 1–3 Slots: Kühlcontainer, Eigenkran, sparsamer Motor, Radar, Sicherheitsteam, Zusatztank                    | M       |
-| **Lackierung und Namen**        | Kosmetisch, als Belohnung aus Erfolgen                                                                                | S       |
-| **Konvois**                     | Mehrere Schiffe fahren zusammen: langsamer, aber sicherer vor Piraten und bei Sturm                                   | M       |
-| **Fahrzeuge auf Inseln**        | Lkw oder Inselbahn als sichtbare Animation zwischen Gebäuden und Hafen; spielerisch über die „Hafenbahn“ (siehe oben) | M       |
-| **Wasserflugzeug / Helikopter** | Eilzustellung kleiner Mengen über weite Strecken, sehr teuer; rettet knappe Vertragsfristen                           | M       |
+| Idee                            | Wirkung                                                                                                                                                                                                                                                                                                                              | Aufwand |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| **Nachrüstungen** ✅ 0.26.0     | Je Schiff 1–3 Slots: Kühlcontainer, Eigenkran, sparsamer Motor, Radar, Sicherheitsteam, Zusatztank. Umgesetzt: Kupferbeschlag, Sparmotor, Bordkran, Verstärkter Rumpf, dazu mit Bauplan Radar, Stabilisatoren, Turbolader, Hybridantrieb. Kühlcontainer und Zusatztank fehlen, das Sicherheitsteam ist ein eigener Schalter (0.20.0) | M       |
+| **Lackierung und Namen**        | Kosmetisch, als Belohnung aus Erfolgen                                                                                                                                                                                                                                                                                               | S       |
+| **Konvois**                     | Mehrere Schiffe fahren zusammen: langsamer, aber sicherer vor Piraten und bei Sturm                                                                                                                                                                                                                                                  | M       |
+| **Fahrzeuge auf Inseln**        | Lkw oder Inselbahn als sichtbare Animation zwischen Gebäuden und Hafen; spielerisch über die „Hafenbahn“ (siehe oben)                                                                                                                                                                                                                | M       |
+| **Wasserflugzeug / Helikopter** | Eilzustellung kleiner Mengen über weite Strecken, sehr teuer; rettet knappe Vertragsfristen                                                                                                                                                                                                                                          | M       |
 
 ---
 
@@ -215,7 +218,7 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 ## 10. Umwelt und Spätspiel
 
 - **Emissionszonen** (steht schon als „optional später“ in der Spielidee): Alte Schiffe zahlen Abgaben oder dürfen gar nicht einlaufen.
-- **Grüne Technik:** Rotorsegel, LNG- oder Wasserstoffantrieb, Landstrom im Hafen. Teuer, aber billig im Betrieb und gut fürs Ansehen.
+- **Grüne Technik:** Rotorsegel, LNG- oder Wasserstoffantrieb, Landstrom im Hafen. Teuer, aber billig im Betrieb und gut fürs Ansehen. _Ein erster Schritt ist die Nachrüstung Hybridantrieb (0.26.0, mit Bauplan)._
 - **Ölpest-Ereignis:** Nach einer Havarie eines Tankers wird eine Insel für eine Weile gesperrt; Aufräumen kostet Geld oder Ansehen.
 - **Windpark / Solarfeld:** Strom ohne Brennstoff (passt zur Energie-Kette).
 
@@ -223,25 +226,26 @@ Das Spiel bleibt **Wirtschaft, kein Kriegsspiel**. Verteidigung wirkt über Risi
 
 ## 11. Spielmodi und Meta
 
-| Idee                         | Beschreibung                                                                           | Aufwand      |
-| ---------------------------- | -------------------------------------------------------------------------------------- | ------------ |
-| **Weitere Kampagnenkapitel** | Je Kapitel ein neues System: Piraten, Kühlkette, Hubs, Konkurrenz                      | S je Kapitel |
-| **Herausforderungen**        | Szenarien mit Sonderregeln: „Nur ein Schiff“, „Treibstoff dreifach“, „Piratensee“      | S            |
-| **Tägliches Szenario**       | Ein Seed pro Tag für alle, mit Bestenliste nach Geld nach 30 Tagen                     | M            |
-| **Sandbox-Einstellungen**    | Beim neuen Spiel: Piraten an/aus, Seemannsgarn an/aus, Kartengröße, Startgeld, Fristen | S            |
-| **Erfolge**                  | Liste mit Belohnungen (siehe Freischalten)                                             | S            |
+| Idee                                | Beschreibung                                                                                                                                                                                                                                                    | Aufwand      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **Weitere Kampagnenkapitel**        | Je Kapitel ein neues System: Piraten, Kühlkette, Hubs, Konkurrenz                                                                                                                                                                                               | S je Kapitel |
+| **Herausforderungen**               | Szenarien mit Sonderregeln: „Nur ein Schiff“, „Treibstoff dreifach“, „Piratensee“                                                                                                                                                                               | S            |
+| **Tägliches Szenario**              | Ein Seed pro Tag für alle, mit Bestenliste nach Geld nach 30 Tagen                                                                                                                                                                                              | M            |
+| **Sandbox-Einstellungen** ✅ 0.17.0 | Beim neuen Spiel: Piraten an/aus, Seemannsgarn an/aus, Kartengröße, Startgeld, Fristen. Umgesetzt: „Welt anpassen“ (Kartengröße, Inseln, Wetter, Rohstoffe, Startkapital …), Fristen in den Einstellungen; Inhalte wie Piraten je Spielstand schaltbar (0.22.0) | S            |
+| **Erfolge**                         | Liste mit Belohnungen (siehe Freischalten)                                                                                                                                                                                                                      | S            |
 
 ---
 
 ## Vorschlag für die Reihenfolge
 
-1. **„Mehr als Geld“, Teil 1:** Baukosten in Waren, Ansehen-Stufen, neue Bau-Kette (Steinbruch, Zement). Macht vorhandene Ketten sofort wertvoller.
-2. **Piraten und Sicherheit:** Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Konvoi, Versicherung. Neue Timing-Entscheidung „Umweg oder Risiko“, sichtbar auf der Seekarte.
+1. ✅ **„Mehr als Geld“, Teil 1** (0.10.0–0.12.0): Baukosten in Waren, Ansehen-Stufen, neue Bau-Kette (Steinbruch, Zement). Macht vorhandene Ketten sofort wertvoller.
+2. ✅ **Piraten und Sicherheit** (0.20.0): Gefahrenzonen auf der Karte, Sicherheitsteam, Küstenwachposten, Patrouillenboot. Konvoi und Versicherung fehlen noch.
 3. ✅ **Verderb und Kühlkette** (0.22.0): Kühlhaus, Obst-Kette, Jahreszeiten.
-4. ✅ **Entdeckung** (0.24.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff; Baupläne folgen in 0.25.0.
+4. ✅ **Entdeckung** (0.24.0, Baupläne 0.25.0): Kartennebel, Forschungsschiff, Wracks, Bergungsschiff, Baupläne.
 5. ✅ **Kapitäne und Nachrüstungen** (0.26.0): Langfristige Bindung an einzelne Schiffe.
-6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel.
-7. **Optional „Seemannsgarn“:** Erst wenn der realistische Kern rund ist.
+6. **Konkurrenz-Reedereien und Einwohner:** Die großen Systeme fürs Spätspiel. Einwohner sind seit 0.16.0 da, Konkurrenz fehlt noch.
+
+Außer der Reihe dazugekommen: Gefahren auf See (Nebelbänke, Hurrikane, Havarien, 0.27.0), Eis im Winter (0.23.0), Fischerei Stufe 2 (0.21.0). 7. **Optional „Seemannsgarn“:** Erst wenn der realistische Kern rund ist.
 
 **Offene Fragen:**
 
