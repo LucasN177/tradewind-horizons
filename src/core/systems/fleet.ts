@@ -1,3 +1,4 @@
+import { hasShipyard } from './islandLife.ts';
 import { isStormy, slowedBy } from './hazards.ts';
 import { effectiveShipDef, gainExperience } from './crew.ts';
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
@@ -111,6 +112,21 @@ function legDistance(
   return a && b ? distanceBetween(a, b) : 0;
 }
 
+/** A general overhaul: one day in the dry dock, then condition 100 and less wear for a while. */
+export const OVERHAUL_TICKS = TICKS_PER_DAY;
+export const OVERHAUL_FRESH_TICKS = 30 * TICKS_PER_DAY;
+/** Wear while freshly overhauled (percent change). */
+export const OVERHAUL_WEAR_PERCENT = -50;
+/** An overhaul costs a full repair (no shipyard discount) plus this percent of the ship's price. */
+export const OVERHAUL_COST_PERCENT = 8;
+
+export function overhaulCost(defs: SimContext['defs'], ship: Readonly<ShipState>): number {
+  const def = defs.ships[ship.type];
+  if (!def) return 0;
+  const repair = (100 - ship.condition) * def.repairCostPerPoint;
+  return repair + Math.round((def.cost * OVERHAUL_COST_PERCENT) / 100);
+}
+
 export function distanceBetween(a: IslandState, b: IslandState): number {
   const dx = a.position.x - b.position.x;
   const dy = a.position.y - b.position.y;
@@ -127,14 +143,23 @@ export function breakdownChance(condition: number): number {
   return Math.max(0, BREAKDOWN_THRESHOLD - condition);
 }
 
-/** Cost in cents to bring the ship back to 100 % condition. */
-export function repairCost(defs: SimContext['defs'], ship: ShipState): number {
-  return (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
+/** Repairs at an island with a shipyard cost this much less (percent). */
+export const SHIPYARD_REPAIR_DISCOUNT_PERCENT = 30;
+
+/** Cost in cents to bring the ship back to 100 % condition; less at a shipyard. */
+export function repairCost(
+  state: Readonly<GameState>,
+  defs: SimContext['defs'],
+  ship: Readonly<ShipState>,
+): number {
+  const full = (100 - ship.condition) * (defs.ships[ship.type]?.repairCostPerPoint ?? 0);
+  const yard = ship.location.kind === 'docked' && hasShipyard(state, defs, ship.location.islandId);
+  return yard ? Math.round((full * (100 - SHIPYARD_REPAIR_DISCOUNT_PERCENT)) / 100) : full;
 }
 
 /** Repairs without checks; callers make sure the ship is docked and the money suffices. */
 export function repairShip(ctx: SimContext, ship: ShipState, auto: boolean): void {
-  const cost = repairCost(ctx.defs, ship);
+  const cost = repairCost(ctx.state, ctx.defs, ship);
   spendMoney(ctx.state, cost, 'repairs', ship.id);
   ship.condition = 100;
   emit(ctx, { type: 'shipRepaired', shipId: ship.id, cost, ...(auto ? { auto } : {}) });
@@ -143,7 +168,7 @@ export function repairShip(ctx: SimContext, ship: ShipState, auto: boolean): voi
 /** Auto-repair: a docked ship is repaired before it handles cargo or leaves, if the money suffices. */
 function autoRepair(ctx: SimContext, ship: ShipState): void {
   if (!ship.autoRepair || ship.condition >= 100) return;
-  if (ctx.state.money < repairCost(ctx.defs, ship)) return;
+  if (ctx.state.money < repairCost(ctx.state, ctx.defs, ship)) return;
   repairShip(ctx, ship, true);
 }
 
@@ -543,6 +568,15 @@ export function runFleet(ctx: SimContext): void {
     if (location.kind === 'docked') {
       const here = state.islands[location.islandId];
       if (!here) continue;
+      if (ship.overhaulUntilTick !== undefined) {
+        if (state.tick + 1 < ship.overhaulUntilTick) continue;
+        delete ship.overhaulUntilTick;
+        ship.condition = 100;
+        ship.overhauledUntilTick = state.tick + 1 + OVERHAUL_FRESH_TICKS;
+        ship.port = { status: 'idle', since: state.tick, handlingTicks: 0 };
+        emit(ctx, { type: 'shipOverhauled', shipId: ship.id });
+        continue;
+      }
       autoRepair(ctx, ship);
       handleDocked(ctx, ship, shipDef, here);
       continue;

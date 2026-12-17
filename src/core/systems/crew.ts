@@ -1,3 +1,4 @@
+import { OVERHAUL_WEAR_PERCENT } from './fleet.ts';
 import { emit, type SimContext } from '../context.ts';
 import type { GameDefinitions, RefitDef, ShipDef } from '../model/definitions.ts';
 import type { CaptainState, CaptainTrait, GameState, ShipState } from '../model/state.ts';
@@ -133,6 +134,8 @@ export function effectiveShipDef(
     });
     for (const trait of ship.captain.traits) effects.push(TRAIT_EFFECTS[trait]);
   }
+  if (ship.overhauledUntilTick !== undefined && ship.overhauledUntilTick > state.tick)
+    effects.push({ wearPercent: OVERHAUL_WEAR_PERCENT });
   const speedFactor = state.world.shipSpeed ?? 100;
   if (effects.length === 0 && speedFactor === 100) return base;
   const sum = (key: 'speedPercent' | 'fuelPercent' | 'wearPercent' | 'sightBonus') =>

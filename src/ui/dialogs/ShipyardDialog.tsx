@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { shipyardIslands, type GameState, type ShipDef } from '../../core/index.ts';
+import {
+  hasHeadquarters,
+  shipyardIslands,
+  type GameState,
+  type ShipDef,
+} from '../../core/index.ts';
 import { definitions } from '../../data/index.ts';
 import { focusIsland, sendCommands } from '../../state/session.ts';
 import { useGameStore } from '../../state/store.ts';
@@ -55,7 +60,7 @@ export function ShipyardDialog({
       title="⚓ Werft"
       description={
         yards.length > 1
-          ? 'Neue Schiffe laufen an der Hauptinsel oder an einem Reedereikontor vom Stapel.'
+          ? 'Neue Schiffe laufen an der Hauptinsel, an einem Reedereikontor oder an einer Werft vom Stapel.'
           : 'Neue Schiffe laufen an der Hauptinsel vom Stapel.'
       }
     >
@@ -66,7 +71,11 @@ export function ShipyardDialog({
           </span>
           <div className="min-w-0 flex-1">
             <div className={muted}>
-              {yardId === game.world.homeIslandId ? 'Hauptinsel' : '🏢 Reedereikontor'}
+              {yardId === game.world.homeIslandId
+                ? 'Hauptinsel'
+                : hasHeadquarters(game, definitions, yardId)
+                  ? '🏢 Reedereikontor'
+                  : '⚓ Werft'}
             </div>
             <button
               type="button"

@@ -490,6 +490,40 @@ export const buildings = {
     outputs: [],
     craneUnitsPerHour: 250,
   },
+  shipyard: {
+    id: 'shipyard',
+    name: 'Werft',
+    description:
+      'Helling mit Portalkran: Hier lassen sich Schiffe kaufen und nachrüsten, Reparaturen kosten 30 % weniger.',
+    maxPerIsland: 1,
+    materials: [
+      { good: 'planks', amount: 40 },
+      { good: 'cement', amount: 10 },
+    ],
+    cost: 10_000_00,
+    upkeepPerDay: 60_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    shipyard: true,
+  },
+  dryDock: {
+    id: 'dryDock',
+    name: 'Trockendock',
+    description:
+      'Gemauertes Becken mit Schleusentor: Ein Schiff liegt einen Tag trocken und wird generalüberholt. Danach ist es wie neu und verschleißt 30 Tage lang nur halb so schnell.',
+    maxPerIsland: 1,
+    materials: [
+      { good: 'cement', amount: 30 },
+      { good: 'steel', amount: 15 },
+    ],
+    cost: 14_000_00,
+    upkeepPerDay: 80_00,
+    cycleTicks: CYCLE,
+    inputs: [],
+    outputs: [],
+    dryDock: true,
+  },
   coastGuard: {
     id: 'coastGuard',
     name: 'Küstenwachposten',

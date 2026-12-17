@@ -37,6 +37,8 @@ function Effects({ def, game }: { def: BuildingDef; game: GameState }) {
   if (def.costDiscountPercent) parts.push(`📐 −${def.costDiscountPercent} % Baukosten`);
   if (def.guardRadius) parts.push(`🛡️ Keine Piraten im Umkreis von ${def.guardRadius} sm`);
   if (def.stormHarbour) parts.push('⛈️ Schiffe laufen auch im Sturm aus');
+  if (def.shipyard) parts.push('⚓ Schiffe kaufen und nachrüsten · Reparatur −30 %');
+  if (def.dryDock) parts.push('🛠️ Generalüberholung: wie neu, 30 Tage halber Verschleiß');
   if (def.craneUnitsPerHour) parts.push(`🏗️ Hafen mind. ${def.craneUnitsPerHour} Einheiten/h`);
   if (def.coldStorage)
     parts.push(spoilageActive(game) ? '🧊 Kühlware verdirbt nicht' : '🧊 Verderb ist aus');

@@ -135,11 +135,32 @@ export function hasHeadquarters(
   return buildingsOn(state, islandId).some((b) => defs.buildings[b.type]?.headquarters);
 }
 
-/** Islands where ships can be bought: the main island first, then those with a shipping office. */
+/** Whether a shipyard building stands on the island (cheaper repairs). */
+export function hasShipyard(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  islandId: IslandId,
+): boolean {
+  return buildingsOn(state, islandId).some((b) => defs.buildings[b.type]?.shipyard);
+}
+
+/** Whether a dry dock stands on the island. */
+export function hasDryDock(
+  state: Readonly<GameState>,
+  defs: GameDefinitions,
+  islandId: IslandId,
+): boolean {
+  return buildingsOn(state, islandId).some((b) => defs.buildings[b.type]?.dryDock);
+}
+
+/**
+ * Islands where ships can be bought and refitted: the main island first, then those with a
+ * shipping office or a shipyard.
+ */
 export function shipyardIslands(state: Readonly<GameState>, defs: GameDefinitions): IslandId[] {
   const home = state.world.homeIslandId;
   const offices = sortedKeys(state.islands).filter(
-    (id) => id !== home && hasHeadquarters(state, defs, id),
+    (id) => id !== home && (hasHeadquarters(state, defs, id) || hasShipyard(state, defs, id)),
   );
   return [home, ...offices];
 }

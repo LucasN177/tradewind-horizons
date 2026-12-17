@@ -159,6 +159,10 @@ export interface ShipState {
   lastRaidTick?: number;
   /** Disabled at sea since this tick (havarie); waits for a tug or the sea rescue. */
   disabledSinceTick?: number;
+  /** In the dry dock until this tick (general overhaul); the ship stays put meanwhile. */
+  overhaulUntilTick?: number;
+  /** Freshly overhauled: less wear until this tick. */
+  overhauledUntilTick?: number;
   /** Hired captain; missing = none. */
   captain?: CaptainState;
   /** Installed refits (ids into GameDefinitions.refits). */
@@ -346,7 +350,9 @@ export type FinanceCategory =
   /** Refits fitted at a shipyard. */
   | 'refits'
   /** Sea rescue towing a disabled ship. */
-  | 'rescue';
+  | 'rescue'
+  /** General overhauls in the dry dock. */
+  | 'overhaul';
 
 export interface FinanceTotals {
   income: number;

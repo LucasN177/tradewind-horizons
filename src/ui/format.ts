@@ -157,6 +157,8 @@ export const reasonText: Record<RejectionReason, string> = {
   no_refit_slot: 'Alle Plätze für Nachrüstungen sind belegt',
   already_fitted: 'Das Schiff hat diese Nachrüstung schon',
   not_fitted: 'Das Schiff hat diese Nachrüstung nicht',
+  no_dry_dock: 'Auf dieser Insel gibt es kein Trockendock',
+  in_dry_dock: 'Das Schiff liegt gerade im Trockendock',
   disabled: 'Das Schiff ist havariert und wartet auf einen Schlepper oder die Seenotrettung',
   frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
@@ -280,6 +282,10 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'seasonChanged':
       return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'overhaulStarted':
+      return `🛠️ ${shipName(event.shipId)} liegt einen Tag im Trockendock von ${islandName(state, event.islandId)} (−${formatMoney(event.cost)})`;
+    case 'shipOverhauled':
+      return `✨ ${shipName(event.shipId)} ist generalüberholt und wie neu`;
     case 'hurricaneForecast':
       return `🌀 Hurrikanwarnung: In ${event.hours} Stunden zieht ein Hurrikan übers Meer. Die Seekarte zeigt seine Bahn`;
     case 'hurricaneArrived':

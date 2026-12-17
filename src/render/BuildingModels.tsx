@@ -2238,6 +2238,108 @@ function heavyCrane(): BufferGeometry {
   return b.build();
 }
 
+/** A ship hull lying along z: red underwater body, dark topsides, bow cone, deckhouse and funnel. */
+function hullOnStocks(
+  b: Yard,
+  x: number,
+  y: number,
+  z: number,
+  length: number,
+  width: number,
+): void {
+  const half = length / 2;
+  for (const dz of [-half * 0.6, 0, half * 0.6]) {
+    b.add('box', C.woodDark, [x - width * 0.4, y - 0.02, z + dz], [0.02, 0.05, 0.03]);
+    b.add('box', C.woodDark, [x + width * 0.4, y - 0.02, z + dz], [0.02, 0.05, 0.03]);
+    b.add('box', C.woodDark, [x, y - 0.035, z + dz], [width * 0.6, 0.02, 0.04]);
+  }
+  b.add('box', '#b03a2e', [x, y + 0.03, z], [width * 0.8, 0.06, length]);
+  b.add('box', '#2f3338', [x, y + 0.09, z], [width, 0.07, length]);
+  b.add(
+    'cone',
+    '#2f3338',
+    [x, y + 0.07, z + half + 0.06],
+    [width, 0.12, 0.12],
+    [Math.PI / 2, 0, 0],
+  );
+  b.add('box', '#f4f1ea', [x, y + 0.16, z - half * 0.55], [width * 0.75, 0.08, length * 0.22]);
+  b.add('cylinder', '#e0a83a', [x, y + 0.24, z - half * 0.7], [0.05, 0.1, 0.05]);
+}
+
+function shipyard(): BufferGeometry {
+  const b = new Yard();
+  const blue = '#2f6f9f';
+  paving(b, [0, 0, 0.06], [1.1, 0.92], C.concrete);
+  // Slipway running down to the water (+z), with rails and a hull under construction.
+  b.add('box', C.stoneLight, [0.1, 0.02, 0.05], [0.42, 0.03, 0.86]);
+  for (const x of [-0.03, 0.23]) b.add('box', C.steelDark, [x, 0.04, 0.05], [0.02, 0.01, 0.86]);
+  hullOnStocks(b, 0.1, 0.1, 0.02, 0.5, 0.2);
+  // Scaffolding along the hull.
+  for (const z of [-0.18, 0.04, 0.24]) {
+    b.add('box', C.woodLight, [-0.04, 0.16, z], [0.01, 0.28, 0.01]);
+    b.add('box', C.woodLight, [0.24, 0.16, z], [0.01, 0.28, 0.01]);
+  }
+  for (const y of [0.14, 0.26]) {
+    b.add('box', C.woodLight, [-0.04, y, 0.03], [0.01, 0.01, 0.44]);
+    b.add('box', C.woodLight, [0.24, y, 0.03], [0.01, 0.01, 0.44]);
+  }
+  // Gantry crane spanning the slipway.
+  for (const x of [-0.16, 0.36]) {
+    b.beam(blue, [x, 0.02, -0.08], [x, 0.56, -0.08], 0.035);
+    b.add('box', C.steelDark, [x, 0.02, -0.08], [0.06, 0.04, 0.12]);
+  }
+  b.add('box', blue, [0.1, 0.58, -0.08], [0.6, 0.05, 0.06]);
+  b.add('box', '#f4f1ea', [0.02, 0.53, -0.08], [0.07, 0.05, 0.07]);
+  b.beam(C.steelDark, [0.02, 0.5, -0.08], [0.02, 0.34, -0.08], 0.005);
+  b.add('box', C.steel, [0.02, 0.33, -0.08], [0.08, 0.02, 0.02]);
+  // Workshop hall with a sawtooth roof, timber stack and steel plates.
+  b.gable([-0.36, 0, -0.18], [0.3, 0.26, 0.4], { wall: '#c9c2b4', roof: C.slate, windows: 2 });
+  b.add('box', C.woodDark, [-0.36, 0.08, 0.025], [0.12, 0.16, 0.005]);
+  for (let i = 0; i < 4; i++)
+    b.add('box', C.woodLight, [-0.38, 0.02 + i * 0.025, 0.26], [0.22, 0.02, 0.08]);
+  for (let i = 0; i < 3; i++)
+    b.add('box', C.steel, [0.42, 0.015 + i * 0.015, 0.3], [0.14, 0.01, 0.2]);
+  lamp(b, [-0.48, 0, 0.42], 0.3);
+  return b.build();
+}
+
+function dryDock(): BufferGeometry {
+  const b = new Yard();
+  paving(b, [0, 0, 0.06], [1.1, 0.92], C.concrete);
+  // The empty basin: dark floor, stepped walls, keel blocks and a ship sitting dry.
+  b.add('box', '#5f6a70', [0, 0.005, 0.04], [0.56, 0.01, 0.88]);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++)
+      b.add(
+        'box',
+        C.stoneLight,
+        [side * (0.3 + i * 0.03), 0.02 + i * 0.03, 0.04],
+        [0.04, 0.04 + i * 0.06, 0.9],
+      );
+  }
+  b.add('box', C.stoneLight, [0, 0.08, -0.42], [0.66, 0.16, 0.04]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', C.woodDark, [0, 0.025, -0.3 + i * 0.12], [0.06, 0.04, 0.05]);
+  hullOnStocks(b, 0, 0.1, 0.02, 0.6, 0.24);
+  // Caisson gate at the sea end, yellow-black.
+  b.add('box', '#3e454d', [0, 0.11, 0.48], [0.62, 0.2, 0.05]);
+  for (let i = 0; i < 6; i++)
+    b.add('box', i % 2 ? '#2b2b2b' : '#e8b923', [-0.25 + i * 0.1, 0.22, 0.48], [0.1, 0.02, 0.055]);
+  // Pump house and two small cranes on the dock walls.
+  b.gable([-0.44, 0, -0.32], [0.18, 0.18, 0.2], { wall: C.brick, roof: C.slate, windows: 1 });
+  b.chimney([-0.4, 0.2, -0.36], 0.12, 0.02, C.brickDark);
+  for (const [x, z] of [
+    [0.42, -0.2],
+    [-0.42, 0.2],
+  ] as const) {
+    b.add('cylinder', '#e8b923', [x, 0.18, z], [0.04, 0.36, 0.04]);
+    b.beam('#e8b923', [x, 0.36, z], [x * 0.45, 0.42, z], 0.018);
+    b.beam(C.steelDark, [x * 0.45, 0.42, z], [x * 0.45, 0.26, z], 0.004);
+  }
+  lamp(b, [0.46, 0, 0.32], 0.3);
+  return b.build();
+}
+
 /** The turning top of the heavy crane: machine house, cab, counterweight and long jib. */
 function heavyCraneTop(): BufferGeometry {
   const b = new Yard();
@@ -2306,6 +2408,8 @@ const MODELS: Record<string, () => BufferGeometry> = {
   coastGuard,
   lighthouse,
   heavyCrane,
+  shipyard,
+  dryDock,
   coldStore,
   orchard,
   juicePress,

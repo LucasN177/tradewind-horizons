@@ -121,7 +121,16 @@ export {
 export { NEAR_PORT_DISTANCE, withinSea } from './systems/fleet.ts';
 export type { SimOptions } from './context.ts';
 export { FINANCE_HISTORY_DAYS, isIncomeCategory } from './context.ts';
-export { breakdownChance, repairCost, WIND_DELAY_PERCENT } from './systems/fleet.ts';
+export {
+  breakdownChance,
+  OVERHAUL_FRESH_TICKS,
+  OVERHAUL_TICKS,
+  OVERHAUL_WEAR_PERCENT,
+  overhaulCost,
+  repairCost,
+  SHIPYARD_REPAIR_DISCOUNT_PERCENT,
+  WIND_DELAY_PERCENT,
+} from './systems/fleet.ts';
 export { fuelUnitsFor } from './systems/fuel.ts';
 export {
   availableBerths,
@@ -158,7 +167,9 @@ export {
   countOnIsland,
   DEMAND_BONUS_PER_LEVEL,
   HEADQUARTERS_REPUTATION_BONUS,
+  hasDryDock,
   hasHeadquarters,
+  hasShipyard,
   islandBonus,
   PRICE_BONUS_PER_LEVEL,
   PROSPERITY_LEVELS,

@@ -15,6 +15,11 @@ import {
   sightOf,
   icyIslands,
   breakdownChance,
+  hasDryDock,
+  hasShipyard,
+  overhaulCost,
+  SHIPYARD_REPAIR_DISCOUNT_PERCENT,
+  TICKS_PER_DAY,
   HAVARIE_CONDITION,
   havariesActive,
   RESCUE_FEE,
@@ -508,8 +513,17 @@ function Route({ game, ship }: { game: GameState; ship: ShipState }) {
 function Condition({ game, ship }: { game: GameState; ship: ShipState }) {
   const def = effectiveShipDef(game, definitions, ship);
   const missing = 100 - ship.condition;
-  const cost = repairCost(definitions, ship);
+  const cost = repairCost(game, definitions, ship);
   const risk = breakdownChance(ship.condition);
+  const here = ship.location.kind === 'docked' ? ship.location.islandId : null;
+  const yard = here !== null && hasShipyard(game, definitions, here);
+  const dock = here !== null && hasDryDock(game, definitions, here);
+  const inDock = ship.overhaulUntilTick !== undefined;
+  const fresh =
+    ship.overhauledUntilTick !== undefined && ship.overhauledUntilTick > game.tick
+      ? Math.ceil((ship.overhauledUntilTick - game.tick) / TICKS_PER_DAY)
+      : 0;
+  const overhaul = overhaulCost(definitions, ship);
   return (
     <Card>
       <CardTitle
@@ -528,12 +542,33 @@ function Condition({ game, ship }: { game: GameState; ship: ShipState }) {
       <p className={`mt-2 ${muted}`}>
         {risk > 0 ? `⚠️ Pannenrisiko pro Fahrt: ${risk} %` : '✅ Kein erhöhtes Pannenrisiko'}
         {` · Verschleiß ca. ${formatNumber(Math.round(def.wearPerDay * 10) / 10)} % pro Seetag`}
+        {fresh > 0 ? ` · ✨ generalüberholt, noch ${fresh} Tage halber Verschleiß` : ''}
+        {yard && !inDock ? ` · ⚓ Werft: Reparatur −${SHIPYARD_REPAIR_DISCOUNT_PERCENT} %` : ''}
       </p>
+      {inDock ? (
+        <p className="mt-2 text-sm text-emerald-300">
+          🛠️ Im Trockendock: noch {formatDuration((ship.overhaulUntilTick ?? 0) - game.tick)}
+        </p>
+      ) : dock ? (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sea-900/60 p-2">
+          <span className="text-xs text-sand-200/70">
+            Trockendock: einen Tag liegen, dann 100 % und 30 Tage halber Verschleiß.
+          </span>
+          <Button
+            variant="secondary"
+            className="shrink-0"
+            disabled={game.money < overhaul}
+            onClick={() => sendCommands([{ type: 'overhaulShip', shipId: ship.id }])}
+          >
+            🛠️ Überholen · {formatMoney(overhaul)}
+          </Button>
+        </div>
+      ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <AutoRepairToggle ship={ship} />
         <Button
           variant="primary"
-          disabled={missing === 0 || ship.location.kind !== 'docked'}
+          disabled={missing === 0 || ship.location.kind !== 'docked' || inDock}
           title={ship.location.kind !== 'docked' ? 'Reparieren geht nur im Hafen' : undefined}
           onClick={() => sendCommands([{ type: 'repairShip', shipId: ship.id }])}
         >

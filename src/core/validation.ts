@@ -42,6 +42,8 @@ export function validateDefinitions(defs: GameDefinitions): string[] {
       b.guardRadius ??
       b.coldStorage ??
       b.stormHarbour ??
+      b.shipyard ??
+      b.dryDock ??
       b.craneUnitsPerHour ??
       b.headquarters;
     if (b.outputs.length === 0 && !service)

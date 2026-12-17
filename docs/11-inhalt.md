@@ -87,6 +87,12 @@ Nur im Endlosspiel, je mit eigenem Schalter („Kapitäne“, „Nachrüstungen�
 
 Die Nachrüstungen mit Bauplan kommen in denselben Topf wie Schlepper, Leuchtturm und Schwerlastkran (Wracks, Bauplan-Verträge, Etappenziele).
 
+## Werft und Trockendock (seit 0.29.0)
+
+- **Werft** (10.000 €, 60 €/Tag, 40 Bretter, 10 Zement, einmal je Insel, ohne Rang): Hier lassen sich Schiffe kaufen und nachrüsten wie an der Hauptinsel und am Reedereikontor. Reparaturen von Schiffen, die hier liegen, kosten 30 % weniger, auch die automatische Reparatur.
+- **Trockendock** (14.000 €, 80 €/Tag, 30 Zement, 15 Stahl, einmal je Insel): Generalüberholung für ein Schiff, das hier liegt. Es liegt einen Tag fest (Befehle und Routen warten), danach ist der Zustand 100 % und der Verschleiß 30 Tage lang halbiert. Preis: eine volle Reparatur ohne Werft-Rabatt plus 8 % des Schiffspreises. Kosten stehen in den Finanzen unter „Generalüberholungen“.
+- Kein Schalter: Beides sind Gebäude, die nur Möglichkeiten dazugeben.
+
 ## Piraten und Verteidigung (seit 0.20.0)
 
 Nur im Endlosspiel, und nur solange der Schalter „Piraten auf See“ in den Einstellungen an ist (gilt je Spielstand, sofort). Die Kampagne bleibt piratenfrei.

@@ -4,7 +4,9 @@ import {
   hasTug,
   TUG_HANDLING_PERCENT,
   constructionCost,
+  hasDryDock,
   hasHeadquarters,
+  hasShipyard,
   islandBonus,
   PROSPERITY_LEVELS,
   prosperityLevel,
@@ -253,7 +255,10 @@ function Prosperity({ game, island }: { game: GameState; island: IslandState }) 
     (b) => definitions.buildings[b.type]?.growthPerCycle,
   );
   const hasOffice = hasHeadquarters(game, definitions, island.id);
-  if (level === 0 && homes.length === 0 && bonus.price === 0 && !hasOffice) return null;
+  const yard = hasShipyard(game, definitions, island.id);
+  const dock = hasDryDock(game, definitions, island.id);
+  if (level === 0 && homes.length === 0 && bonus.price === 0 && !hasOffice && !yard && !dock)
+    return null;
   const supplied = homes.filter((b) => b.status === 'producing').length;
   return (
     <Card>
@@ -286,6 +291,8 @@ function Prosperity({ game, island }: { game: GameState; island: IslandState }) 
         {bonus.price > 0 ? <Chip>🏷️ +{bonus.price} % Preise</Chip> : null}
         {bonus.demand > 0 ? <Chip>🛍️ +{bonus.demand} % Nachfrage</Chip> : null}
         {hasOffice ? <Chip>🏢 Reedereikontor</Chip> : null}
+        {yard ? <Chip>⚓ Werft</Chip> : null}
+        {dock ? <Chip>🛠️ Trockendock</Chip> : null}
       </div>
     </Card>
   );

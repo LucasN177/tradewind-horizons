@@ -1,3 +1,5 @@
+import { hasDryDock } from './systems/islandLife.ts';
+import { OVERHAUL_TICKS, overhaulCost } from './systems/fleet.ts';
 import { SHIP_SPEED_PERCENT } from './worldGen.ts';
 import { isStormy } from './systems/hazards.ts';
 import { hasBlueprint } from './systems/blueprints.ts';
@@ -378,6 +380,7 @@ function apply(ctx: SimContext, command: Command): Result {
       if (!ship) return 'unknown_ship';
       if (!defs.ships[ship.type]) return 'unknown_ship_type';
       if (ship.disabledSinceTick !== undefined) return 'disabled';
+      if (ship.overhaulUntilTick !== undefined) return 'in_dry_dock';
       const def = effectiveShipDef(state, defs, ship);
       const target = command.target;
       if (target.kind === 'island') {
@@ -529,12 +532,29 @@ function apply(ctx: SimContext, command: Command): Result {
       return null;
     }
 
+    case 'overhaulShip': {
+      const ship = state.ships[command.shipId];
+      if (!ship) return 'unknown_ship';
+      if (ship.location.kind !== 'docked') return 'not_docked';
+      if (ship.overhaulUntilTick !== undefined) return 'in_dry_dock';
+      const islandId = ship.location.islandId;
+      if (!hasDryDock(state, defs, islandId)) return 'no_dry_dock';
+      const cost = overhaulCost(defs, ship);
+      if (state.money < cost) return 'insufficient_funds';
+      spendMoney(state, cost, 'overhaul', ship.id);
+      ship.overhaulUntilTick = state.tick + OVERHAUL_TICKS;
+      ship.waitedTicks = 0;
+      emit(ctx, { type: 'overhaulStarted', shipId: ship.id, islandId, cost });
+      return null;
+    }
+
     case 'repairShip': {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';
       if (ship.location.kind !== 'docked') return 'not_docked';
       if (ship.condition >= 100) return 'nothing_to_repair';
-      if (state.money < repairCost(defs, ship)) return 'insufficient_funds';
+      if (ship.overhaulUntilTick !== undefined) return 'in_dry_dock';
+      if (state.money < repairCost(state, defs, ship)) return 'insufficient_funds';
       repairShip(ctx, ship, false);
       return null;
     }

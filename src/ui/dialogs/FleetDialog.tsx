@@ -70,7 +70,7 @@ function ShipCard({
   const route = ship.routeId ? game.routes[ship.routeId]?.name : undefined;
   const totals = game.finances.ships[ship.id] ?? { income: 0, expenses: 0 };
   const result = totals.income - totals.expenses;
-  const cost = repairCost(definitions, ship);
+  const cost = repairCost(game, definitions, ship);
   const risky = breakdownChance(ship.condition) > 0;
   const docked = ship.location.kind === 'docked';
 
@@ -157,9 +157,9 @@ export function FleetDialog({
   const ships = Object.values(game.ships).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const allAuto = ships.length > 0 && ships.every((s) => s.autoRepair);
   const repairable = ships.filter(
-    (s) => s.location.kind === 'docked' && repairCost(definitions, s) > 0,
+    (s) => s.location.kind === 'docked' && repairCost(game, definitions, s) > 0,
   );
-  const repairAllCost = repairable.reduce((sum, s) => sum + repairCost(definitions, s), 0);
+  const repairAllCost = repairable.reduce((sum, s) => sum + repairCost(game, definitions, s), 0);
   const atSea = ships.filter((s) => s.location.kind !== 'docked').length;
   const idle = ships.filter((s) => s.routeId === null).length;
   const risky = ships.filter((s) => breakdownChance(s.condition) > 0).length;

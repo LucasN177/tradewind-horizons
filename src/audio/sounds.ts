@@ -34,6 +34,7 @@ export function soundForEvent(event: GameEvent): SoundName | null {
     case 'wreckSalvaged':
     case 'blueprintFound':
     case 'captainPromoted':
+    case 'shipOverhauled':
     case 'goalCompleted':
     case 'rankReached':
     case 'islandGrew':

@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.29.0 – 2026-12-17
+
+- ⚓ Neues Gebäude **Werft**: Auf jeder Insel baubar. Dort kannst du Schiffe kaufen und nachrüsten, und Reparaturen kosten 30 % weniger, auch die automatische
+- 🛠️ Neues Gebäude **Trockendock**: Ein Schiff liegt einen Tag trocken und wird generalüberholt. Danach ist es wie neu und verschleißt 30 Tage lang nur halb so schnell. Den Knopf findest du im Schiffsmenü unter „Zustand“, sobald das Schiff an einer Insel mit Trockendock liegt
+- Beide Gebäude haben eigene 3D-Modelle: eine Helling mit Portalkran und ein gemauertes Becken mit Schleusentor
+- Die Inselübersicht zeigt, wo eine Werft oder ein Trockendock steht
+
 ## 0.28.1 – 2026-12-17
 
 - 🏘️ Die Gebäude auf den Inseln stehen nicht mehr im Kreis um den Marktplatz, sondern frei verteilt auf der Insel, jede Insel anders. Geschwungene Trampelpfade verbinden sie mit dem Hauptweg vom Hafen zu Lager und Markt

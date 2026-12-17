@@ -68,6 +68,8 @@ export type Command =
   | { type: 'setFeature'; feature: GameFeature; enabled: boolean }
   /** Speed of all ships in percent (one of SHIP_SPEED_PERCENT's values). */
   | { type: 'setShipSpeed'; percent: number }
+  /** Puts a docked ship into the island's dry dock for a general overhaul. */
+  | { type: 'overhaulShip'; shipId: ShipId }
   /** Hires a new captain for a docked ship (replaces the old one). */
   | { type: 'hireCaptain'; shipId: ShipId }
   /** Fits a refit at a shipyard; needs a free slot and, for some, a blueprint. */
@@ -113,6 +115,8 @@ export type RejectionReason =
   | 'max_level'
   | 'not_docked'
   | 'nothing_to_repair'
+  | 'no_dry_dock'
+  | 'in_dry_dock'
   | 'unknown_contract'
   | 'contract_not_offered'
   | 'contract_not_active'

@@ -74,6 +74,10 @@ export interface BuildingDef {
   readonly seasonalOutput?: SeasonTable;
   /** Lighthouse: ships leave and enter this island's port even in a storm. */
   readonly stormHarbour?: boolean;
+  /** Shipyard: ships can be bought and refitted here, repairs cost less. */
+  readonly shipyard?: boolean;
+  /** Dry dock: ships docked here can get a general overhaul. */
+  readonly dryDock?: boolean;
   /** Heavy crane: the island's port handles at least this many units per hour. */
   readonly craneUnitsPerHour?: number;
   /** Needs a blueprint (endless games with blueprints switched on). */
