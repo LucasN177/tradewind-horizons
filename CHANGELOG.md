@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.27.0 – 2026-12-17
+
+- 🌁 Nebelbänke auf See: Ab und zu liegt Nebel auf dem Meer. Schiffe darin fahren mit halber Kraft, außer sie haben Radar oder sind ein Forschungsschiff
+- 🌀 Hurrikane: Im Herbst zieht manchmal ein Hurrikan übers Meer, mit einem halben Tag Vorwarnung und seiner Zugbahn auf der Seekarte. Inseln darunter haben Sturm, Schiffe darin kommen nur langsam voran. In der 3D-Welt eine drehende Wolkenspirale
+- 🆘 Havarien: Ein Schiff unter 40 % Zustand kann im Sturm auf See liegen bleiben. Ein Schlepper, der daneben ankert, macht es wieder flott; sonst schleppt die Seenotrettung es nach anderthalb Tagen für 3.000 € zur nächsten Insel. Das Schiffs-Menü warnt vorher und zeigt, was zu tun ist
+- Die Wetteranzeige der Inseln zählt einen Hurrikan als Sturm. Leuchtturm, Stabilisatoren und sturmerprobte Kapitäne helfen auch gegen Hurrikane
+- Drei neue Schalter unter „Inhalte (dieses Spiel)“: „Nebelbänke auf See“, „Hurrikane“ und „Havarien“
+
 ## 0.26.0 – 2026-12-17
 
 - 🧑‍✈️ Kapitäne: Jedes Schiff kann im Hafen einen Kapitän einstellen (1.500 €, 15 € Lohn pro Tag und Stufe). Er sammelt mit jeder Seemeile Erfahrung und steigt bis Stufe 5 auf; jede Stufe macht das Schiff schneller und sparsamer

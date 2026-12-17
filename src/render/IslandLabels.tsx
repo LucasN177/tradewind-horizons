@@ -1,3 +1,4 @@
+import { weatherAt } from '../core/index.ts';
 import { isDiscovered } from '../core/index.ts';
 import { useGameStore } from '../state/store.ts';
 import { depositIcons } from './deposits.ts';
@@ -8,6 +9,10 @@ const weatherIcon = { calm: '☀️', windy: '💨', storm: '⛈️' } as const;
 function Label({ id }: { id: string }) {
   const island = useGameStore((s) => s.game?.islands[id]);
   const home = useGameStore((s) => s.game?.world.homeIslandId === id);
+  const weather = useGameStore((s) => {
+    const i = s.game?.islands[id];
+    return s.game && i ? weatherAt(s.game, i) : 'calm';
+  });
   const selected = useGameStore((s) => s.selection?.kind === 'island' && s.selection.id === id);
   const deposits = island ? depositIcons(island.deposits) : '';
   return (
@@ -34,7 +39,7 @@ function Label({ id }: { id: string }) {
               {deposits}
             </span>
           ) : null}
-          <span>{weatherIcon[island.weather.current]}</span>
+          <span>{weatherIcon[weather]}</span>
         </>
       ) : null}
     </div>

@@ -1,3 +1,4 @@
+import { isStormy } from './systems/hazards.ts';
 import { hasBlueprint } from './systems/blueprints.ts';
 import {
   CAPTAIN_HIRE_COST,
@@ -375,6 +376,7 @@ function apply(ctx: SimContext, command: Command): Result {
       const ship = state.ships[command.shipId];
       if (!ship) return 'unknown_ship';
       if (!defs.ships[ship.type]) return 'unknown_ship_type';
+      if (ship.disabledSinceTick !== undefined) return 'disabled';
       const def = effectiveShipDef(state, defs, ship);
       const target = command.target;
       if (target.kind === 'island') {
@@ -388,7 +390,8 @@ function apply(ctx: SimContext, command: Command): Result {
       }
       const here = ship.location.kind === 'docked' ? state.islands[ship.location.islandId] : null;
       if (
-        here?.weather.current === 'storm' &&
+        here &&
+        isStormy(state, here) &&
         !def.stormproof &&
         !hasStormHarbour(state, defs, here.id)
       )

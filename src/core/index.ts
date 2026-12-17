@@ -61,6 +61,21 @@ export {
   TRAIT_EFFECTS,
 } from './systems/crew.ts';
 export {
+  activeHurricanes,
+  fogBankAt,
+  HAVARIE_CONDITION,
+  havariesActive,
+  hurricaneAt,
+  hurricanesActive,
+  isStormy,
+  RESCUE_FEE,
+  rescueHoursLeft,
+  seaFogActive,
+  seesThroughFog,
+  slowedBy,
+  weatherAt,
+} from './systems/hazards.ts';
+export {
   FIND_RADIUS,
   findsActive,
   fogActive,

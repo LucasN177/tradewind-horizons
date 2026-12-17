@@ -4,6 +4,8 @@ import {
   isFrozen,
   isDiscovered,
   findsActive,
+  hurricanesActive,
+  seaFogActive,
   fogActive,
   sightOf,
   piratesActive,
@@ -476,6 +478,78 @@ function Chart({ game }: { game: GameState }) {
               />
             </g>
           ) : null}
+
+          {/* Fog banks and hurricanes (announced ones dashed, with their track). */}
+          {seaFogActive(game)
+            ? (game.world.fogBanks ?? []).map((bank) => (
+                <g key={bank.id} pointerEvents="none">
+                  <title>Nebelbank: Schiffe ohne Radar fahren hier mit halber Kraft</title>
+                  <circle
+                    cx={bank.position.x}
+                    cy={bank.position.y}
+                    r={bank.radius}
+                    fill="#e6edf1"
+                    fillOpacity="0.4"
+                  />
+                  <text
+                    x={bank.position.x}
+                    y={bank.position.y}
+                    fontSize={12 * line}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                  >
+                    🌁
+                  </text>
+                </g>
+              ))
+            : null}
+          {hurricanesActive(game)
+            ? (game.world.storms ?? []).map((storm) => {
+                const raging = storm.activeFromTick <= game.tick;
+                const hours = Math.max(
+                  0,
+                  (storm.expiresTick - Math.max(game.tick, storm.activeFromTick)) / 60,
+                );
+                return (
+                  <g key={storm.id} pointerEvents="none">
+                    <title>
+                      {raging
+                        ? 'Hurrikan: Inseln darunter haben Sturm, Schiffe darin fahren mit halber Kraft'
+                        : `Hurrikanwarnung: zieht in ${Math.ceil((storm.activeFromTick - game.tick) / 60)} h los`}
+                    </title>
+                    <line
+                      x1={storm.position.x}
+                      y1={storm.position.y}
+                      x2={storm.position.x + storm.velocity.x * hours}
+                      y2={storm.position.y + storm.velocity.y * hours}
+                      stroke="#a55bd6"
+                      strokeOpacity="0.7"
+                      strokeWidth={2 * line}
+                      strokeDasharray={`${4 * line} ${3 * line}`}
+                    />
+                    <circle
+                      cx={storm.position.x}
+                      cy={storm.position.y}
+                      r={storm.radius}
+                      fill="#7a3fb0"
+                      fillOpacity={raging ? 0.3 : 0.08}
+                      stroke="#a55bd6"
+                      strokeWidth={1.5 * line}
+                      strokeDasharray={raging ? undefined : `${4 * line} ${2 * line}`}
+                    />
+                    <text
+                      x={storm.position.x}
+                      y={storm.position.y}
+                      fontSize={16 * line}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                    >
+                      🌀
+                    </text>
+                  </g>
+                );
+              })
+            : null}
 
           {/* Wrecks and flotsam. */}
           {findsActive(game)

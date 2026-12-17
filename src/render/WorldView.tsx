@@ -1,4 +1,4 @@
-import { isDiscovered } from '../core/index.ts';
+import { isDiscovered, weatherAt } from '../core/index.ts';
 import { Line, MapControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,6 +46,7 @@ import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
 import { IceFloes } from './IceFloes.tsx';
 import { SeaFinds } from './SeaFinds.tsx';
+import { SeaHazards } from './SeaHazards.tsx';
 import { PirateZones } from './PirateZones.tsx';
 import { PortModel } from './PortModel.tsx';
 import { QUALITY_PRESETS, lowerQuality, raiseQuality, type QualityLevel } from './quality.ts';
@@ -116,7 +117,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
       .map((b) => `${b.id}:${b.type}:${b.status}`)
       .join(',');
     const selected = s.selection?.kind === 'island' && s.selection.id === id;
-    return `${island.portLevel}|${island.weather.current}|${selected ? 1 : 0}|${island.unlocked ? 1 : 0}|${island.storageCapacity}|${Object.keys(island.market).join(',')}|${buildings}`;
+    return `${island.portLevel}|${weatherAt(game, island)}|${selected ? 1 : 0}|${island.unlocked ? 1 : 0}|${island.storageCapacity}|${Object.keys(island.market).join(',')}|${buildings}`;
   });
   const game = useGameStore.getState().game;
   const island = game?.islands[id];
@@ -151,7 +152,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           trees={preset.trees}
           deposits={island.deposits}
           muted={!island.unlocked}
-          weather={island.weather.current}
+          weather={weatherAt(game, island)}
           segments={preset.terrainSegments}
           scale={scale}
           selected={selected}
@@ -177,7 +178,7 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           );
         })}
       </group>
-      <WeatherEffects kind={island.weather.current} seed={seed} rainDrops={preset.rainDrops} />
+      <WeatherEffects kind={weatherAt(game, island)} seed={seed} rainDrops={preset.rainDrops} />
       {preset.gulls > 0 ? (
         <Gulls
           count={island.unlocked ? preset.gulls : Math.ceil(preset.gulls / 2)}
@@ -624,6 +625,7 @@ export function WorldView({
       <PirateZones />
       <IceFloes />
       <SeaFinds />
+      <SeaHazards />
       {showcase ? null : <CourseMarker />}
       {showcase ? null : <CourseControl />}
       {shipKey

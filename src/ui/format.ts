@@ -157,6 +157,7 @@ export const reasonText: Record<RejectionReason, string> = {
   no_refit_slot: 'Alle Plätze für Nachrüstungen sind belegt',
   already_fitted: 'Das Schiff hat diese Nachrüstung schon',
   not_fitted: 'Das Schiff hat diese Nachrüstung nicht',
+  disabled: 'Das Schiff ist havariert und wartet auf einen Schlepper oder die Seenotrettung',
   frozen: 'Der Hafen ist zugefroren – ein Eisbrecher hält ihn offen',
   not_near_port: 'Kein Hafen in der Nähe',
   game_over: 'Spiel ist beendet',
@@ -279,6 +280,16 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `Sturm über ${islandName(state, event.islandId)}`;
     case 'seasonChanged':
       return `${seasonIcon[event.season]} Der ${seasonName[event.season]} beginnt${SEASON_HINT[event.season]}`;
+    case 'hurricaneForecast':
+      return `🌀 Hurrikanwarnung: In ${event.hours} Stunden zieht ein Hurrikan übers Meer. Die Seekarte zeigt seine Bahn`;
+    case 'hurricaneArrived':
+      return `🌀 Der Hurrikan erreicht ${islandList(event.islandIds)}: Dort läuft kein Schiff aus`;
+    case 'shipDisabled':
+      return `🆘 ${shipName(event.shipId)} ist im Sturm havariert und treibt auf See. Ein Schlepper kann es holen, sonst schleppt die Seenotrettung es ab`;
+    case 'shipTowed':
+      return `🪝 ${shipName(event.tugId)} hat ${shipName(event.shipId)} wieder flottgemacht`;
+    case 'shipRescued':
+      return `🆘 Die Seenotrettung hat ${shipName(event.shipId)} nach ${islandName(state, event.islandId)} geschleppt (−${formatMoney(event.cost)})`;
     case 'captainHired':
       return `🧑‍✈️ ${event.name} führt jetzt die ${shipName(event.shipId)} (−${formatMoney(event.cost)})`;
     case 'captainPromoted':

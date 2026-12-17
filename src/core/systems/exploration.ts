@@ -99,7 +99,7 @@ function roll(state: GameState, [min, max]: readonly [number, number]): number {
   return value;
 }
 
-function seaBounds(state: Readonly<GameState>) {
+export function seaBounds(state: Readonly<GameState>) {
   const islands = Object.values(state.islands);
   const xs = islands.map((i) => i.position.x);
   const ys = islands.map((i) => i.position.y);

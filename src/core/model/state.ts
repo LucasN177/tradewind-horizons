@@ -157,6 +157,8 @@ export interface ShipState {
   securityTeam?: boolean;
   /** Tick of the last pirate raid; raided ships are left alone for a day. */
   lastRaidTick?: number;
+  /** Disabled at sea since this tick (havarie); waits for a tug or the sea rescue. */
+  disabledSinceTick?: number;
   /** Hired captain; missing = none. */
   captain?: CaptainState;
   /** Installed refits (ids into GameDefinitions.refits). */
@@ -246,6 +248,25 @@ export interface PirateZone {
   strength: number;
 }
 
+/** A fog bank at sea: ships without radar sail at half speed inside it. */
+export interface FogBank {
+  id: string;
+  position: Position;
+  radius: number;
+  expiresTick: number;
+}
+
+/** A hurricane moving across the sea; announced before it becomes active. */
+export interface Hurricane {
+  id: string;
+  position: Position;
+  /** Movement per hour. */
+  velocity: Position;
+  radius: number;
+  activeFromTick: number;
+  expiresTick: number;
+}
+
 export interface WorldState {
   fuelPrice: number;
   fuelBasePrice: number;
@@ -283,6 +304,14 @@ export interface WorldState {
   captains?: boolean;
   /** Player option: false switches refits and blueprints off. */
   refits?: boolean;
+  /** Player option: false clears the fog banks at sea. */
+  seaFog?: boolean;
+  /** Player option: false stops hurricanes. */
+  hurricanes?: boolean;
+  /** Player option: false means ships never break down for good at sea. */
+  havaries?: boolean;
+  fogBanks?: FogBank[];
+  storms?: Hurricane[];
   /** Options the world was generated with (endless games started with world settings). */
   generation?: WorldSettings;
 }
@@ -311,7 +340,9 @@ export type FinanceCategory =
   /** Captains' hiring fees and wages. */
   | 'crew'
   /** Refits fitted at a shipyard. */
-  | 'refits';
+  | 'refits'
+  /** Sea rescue towing a disabled ship. */
+  | 'rescue';
 
 export interface FinanceTotals {
   income: number;

@@ -23,6 +23,7 @@ export const categoryText: Record<FinanceCategory, string> = {
   assetSales: 'Verkauf von Schiffen und Gebäuden',
   crew: 'Kapitäne',
   refits: 'Nachrüstungen',
+  rescue: 'Seenotrettung',
 };
 
 export const categoryIcon: Record<FinanceCategory, string> = {
@@ -42,6 +43,7 @@ export const categoryIcon: Record<FinanceCategory, string> = {
   assetSales: '🏷️',
   crew: '🧑‍✈️',
   refits: '🛠️',
+  rescue: '🆘',
 };
 
 /** Display order: income first, then running costs, then investments. */
@@ -55,6 +57,7 @@ export const CATEGORY_ORDER: readonly FinanceCategory[] = [
   'fuel',
   'port',
   'repairs',
+  'rescue',
   'crew',
   'purchases',
   'penalties',

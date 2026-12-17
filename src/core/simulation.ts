@@ -1,3 +1,9 @@
+import {
+  checkHavaries,
+  moveHurricanes,
+  updateFogBanks,
+  updateHurricanes,
+} from './systems/hazards.ts';
 import { applyCommands } from './commands.ts';
 import { DEFAULT_OPTIONS, type SimContext, type SimOptions } from './context.ts';
 import type { Command } from './model/commands.ts';
@@ -48,6 +54,8 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
     checkPirates(ctx);
     discoverIslands(ctx);
     salvageFinds(ctx);
+    moveHurricanes(ctx);
+    checkHavaries(ctx);
     checkGoals(ctx);
   }
   if (isStartOfDay(ctx.state.tick)) {
@@ -61,6 +69,8 @@ function tick(ctx: SimContext, commands: readonly Command[]): void {
     rollWorldEvent(ctx);
     updatePirateZones(ctx);
     updateFinds(ctx);
+    updateFogBanks(ctx);
+    updateHurricanes(ctx);
     offerContracts(ctx);
   }
 }

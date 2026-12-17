@@ -23,7 +23,10 @@ export type GameFeature =
   | 'wrecks'
   | 'blueprints'
   | 'captains'
-  | 'refits';
+  | 'refits'
+  | 'seaFog'
+  | 'hurricanes'
+  | 'havaries';
 
 /** Player actions. The core validates them and applies them at the start of the next tick. */
 export type Command =
@@ -136,4 +139,6 @@ export type RejectionReason =
   | 'no_refit_slot'
   | 'already_fitted'
   | 'not_fitted'
+  /** The ship lies disabled at sea and waits for help. */
+  | 'disabled'
   | 'not_near_port';

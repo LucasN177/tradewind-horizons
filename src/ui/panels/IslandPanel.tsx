@@ -1,3 +1,4 @@
+import { weatherAt } from '../../core/index.ts';
 import {
   assistedPort,
   hasTug,
@@ -109,7 +110,8 @@ function Header({ game, island }: { game: GameState; island: IslandState }) {
         {iceKept ? <Chip>🧊 Eisbrecher hält den Hafen offen</Chip> : null}
         {icy && !frozen && !iceKept ? <Chip>❄️ Friert im Winter zu</Chip> : null}
         <Chip>
-          {weatherIcon[island.weather.current]} {weatherText[island.weather.current].split(' (')[0]}
+          {weatherIcon[weatherAt(game, island)]}{' '}
+          {weatherText[weatherAt(game, island)].split(' (')[0]}
         </Chip>
         {island.deposits.length > 0 ? (
           island.deposits.map((deposit) => (
@@ -298,9 +300,9 @@ function Weather({ game, island }: { game: GameState; island: IslandState }) {
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
           <span className="text-3xl" aria-hidden>
-            {weatherIcon[island.weather.current]}
+            {weatherIcon[weatherAt(game, island)]}
           </span>
-          <span className="text-sm">{weatherText[island.weather.current]}</span>
+          <span className="text-sm">{weatherText[weatherAt(game, island)]}</span>
         </div>
       </div>
       <ol

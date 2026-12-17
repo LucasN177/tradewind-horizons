@@ -1,3 +1,4 @@
+import { isStormy, slowedBy } from './hazards.ts';
 import { effectiveShipDef, gainExperience } from './crew.ts';
 import { addMoney, emit, sortedKeys, spendMoney, type SimContext } from '../context.ts';
 import { iceBlocking } from './ice.ts';
@@ -346,7 +347,7 @@ function tryDepart(
   const target = ctx.state.islands[targetId];
   if (!target || target.id === here.id) return;
   if (
-    here.weather.current === 'storm' &&
+    isStormy(ctx.state, here) &&
     !shipDef.stormproof &&
     !hasStormHarbour(ctx.state, ctx.defs, here.id)
   ) {
@@ -548,6 +549,7 @@ export function runFleet(ctx: SimContext): void {
     }
 
     if (location.kind === 'anchored') {
+      if (ship.disabledSinceTick !== undefined) continue;
       // Given a route while at anchor: sail to its next stop.
       const route = ship.routeId === null ? undefined : state.routes[ship.routeId];
       const stop = route?.stops[ship.nextStopIndex % route.stops.length];
@@ -556,6 +558,8 @@ export function runFleet(ctx: SimContext): void {
       continue;
     }
 
+    // Fog without radar or a hurricane: only every other minute counts.
+    if (state.tick % 2 === 1 && slowedBy(state, defs, ship)) continue;
     location.elapsedTicks += 1;
     if (location.elapsedTicks < location.totalTicks) continue;
     const arrivedAt = location.toIslandId;

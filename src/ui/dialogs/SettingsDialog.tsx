@@ -158,6 +158,24 @@ const FEATURES: readonly {
     text: 'Schlepper, Leuchtturm und Schwerlastkran „Riese“ brauchen einen Bauplan. Den gibt es in gehobenen Wracks, in seltenen Bauplan-Verträgen und für einige Etappenziele. Was du schon besitzt, darfst du weiter bauen. Aus: alles ist ohne Bauplan zu haben.',
   },
   {
+    feature: 'seaFog',
+    icon: '🌁',
+    label: 'Nebelbänke auf See',
+    text: 'Ab und zu liegt eine Nebelbank auf dem Meer. Schiffe darin fahren mit halber Kraft, außer sie haben Radar (Nachrüstung) oder sind ein Forschungsschiff. Aus: kein Nebel auf See.',
+  },
+  {
+    feature: 'hurricanes',
+    icon: '🌀',
+    label: 'Hurrikane',
+    text: 'Im Herbst zieht manchmal ein Hurrikan übers Meer, mit einem halben Tag Vorwarnung. Inseln darunter haben Sturm, Schiffe darin fahren mit halber Kraft. Ohne Jahreszeiten selten das ganze Jahr. Aus: keine Hurrikane.',
+  },
+  {
+    feature: 'havaries',
+    icon: '🆘',
+    label: 'Havarien',
+    text: 'Ein Schiff unter 40 % Zustand kann im Sturm auf See havarieren. Ein Schlepper, der daneben ankert, macht es wieder flott; sonst schleppt es die Seenotrettung nach anderthalb Tagen für 3.000 € zur nächsten Insel. Aus: keine Havarien.',
+  },
+  {
     feature: 'captains',
     icon: '🧑‍✈️',
     label: 'Kapitäne',

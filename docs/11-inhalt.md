@@ -57,6 +57,14 @@ Das beste Ansehen, das die Reederei je hatte, bestimmt ihre Stufe. Eine erreicht
 
 Kapitel 3 startet als Handelshaus (Ansehen 75), die anderen Szenarien bei 50.
 
+## Gefahren auf See (seit 0.27.0)
+
+Nur im Endlosspiel, drei eigene Schalter: „Nebelbänke auf See“, „Hurrikane“, „Havarien“.
+
+- **Nebelbänke:** Mit 35 % am Tag entsteht eine Nebelbank auf See (höchstens 3, Radius 110–190, 12–36 Stunden). Schiffe darin fahren mit halber Kraft, außer sie sehen durch den Nebel (Forschungsschiff, Nachrüstung Radar). Seekarte: graue Fläche mit 🌁, 3D: tief liegende Nebelschwaden.
+- **Hurrikane:** Im Herbst mit 35 % am Tag (ohne Jahreszeiten 6 % an jedem Tag), höchstens einer zugleich. Er wird 12 Stunden vorher angekündigt (gestrichelt auf der Seekarte, mit Zugbahn), kommt von Osten oder Westen und zieht mit 15 sm pro Stunde übers Meer (höchstens 4 Tage). Radius 170. Inseln darunter haben Sturm: kein Auslaufen ohne Leuchtturm, Stabilisatoren oder sturmerprobten Kapitän. Schiffe darin fahren mit halber Kraft. 3D: drehende Wolkenspirale.
+- **Havarien:** Ein Schiff unter 40 % Zustand auf See im Sturm (Hurrikan oder Insel mit Sturm im Umkreis von 250) havariert mit 1 % pro Stunde, bis 9 % bei 0 % Zustand. Es treibt dann vor Anker und nimmt keinen Kurs an. Ein Schlepper, der bis 45 sm daneben ankert, macht es sofort wieder flott; sonst schleppt die Seenotrettung es nach 36 Stunden für 3.000 € zur nächsten erschlossenen Insel (Finanzposten „Seenotrettung“). Nicht im Offline-Nachholen.
+
 ## Kapitäne und Nachrüstungen (seit 0.26.0)
 
 Nur im Endlosspiel, je mit eigenem Schalter („Kapitäne“, „Nachrüstungen“). Ausgeschaltet wirken sie nicht und Kapitäne kosten keinen Lohn.

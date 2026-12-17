@@ -13,6 +13,11 @@ import {
   SHIP_SIGHT,
   icyIslands,
   breakdownChance,
+  HAVARIE_CONDITION,
+  havariesActive,
+  RESCUE_FEE,
+  rescueHoursLeft,
+  slowedBy,
   effectiveShipDef,
   repairCost,
   shipCapacity,
@@ -128,6 +133,55 @@ function Exploration({ game, ship }: { game: GameState; ship: ShipState }) {
             : 'Gerade liegt kein Wrack auf See.'}
         </p>
       )}
+    </Card>
+  );
+}
+
+/* Hazards: fog or hurricane slowing the ship, a havarie, a tug's rescue job. */
+
+function Distress({ game, ship }: { game: GameState; ship: ShipState }) {
+  const rescue = rescueHoursLeft(game, ship);
+  if (rescue !== null) {
+    return (
+      <Card className="border-red-400/40">
+        <CardTitle icon="🆘">Havariert</CardTitle>
+        <p className="text-sm text-red-200">
+          Das Schiff treibt manövrierunfähig auf See. Schicke einen Schlepper genau hierher (Kurs
+          aufs Meer, ankern), oder die Seenotrettung schleppt es in {rescue} h für{' '}
+          {formatMoney(RESCUE_FEE)} zur nächsten Insel.
+        </p>
+      </Card>
+    );
+  }
+  const slowed = slowedBy(game, definitions, ship);
+  const isTug = definitions.ships[ship.type]?.tug === true;
+  const disabled = Object.values(game.ships).filter((s) => s.disabledSinceTick !== undefined);
+  if (!slowed && !(isTug && disabled.length > 0)) {
+    if (!havariesActive(game) || ship.condition >= HAVARIE_CONDITION) return null;
+    return (
+      <p className="rounded-xl border border-sun-400/40 bg-sun-400/10 px-3 py-2 text-sm text-sun-300">
+        ⚠️ Unter {HAVARIE_CONDITION} % Zustand kann das Schiff im Sturm auf See havarieren.
+      </p>
+    );
+  }
+  return (
+    <Card>
+      <CardTitle icon={slowed === 'hurricane' ? '🌀' : slowed === 'fog' ? '🌁' : '🪝'}>
+        {slowed ? 'Halbe Kraft' : 'Schlepper gesucht'}
+      </CardTitle>
+      {slowed ? (
+        <p className={muted}>
+          {slowed === 'fog'
+            ? 'In einer Nebelbank: Ohne Radar geht es nur mit halber Kraft voran.'
+            : 'Mitten im Hurrikan: Das Schiff kommt nur mit halber Kraft voran.'}
+        </p>
+      ) : null}
+      {isTug && disabled.length > 0 ? (
+        <p className={`${slowed ? 'mt-2 ' : ''}text-sm text-sun-300`}>
+          Havariert: {disabled.map((s) => s.name).join(', ')}. Setze einen Kurs genau zum Schiff und
+          ankere dort, dann ist es wieder flott.
+        </p>
+      ) : null}
     </Card>
   );
 }
@@ -526,6 +580,7 @@ export function ShipPanel({ game, ship }: { game: GameState; ship: ShipState }) 
     <div className="space-y-3">
       <Header game={game} ship={ship} />
       <Stats game={game} ship={ship} />
+      <Distress game={game} ship={ship} />
       <Position game={game} ship={ship} />
       <Cargo ship={ship} />
       <Handling game={game} ship={ship} />

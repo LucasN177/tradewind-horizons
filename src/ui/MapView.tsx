@@ -1,3 +1,4 @@
+import { weatherAt } from '../core/index.ts';
 import { isDiscovered } from '../core/index.ts';
 import { shipPosition, type GameState } from '../core/index.ts';
 import { select } from '../state/session.ts';
@@ -130,7 +131,7 @@ export function MapView() {
               fontSize="30"
               textAnchor="middle"
             >
-              {weatherIcon[island.weather.current]}
+              {weatherIcon[weatherAt(game, island)]}
             </text>
           </g>
         );
