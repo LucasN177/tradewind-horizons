@@ -4,8 +4,6 @@ import { newTestGame, testDefs } from '../core/testing/fixtures.ts';
 import { oreAtoB, withRoute } from '../core/testing/helpers.ts';
 import {
   PORT_DISTANCE,
-  ISLAND_RADIUS,
-  buildingScale,
   islandScale,
   MAX_ISLAND_SCALE,
   berthOffset,
@@ -13,6 +11,7 @@ import {
   damp,
   decorationRandom,
   fitDistance,
+  GROUND_Y,
   hashString,
   lerpAngle,
   portAngle,
@@ -20,6 +19,23 @@ import {
   shipPlacement,
   toWorld,
 } from './layout.ts';
+import { islandStyle } from './islandStyle.ts';
+import {
+  assignPlots,
+  FOOTPRINT_HALF,
+  occupiedPaths,
+  planSettlement,
+  villagePlan,
+} from './settlement.ts';
+import {
+  coastRadius,
+  islandAngle,
+  MARKET_SPOT,
+  PLATEAU,
+  storageSpot,
+  terrainHeight,
+  terrainShape,
+} from './terrain.ts';
 
 describe('scene layout', () => {
   it('scales simulation positions into the scene', () => {
@@ -111,14 +127,120 @@ describe('scene layout', () => {
     const alone = { ...game, islands: { [first]: game.islands[first]! } };
     expect(islandScale(alone, first)).toBe(MAX_ISLAND_SCALE);
   });
+});
 
-  it('draws buildings as large as their slots allow', () => {
-    expect(buildingScale(2)).toBe(1.3);
-    expect(buildingScale(6)).toBeLessThan(buildingScale(4));
-    // Neighbouring buildings never overlap.
-    for (const count of [2, 3, 4, 5, 6, 8]) {
-      const spacing = (Math.PI * ISLAND_RADIUS * 0.45) / count;
-      expect(buildingScale(count) * 1.15).toBeLessThanOrEqual(Math.max(spacing, 0.8 * 1.15) + 1e-9);
+const town = (deposits: readonly string[], seed: number, scale: number) =>
+  terrainShape(islandStyle(deposits, seed, scale), seed);
+
+describe('settlement layout', () => {
+  const CASES = [
+    [[], 1],
+    [['ironMine'], 1.3],
+    [['forestry'], 1.6],
+    [['fishery'], 1],
+    [['grainFarm'], 2],
+    [['ironMine'], 1],
+  ] as const;
+
+  it('plans the same plots for the same island', () => {
+    const a = planSettlement(town(['forestry'], 11, 1.2), 11, 6);
+    const b = planSettlement(town(['forestry'], 11, 1.2), 11, 6);
+    expect(a).toEqual(b);
+    const other = planSettlement(town(['forestry'], 12, 1.2), 12, 6);
+    expect(other.plots[0]).not.toEqual(a.plots[0]);
+  });
+
+  it('keeps existing plots and paths when more buildings come', () => {
+    for (const [deposits, scale] of CASES) {
+      const shape = town(deposits, 21, scale);
+      const few = planSettlement(shape, 21, 3);
+      const many = planSettlement(shape, 21, 9);
+      expect(many.roads).toEqual(few.roads);
+      expect(many.plots.slice(0, 3)).toEqual(few.plots);
     }
+  });
+
+  it('puts buildings on free, level land, facing their path', () => {
+    for (const [deposits, scale] of CASES) {
+      for (let seed = 1; seed <= 25; seed++) {
+        const shape = town(deposits, seed, scale);
+        const { houses } = villagePlan(shape, decorationRandom(seed));
+        const count = scale >= 1.6 ? 16 : 11;
+        const { plots, roads } = planSettlement(shape, seed, count);
+        expect(plots).toHaveLength(count);
+        const network = [...roads.flat()];
+        plots.forEach((p, i) => {
+          // Not in the water, not up a hill: the whole footprint stands on the plateau.
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            const x = p.x + Math.sin(a) * p.scale * FOOTPRINT_HALF;
+            const z = p.z + Math.cos(a) * p.scale * FOOTPRINT_HALF;
+            expect(Math.hypot(x, z) / coastRadius(shape.style, islandAngle(x, z))).toBeLessThan(
+              PLATEAU,
+            );
+            expect(terrainHeight(shape, x, z)).toBeGreaterThan(GROUND_Y - 0.06);
+            expect(terrainHeight(shape, x, z)).toBeLessThan(GROUND_Y + 0.35);
+          }
+          // Clear of the other buildings, the village houses, the store and the market.
+          for (const q of plots.slice(0, i))
+            expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(
+              (p.scale + q.scale) * FOOTPRINT_HALF,
+            );
+          for (const h of houses)
+            expect(Math.hypot(p.x - h.x, p.z - h.z)).toBeGreaterThan(
+              0.55 + p.scale * FOOTPRINT_HALF,
+            );
+          const store = storageSpot(shape);
+          expect(Math.hypot(p.x - store.x, p.z - store.z)).toBeGreaterThan(1.5);
+          expect(Math.abs(p.x - MARKET_SPOT.x) > 1.35 || Math.abs(p.z - MARKET_SPOT.z) > 1.35).toBe(
+            true,
+          );
+          // The front faces the path, which starts at the door and ends on the network.
+          const first = p.path[0]!;
+          expect(first).toEqual(p.door);
+          expect(Math.atan2(p.door.x - p.x, p.door.z - p.z)).toBeCloseTo(p.heading, 5);
+          const last = p.path[p.path.length - 1]!;
+          expect(network.some((n) => n.x === last.x && n.z === last.z)).toBe(true);
+          expect(p.parent).toBeLessThan(i);
+          network.push(...p.path.slice(1));
+        });
+      }
+    }
+  });
+
+  it('winds the paths instead of running them straight', () => {
+    const { plots } = planSettlement(town([], 3, 1.4), 3, 8);
+    const bent = plots.filter((p) => {
+      const a = p.path[0]!;
+      const b = p.path[p.path.length - 1]!;
+      const straight = Math.hypot(b.x - a.x, b.z - a.z);
+      let length = 0;
+      for (let i = 1; i < p.path.length; i++)
+        length += Math.hypot(p.path[i]!.x - p.path[i - 1]!.x, p.path[i]!.z - p.path[i - 1]!.z);
+      return straight > 1 && length > straight * 1.01;
+    });
+    expect(bent.length).toBeGreaterThan(0);
+  });
+
+  it('keeps every building on its plot when others are built or sold', () => {
+    const first = assignPlots(['building-9', 'building-10', 'building-2']);
+    expect([...first.entries()]).toEqual([
+      ['building-2', 0],
+      ['building-9', 1],
+      ['building-10', 2],
+    ]);
+    const sold = assignPlots(['building-2', 'building-10'], first);
+    expect(sold.get('building-10')).toBe(2);
+    const rebuilt = assignPlots(['building-2', 'building-10', 'building-14'], sold);
+    expect(rebuilt.get('building-14')).toBe(1);
+    expect(rebuilt.get('building-10')).toBe(2);
+  });
+
+  it('draws the paths a building needs on to the road', () => {
+    const settlement = planSettlement(town([], 8, 1.3), 8, 8);
+    const index = settlement.plots.findIndex((p) => p.parent >= 0);
+    if (index < 0) return;
+    const paths = occupiedPaths(settlement, [index]);
+    expect(paths).toContain(settlement.plots[index]!.path);
+    expect(paths).toContain(settlement.plots[settlement.plots[index]!.parent]!.path);
   });
 });

@@ -18,14 +18,20 @@ import { focusIsland, select } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { BuildingModel } from './BuildingModels.tsx';
 import { CourseControl, CourseMarker } from './CourseControl.tsx';
-import { Terrain } from './IslandModel.tsx';
+import { Terrain, type Way } from './IslandModel.tsx';
+import { islandStyle } from './islandStyle.ts';
+import {
+  assignPlots,
+  occupiedPaths,
+  PATH_WIDTH,
+  planSettlement,
+  ROAD_WIDTH,
+} from './settlement.ts';
+import { terrainShape } from './terrain.ts';
 import { Gulls, Wake } from './life.tsx';
 import { Sky } from './Sky.tsx';
 import {
-  buildingScale,
-  buildingSlot,
   centroid,
-  GROUND_Y,
   damp,
   fitDistance,
   ISLAND_RADIUS,
@@ -107,6 +113,33 @@ function placementsFor(game: GameState): Map<string, Placement> {
   return map;
 }
 
+/** Plot of each building per island, kept while the game runs so nothing moves when one is sold. */
+const plotMemory = new Map<string, Map<string, number>>();
+
+/** Roads, plots and paths of an island's settlement for its current buildings. */
+function useSettlement(id: string, seed: number, scale: number, deposits: string, ids: string) {
+  const assigned = useMemo(() => {
+    const result = assignPlots(ids ? ids.split(',') : [], plotMemory.get(id));
+    plotMemory.set(id, result);
+    return result;
+  }, [id, ids]);
+  const count = Math.max(0, ...[...assigned.values()].map((i) => i + 1));
+  const settlement = useMemo(() => {
+    const shape = terrainShape(islandStyle(deposits ? deposits.split(',') : [], seed, scale), seed);
+    return planSettlement(shape, seed, count);
+  }, [seed, scale, deposits, count]);
+  const scene = useMemo(() => {
+    const used = [...assigned.values()];
+    const ways: Way[] = [
+      ...settlement.roads.map((points) => ({ points, width: ROAD_WIDTH })),
+      ...occupiedPaths(settlement, used).map((points) => ({ points, width: PATH_WIDTH })),
+    ];
+    const plots = used.flatMap((i) => settlement.plots[i] ?? []);
+    return { ways, plots };
+  }, [settlement, assigned]);
+  return { assigned, settlement, ...scene };
+}
+
 function Island({ id, quality }: { id: string; quality: QualityLevel }) {
   // A compact key: the island only re-renders when something visible changes.
   const key = useGameStore((s) => {
@@ -125,6 +158,14 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
   const island = game?.islands[id];
   const seed = useMemo(() => hashString(id), [id]);
   const scale = useGameStore((s) => (s.game ? islandScale(s.game, id) : 1));
+  const buildingIds = useGameStore((s) =>
+    Object.values(s.game?.buildings ?? {})
+      .filter((b) => b.islandId === id)
+      .map((b) => b.id)
+      .sort()
+      .join(','),
+  );
+  const town = useSettlement(id, seed, scale, island?.deposits.join(',') ?? '', buildingIds);
   if (!game || !island || !key) return null;
 
   const position = toWorld(island.position);
@@ -160,20 +201,21 @@ function Island({ id, quality }: { id: string; quality: QualityLevel }) {
           selected={selected}
           storageCapacity={island.unlocked ? island.storageCapacity : null}
           marketGoods={island.unlocked ? Object.keys(island.market).join(',') : null}
+          ways={island.unlocked ? town.ways : null}
+          plots={town.plots}
         />
         {island.unlocked ? (
           <PortModel level={island.portLevel} berths={berthsOf(game, id)} />
         ) : null}
-        {buildings.map((b, i) => {
-          const slots = Math.max(island.buildSlots, buildings.length);
-          const [x, z] = buildingSlot(i, slots);
-          const size = buildingScale(slots);
+        {buildings.map((b) => {
+          const plot = town.settlement.plots[town.assigned.get(b.id) ?? -1];
+          if (!plot) return null;
           return (
             <group
               key={b.id}
-              position={[x, GROUND_Y, z]}
-              rotation={[0, Math.atan2(-x, -z), 0]}
-              scale={size}
+              position={[plot.x, plot.y, plot.z]}
+              rotation={[0, plot.heading, 0]}
+              scale={plot.scale}
             >
               <BuildingModel type={b.type} status={b.status} />
             </group>

@@ -259,22 +259,6 @@ export function damp(lambda: number, dt: number): number {
 /** Top of an island's grass plateau: buildings and trees stand here. */
 export const GROUND_Y = 0.75;
 
-/** Building slots on the back half of the island (the harbour is at local +z). */
-export function buildingSlot(index: number, count: number): [number, number] {
-  const angle = Math.PI / 2 + (Math.PI * (index + 0.5)) / Math.max(1, count);
-  const radius = ISLAND_RADIUS * 0.45;
-  return [Math.sin(angle) * radius, Math.cos(angle) * radius];
-}
-
-/** Footprint of a building model at scale 1 (scene units, across). */
-const BUILDING_FOOTPRINT = 1.15;
-
-/** Buildings are drawn as large as their slots allow, up to 1.3 times the model size. */
-export function buildingScale(count: number): number {
-  const spacing = (Math.PI * ISLAND_RADIUS * 0.45) / Math.max(1, count);
-  return Math.min(1.3, Math.max(0.8, spacing / BUILDING_FOOTPRINT));
-}
-
 /**
  * Camera distance at which a square area of `size` scene units fits on screen,
  * for a vertical field of view in degrees and the viewport's aspect ratio (width / height).

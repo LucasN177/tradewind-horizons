@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { islandBiome, islandStyle } from './islandStyle.ts';
-import { buildingSlot, GROUND_Y, ISLAND_RADIUS, PORT_DISTANCE } from './layout.ts';
+import { GROUND_Y, ISLAND_RADIUS, PORT_DISTANCE } from './layout.ts';
 import { coastRadius, MARKET_SPOT, storageSpot, terrainHeight, terrainShape } from './terrain.ts';
 
 const DEPOSITS = [[], ['ironMine'], ['forestry'], ['fishery']] as const;
 
 describe('island terrain', () => {
-  it('keeps the building slots and the harbour level', () => {
+  it('keeps the harbour, the storage and the market level', () => {
     for (const deposits of DEPOSITS) {
       for (let seed = 1; seed < 40; seed++) {
         const shape = terrainShape(islandStyle(deposits, seed), seed);
-        for (const count of [2, 4, 6]) {
-          for (let i = 0; i < count; i++) {
-            const [x, z] = buildingSlot(i, count);
-            expect(terrainHeight(shape, x, z)).toBeCloseTo(GROUND_Y, 5);
-          }
-        }
         // The way from the centre down to the quay has no hills.
         for (const z of [0, 1, 2, 3]) expect(terrainHeight(shape, 0, z)).toBeCloseTo(GROUND_Y, 5);
         // The storage's whole yard (at its largest) is level too.

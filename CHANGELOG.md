@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.28.1 – 2026-12-17
+
+- 🏘️ Die Gebäude auf den Inseln stehen nicht mehr im Kreis um den Marktplatz, sondern frei verteilt auf der Insel, jede Insel anders. Geschwungene Trampelpfade verbinden sie mit dem Hauptweg vom Hafen zu Lager und Markt
+- Ein neues Gebäude bekommt einen freien Platz und einen eigenen Weg, die übrigen bleiben stehen, wo sie sind. Die Front zeigt zum Weg
+- Auf vollen Inseln rücken späte Gebäude etwas enger zusammen und werden ein wenig kleiner gezeichnet, statt sich zu überlappen
+
 ## 0.28.0 – 2026-12-17
 
 - 💨 Schiffstempo als Einstellung: Normal, ×1,5, ×2 oder ×3 für alle Schiffe. Beim neuen Spiel unter „Welt anpassen“ (Standard ist jetzt ×2), im laufenden Spiel jederzeit unter Einstellungen → „Schiffstempo (dieses Spiel)“

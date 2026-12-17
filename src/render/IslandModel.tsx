@@ -15,21 +15,23 @@ import {
   Quaternion,
   Shape,
   Vector3,
-  type BufferGeometry,
+  BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { WeatherKind } from '../core/index.ts';
 import { islandStyle, type IslandStyle } from './islandStyle.ts';
-import { decorationRandom, GROUND_Y, ISLAND_RADIUS } from './layout.ts';
+import { decorationRandom, GROUND_Y, ISLAND_RADIUS, type Vec2 } from './layout.ts';
 import { Surf } from './life.tsx';
 import { MarketModel } from './MarketModel.tsx';
 import { StorageModel } from './StorageModel.tsx';
-import { villageHouse, type HouseVariant } from './villageHouses.ts';
+import { BUILDING_RADIUS, villagePlan } from './settlement.ts';
+import { villageHouse } from './villageHouses.ts';
 import { palette } from './palette.ts';
 import {
   coastRadius,
   groundPalette,
   islandAngle,
+  noise,
   POND_LEVEL,
   MARKET_SPOT,
   outlineGeometry,
@@ -149,7 +151,7 @@ interface Spot {
   y: number;
 }
 
-/** Ground spots for decoration, kept off the harbour, the building ring, houses and the pond. */
+/** Ground spots for decoration, kept off the harbour, houses and the pond. */
 function spots(shape: TerrainShape, random: () => number, taken: Spot[]) {
   const style = shape.style;
   return (
@@ -165,8 +167,6 @@ function spots(shape: TerrainShape, random: () => number, taken: Spot[]) {
       const z = Math.cos(angle) * r;
       // Harbour, quay and the way up to it.
       if (z > ISLAND_RADIUS * 0.2 && Math.abs(x) < 3.4) continue;
-      // Building ring on the back half.
-      if (Math.abs(angle) > 1.25 && r > ISLAND_RADIUS * 0.25 && r < ISLAND_RADIUS * 0.62) continue;
       if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.25)
         continue;
       const t = r / coastRadius(style, islandAngle(x, z));
@@ -188,10 +188,17 @@ function decorations(
   trees: number,
   muted: boolean,
   village: boolean,
+  clear: Clearing[],
 ): BufferGeometry | null {
   const style = shape.style;
   const random = decorationRandom(seed);
   const parts: BufferGeometry[] = [];
+  // Decoration on built ground (plots, paths) is made but left out, so the random stream and
+  // with it every other tree stays the same when a building or a path is added.
+  const dropped: BufferGeometry[] = [];
+  let sink = parts;
+  const keep = (x: number, z: number) =>
+    clear.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) ? dropped : parts;
   const taken: Spot[] = [];
   const find = spots(shape, random, taken);
   const wood = tint(palette.trunk, muted);
@@ -205,12 +212,13 @@ function decorations(
   };
 
   const conifer = ({ x, y, z }: Spot, h: number, green: Color) => {
+    sink = keep(x, z);
     const base = y - 0.05;
-    parts.push(piece(SHAPES.trunk, wood, [x, base + 0.15, z], [0, 0, 0], [1, 0.3, 1]));
+    sink.push(piece(SHAPES.trunk, wood, [x, base + 0.15, z], [0, 0, 0], [1, 0.3, 1]));
     // Two stacked cones read as a fir, not as a pylon.
     const sway = { base, amount: 0.7 };
     const spin = random() * 3;
-    parts.push(
+    sink.push(
       piece(
         SHAPES.cone,
         green,
@@ -220,7 +228,7 @@ function decorations(
         sway,
       ),
     );
-    parts.push(
+    sink.push(
       piece(
         SHAPES.cone,
         green.clone().multiplyScalar(1.08),
@@ -232,11 +240,12 @@ function decorations(
     );
   };
   const leafy = ({ x, y, z }: Spot, h: number, green: Color) => {
+    sink = keep(x, z);
     const base = y - 0.05;
-    parts.push(piece(SHAPES.trunk, wood, [x, base + h * 0.3, z], [0, 0, 0], [1.2, h * 0.6, 1.2]));
+    sink.push(piece(SHAPES.trunk, wood, [x, base + h * 0.3, z], [0, 0, 0], [1.2, h * 0.6, 1.2]));
     const s = 0.8 + random() * 0.6;
     const sway = { base, amount: 0.6 };
-    parts.push(
+    sink.push(
       piece(
         SHAPES.crown,
         green,
@@ -249,7 +258,7 @@ function decorations(
     // A second, smaller clump makes the crown irregular.
     const ox = (random() - 0.5) * 0.3;
     const oz = (random() - 0.5) * 0.3;
-    parts.push(
+    sink.push(
       piece(
         SHAPES.crown,
         green.clone().multiplyScalar(1.1),
@@ -261,13 +270,14 @@ function decorations(
     );
   };
   const palm = ({ x, y, z }: Spot, h: number) => {
+    sink = keep(x, z);
     const base = y - 0.05;
     const lean = 0.15 + random() * 0.3;
     const dir = random() * Math.PI * 2;
     const topX = x + Math.cos(dir) * Math.sin(lean) * h;
     const topZ = z + Math.sin(dir) * Math.sin(lean) * h;
     const sway = { base, amount: 0.8 };
-    parts.push(
+    sink.push(
       piece(
         SHAPES.trunk,
         tint('#8a6a45', muted),
@@ -280,7 +290,7 @@ function decorations(
     const leaf = shade('#4f9a3c', 0.2);
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 + random() * 0.4;
-      parts.push(
+      sink.push(
         piece(
           SHAPES.frond,
           leaf,
@@ -293,7 +303,8 @@ function decorations(
     }
   };
   const bush = ({ x, y, z }: Spot, size: number, green: Color) => {
-    parts.push(
+    sink = keep(x, z);
+    sink.push(
       piece(
         SHAPES.blob,
         green,
@@ -305,7 +316,8 @@ function decorations(
     );
   };
   const rock = ({ x, y, z }: Spot, size: number, height: number, hex: string) => {
-    parts.push(
+    sink = keep(x, z);
+    sink.push(
       piece(
         SHAPES.rock,
         shade(hex, 0.2),
@@ -316,12 +328,13 @@ function decorations(
     );
   };
   const flower = ({ x, y, z }: Spot) => {
+    sink = keep(x, z);
     const colors = ['#e8d34a', '#f2f0e6', '#d65a5a', '#b07ad6', '#f29a3c'];
     const color = tint(colors[Math.floor(random() * colors.length)] ?? '#ffffff', muted);
     for (let i = 0; i < 3; i++) {
       const fx = x + (random() - 0.5) * 0.35;
       const fz = z + (random() - 0.5) * 0.35;
-      parts.push(
+      sink.push(
         piece(SHAPES.blob, color, [fx, y + 0.06, fz], [0, 0, 0], [0.05, 0.05, 0.05], {
           base: y,
           amount: 0.5,
@@ -330,7 +343,8 @@ function decorations(
     }
   };
   const log = ({ x, y, z }: Spot, length: number, hex: string) => {
-    parts.push(
+    sink = keep(x, z);
+    sink.push(
       piece(
         SHAPES.log,
         tint(hex, muted),
@@ -341,67 +355,20 @@ function decorations(
     );
   };
 
-  // Village on developed islands: houses on both sides of the harbour.
+  // Village on developed islands: houses on both sides of the harbour (they draw first).
   if (village) {
-    // Keep the storage's ground clear (at its largest, so nothing moves when it grows).
-    const store = storageSpot(shape);
-    for (let dx = -1.2; dx <= 1.2; dx += 0.4)
-      for (const dz of [-0.8, -0.4, 0, 0.4, 0.8]) {
-        const x = store.x + dx;
-        const z = store.z + dz;
-        taken.push({ x, z, y: terrainHeight(shape, x, z) });
-      }
-    // And the market square.
-    for (let dx = -0.9; dx <= 0.9; dx += 0.3)
-      for (let dz = -0.8; dz <= 0.8; dz += 0.4) {
-        const x = MARKET_SPOT.x + dx;
-        const z = MARKET_SPOT.z + dz;
-        taken.push({ x, z, y: terrainHeight(shape, x, z) });
-      }
-    const houses = 3 + Math.floor(random() * 3);
-    const walls = ['#efe4cc', '#e6d6b4', '#f3ede0', '#d9c39a', '#cfe0e6', '#f0d9a8'];
-    const roofs = ['#a6462f', '#8f3f2c', '#6f5a48', '#3f5f7a', '#b2573a'];
-    // A few tries per house: spots on slopes, by the pond or the store are skipped.
-    for (let i = 0, built = 0; i < houses * 4 && built < houses; i++) {
-      const side = i % 2 === 0 ? 1 : -1;
-      const angle = side * (0.75 + random() * 0.75);
-      const r = ISLAND_RADIUS * (0.45 + random() * 0.22);
-      const x = Math.sin(angle) * r;
-      const z = Math.cos(angle) * r;
-      if (taken.some((s) => Math.hypot(s.x - x, s.z - z) < 0.95)) continue;
-      if (shape.pond && Math.hypot(x - shape.pond.x, z - shape.pond.z) < shape.pond.radius + 0.6)
-        continue;
-      const y = terrainHeight(shape, x, z);
-      if (terrainUp(shape, x, z) < 0.92) continue;
-      taken.push({ x, z, y });
-      built += 1;
-      // Houses face mostly towards the harbour (and the camera); the fishers' huts and barns mix in by biome.
-      const turn = Math.atan2(x, z) * 0.35 + (random() - 0.5) * 0.5;
-      const pick = random();
-      const variant: HouseVariant =
-        pick < 0.3
-          ? 'cottage'
-          : pick < 0.5
-            ? 'timbered'
-            : pick < 0.68
-              ? 'townhouse'
-              : pick < 0.86
-                ? style.biome === 'atoll' || style.biome === 'rocky'
-                  ? 'fisher'
-                  : 'barn'
-                : 'fisher';
-      const wall = walls[Math.floor(random() * walls.length)] ?? palette.wall;
-      const roof = roofs[Math.floor(random() * roofs.length)] ?? palette.roof;
+    const plan = villagePlan(shape, random);
+    taken.push(...plan.taken);
+    for (const h of plan.houses)
       parts.push(
         placed(
-          villageHouse(variant, wall, roof),
+          villageHouse(h.variant, h.wall, h.roof),
           muted,
-          [x, y - 0.02, z],
-          turn,
-          1.15 + random() * 0.15,
+          [h.x, h.y - 0.02, h.z],
+          h.turn,
+          h.scale,
         ),
       );
-    }
   }
 
   switch (style.biome) {
@@ -467,6 +434,7 @@ function decorations(
   for (const s of find(Math.round(4 * amount), (p) => p.t > 0.9 && p.t < 1.02, 0.6))
     rock(s, 0.1 + random() * 0.14, 0.08 + random() * 0.1, '#958b7c');
 
+  for (const geometry of dropped) geometry.dispose();
   return parts.length ? mergeGeometries(parts) : null;
 }
 
@@ -510,6 +478,85 @@ function swayMaterial(wind: { value: number }): MeshStandardMaterial {
   return material;
 }
 
+const NO_PLOTS: readonly Vec2[] = [];
+
+/** A road or path to draw: its centre line and width. */
+export interface Way {
+  points: Vec2[];
+  width: number;
+}
+
+/** Ground kept free of decoration. */
+interface Clearing {
+  x: number;
+  z: number;
+  r: number;
+}
+
+const DIRT = new Color('#b8a074');
+const DIRT_DARK = new Color('#97805a');
+
+/**
+ * Trodden earth along the ways: a band lying on the ground with soft edges (vertex alpha), a
+ * little lighter in the middle and patchy along the way.
+ */
+function wayGeometry(shape: TerrainShape, ways: readonly Way[]): BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const index: number[] = [];
+  const color = new Color();
+  // Across the band: offset (in half widths), extra softness, alpha, lightness.
+  const across: [number, number, number, number][] = [
+    [-1, 0.08, 0, 0.92],
+    [-0.75, 0, 0.9, 0.96],
+    [0, 0, 0.95, 1.04],
+    [0.75, 0, 0.9, 0.96],
+    [1, 0.08, 0, 0.92],
+  ];
+  for (const way of ways) {
+    const pts = way.points;
+    if (pts.length < 2) continue;
+    const start = positions.length / 3;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i] as Vec2;
+      const prev = pts[Math.max(0, i - 1)] as Vec2;
+      const next = pts[Math.min(pts.length - 1, i + 1)] as Vec2;
+      const tx = next.x - prev.x;
+      const tz = next.z - prev.z;
+      const length = Math.hypot(tx, tz) || 1;
+      const nx = -tz / length;
+      const nz = tx / length;
+      // Ends fade out, so a path melts into the road or the door step.
+      const fade = i === 0 || i === pts.length - 1 ? 0.35 : 1;
+      for (const [offset, soft, alpha, light] of across) {
+        const d = (offset * way.width) / 2 + Math.sign(offset) * soft;
+        const x = p.x + nx * d;
+        const z = p.z + nz * d;
+        positions.push(x, terrainHeight(shape, x, z) + 0.02, z);
+        const patch = noise(x * 2.3 + shape.offset, z * 2.3);
+        color
+          .copy(DIRT)
+          .lerp(DIRT_DARK, patch * 0.7)
+          .multiplyScalar(light);
+        colors.push(color.r, color.g, color.b, alpha * fade);
+      }
+    }
+    const row = across.length;
+    for (let i = 0; i < pts.length - 1; i++)
+      for (let k = 0; k < row - 1; k++) {
+        const a = start + i * row + k;
+        const b = a + row;
+        index.push(a, b + 1, b, a, a + 1, b + 1);
+      }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 4));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** Height of the sea surface (the water plane sits a little below zero). */
 const WATER_LEVEL = -0.05;
 
@@ -526,6 +573,8 @@ export function Terrain({
   selected = false,
   storageCapacity = null,
   marketGoods = null,
+  ways = null,
+  plots = NO_PLOTS,
 }: {
   seed: number;
   trees: number;
@@ -544,15 +593,20 @@ export function Terrain({
   storageCapacity?: number | null;
   /** Goods traded here (one market stall each); null hides the market square. */
   marketGoods?: string | null;
+  /** Roads and paths of the settlement (developed islands); null draws none. */
+  ways?: Way[] | null;
+  /** Building plots in use: decoration keeps off them. */
+  plots?: readonly Vec2[];
 }) {
   const depositKey = deposits.join(',');
   // Eased towards the weather's wind in the frame loop (a uniform, not React state).
   const [wind] = useState(() => ({ value: WIND[weather] }));
   const material = useMemo(() => swayMaterial(wind), [wind]);
-  const { ground, surf, outline, decor, pond, store } = useMemo(() => {
+  const { shape, ground, surf, outline, pond, store } = useMemo(() => {
     const style: IslandStyle = islandStyle(depositKey ? depositKey.split(',') : [], seed, scale);
     const shape = terrainShape(style, seed);
     return {
+      shape,
       ground: terrainGeometry(
         shape,
         groundPalette(style, (hex) => tint(hex, muted)),
@@ -560,14 +614,22 @@ export function Terrain({
       ),
       surf: surfGeometry(shape, segments, WATER_LEVEL),
       outline: outlineGeometry(shape, segments, 1.22, 1.27, WATER_LEVEL + 0.03),
-      decor: decorations(shape, seed, trees, muted, !muted),
       pond: shape.pond,
       store: {
         ...storageSpot(shape),
         y: terrainHeight(shape, storageSpot(shape).x, storageSpot(shape).z),
       },
     };
-  }, [seed, trees, depositKey, muted, segments, scale]);
+  }, [seed, depositKey, muted, segments, scale]);
+  const { decor, path } = useMemo(() => {
+    const clear: Clearing[] = plots.map((p) => ({ x: p.x, z: p.z, r: BUILDING_RADIUS + 0.12 }));
+    for (const way of ways ?? [])
+      for (const p of way.points) clear.push({ x: p.x, z: p.z, r: way.width / 2 + 0.16 });
+    return {
+      decor: decorations(shape, seed, trees, muted, !muted, clear),
+      path: ways && ways.length ? wayGeometry(shape, ways) : null,
+    };
+  }, [shape, seed, trees, muted, ways, plots]);
 
   useFrame(({ clock }, dt) => {
     tickSway(clock.elapsedTime);
@@ -579,9 +641,15 @@ export function Terrain({
       ground.dispose();
       surf.dispose();
       outline.dispose();
-      decor?.dispose();
     },
-    [ground, surf, outline, decor],
+    [ground, surf, outline],
+  );
+  useEffect(
+    () => () => {
+      decor?.dispose();
+      path?.dispose();
+    },
+    [decor, path],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -593,6 +661,19 @@ export function Terrain({
       {selected ? (
         <mesh geometry={outline} renderOrder={2}>
           <meshBasicMaterial color={palette.selected} depthWrite={false} />
+        </mesh>
+      ) : null}
+      {path ? (
+        <mesh geometry={path} receiveShadow renderOrder={1}>
+          <meshStandardMaterial
+            vertexColors
+            transparent
+            depthWrite={false}
+            roughness={1}
+            polygonOffset
+            polygonOffsetFactor={-2}
+            polygonOffsetUnits={-2}
+          />
         </mesh>
       ) : null}
       <Surf geometry={surf} strength={WIND[weather] > 2 ? 1.25 : 1} />
