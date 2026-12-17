@@ -614,6 +614,12 @@ export function WorldView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when islands change
   }, [islandKey]);
   const preset = QUALITY_PRESETS[quality];
+  // Antialiasing is fixed when the WebGL context is created: with automatic quality it follows the
+  // ceiling, so stepping down never rebuilds the canvas (that reset the camera mid-zoom).
+  const antialias = adaptiveCeiling ? QUALITY_PRESETS[adaptiveCeiling].antialias : preset.antialias;
+  // Once automatic quality has stepped down it stays there: stepping back up re-tessellated every
+  // island and toggled shadows, so the picture jumped back and forth while zooming.
+  const declined = useRef(false);
   const calmSpots = useMemo(() => {
     const game = useGameStore.getState().game;
     return game
@@ -636,11 +642,11 @@ export function WorldView({
   return (
     <Canvas
       // Antialiasing is fixed when the WebGL context is created, so switching it needs a new canvas.
-      key={preset.antialias ? 'aa' : 'no-aa'}
+      key={antialias ? 'aa' : 'no-aa'}
       shadows={preset.shadows}
       dpr={[1, preset.maxDpr]}
       gl={{
-        antialias: preset.antialias,
+        antialias,
         powerPreference: 'high-performance',
         toneMapping: ACESFilmicToneMapping,
         toneMappingExposure: 1.05,
@@ -727,9 +733,12 @@ export function WorldView({
             // Background tabs and hidden panes are throttled by the browser: not the device's fault.
             if (document.visibilityState !== 'visible') return;
             const lower = lowerQuality(quality);
-            if (lower) onQualityChange(lower);
+            if (!lower) return;
+            declined.current = true;
+            onQualityChange(lower);
           }}
           onIncline={() => {
+            if (declined.current) return;
             const higher = raiseQuality(quality, adaptiveCeiling);
             if (higher) onQualityChange(higher);
           }}

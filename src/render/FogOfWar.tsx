@@ -15,6 +15,8 @@ const MARGIN = 600;
 /** Sim units per texture pixel. */
 const UNITS_PER_PIXEL = 8;
 const MAX_TEXTURE = 1024;
+/** The veil thins out over this much of its outer margin, so it has no hard square edge. */
+const FADE = 450;
 
 /** Uploads the redrawn canvas to the GPU. */
 function refresh(texture: CanvasTexture): void {
@@ -99,6 +101,23 @@ function FogVeil({ count }: { count: number }) {
     ctx.filter = `blur(${Math.max(2, Math.round(EXPLORE_CELL * 0.45 * sx))}px)`;
     ctx.drawImage(mask, 0, 0);
     ctx.filter = 'none';
+    // Thin the veil out towards its border: seen from far away it drifts off instead of ending in a box.
+    const fx = FADE * sx;
+    const fy = FADE * sy;
+    const edges: [number, number, number, number][] = [
+      [0, 0, fx, 0],
+      [canvas.width, 0, canvas.width - fx, 0],
+      [0, 0, 0, fy],
+      [0, canvas.height, 0, canvas.height - fy],
+    ];
+    for (const [x0, y0, x1, y1] of edges) {
+      const fade = ctx.createLinearGradient(x0, y0, x1, y1);
+      fade.addColorStop(0, 'rgba(0,0,0,1)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.globalCompositeOperation = 'source-over';
     refresh(texture);
   }, [count, canvas, box, texture]);
 

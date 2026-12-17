@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.32.2 – 2026-12-17
+
+- Behoben: Beim Zoomen sprang das Bild manchmal zur Übersicht und zurück. Die automatische Grafikqualität baute beim Herunterschalten die ganze 3D-Ansicht neu auf und schaltete danach wieder hoch. Jetzt bleibt die Ansicht, wo sie ist, und die Qualität wechselt nicht mehr hin und her
+- Der Nebel über unerkundetem Meer läuft zum Rand hin weich aus, statt beim Herauszoomen als helles Viereck zu enden
+
 ## 0.32.1 – 2026-12-17
 
 - ⚡ Die Bauplätze einer Insel werden etwa dreimal so schnell geplant (gleiches Ergebnis): weniger Ruckeln, wenn eine Insel in Sicht kommt oder ein Gebäude dazukommt
