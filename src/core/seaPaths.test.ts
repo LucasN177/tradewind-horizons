@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { GameState, Position } from './model/state.ts';
 import { createNewGame } from './newGame.ts';
 import { step } from './simulation.ts';
-import { footprintRadius, pathLength, seaPath } from './systems/seaPaths.ts';
+import {
+  flowFactor,
+  footprintRadius,
+  pathLength,
+  pathTicks,
+  seaCurrents,
+  seaPath,
+  windDirection,
+} from './systems/seaPaths.ts';
 import { testDefs, testScenario } from './testing/fixtures.ts';
 
 /** Three islands in a row: a, the obstacle c in the middle, b. */
@@ -12,6 +20,7 @@ function row(): GameState {
   game.islands.a = { ...a, position: { x: 0, y: 0 } };
   game.islands.b = { ...game.islands.b!, position: { x: 1200, y: 0 } };
   game.islands.c = { ...a, id: 'c', name: 'Mitte', position: { x: 600, y: 0 } };
+  game.world.tradeWinds = false;
   return game;
 }
 
@@ -76,5 +85,69 @@ describe('sea paths', () => {
     delete straight.islands.c;
     expect(totalTicks(straight)).toBeGreaterThan(0);
     expect(totalTicks(row())).toBeGreaterThan(totalTicks(straight));
+  });
+});
+
+describe('trade winds and currents', () => {
+  /** A wider world with room for currents. */
+  function windy(): GameState {
+    const game = row();
+    game.islands.d = { ...game.islands.a!, id: 'd', name: 'Nord', position: { x: 300, y: -900 } };
+    game.islands.e = { ...game.islands.a!, id: 'e', name: 'Süd', position: { x: 900, y: 900 } };
+    game.world.tradeWinds = true;
+    return game;
+  }
+  const boat = testDefs.ships.boat!;
+  const far = { x: 100_000, y: 100_000 };
+
+  it('blow westwards, faster with the wind than against it', () => {
+    const game = windy();
+    expect(windDirection(game).x).toBeLessThan(0);
+    const west = flowFactor(game, far, { x: -1, y: 0 });
+    const east = flowFactor(game, far, { x: 1, y: 0 });
+    expect(west).toBeGreaterThan(1);
+    expect(east).toBeLessThan(1);
+  });
+
+  it('lay currents that speed ships going their way', () => {
+    const game = windy();
+    const currents = seaCurrents(game);
+    expect(currents.length).toBe(3);
+    for (const current of currents) {
+      const middle = {
+        x: (current.from.x + current.to.x) / 2,
+        y: (current.from.y + current.to.y) / 2,
+      };
+      expect(flowFactor(game, middle, current.dir)).toBeGreaterThan(
+        flowFactor(game, far, current.dir),
+      );
+    }
+  });
+
+  it('take the fastest course, never slower than the shortest one', () => {
+    const game = windy();
+    for (const [from, to] of [
+      ['a', 'b'],
+      ['b', 'a'],
+      ['d', 'e'],
+      ['e', 'd'],
+    ] as const) {
+      const a = game.islands[from]!;
+      const b = game.islands[to]!;
+      const fastest = pathTicks(game, seaPath(game, a.position, b.position, a.id, b.id), boat);
+      game.world.tradeWinds = false;
+      const shortest = seaPath(game, a.position, b.position, a.id, b.id);
+      game.world.tradeWinds = true;
+      expect(fastest).toBeLessThanOrEqual(pathTicks(game, shortest, boat));
+    }
+  });
+
+  it('change nothing while switched off', () => {
+    const game = windy();
+    game.world.tradeWinds = false;
+    expect(seaCurrents(game)).toEqual([]);
+    expect(flowFactor(game, far, { x: 1, y: 0 })).toBe(1);
+    const path = seaPath(game, { x: 0, y: 3000 }, { x: 1440, y: 3000 }, null, null);
+    expect(pathTicks(game, path, boat)).toBe(Math.ceil((1440 * 1440) / boat.speedPerDay));
   });
 });

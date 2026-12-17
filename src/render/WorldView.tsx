@@ -54,6 +54,7 @@ import { footprintPoints, minimapBridge } from './minimap.ts';
 import { palette } from './palette.ts';
 import { IceFloes } from './IceFloes.tsx';
 import { SeaFinds } from './SeaFinds.tsx';
+import { SeaCurrents } from './SeaCurrents.tsx';
 import { SeaHazards } from './SeaHazards.tsx';
 import { FogOfWar } from './FogOfWar.tsx';
 import { PirateZones } from './PirateZones.tsx';
@@ -664,6 +665,7 @@ export function WorldView({
         .map((id) => (
           <Island key={id} id={id} quality={quality} />
         ))}
+      <SeaCurrents />
       <Routes />
       <PirateZones />
       <IceFloes />

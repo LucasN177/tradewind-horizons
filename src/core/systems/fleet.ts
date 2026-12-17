@@ -1,4 +1,4 @@
-import { alongPath, islandPathLength, pathLength, seaPath, shipPath } from './seaPaths.ts';
+import { courseProgress, pathLength, pathTicks, seaPath, shipPath } from './seaPaths.ts';
 import { hasShipyard } from './islandLife.ts';
 import { isStormy, slowedBy } from './hazards.ts';
 import { effectiveShipDef, gainExperience } from './crew.ts';
@@ -50,9 +50,8 @@ export function positionOf(state: Readonly<GameState>, ship: Readonly<ShipState>
       return location.position;
     case 'voyage':
     case 'sailing': {
-      const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
-      const path = shipPath(state, ship);
-      if (path) return alongPath(path, t).position;
+      const progress = courseProgress(state, ship);
+      if (progress) return progress.position;
       return location.kind === 'voyage'
         ? location.from
         : (state.islands[location.fromIslandId]?.position ?? { x: 0, y: 0 });
@@ -126,14 +125,14 @@ export function distanceBetween(a: IslandState, b: IslandState): number {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-/** Travel time in calm weather, along the course round the islands. */
+/** Travel time in calm weather, along the course round the islands (with trade winds and currents). */
 export function travelTicks(
   state: Readonly<GameState>,
   a: IslandState,
   b: IslandState,
   ship: ShipDef,
 ): number {
-  return Math.max(1, Math.ceil((islandPathLength(state, a, b) * TICKS_PER_DAY) / ship.speedPerDay));
+  return pathTicks(state, seaPath(state, a.position, b.position, a.id, b.id), ship);
 }
 
 export function breakdownChance(condition: number): number {
@@ -296,10 +295,7 @@ export function setCourse(
     (here !== undefined && here.weather.current !== 'calm') ||
     (toIsland !== undefined && toIsland.weather.current !== 'calm');
   const course = seaPath(state, from, to, here?.id ?? null, toIsland?.id ?? null);
-  const calmTicks = Math.max(
-    1,
-    Math.ceil((pathLength(course) * TICKS_PER_DAY) / shipDef.speedPerDay),
-  );
+  const calmTicks = pathTicks(state, course, shipDef);
   const { ticks, fuelCost, brokeDown } = startLeg(ctx, ship, shipDef, calmTicks, windy);
 
   if (!keepRoute) ship.routeId = null;

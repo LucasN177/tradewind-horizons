@@ -68,6 +68,13 @@ Nur im Endlosspiel, drei eigene Schalter: „Nebelbänke auf See“, „Hurrikan
 - **Hurrikane:** Im Herbst mit 35 % am Tag (ohne Jahreszeiten 6 % an jedem Tag), höchstens einer zugleich. Er wird 12 Stunden vorher angekündigt (gestrichelt auf der Seekarte, mit Zugbahn), kommt von Osten oder Westen und zieht mit 15 sm pro Stunde übers Meer (höchstens 4 Tage). Radius 170. Inseln darunter haben Sturm: kein Auslaufen ohne Leuchtturm, Stabilisatoren oder sturmerprobten Kapitän. Schiffe darin fahren mit halber Kraft. 3D: drehende Wolkenspirale.
 - **Havarien:** Ein Schiff unter 40 % Zustand auf See im Sturm (Hurrikan oder Insel mit Sturm im Umkreis von 250) havariert mit 1 % pro Stunde, bis 9 % bei 0 % Zustand. Es treibt dann vor Anker und nimmt keinen Kurs an. Ein Schlepper, der bis 45 sm daneben ankert, macht es sofort wieder flott; sonst schleppt die Seenotrettung es nach 36 Stunden für 3.000 € zur nächsten erschlossenen Insel (Finanzposten „Seenotrettung“). Nicht im Offline-Nachholen.
 
+## Seewege, Passatwinde und Strömungen (seit 0.30.3 / 0.31.0)
+
+- **Seewege:** Jede Insel hat ein kreisförmiges Inselgebiet (Grundradius 55 × 1,4 × Wachstum der Insel), das keine Küste überschreitet. Kurse beginnen und enden vor dem Hafen und führen um alle Inselgebiete herum (A* über Wegpunkte im Ring um jede Insel, 14 sm Abstand). Fahrzeit, Erfahrung, 3D-Schiffe, Routenlinien und Seekarte folgen demselben Weg (`core/systems/seaPaths.ts`).
+- **Passatwinde und Strömungen** (Endlosspiel, Schalter „Passatwinde und Meeresströmungen“): Der Passat weht beständig aus einer Richtung zwischen Nordost und Südost, die sich aus der Lage der Inseln ergibt. Drei Strömungen (140 sm breit) laufen durchs offene Wasser: eine mit dem Wind, eine Gegenströmung, eine quer dazu; jede liegt dort, wo sie die wenigsten Inseln berührt.
+- **Wirkung:** Mit vollem Rückenwind ist ein Schiff um seinen Windanteil schneller (Standard 12 %, Holzkutter mit Segel 30 %), mit Gegenwind verliert es nur die Hälfte davon. Strömungen wirken genauso mit 35 %; wo sich zwei kreuzen, wirken beide. Eine Hin- und Rückfahrt ist dadurch nie langsamer als bei ruhiger See. Kurse nehmen den schnellsten Weg, auch entlang einer Strömung (Wegpunkte auf ihrer Mittellinie); geplant wird mit 15 % Windanteil, die Fahrzeit rechnet mit dem Windanteil des Schiffs.
+- **Anzeige:** Windrichtung oben in der Leiste (🌬️) und als Pfeil am Kompass der Seekarte; Strömungen als helle Bänder mit wandernden Strichen auf der Seekarte und als treibende Pfeile im offenen Wasser der 3D-Karte.
+
 ## Kapitäne und Nachrüstungen (seit 0.26.0)
 
 Nur im Endlosspiel, je mit eigenem Schalter („Kapitäne“, „Nachrüstungen“). Ausgeschaltet wirken sie nicht und Kapitäne kosten keinen Lohn.

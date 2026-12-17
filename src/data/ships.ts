@@ -11,6 +11,8 @@ export const ships = {
     upkeepPerDay: 50_00,
     capacity: 40,
     speedPerDay: 440,
+    // Still carries a sail: feels the trade wind twice as much as motor ships.
+    windagePercent: 30,
     fuelPerDay: 21,
     wearPerDay: 2,
     repairCostPerPoint: 20_00,

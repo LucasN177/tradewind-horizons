@@ -93,6 +93,11 @@ export interface ShipDef {
   readonly capacity: number;
   /** Distance units per in-game day. */
   readonly speedPerDay: number;
+  /**
+   * Trade winds: percent of its speed the ship gains with full tailwind and loses against the wind
+   * (sails and high sides feel it more; default DEFAULT_WINDAGE_PERCENT).
+   */
+  readonly windagePercent?: number;
   /** Fuel units burned per sailing day. */
   readonly fuelPerDay: number;
   /** Condition points (of 100) lost per sailing day. */

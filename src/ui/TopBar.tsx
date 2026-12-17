@@ -2,9 +2,15 @@ import { openMenu, setSpeed } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import { SPEEDS, type Speed } from '../worker/runner.ts';
 import { Button } from './components/Button.tsx';
-import { BANKRUPTCY_DAYS, currentSeason, daysLeftInSeason } from '../core/index.ts';
+import {
+  BANKRUPTCY_DAYS,
+  currentSeason,
+  daysLeftInSeason,
+  tradeWindsActive,
+  windDirection,
+} from '../core/index.ts';
 import { currentRank, daysLeft } from './progress.ts';
-import { formatClock, formatMoney, seasonIcon, seasonName } from './format.ts';
+import { formatClock, formatMoney, seasonIcon, seasonName, windFrom } from './format.ts';
 import { useOnlineStatus } from './useOnlineStatus.ts';
 
 const speedLabel: Record<Speed, string> = { 0: '❚❚', 1: '1×', 2: '2×', 5: '5×' };
@@ -33,6 +39,7 @@ export function TopBar({
   const { rank } = currentRank(game);
   const left = daysLeft(game);
   const daysToBankruptcy = BANKRUPTCY_DAYS - progress.negativeDays;
+  const wind = tradeWindsActive(game) ? windFrom(windDirection(game)) : null;
 
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 bg-sea-900 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
@@ -52,6 +59,13 @@ export function TopBar({
               title={`${seasonName[season]}: noch ${seasonDaysLeft} ${seasonDaysLeft === 1 ? 'Tag' : 'Tage'}`}
             >
               {` · ${seasonIcon[season]} ${seasonName[season]}`}
+            </span>
+          ) : null}
+          {wind ? (
+            <span
+              title={`Passat aus ${wind.name}: Mit dem Wind fahren Schiffe schneller, gegen ihn langsamer`}
+            >
+              {` · 🌬️ ${wind.short}`}
             </span>
           ) : null}
           {' · Treibstoff '}

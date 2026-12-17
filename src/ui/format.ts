@@ -384,3 +384,22 @@ export function describeEvent(state: GameState, event: GameEvent): string | null
       return `${islandName(state, event.islandId)}: ${event.kind === 'demandBoom' ? 'Nachfrageboom' : 'Hafenstreik'} vorbei`;
   }
 }
+
+const COMPASS = [
+  ['Nord', 'N'],
+  ['Nordost', 'NO'],
+  ['Ost', 'O'],
+  ['Südost', 'SO'],
+  ['Süd', 'S'],
+  ['Südwest', 'SW'],
+  ['West', 'W'],
+  ['Nordwest', 'NW'],
+] as const;
+
+/** Where a wind blowing towards `dir` (map coordinates, y points south) comes from. */
+export function windFrom(dir: { x: number; y: number }): { name: string; short: string } {
+  // Bearing of the source: 0° north, 90° east.
+  const bearing = (Math.atan2(-dir.x, dir.y) * 180) / Math.PI;
+  const [name, short] = COMPASS[Math.round(((bearing + 360) % 360) / 45) % 8] ?? COMPASS[0];
+  return { name, short };
+}

@@ -187,6 +187,12 @@ const FEATURES: readonly {
     text: 'Ein Schiff unter 40 % Zustand kann im Sturm auf See havarieren. Ein Schlepper, der daneben ankert, macht es wieder flott; sonst schleppt es die Seenotrettung nach anderthalb Tagen für 3.000 € zur nächsten Insel. Aus: keine Havarien.',
   },
   {
+    feature: 'tradeWinds',
+    icon: '🌬️',
+    label: 'Passatwinde und Meeresströmungen',
+    text: 'Ein beständiger Passat weht übers Meer (die Richtung steht oben in der Leiste und am Kompass der Seekarte), dazu fließen drei Strömungen durchs offene Wasser. Mit dem Wind und in einer Strömung fahren Schiffe schneller, dagegen etwas langsamer; Kurse nehmen den schnellsten Weg. Der Holzkutter mit Segel spürt den Wind am stärksten. Aus: ruhige See, Kurse nehmen den kürzesten Weg.',
+  },
+  {
     feature: 'landPurchase',
     icon: '🏗️',
     label: 'Bauplätze kaufen',

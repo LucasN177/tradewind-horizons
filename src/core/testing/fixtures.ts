@@ -122,6 +122,9 @@ export const testScenario: ScenarioDef = {
   ships: [{ type: 'boat', name: 'Testboot', islandId: 'a' }],
 };
 
+/** Calm test world: trade winds would change every travel time (they have their own tests). */
 export function newTestGame(seed = 1): GameState {
-  return createNewGame(testDefs, testScenario, seed);
+  const game = createNewGame(testDefs, testScenario, seed);
+  game.world.tradeWinds = false;
+  return game;
 }

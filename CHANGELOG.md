@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Spiel. Die Versionsnummer folgt den Meilensteinen der [Roadmap](docs/05-roadmap.md); die neueste Version steht oben und wird im Spiel unter „Was ist neu“ angezeigt.
 
+## 0.31.0 – 2026-12-17
+
+- 🌬️ Passatwinde: Über jedes Endlosspiel weht ein beständiger Passat, irgendwo zwischen Nordost und Südost. Mit Rückenwind fahren Schiffe schneller, gegen den Wind etwas langsamer; eine Hin- und Rückfahrt ist unterm Strich schneller als bei ruhiger See. Der Alte Holzkutter mit seinem Segel spürt den Wind am stärksten. Die Richtung steht oben in der Leiste und als Pfeil am Kompass der Seekarte
+- 🌊 Meeresströmungen: Drei Strömungen fließen durchs offene Wasser, eine mit dem Wind, eine dagegen und eine quer dazu. Darin sind Schiffe in Strömungsrichtung deutlich schneller. Zu sehen als treibende Pfeile auf dem Meer und als helle Bänder auf der Seekarte
+- 🧭 Kurse nehmen jetzt den schnellsten Weg statt des kürzesten und reiten dafür auch eine Strömung ein Stück mit. Fahrzeiten, Kursmarkierung und Schiffe auf der Karte richten sich danach
+- Abschaltbar unter Einstellungen → „Inhalte (dieses Spiel)“ → „Passatwinde und Meeresströmungen“
+
 ## 0.30.4 – 2026-12-17
 
 - 🧊 Ist „Verderb und Kühlkette“ ausgeschaltet (oder in Kampagnen), darf jedes Schiff Frischfisch, Krabben und Früchte laden; ein Kühlschiff braucht es nur, solange die Ware sonst verderben würde

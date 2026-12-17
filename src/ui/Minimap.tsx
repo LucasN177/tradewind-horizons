@@ -10,9 +10,11 @@ import {
   fogActive,
   sightOf,
   piratesActive,
-  alongPath,
+  courseProgress,
+  seaCurrents,
+  tradeWindsActive,
+  windDirection,
   seaPath,
-  shipPath,
   shipPosition,
   zoneRadius,
   type GameState,
@@ -76,14 +78,11 @@ function squared(b: { x: number; y: number; width: number; height: number }) {
 
 /** Direction a ship points on the chart: towards its destination, otherwise up. */
 function shipHeading(game: GameState, ship: ShipState): number {
-  const location = ship.location;
-  const path = shipPath(game, ship);
-  if (path && (location.kind === 'voyage' || location.kind === 'sailing')) {
-    // Along the leg of the course round the islands the ship is on now.
-    const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
-    const { segment } = alongPath(path, t);
-    const a = path[segment];
-    const b = path[segment + 1];
+  // Along the leg of the course round the islands the ship is on now.
+  const progress = courseProgress(game, ship);
+  if (progress) {
+    const a = progress.path[progress.segment];
+    const b = progress.path[progress.segment + 1];
     if (a && b) return Math.atan2(b.y - a.y, b.x - a.x);
   }
   return -Math.PI / 2;
@@ -245,6 +244,41 @@ function Chart({ game }: { game: GameState }) {
             height={bounds.height}
             fill="url(#minimap-grid)"
           />
+
+          {/* Sea currents: a pale band with dashes drifting the way the water flows. */}
+          {seaCurrents(game).map((current, i) => (
+            <g key={`current-${i}`} pointerEvents="none">
+              <line
+                x1={current.from.x}
+                y1={current.from.y}
+                x2={current.to.x}
+                y2={current.to.y}
+                stroke="#7fd6e6"
+                strokeOpacity="0.1"
+                strokeWidth={current.halfWidth * 2}
+                strokeLinecap="round"
+              />
+              <line
+                x1={current.from.x}
+                y1={current.from.y}
+                x2={current.to.x}
+                y2={current.to.y}
+                stroke="#a9e9f2"
+                strokeOpacity="0.45"
+                strokeWidth={line * 1.2}
+                strokeDasharray={`${8 * line} ${10 * line}`}
+                strokeLinecap="round"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from={18 * line}
+                  to="0"
+                  dur="1.6s"
+                  repeatCount="indefinite"
+                />
+              </line>
+            </g>
+          ))}
 
           {/* Shallow water around the coasts, like the sand shelf in the 3D view. */}
           {islands.map((island) => {
@@ -593,13 +627,10 @@ function Chart({ game }: { game: GameState }) {
             const ship = selection?.kind === 'ship' ? game.ships[selection.id] : undefined;
             if (ship?.location.kind !== 'voyage') return null;
             const to = ship.location.to;
-            const path = shipPath(game, ship) ?? [shipPosition(game, ship), to];
-            const t =
-              ship.location.totalTicks > 0
-                ? ship.location.elapsedTicks / ship.location.totalTicks
-                : 1;
-            const here = alongPath(path, t);
-            const rest = [here.position, ...path.slice(here.segment + 1)];
+            const here = courseProgress(game, ship);
+            const rest = here
+              ? [here.position, ...here.path.slice(here.segment + 1)]
+              : [shipPosition(game, ship), to];
             return (
               <g pointerEvents="none">
                 <polyline
@@ -670,14 +701,14 @@ function Chart({ game }: { game: GameState }) {
             pointerEvents="none"
           />
         </svg>
-        <Compass />
+        <Compass wind={tradeWindsActive(game) ? windDirection(game) : null} />
       </div>
     </div>
   );
 }
 
-/** Small compass rose in the chart's corner. */
-function Compass() {
+/** Small compass rose in the chart's corner, with the trade wind's direction. */
+function Compass({ wind }: { wind: Position | null }) {
   return (
     <svg
       viewBox="-10 -10 20 20"
@@ -699,6 +730,13 @@ function Compass() {
         fill={SAND}
         fillOpacity="0.3"
       />
+      {wind ? (
+        // The wind arrow points where the wind blows.
+        <g transform={`rotate(${(Math.atan2(wind.y, wind.x) * 180) / Math.PI})`}>
+          <line x1="-6" y1="0" x2="5" y2="0" stroke="#a9e9f2" strokeWidth="1.1" />
+          <path d="M 7.5 0 L 4 -2.2 L 4 2.2 Z" fill="#a9e9f2" />
+        </g>
+      ) : null}
     </svg>
   );
 }

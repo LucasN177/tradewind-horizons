@@ -322,6 +322,8 @@ export interface WorldState {
   havaries?: boolean;
   /** Player option: false means no build slots can be bought. */
   landPurchase?: boolean;
+  /** Player option: false calms the trade winds and stops the sea currents. */
+  tradeWinds?: boolean;
   fogBanks?: FogBank[];
   storms?: Hurricane[];
   /** Options the world was generated with (endless games started with world settings). */

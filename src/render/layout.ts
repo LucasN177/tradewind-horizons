@@ -1,4 +1,11 @@
-import { isDiscovered, islandGrowth, MAX_ISLAND_GROWTH, seaPath, shipPath } from '../core/index.ts';
+import {
+  courseProgress,
+  isDiscovered,
+  islandGrowth,
+  MAX_ISLAND_GROWTH,
+  seaPath,
+  shipPath,
+} from '../core/index.ts';
 import type { GameState, IslandState, Position, ShipState } from '../core/index.ts';
 
 /** Simulation units → scene units (1 sim unit = 0.1 m in the scene, roughly). */
@@ -207,39 +214,29 @@ export function shipCourse(game: GameState, ship: ShipState, center: Vec2): Vec2
   return null;
 }
 
-/** Point a fraction `t` of the way along a course, heading along its segment, and that segment. */
-export function alongCourse(
-  points: readonly Vec2[],
-  t: number,
-): { x: number; z: number; heading: number; segment: number } {
-  const first = points[0] ?? { x: 0, z: 0 };
-  if (points.length < 2) return { ...first, heading: 0, segment: 0 };
-  const lengths: number[] = [];
-  let total = 0;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1] ?? first;
-    const b = points[i] ?? first;
-    const d = Math.hypot(b.x - a.x, b.z - a.z);
-    lengths.push(d);
-    total += d;
-  }
-  let left = total * Math.max(0, Math.min(1, t));
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1] ?? first;
-    const b = points[i] ?? first;
-    const d = lengths[i - 1] ?? 0;
-    if (left <= d || i === points.length - 1) {
-      const k = d > 0 ? Math.min(1, left / d) : 1;
-      return {
-        x: a.x + (b.x - a.x) * k,
-        z: a.z + (b.z - a.z) * k,
-        heading: headingBetween(a, b),
-        segment: i - 1,
-      };
-    }
-    left -= d;
-  }
-  return { ...first, heading: 0, segment: 0 };
+/**
+ * Where a ship under way is on its course in world coordinates: the course, the point, the heading
+ * along its current segment and that segment. The core says how far along (time, not length: with
+ * trade winds a ship lingers on the slow stretches).
+ */
+export function shipOnCourse(
+  game: GameState,
+  ship: ShipState,
+  center: Vec2,
+): { course: Vec2[]; x: number; z: number; heading: number; segment: number } | null {
+  const course = shipCourse(game, ship, center);
+  const progress = courseProgress(game, ship);
+  if (!course || !progress) return null;
+  const a = course[progress.segment] ?? course[0];
+  const b = course[progress.segment + 1] ?? a;
+  if (!a || !b) return null;
+  return {
+    course,
+    x: a.x + (b.x - a.x) * progress.k,
+    z: a.z + (b.z - a.z) * progress.k,
+    heading: headingBetween(a, b),
+    segment: progress.segment,
+  };
 }
 
 function headingBetween(a: Vec2, b: Vec2): number {
@@ -258,12 +255,8 @@ export function shipPlacement(
 ): Placement {
   const location = ship.location;
   if (location.kind === 'sailing' || location.kind === 'voyage') {
-    const course = shipCourse(game, ship, center);
-    if (!course) return { x: 0, z: 0, heading: 0 };
-    const t =
-      location.totalTicks > 0 ? Math.min(1, location.elapsedTicks / location.totalTicks) : 1;
-    const { x, z, heading } = alongCourse(course, t);
-    return { x, z, heading };
+    const here = shipOnCourse(game, ship, center);
+    return here ? { x: here.x, z: here.z, heading: here.heading } : { x: 0, z: 0, heading: 0 };
   }
   if (location.kind === 'anchored') {
     const p = toWorld(location.position);

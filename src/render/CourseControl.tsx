@@ -7,11 +7,10 @@ import type { GameState, ShipTarget } from '../core/index.ts';
 import { select, setCourse } from '../state/session.ts';
 import { useGameStore } from '../state/store.ts';
 import {
-  alongCourse,
   centroid,
   ISLAND_RADIUS,
   islandScale,
-  shipCourse,
+  shipOnCourse,
   toWorld,
   WORLD_SCALE,
 } from './layout.ts';
@@ -119,13 +118,10 @@ export function CourseMarker() {
     if (!game || s.selection?.kind !== 'ship') return '';
     const ship = game.ships[s.selection.id];
     if (!ship || ship.location.kind !== 'voyage') return '';
-    const location = ship.location;
-    const course = shipCourse(game, ship, centroid(game));
-    if (!course) return '';
-    const t = location.totalTicks > 0 ? location.elapsedTicks / location.totalTicks : 1;
-    const here = alongCourse(course, t);
+    const here = shipOnCourse(game, ship, centroid(game));
+    if (!here) return '';
     // The rest of the course, from where the ship is now.
-    return [here, ...course.slice(here.segment + 1)]
+    return [here, ...here.course.slice(here.segment + 1)]
       .map((p) => `${p.x.toFixed(2)},${p.z.toFixed(2)}`)
       .join(';');
   });
